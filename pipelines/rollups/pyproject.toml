@@ -7,7 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
   "gerlines-common",
   "gerlines-geo-base",
-  "numpy==2.5.4",
+  "numpy==2.5.5",
   "psycopg[binary]==3.3.6",
   "pyogrio==0.13.0",
   "shapely==2.2.0",
