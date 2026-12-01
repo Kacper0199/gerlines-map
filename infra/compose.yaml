@@ -2,7 +2,7 @@ name: gerlines
 
 services:
   db:
-    image: timescale/timescaledb-ha:pg18.6-ts2.31.0@sha256:ad8b5095c9e9f19b3c97794133f1dd80f09da9566a5687f79b6208324b98a388
+    image: timescale/timescaledb-ha:pg18.6-ts2.31.0@sha256:b548f0d2afa7bbce9ab4f51268e095c6bd9725ab19f9df5792e62d0bbaad8d34
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-gerlines}
@@ -59,7 +59,7 @@ services:
       start_period: 30s
 
   valkey:
-    image: valkey/valkey:9.1.3-alpine@sha256:bf09d58e96d6b4524a15396b65b242bbe18beebbcc15a04d8ee75ddac62fae0b
+    image: valkey/valkey:9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
     restart: unless-stopped
     command:
       - valkey-server
@@ -88,7 +88,7 @@ services:
       start_period: 5s
 
   centrifugo:
-    image: centrifugo/centrifugo:v6.10.2@sha256:34b84f823515927266ce3abfb840fd9e0acabb58805e7e896f5de731217a627d
+    image: centrifugo/centrifugo:v6.10.3@sha256:33fdbbce7d195dde316cbde17bc1d2a17b9e345de82799d1ec3c2bb8916e3803
     profiles: ["live"]
     restart: unless-stopped
     command: ["centrifugo", "--config", "/centrifugo/config.json"]
