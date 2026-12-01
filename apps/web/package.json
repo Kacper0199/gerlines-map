@@ -36,7 +36,7 @@
     "meshoptimizer": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
@@ -60,7 +60,7 @@
     "happy-dom": "catalog:",
     "js-yaml": "catalog:",
     "oxc-transform-react": "catalog:",
-    "pbf": "5.1.2",
+    "pbf": "5.2.1",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
