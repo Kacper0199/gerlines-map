@@ -28,7 +28,7 @@
     "@gerlines/db": "workspace:*",
     "@gerlines/schema": "workspace:*",
     "kysely": "catalog:",
-    "ws": "8.23.0"
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
