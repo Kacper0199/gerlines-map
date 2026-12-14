@@ -18,6 +18,8 @@ from gerlines_catalog.models import Slug, Sourced, Text
 
 CATEGORY_CODE = r"^[a-z]{2,16}$"
 MAX_UNITS = 4
+TRAIN_NUMBER = re.compile(r"^[1-9]\d{0,5}$")
+"""A train number as the resolver keys it: one to six digits without leading zeros."""
 
 
 class RuleScope(StrEnum):
@@ -37,6 +39,7 @@ class FleetRule(Sourced):
     operator_id: Slug | None = None
     category: Annotated[str, Field(pattern=CATEGORY_CODE)] | None = None
     lines: list[Text] = Field(default_factory=list)
+    train_numbers: list[str] = Field(default_factory=list)
     series_ids: list[Slug] = Field(default_factory=list)
     model_id: Slug | None = None
     units: Annotated[int, Field(ge=1, le=MAX_UNITS)] | None = None
@@ -60,6 +63,10 @@ class FleetRule(Sourced):
             problems.append("series_ids repeat a series")
         if len({line_key(line) for line in self.lines}) != len(self.lines):
             problems.append("lines repeat a line")
+        if any(not TRAIN_NUMBER.match(number) for number in self.train_numbers):
+            problems.append("train_numbers are digits without leading zeros, at most six")
+        if len(set(self.train_numbers)) != len(self.train_numbers):
+            problems.append("train_numbers repeat a train number")
         if problems:
             msg = f"{self.rule_id}: " + ", ".join(problems)
             raise ValueError(msg)
@@ -81,7 +88,13 @@ class FleetRule(Sourced):
         found = []
         if not self.operator_id:
             found.append("an operator rule needs operator_id")
-        if self.lines or self.model_id or self.units or self.match_share is not None:
+        if (
+            self.lines
+            or self.train_numbers
+            or self.model_id
+            or self.units
+            or (self.match_share is not None)
+        ):
             found.append("an operator rule takes no lines, model_id, units or match_share")
         if len(self.series_ids) != 1:
             found.append("an operator rule names exactly one series, its dominant one")
@@ -95,7 +108,8 @@ class FleetRule(Sourced):
         found = []
         if not self.category or not self.model_id:
             found.append("a category rule needs category and model_id")
-        if self.operator_id or self.lines or self.series_ids or self.units or self.match_share:
+        if (self.operator_id or self.lines or self.train_numbers or self.series_ids or self.units
+                or self.match_share):  # fmt: skip
             found.append("a category rule takes no operator, lines, series, units or match_share")
         if self.fleet_count or self.fleet_total:
             found.append("a category rule takes no fleet counts")
@@ -110,6 +124,9 @@ class FleetRule(Sourced):
         if self.scope is RuleScope.LINE:
             mine = {line_key(line) for line in self.lines}
             if not mine & {line_key(line) for line in other.lines}:
+                return False
+            numbers, others = set(self.train_numbers), set(other.train_numbers)
+            if numbers and others and not numbers & others:
                 return False
         starts = max(self.valid_from or date.min, other.valid_from or date.min)
         ends = min(self.valid_to or date.max, other.valid_to or date.max)

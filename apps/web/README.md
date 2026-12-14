@@ -15,23 +15,34 @@ pnpm --filter @gerlines/web dev            # one Vite server, the API runs insid
 
 The dev server mounts `@gerlines/api` (Hono) as middleware, so the browser talks to one origin; the trains come from our
 live engine through `/live/v1` (section Our own trains). Without a live engine behind the page the map draws no trains and
-the live bar says No live server is running.
+the time dock says No live server is running.
 
 | Variable | Meaning |
 | --- | --- |
 | `APP_NAME`, `APP_CONTACT` | build the `User-Agent` of the API's outbound requests (`gerlines/<version> (+<contact>)`) |
 | `LIVE_PROXY_TARGET` | a `live run` or `live replay` server that `/live`, `/replay` and `/playback` are forwarded to |
+| `DETAIL_PROXY_TARGET` | an API server that `/api/v1` is forwarded to, instead of the API inside the dev server |
+| `ASSISTANT_PROXY_TARGET` | the assistant service that `/assistant` is forwarded to ([services/assistant](../../services/assistant/README.md)) |
 | `VITE_USE_POLLING` | `1` makes Vite poll files; needed where file events are not delivered (some sandboxes and network drives) |
 
 The dev server reads `.env` from the repository root when it exists and hands the API only `APP_NAME`, `APP_CONTACT` and the
 `SEARCH_`, `ROUTER_`, `STATS_`, `PHOTO_DIR` and `VEHICLE_DATABASE_URL` settings; nothing else from the file reaches the Vite
 process.
 
-Add `?theme=light` to the address for the light theme (dark is the default); the choice made with the style picker is kept in local
-storage (`gerlines-theme`) and the address wins over it. `?lang=de` or `?lang=pl` starts in that language. Both address parameters apply to that visit only and
-never overwrite what the visitor stored; only the language switch and the style picker store a choice. In the dev server
-`window.gerlines.select(id)` selects a train by its frame key (`live:<key>`) or its trip instance from the console or a
-playwright script.
+The app opens in the colour scheme of the system, light when the browser names none. A choice made with the style picker or
+in the settings is kept in local storage (`gerlines-map-style`, `gerlines-theme`) and wins over the system; `?theme=light`,
+`?theme=dark` or `?style=` (`dark`, `light`, `satellite`, `terrain`) in the address wins over both. `?lang=de` (or any of the nine language codes) starts in that language. The address parameters apply to that visit only and
+never overwrite what the visitor stored; only the language switch and the style picker store a choice.
+
+Hooks for the console or a playwright script (the `window` ones are set in `components/MapView.tsx`):
+
+| Hook | Where | What it does |
+| --- | --- | --- |
+| `?train=<trip instance>` | every build | opens that train's card, as a shared link does: `url/url-state.ts` reads it (the name `TRAIN_PARAM` comes from `components/train/card/share.ts`) and `url/apply-view.ts` selects the train (section Search and links) |
+| `window.gerlinesStore` | dev server | the app store; `gerlinesStore.getState().select(id)` selects a train by its frame key (`live:<key>`) or its trip instance |
+| `window.gerlinesCheck.showTrain(trip, view)` | dev server | selects a frame trip by its key, follows it and frames it (`view`: `zoom`, `pitch`, `bearing`, `timeoutMs`, `release`); answers whether it was found and how its cars are drawn (`map/check-hook.ts`) |
+| `window.gerlinesMap` | dev server, or any build with `?probe=1` | the MapLibre map |
+| `window.gerlinesLive` | dev server, or any build with `?probe=1` | the worker's `diagnostics()`, `continuity(action, sample)` and `trainsNear([lon, lat], limit)` |
 
 ## Search and links (WP-4.7)
 
@@ -59,7 +70,7 @@ playwright-cli -s=e2e run-code --filename=/tmp/deep-link.js   # returns passed a
 
 ## Colour modes
 
-Train colours, in the search card, has three tabs: Category (the default), Delay and Operator, kept in local
+Train colours, on the home view of the side panel, has three choices: Category (the default), Delay and Operator, kept in local
 storage and written by the worker into each train's colour (`modes/`, `live/frame-writer.ts`). The legend follows the
 mode: category rows, six delay classes, or the operator groups with their counts and hide toggles; in the Delay and
 Operator modes the category toggles sit under Show on the map. The Operator mode reads each train's catalogue operator from the frame and
@@ -70,9 +81,9 @@ the table is stale. Hiding a group acts only in the Operator mode and is not sto
 
 ## Journey planner (WP-8.2)
 
-Plan a journey (route icon) and Statistics (column chart icon) are a pair of icon buttons at the end of the search row
-(`components/shell/PanelButtons.tsx`), on desktop and phone; they share one card slot (`state/panel-store.ts`), so at most
-one is pressed, and a train or station picked on the map takes the slot until its card closes. Plan a journey opens the
+Journey is one of the quick entries under the search field (`components/shell/QuickEntries.tsx`), beside Departures,
+Lines, Statistics and History, on desktop and phone. Each opens a view of the side panel (`state/panel-store.ts`,
+`components/shell/panel`), which keeps the way back. Journey opens the
 planner (`src/journeys`): from and to through the station search, which answers each station's `stopId` (the DHID,
 else the feed's own stop id) for the planner to send; a station without one is greyed out in the list,
 depart at or arrive by a Berlin time, the kinds of trains and an operator, then five journeys with Earlier and Later.
@@ -133,16 +144,15 @@ again on load). Without the detail (the lookup fails, retried every 5 s doubling
 knows and says the stops are not available.
 
 A head answered with a web page (`text/html`, Vite's fallback when no `LIVE_PROXY_TARGET` is set) means no live
-server is behind the page: the map draws no trains and the live bar says No live server is running beside the zoom stage
-line. A head answered 404 or 503 still means the server is there without
+server is behind the page: the map draws no trains and the time dock says No live server is running. A head answered 404 or 503 still means the server is there without
 data (The data source does not answer).
 
 ## Playback of a past hour (WP-7.6b)
 
-History in the live bar opens the timeline (`src/playback`, loaded on the first press): a day and an hour from the
-windows `GET /playback/v1/windows` lists (hours it has not rendered are listed as no data and cannot be picked), then
-play and pause, a speed of 1x, 2x, 5x, 10x, 30x or 60x, and a scrubber over the hour that seeks when released or after
-a key press. While a playback runs the bar says Playback with the playback time and offers Back to live; the address
+History grows the time dock (`src/playback`, loaded on the first press): a ruler over the day with the running and the
+late trains of every quarter hour (`ribbon/`), the rendered hours from `GET /playback/v1/windows` (others cannot be
+picked), a month calendar of the recorded days, play and pause, steps of five minutes, and a speed of 1x, 2x, 5x, 10x,
+30x or 60x. While a playback runs the dock says Playback with the playback time and offers Back to live; the address
 carries the moment as `?at=2026-10-25T12:20:00Z` (UTC to the second): a new history entry when a playback starts and
 when it ends, the position replaced every three seconds, a link starts it, Back and Forward start, seek or stop it
 (`playback-sync.ts`, D-057).
@@ -156,8 +166,8 @@ and fades them in; under reduced motion the fades and the fleet's own blends are
 window's index (fetched 5 min or 20 wall seconds ahead, its first frames warmed) starts a new chain as a reload and the
 fleet blends or crossfades the corrections of the cold engine start; with no next hour the clock stops at the end. A window
 is refused (`epoch_mismatch`) when its shape epoch differs from its frames or its first shape's pack is not at
-`/live/v1/s/<epoch>/`. A train picked in a playback gets the frame card (what the frames of that moment knew), not
-today's detail. `status.dataTimeMs`, which the card and the bar read, is the playback time.
+`/live/v1/s/<epoch>/`. A train picked in a playback gets its full card as the recorded history knew it at that instant, or
+the frame card where the hour was rendered without its frame keys. `status.dataTimeMs`, which the card and the bar read, is the playback time.
 
 Development: serve rendered hours and their packs with `node src/cli.ts playback serve --cache DIR --packs DIR --now ISO`
 (services/live) and start Vite with `LIVE_PROXY_TARGET` at it (`/playback` is proxied beside `/live`). End-to-end check:
@@ -174,20 +184,28 @@ playwright-cli -s=e2e run-code --filename=/tmp/playback.js   # passed and failed
 | `live/` | the live worker: plan clock, chain follower (keyframes and deltas), shape pack cache, the trains in a `MotionFleet`, the runtime, the continuity probe, the address parameters |
 | `motion/` | pure motion code: polyline decoding, arc length tracks, the per trip controller, the engine that writes typed array frames (and leaves out the categories the legend hides), the worker runtime and client |
 | `map/` | the basemap style builder (from the `@gerlines/ui` map tokens), the deck.gl layers, the imperative `TrainMap` (theme and category switches included) |
-| `components/shell/` | the layout: desktop grid (search card, legend, style picker, language, live bar, zoom, attribution), phone shell with the layers popover, and their parts |
-| `components/train/` | the train card (desktop card, phone bottom sheet), its route strip, the vehicle block with the photo, the forecast block (`forecast/`) and the speed row (`SpeedRow.tsx`: the selected train's plan speed from the worker) |
+| `components/shell/` | the layout: the side panel with its home view and the stack of views (`panel/`, `home/`), the layers card (`layers/`), the time dock (`dock/`), the map buttons, the settings, the credits line, and the phone sheet (`sheet/`) |
+| `components/train/` | the train card, its stop list, the turning 3D model (`stage/`) with the photo, the forecast block (`forecast/`) and the speed row (`SpeedRow.tsx`: the selected train's plan speed from the worker) |
 | `profile/` | the segment profile of the selected train (WP-7.4b): its legs on the map, the curtain in pitched views, the block and leg list in the card, the tooltip |
-| `status/` | the data status popover of the live bar's status dot (WP-9.7a), loaded on the first press |
+| `status/` | the data status popover (WP-9.7a), loaded on the first press |
 | `a11y/` | the skip link, focus return when a card or panel closes, the map canvas name, and the accessibility tests (WP-9.2, [docs/accessibility.md](../../docs/accessibility.md)) |
-| `components/station/` | the station card |
+| `components/station/` | the station panel: weather, warnings, causes, lifts, punctuality, lines |
+| `board/` | departures and arrivals in the panel and the full-screen hall display (`board/hall/`) |
+| `lines/` | the lines explorer, the train and station pickers, the side-on line view and its walls on the map |
+| `reach/` | How far from here: the stations reached within a time |
+| `layers/` | the map layers: rail lines, stations, weather warnings, weather now, works |
+| `outlook/` | the Outlook and Track record tabs of Statistics |
+| `assistant/` | the chat panel, its conversations (kept in the browser) and the screen actions with undo |
+| `inview/` | the text list of the trains in view |
+| `signature/` | the camera flight and the drawing route of a selection |
 | `cars/` | the 3D car layer: placement in the worker, the merged fleet layer, model choice by series (`catalog.ts`), livery per operator (`livery.ts`), model loading with retries |
 | `map/terrain/` | the 3D relief: elevation factor, bridge deck line, deck windows, GPU tier and the stored 3D switches |
 | `state/` | the selection and place stores, and the shared card slot of the panels (`panel-store.ts`, `panel-cards.ts`) |
-| `stats/` | the statistics panel (WP-7.3), loaded on first press |
+| `stats/` | the punctuality statistics (WP-7.3), loaded on first press |
 | `journeys/` | the journey planner (WP-8.2) and the journey layer on the map |
 | `search/` | the search field, its client and result views (WP-4.7) |
 | `legal/`, `credits/` | the pages `/sources`, `/privacy`, `/impressum` and `/credits`, each mounted from `main.tsx` without the map |
-| `playback/` | the History control and timeline panel, the store, the hour list and the `?at=` address sync (WP-7.6b); the worker side is `live/playback/` |
+| `playback/` | the History control in the time dock, the day ruler and calendar, the store and the `?at=` address sync (WP-7.6b); the worker side is `live/playback/` |
 | `modes/`, `url/` | colour modes (category, delay, operator group) and label modes with their stored choice, address parameters |
 | `components/MapView.tsx`, `map-loader.ts`, `MapErrorBoundary.tsx` | the lazy map, and the boundary that keeps the shell and offers a reload when the map chunk or WebGL fails; React never sees per frame data |
 | `startup.ts` | applies `?lang` (session only) and returns the starting theme before the first render |
@@ -213,6 +231,15 @@ playwright-cli -s=probe run-code --filename=apps/web/scripts/fps-probe.js       
 playwright-cli -s=probe run-code --filename=apps/web/scripts/fps-probe-phone.js   # same, 390 by 844, DPR 3, CPU 4x slower
 playwright-cli -s=probe run-code --filename=apps/web/scripts/motion-probe.js      # per frame displacement of every train
 playwright-cli -s=probe run-code --filename=apps/web/scripts/fps-probe-pan.js     # 20 s of steady panning with 300 cars (settings at the top), main thread time
+```
+
+`scripts/fps-probe-scenes.js` measures one named scene (30 s after 15 s of warm-up) and fails when the scene is not the one asked for; `scripts/soak-probe.js` counts the heap after a collection and the WebGL objects and buffer bytes: its first run reloads the page and starts the count, each later run takes a sample.
+
+```bash
+playwright-cli -s=probe open 'http://127.0.0.1:5926/?replay=1&scene=city&phone=1'   # scene national, city, follow (with &train=<trip id>) or line; phone=1 is 390 by 844, DPR 3, CPU 4x
+playwright-cli -s=probe run-code --filename=apps/web/scripts/fps-probe-scenes.js
+playwright-cli -s=probe goto 'http://127.0.0.1:5926/?replay=1&probe=1'
+playwright-cli -s=probe run-code --filename=apps/web/scripts/soak-probe.js
 ```
 
 Run each emulating script in a fresh session: a device override from one run stays in the browser session.

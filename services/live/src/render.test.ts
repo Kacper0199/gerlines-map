@@ -1,6 +1,12 @@
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { encodeKeyframe } from "@gerlines/live-frame";
 import { describe, expect, it } from "vitest";
 import type { LiveInstanceState } from "./engine/detail-port.ts";
-import { type GiveWay, giveWayHolds, ProgressCheck } from "./render.ts";
+import { ListedKeyStore, MemoryKeyStore } from "./engine/keys.ts";
+import { FileStore } from "./publish/storage.ts";
+import { type GiveWay, giveWayHolds, ProgressCheck, renderSink } from "./render.ts";
 
 const state = (
   id: string,
@@ -120,5 +126,37 @@ describe("giveWayHolds", () => {
   it("does not hold when a served stop lies between, or a stop is unknown", () => {
     expect(giveWayHolds([stop(0, false), stop(1, false), stop(2, true)], 0, 2)).toBe(false);
     expect(giveWayHolds([stop(0, false), stop(2, true)], 0, 2)).toBe(false);
+  });
+});
+
+describe("renderSink", () => {
+  async function keyframeThrough(restartAt: number | undefined): Promise<string[]> {
+    const root = await mkdtemp(join(tmpdir(), "live-render-sink-"));
+    try {
+      const store = new FileStore(root);
+      const keys = new ListedKeyStore(new MemoryKeyStore(10));
+      await keys.keysFor(["a"]);
+      const sink = renderSink(restartAt === undefined ? {} : { restartAt }, store, keys, [], {
+        object: (kind, sequence, bytes) => store.object(kind, sequence, bytes),
+        head: async () => {},
+      });
+      const frame = {
+        kind: "keyframe" as const,
+        sequence: 5,
+        timetableVersion: 1,
+        shapeEpoch: 1,
+        timeBase: 1_792_922_400,
+        trips: [],
+      };
+      await sink.object("k", 5, encodeKeyframe(frame));
+      return await readdir(root);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+
+  it("lists instance ids only for a render that restarts (playback windows keep no ids)", async () => {
+    expect(await keyframeThrough(undefined)).toEqual(["k"]);
+    expect((await keyframeThrough(1_792_922_500)).sort()).toEqual(["ids", "k"]);
   });
 });

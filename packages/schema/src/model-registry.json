@@ -1,0 +1,1147 @@
+{
+  "format": "gerlines-model-registry",
+  "formatVersion": 1,
+  "entries": [
+    {
+      "id": "weather-delay",
+      "version": 1,
+      "kind": "association",
+      "title": "Weather against delay at 616 DB stations, the 40 busiest of each Land",
+      "state": "may_be_shown",
+      "sentence": "In hours with [weather] at the nearest DWD station, N more in 100 [group] arrivals were 6 or more minutes late than in [reference] hours at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "labels": {
+        "en": "An association in past data, not a forecast and not a cause.",
+        "de": "Ein Zusammenhang in vergangenen Daten, keine Prognose und keine Ursache.",
+        "pl": "Związek w danych z przeszłości, nie prognoza ani przyczyna."
+      },
+      "method": {
+        "document": "docs/weather-delay.md",
+        "section": "Statements allowed on screen"
+      },
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-10-31"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        },
+        {
+          "id": "db-stada",
+          "name": "DB StaDa station list",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn AG",
+          "link": "https://developers.deutschebahn.com/db-api-marketplace/apis/product/stada"
+        },
+        {
+          "id": "dwd-cdc-observations",
+          "name": "DWD Climate Data Center station observations",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Based on data from Deutscher Wetterdienst, own elements added",
+          "link": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/"
+        },
+        {
+          "id": "openholidays",
+          "name": "OpenHolidays API, public and school holidays by Land",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Contains information from OpenHolidays API, available under the ODbL.",
+          "link": "https://www.openholidaysapi.org"
+        }
+      ],
+      "gates": [
+        {
+          "id": "minimum_sample",
+          "result": "passed",
+          "rule": "at least 1,000 observed arrivals, at least 20 service days and at least 99 % valid draws in the bin, and its reference bin shown too"
+        },
+        {
+          "id": "effective_days",
+          "result": "passed",
+          "rule": "its arrivals spread over at least 20 effective days (Kish)"
+        },
+        {
+          "id": "effective_episodes",
+          "result": "passed",
+          "rule": "its arrivals spread over at least 2 effective episodes, an episode being a run of days with arrivals in the bin in which consecutive days lie at most 7 calendar days apart"
+        },
+        {
+          "id": "newey_west",
+          "result": "passed",
+          "rule": "the Newey-West 95 % interval of the difference lies above zero"
+        },
+        {
+          "id": "blocks",
+          "result": "passed",
+          "rule": "the 7-day block interval lies above zero"
+        },
+        {
+          "id": "holm",
+          "result": "passed",
+          "rule": "the Holm-adjusted p-value over all 33 bins of the primary set is under 0.05"
+        },
+        {
+          "id": "placebo_newey_west",
+          "result": "passed",
+          "rule": "the paired difference to the placebo (the weather of 28 days earlier, same days) lies above zero in the Newey-West view"
+        },
+        {
+          "id": "placebo_blocks",
+          "result": "passed",
+          "rule": "the paired difference to the placebo lies above zero in the 7-day block view"
+        }
+      ],
+      "shows": [
+        "DE.long_distance.temperature.9",
+        "DE.long_distance.precipitation.3",
+        "DE.regional.temperature.9",
+        "DE.regional.precipitation.3",
+        "DE.sbahn.temperature.9"
+      ],
+      "artefact": {
+        "path": "weather-delay/v1/weather-delay.json",
+        "format": "gerlines-weather-delay",
+        "formatVersion": 1,
+        "sha256": "e31dc4775a60caba471bdeadffdabd32b5e8af519ca9a35f89ed883ad6c8e543",
+        "evidence": [
+          {
+            "file": "curves/curves.csv",
+            "sha256": "fb6c8005af92ded413e8a833b6972ad9f6000b9a7e2850a554f85c131c528a57"
+          },
+          {
+            "file": "curves/run.json",
+            "sha256": "f6f4caf3d55edade256382334ed7c48dbb7f301f0599eed4f77b3cea357ceaa0"
+          },
+          {
+            "file": "plan/plan.json",
+            "sha256": "efaf1e9d3254444d0d45900c2fa162817cade8f65c2ae00365d414b7fa0f07ab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "weather-delay",
+      "version": 2,
+      "kind": "association",
+      "title": "Weather against delay at 616 DB stations, the 40 busiest of each Land",
+      "state": "may_be_shown",
+      "sentence": "In hours with [weather] at the nearest DWD station, N more in 100 [group] arrivals were 6 or more minutes late than in [reference] hours at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "labels": {
+        "en": "An association in past data, not a forecast and not a cause.",
+        "de": "Ein Zusammenhang in vergangenen Daten, keine Prognose und keine Ursache.",
+        "pl": "Związek w danych z przeszłości, nie prognoza ani przyczyna."
+      },
+      "method": {
+        "document": "docs/weather-delay.md",
+        "section": "Statements allowed on screen"
+      },
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        },
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays (2024-01-02 to 2025-10-31 of the weather curves)",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        },
+        {
+          "id": "db-stada",
+          "name": "DB StaDa station list",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn AG",
+          "link": "https://developers.deutschebahn.com/db-api-marketplace/apis/product/stada"
+        },
+        {
+          "id": "dwd-cdc-observations",
+          "name": "DWD Climate Data Center station observations",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Based on data from Deutscher Wetterdienst, own elements added",
+          "link": "https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/"
+        },
+        {
+          "id": "openholidays",
+          "name": "OpenHolidays API, public and school holidays by Land",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Contains information from OpenHolidays API, available under the ODbL.",
+          "link": "https://www.openholidaysapi.org"
+        }
+      ],
+      "gates": [
+        {
+          "id": "minimum_sample",
+          "result": "passed",
+          "rule": "at least 1,000 observed arrivals, at least 20 service days and at least 99 % valid draws in the bin, and its reference bin shown too"
+        },
+        {
+          "id": "effective_days",
+          "result": "passed",
+          "rule": "its arrivals spread over at least 20 effective days (Kish)"
+        },
+        {
+          "id": "effective_episodes",
+          "result": "passed",
+          "rule": "its arrivals spread over at least 2 effective episodes, an episode being a run of days with arrivals in the bin in which consecutive days lie at most 7 calendar days apart"
+        },
+        {
+          "id": "newey_west",
+          "result": "passed",
+          "rule": "the Newey-West 95 % interval of the difference lies above zero"
+        },
+        {
+          "id": "blocks",
+          "result": "passed",
+          "rule": "the 7-day block interval lies above zero"
+        },
+        {
+          "id": "holm",
+          "result": "passed",
+          "rule": "the Holm-adjusted p-value over all 33 bins of the primary set is under 0.05 (gusts and rain enter with the p-values of the one-year run, temperature and snow with the pooled run's)"
+        },
+        {
+          "id": "placebo_newey_west",
+          "result": "passed",
+          "rule": "the paired difference to the placebo (the weather of 28 days earlier, same days) lies above zero in the Newey-West view"
+        },
+        {
+          "id": "placebo_blocks",
+          "result": "passed",
+          "rule": "the paired difference to the placebo lies above zero in the 7-day block view"
+        },
+        {
+          "id": "robustness",
+          "result": "passed",
+          "rule": "a bin with 2 to 2.5 effective episodes also reaches 2 effective episodes with gaps of up to 14 days and 2 effective seasons (winters from July to June for snow and frost, calendar years otherwise), and its difference has the same sign in every season that holds 10 % or more of its arrivals; set after the results of the second year, it only removes statements"
+        }
+      ],
+      "shows": [
+        "DE.long_distance.temperature.9",
+        "DE.regional.temperature.9",
+        "DE.sbahn.temperature.9",
+        "DE.sbahn.snow.2",
+        "DE.long_distance.precipitation.3",
+        "DE.regional.precipitation.3"
+      ],
+      "artefact": {
+        "path": "weather-delay/v2/weather-delay.json",
+        "format": "gerlines-weather-delay",
+        "formatVersion": 1,
+        "sha256": "0c865bc4476dd48b9ac6da7d97be49731dca366f0bd15aa3eb7d409a90dd4d43",
+        "evidence": [
+          {
+            "file": "curves-second-year/curves.csv",
+            "sha256": "f53aabec43dcaa8f3b12259b5648e1299a9922d63eb79f876f7974ef94b51f5d"
+          },
+          {
+            "file": "curves-second-year/run.json",
+            "sha256": "ca8dfcd0d57f506513866a2344dd7c34c698cb61d6c82b84403ea06bf29f1bfc"
+          },
+          {
+            "file": "plan/plan.json",
+            "sha256": "efaf1e9d3254444d0d45900c2fa162817cade8f65c2ae00365d414b7fa0f07ab"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e1",
+      "version": 1,
+      "kind": "error_table",
+      "title": "E1, a table of the feed's forecast error at category level",
+      "state": "collecting",
+      "sentence": "On 21 service days in three whole weeks of November and December 2025, each forecast came from a table fitted only on earlier days of Bahn-Vorhersage's archive and on outcomes received before that week began. On the 50.4 million stop forecasts whose final came after the forecast time, E1's 8 in 10 bound was at or above IRIS's own last reported arrival 81.2 % of the time (95 % interval across days 79.7 to 82.8). How often it holds depends on the feed's delay: from 45 % for trains shown 6 or more minutes early to 85 %. On weekends it is wider than needed. On the same forecasts, with the stops cancelled after the forecast time counted as late (51.0 million in all), its chance of 6 or more minutes late had a Brier score of 0.121, against 0.158 for the feed read as a certain yes or no (difference -0.037, -0.043 to -0.031). A single error table per minutes-ahead bucket scores 0.122, so nearly all of the gain comes from turning the feed into a chance at all. These are distances to IRIS's own last word at DB stations in 2025, not errors against independently observed arrivals and not the error of the GerLines card. E1 has not passed the forecast gate (21 days instead of 28, no untouched month), its chances failed the calibration gate, and nothing of E1 is shown.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "4. Model families and stages, E1 as built"
+      },
+      "window": {
+        "firstDay": "2025-10-27",
+        "lastDay": "2025-12-07"
+      },
+      "inputs": [
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        }
+      ],
+      "gates": [
+        {
+          "id": "beats_bucket_table_late6",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_bucket_table_late16",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_feed_late6",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the feed read as a certain yes or no: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_feed_late16",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the feed read as a certain yes or no: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_feed_or_plan_late6",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the feed or, where it has no value, the plan: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_feed_or_plan_late16",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the feed or, where it has no value, the plan: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_persistence_late6",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against persistence of the current delay: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "beats_persistence_late16",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against persistence of the current delay: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all"
+        },
+        {
+          "id": "calibration_late6",
+          "result": "failed",
+          "rule": "the calibration gate on the chance of 6 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points"
+        },
+        {
+          "id": "calibration_late16",
+          "result": "failed",
+          "rule": "the calibration gate on the chance of 16 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points"
+        },
+        {
+          "id": "range",
+          "result": "not_run",
+          "rule": "the beats gate on the weighted interval score and the pinball loss at 0.8 of the 8 in 10 bound against the category-level table, with a coverage of 77 to 83 %. The weighted interval score needs both sides of the range and was not printed"
+        },
+        {
+          "id": "shadow",
+          "result": "not_run",
+          "rule": "a live shadow of at least 14 days with 10 weekdays and one disrupted day, per source, before anything shows"
+        }
+      ],
+      "shows": [],
+      "artefact": {
+        "path": "e1/2025-10-27_2025-12-07/e1.json",
+        "format": "gerlines-e1",
+        "formatVersion": 1,
+        "sha256": "d87e8671139a62ed8bc6419ad8ea1ed94be25a8cf427569945d650c32276c31f",
+        "evidence": [
+          {
+            "file": "e1/2025-10-27_2025-12-07/e1.bin",
+            "sha256": "50df622f794945c77f40c0f58dae2f89e81f4f27f38c42e5244cadcdfb2d9095"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e1",
+      "version": 2,
+      "kind": "error_table",
+      "title": "E1 version 2, a table of the feed's forecast error by each whole minute of the feed's delay",
+      "state": "collecting",
+      "sentence": "On 28 service days in four whole weeks of June and July 2025, each forecast came from a table fitted only on the eight weeks of Bahn-Vorhersage's archive before that week and on outcomes received before the week began. On 77.4 million stop forecasts, with the stops cancelled after the forecast time counted as late, E1 version 2, which turns the feed's delay into a chance and a bound minute by minute with curves that never fall, had a Brier score of 0.0997 for 6 or more minutes late (95 % interval across days 0.0874 to 0.1119) against 0.1009 for a single error table per minutes-ahead bucket (difference -0.0013, -0.0015 to -0.0010), and 0.0383 against 0.0404 for 16 minutes (-0.0020, -0.0026 to -0.0015). Its 8 in 10 bound was at or above IRIS's own last reported arrival 81.7 % of the time (79.5 to 83.8), 77.6 % where the final came after the forecast time. Most of the gain comes from trains the feed shows late. For trains it shows on time, 68 % of the forecasts, E1's chance of 6 minutes is about 2 points lower than the single table's, and the two scored the same on these four weeks. On two further weeks of August 2025, kept out of every choice, E1 was better on every day, by 0.0017 for 6 minutes and 0.0014 for 16, trains shown on time included. These are distances to IRIS's own last word at DB stations in summer 2025, not errors against independently observed arrivals and not the error of the GerLines card. E1 version 2 has not passed the forecast gate: its gain for 6 minutes is under the 2 % required in both periods, for 16 minutes and for the bound the cell of trains shown on time did not pass on the four weeks, and the two untouched weeks hold 14 days, not the 28 the gate needs. Its chances failed the calibration gate, and nothing of E1 is shown.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "4. Model families and stages, E1 version 2"
+      },
+      "window": {
+        "firstDay": "2025-04-19",
+        "lastDay": "2025-08-31"
+      },
+      "inputs": [
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        }
+      ],
+      "gates": [
+        {
+          "id": "beats_bucket_table_late6",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_bucket_table_late16",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_bucket_table_bound",
+          "result": "failed",
+          "rule": "the beats gate on the pinball loss at 0.8 of the 8 in 10 bound against the bucket-only table, on the same window conditions. The weighted interval score cannot be computed, so the bound is judged on pinball loss alone. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_bucket_table_late6_db_rule",
+          "result": "failed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Cancelled stops left out (DB's rule). Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_bucket_table_late16_db_rule",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the bucket-only table (the feed plus one error table per minutes-ahead bucket): at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Cancelled stops left out (DB's rule). Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "untouched_month",
+          "result": "failed",
+          "rule": "every beats gate against the bucket-only table again on the month declared untouched (2025-08), scored once at the end: E1 beats the reference on a question only when it passes on the gate window and on that month"
+        },
+        {
+          "id": "beats_feed_late6",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the feed read as a certain yes or no: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_feed_late16",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the feed read as a certain yes or no: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_feed_or_plan_late6",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against the feed or, where it has no value, the plan: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_feed_or_plan_late16",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against the feed or, where it has no value, the plan: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_persistence_late6",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 6 or more minutes late against persistence of the current delay: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "beats_persistence_late16",
+          "result": "passed",
+          "rule": "the beats gate on the Brier score of the chance of 16 or more minutes late against persistence of the current delay: at least 28 scored days in whole weeks, a month declared untouched, the upper end of the 95 % interval of the paired difference below zero, and a score at least 2 % better than the reference's in the cell all. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "calibration_late6",
+          "result": "failed",
+          "rule": "the calibration gate on the chance of 6 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "calibration_late6_db_rule",
+          "result": "failed",
+          "rule": "the calibration gate on the chance of 6 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points. Cancelled stops left out (DB's rule). Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "calibration_late16",
+          "result": "not_enough_data",
+          "rule": "the calibration gate on the chance of 16 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points. Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "calibration_late16_db_rule",
+          "result": "failed",
+          "rule": "the calibration gate on the chance of 16 or more minutes late: every judged bin within 3 points, its 95 % interval inside plus or minus 5 points. Cancelled stops left out (DB's rule). Judged on the gate window only, the test weeks with Mondays 2025-06-16, 06-23, 06-30, 07-14 (28 days): the untouched month is the gate untouched_month."
+        },
+        {
+          "id": "range",
+          "result": "not_run",
+          "rule": "the weighted interval score of the range rule. E1 serves no median or central interval, so it cannot be computed"
+        },
+        {
+          "id": "shadow",
+          "result": "not_run",
+          "rule": "a live shadow of at least 14 days with 10 weekdays and one disrupted day, per source, before anything shows"
+        }
+      ],
+      "shows": [],
+      "artefact": null
+    },
+    {
+      "id": "network-outlook",
+      "version": 1,
+      "kind": "outlook",
+      "title": "The network's day ahead: the share of rail arrivals under 6 minutes late",
+      "state": "may_be_shown",
+      "sentence": "On 185 days from 2026-03-27 to 2026-09-27, each forecast made from the days before it in piebro's collection of DB's final delays, the day-ahead forecast of the share of Germany's observed rail arrivals under 6 minutes late was off by 1.3 points on average, against 2.2 for the same weekday a week earlier (difference -0.9, 95 % interval -1.3 to -0.6), and its 8 in 10 range held the outcome on 81.6 % of the days; on the four weeks after, kept out of every choice, it held 64.3 % (28 days), under the 80 % it names. The same recipe on Bahn-Vorhersage's arrivals of 2025 was off by 1.6 against 2.4 points on 320 days. Two days ahead only long-distance trains passed every check; further ahead nothing passed and nothing is shown. The share is of arrivals as DB's own system last reported them, at DB stations, not of independently measured arrivals. The newest forecast starts from 2026-10-31, the last day of the collection we hold.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        },
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        }
+      ],
+      "gates": [
+        {
+          "id": "beats_seasonal_naive",
+          "result": "passed",
+          "rule": "the mean absolute error of the median against the seasonal naive forecast (the same weekday one or two weeks earlier), paired by day on at least 30 days: the whole 95 % Newey-West interval of the difference below zero"
+        },
+        {
+          "id": "fan_beats_naive_fan",
+          "result": "passed",
+          "rule": "the weighted interval score of the fan (central 50, 80 and 90 % intervals) against the seasonal naive fan, paired by day: the whole 95 % interval of the difference below zero"
+        },
+        {
+          "id": "fan_coverage",
+          "result": "passed",
+          "rule": "on at least 100 scored days the 80 % interval holds between 75 and 85 % of the outcomes with its interval across days inside 70 to 90 %, and the 50 % interval holds between 42 and 58 %"
+        },
+        {
+          "id": "same_sign_archive_2025",
+          "result": "passed",
+          "rule": "the same recipe on the Bahn-Vorhersage arrivals of 2025 at the 616 plan stations also has a lower mean absolute error than the seasonal naive forecast"
+        },
+        {
+          "id": "untouched",
+          "result": "passed",
+          "rule": "the weeks 2026-09-28 to 2026-10-25, read once after every choice: the differences to the reference keep their sign"
+        }
+      ],
+      "shows": [
+        "DE.outlook.germany.1",
+        "DE.outlook.long_distance.1",
+        "DE.outlook.long_distance.2",
+        "DE.outlook.regional.1",
+        "DE.outlook.sbahn.1"
+      ],
+      "artefact": {
+        "path": "network-outlook/v1/network-outlook.json",
+        "format": "gerlines-network-outlook",
+        "formatVersion": 1,
+        "sha256": "3817d0dc8e33482d2e374e99801b6623ea8c03ad8cdc31212bb64617857fea93",
+        "evidence": [
+          {
+            "file": "network/report.json",
+            "sha256": "5c00aeac9098a6bf055c99526d95e67915edc3391a0ec0a06257d1dbf870ea96"
+          }
+        ]
+      }
+    },
+    {
+      "id": "line-outlook",
+      "version": 1,
+      "kind": "outlook",
+      "title": "A line's day ahead: its share of arrivals under 6 minutes late",
+      "state": "not_shown",
+      "sentence": "For 792 lines on their days with 30 or more observed arrivals, the day-ahead forecast of a regional line's share under 6 minutes late was off by 7.6 points on average against 10.0 for the same weekday a week earlier, on 185 days to 2026-09-27. It is not shown: its 8 in 10 range held only 72.4 % of the outcomes, under the 75 % its check asks for. The untouched weeks were not read, so a second version can still be judged on them.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-09-27"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        }
+      ],
+      "gates": [
+        {
+          "id": "beats_seasonal_naive",
+          "result": "passed",
+          "rule": "the mean absolute error of the median against the seasonal naive forecast (the same weekday one or two weeks earlier), paired by day on at least 30 days: the whole 95 % Newey-West interval of the difference below zero"
+        },
+        {
+          "id": "fan_beats_naive_fan",
+          "result": "passed",
+          "rule": "the weighted interval score of the fan (central 50, 80 and 90 % intervals) against the seasonal naive fan, paired by day: the whole 95 % interval of the difference below zero"
+        },
+        {
+          "id": "fan_coverage",
+          "result": "failed",
+          "rule": "on at least 100 scored days the 80 % interval holds between 75 and 85 % of the outcomes with its interval across days inside 70 to 90 %, and the 50 % interval holds between 42 and 58 %"
+        }
+      ],
+      "shows": [],
+      "artefact": null
+    },
+    {
+      "id": "line-outlook",
+      "version": 2,
+      "kind": "outlook",
+      "title": "A line's day ahead, version 2: the range from the errors of all lines of its kind",
+      "state": "not_shown",
+      "sentence": "Version 2 draws the range of a line's day-ahead forecast from the errors of every line of the same kind over the 56 days before, in place of the line's own few errors. Fitted walking forward through Bahn-Vorhersage's 2024 and judged on its 2025, on days with 30 or more observed arrivals: for regional lines one day ahead the forecast was off by 6.7 points against 8.9 for the same weekday a week earlier on 320 days, and the 8 in 10 range held: regional lines one day ahead 70.3 %, regional lines two to three days ahead 70.4 %, S-Bahn lines one day ahead 68.5 %, S-Bahn lines two to three days ahead 68.8 %. Passed on the archive: no cell; confirmed on the piebro weeks: none. Nothing is shown. About one line-day in ten is entirely on time, an outcome a range drawn on the logit scale never reaches: the next version needs a range from counts. Lines are the runs of one line name that share a station; the shares are of arrivals as DB's own system last reported them.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31"
+      },
+      "inputs": [
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        },
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        }
+      ],
+      "gates": [
+        {
+          "id": "archive_beats_seasonal_naive",
+          "result": "passed",
+          "rule": "on Bahn-Vorhersage's 2025, lines of the archive: the mean absolute error of the median under the seasonal naive forecast's, paired by day, the whole 95 % interval below zero"
+        },
+        {
+          "id": "archive_fan_beats_naive_fan",
+          "result": "passed",
+          "rule": "on Bahn-Vorhersage's 2025: the weighted interval score of the pooled fan under the naive fan's, paired by day, the whole 95 % interval below zero"
+        },
+        {
+          "id": "archive_fan_coverage",
+          "result": "failed",
+          "rule": "on Bahn-Vorhersage's 2025: the 80 % interval holds between 75 and 85 % of the outcomes with its interval across days inside 70 to 90 %, and the 50 % interval between 42 and 58 %"
+        }
+      ],
+      "shows": [],
+      "artefact": null
+    },
+    {
+      "id": "punctuality-outlook",
+      "version": 1,
+      "kind": "base_rate",
+      "title": "Punctuality of a station or a line by weekday, hour and kind of train",
+      "state": "not_shown",
+      "sentence": "On 36.5 million observed arrivals from 2026-06-29 to 2026-09-27, the chance of an arrival under 6 minutes late per station, weekday, hour and kind of train, counted over the 26 weeks before each week, had a Brier score of 0.1201 against 0.1300 for the usual rate of the hour and 0.1233 for one rate per station, and was calibrated over all trains. It is not shown: its 8 in 10 range for the day's share held 92.1 % of the days, the chances for long-distance trains were 5 to 7 points too high in that summer, low chances for S-Bahn trains were 7 to 25 points too low, and the grid per line failed its calibration check too. The untouched weeks were not read, so a second version can still be judged on them.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-09-27"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        }
+      ],
+      "gates": [
+        {
+          "id": "beats_usual_rate",
+          "result": "passed",
+          "rule": "the Brier score against the usual rate of the category group, weekday type and hour, paired by day: the whole 95 % interval below zero and a score at least 2 % better"
+        },
+        {
+          "id": "beats_flat_rate",
+          "result": "passed",
+          "rule": "the Brier score against one rate per station or line and category group, paired by day: the whole 95 % interval below zero"
+        },
+        {
+          "id": "calibration",
+          "result": "failed",
+          "rule": "the calibration gate of section 10 on ten bins of the chance: bins with 1,000 pairs over 20 days hold 90 % of the pairs, each with a gap of at most 3 points and its 95 % interval inside plus or minus 5"
+        },
+        {
+          "id": "day_range_coverage",
+          "result": "failed",
+          "rule": "the 8 in 10 range of the day's share holds between 75 and 90 % of the cell-days, its interval across days inside 70 to 95 %"
+        }
+      ],
+      "shows": [],
+      "artefact": null
+    },
+    {
+      "id": "transfer-success",
+      "version": 1,
+      "kind": "transfer",
+      "title": "Transfer success by planned minutes, train kinds and station size",
+      "state": "may_be_shown",
+      "sentence": "On 147 million pairs of an arriving and a departing train of different lines at one DB station from 2026-06-01 to 2026-08-30, a table fitted on the months before gave the chance that the departure left at least 3 minutes after the arrival came, by planned minutes between them, the kinds of the two trains and the size of the station: in every band of planned minutes its mean chance lay within 2.3 points of the observed share, and its Brier score was 0.1341 against 0.1373 for one rate per band; on the four weeks from 2026-09-28, kept out of every choice, 0.1165 against 0.1192. On that window 1 of the ten calibration bins could not be judged (its gap was -2.7 points, its interval reached past 5), so the calibration check was decided on other data: the same recipe fitted on Bahn-Vorhersage's 2024 and judged on 583 million pairs of its 2025, at the stations with a size class (5.2 % of the archive's pairs lay at others and were left out), kept its mean chance within 1.9 points per band (Brier 0.1205 against 0.1229), and 10 of its 10 judged calibration bins passed, so 200 of 252 cells are shown, those within 5 points on both tests. The archive tested the recipe, the table served is fitted on the piebro months. Over the cells shown the mean distance between chance and outcome was 1.84 points on the archive's 2025 and 2.30 points in the summer of 2026, and 48 of the 248 cells that passed on the archive failed that summer. A pair with a cancelled train counts as failed. Times are DB's own last reported ones in whole minutes; nothing is known about platforms, walking or whether a train waited for people.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-10-31"
+      },
+      "inputs": [
+        {
+          "id": "piebro-deutsche-bahn-data",
+          "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+          "licence": {
+            "id": "CC-BY-4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+          "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+        },
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        }
+      ],
+      "gates": [
+        {
+          "id": "archive_beats_slack_band_rate",
+          "result": "passed",
+          "rule": "the second protocol, archive 2025: the Brier score under that of one rate per band of planned minutes, paired by day, the whole 95 % interval below zero"
+        },
+        {
+          "id": "archive_calibration",
+          "result": "passed",
+          "rule": "the second protocol, archive 2025: every judged bin of the ten-bin calibration gate passes (bins with 1,000 pairs over 20 days hold 90 % of the pairs, each with a gap of at most 3 points and its 95 % interval inside plus or minus 5); an undecided bin is not a pass. This gate decides in place of the same gate on the piebro window, where one bin was undecided"
+        },
+        {
+          "id": "archive_reliability_by_slack_band",
+          "result": "passed",
+          "rule": "the second protocol: the same recipe fitted on Bahn-Vorhersage's 2024 and judged on its 2025 at the stations with a size class, in every band of planned minutes the observed share within 5 points of the mean chance, its 95 % interval across days inside plus or minus 7.5 points"
+        },
+        {
+          "id": "beats_slack_band_rate",
+          "result": "passed",
+          "rule": "the Brier score is under that of one rate per band of planned minutes, paired by day: the whole 95 % interval of the difference below zero"
+        },
+        {
+          "id": "reliability_by_slack_band",
+          "result": "passed",
+          "rule": "in every band of planned minutes with 400 test pairs on 20 days the observed share lies within 5 points of the mean chance, its 95 % interval across days inside plus or minus 7.5 points"
+        },
+        {
+          "id": "untouched",
+          "result": "passed",
+          "rule": "the weeks 2026-09-28 to 2026-10-25, read once after every choice: the differences to the reference keep their sign"
+        }
+      ],
+      "shows": [
+        "DE.transfer.long_distance_to_long_distance_at_hub.2",
+        "DE.transfer.long_distance_to_long_distance_at_hub.4",
+        "DE.transfer.long_distance_to_long_distance_at_large.1",
+        "DE.transfer.long_distance_to_long_distance_at_large.2",
+        "DE.transfer.long_distance_to_long_distance_at_large.3",
+        "DE.transfer.long_distance_to_long_distance_at_large.4",
+        "DE.transfer.long_distance_to_long_distance_at_large.6",
+        "DE.transfer.long_distance_to_long_distance_at_large.7",
+        "DE.transfer.long_distance_to_long_distance_at_medium.1",
+        "DE.transfer.long_distance_to_long_distance_at_medium.2",
+        "DE.transfer.long_distance_to_long_distance_at_medium.3",
+        "DE.transfer.long_distance_to_long_distance_at_medium.5",
+        "DE.transfer.long_distance_to_long_distance_at_medium.7",
+        "DE.transfer.long_distance_to_long_distance_at_small.1",
+        "DE.transfer.long_distance_to_long_distance_at_small.2",
+        "DE.transfer.long_distance_to_long_distance_at_small.3",
+        "DE.transfer.long_distance_to_long_distance_at_small.4",
+        "DE.transfer.long_distance_to_long_distance_at_small.5",
+        "DE.transfer.long_distance_to_long_distance_at_small.6",
+        "DE.transfer.long_distance_to_long_distance_at_small.7",
+        "DE.transfer.long_distance_to_regional_at_hub.1",
+        "DE.transfer.long_distance_to_regional_at_hub.3",
+        "DE.transfer.long_distance_to_regional_at_large.1",
+        "DE.transfer.long_distance_to_regional_at_large.2",
+        "DE.transfer.long_distance_to_regional_at_medium.1",
+        "DE.transfer.long_distance_to_regional_at_medium.2",
+        "DE.transfer.long_distance_to_regional_at_small.1",
+        "DE.transfer.long_distance_to_regional_at_small.2",
+        "DE.transfer.long_distance_to_regional_at_small.3",
+        "DE.transfer.long_distance_to_regional_at_small.4",
+        "DE.transfer.long_distance_to_regional_at_small.5",
+        "DE.transfer.long_distance_to_regional_at_small.7",
+        "DE.transfer.long_distance_to_sbahn_at_hub.1",
+        "DE.transfer.long_distance_to_sbahn_at_hub.2",
+        "DE.transfer.long_distance_to_sbahn_at_hub.3",
+        "DE.transfer.long_distance_to_sbahn_at_large.1",
+        "DE.transfer.long_distance_to_sbahn_at_large.2",
+        "DE.transfer.long_distance_to_sbahn_at_medium.1",
+        "DE.transfer.long_distance_to_sbahn_at_medium.2",
+        "DE.transfer.long_distance_to_sbahn_at_small.5",
+        "DE.transfer.long_distance_to_sbahn_at_small.6",
+        "DE.transfer.long_distance_to_sbahn_at_small.7",
+        "DE.transfer.regional_to_long_distance_at_hub.1",
+        "DE.transfer.regional_to_long_distance_at_hub.2",
+        "DE.transfer.regional_to_long_distance_at_hub.3",
+        "DE.transfer.regional_to_long_distance_at_hub.4",
+        "DE.transfer.regional_to_long_distance_at_hub.5",
+        "DE.transfer.regional_to_long_distance_at_large.1",
+        "DE.transfer.regional_to_long_distance_at_large.2",
+        "DE.transfer.regional_to_long_distance_at_large.3",
+        "DE.transfer.regional_to_long_distance_at_large.4",
+        "DE.transfer.regional_to_long_distance_at_large.5",
+        "DE.transfer.regional_to_long_distance_at_large.6",
+        "DE.transfer.regional_to_long_distance_at_large.7",
+        "DE.transfer.regional_to_long_distance_at_medium.2",
+        "DE.transfer.regional_to_long_distance_at_medium.3",
+        "DE.transfer.regional_to_long_distance_at_medium.4",
+        "DE.transfer.regional_to_long_distance_at_medium.5",
+        "DE.transfer.regional_to_long_distance_at_medium.6",
+        "DE.transfer.regional_to_long_distance_at_medium.7",
+        "DE.transfer.regional_to_long_distance_at_small.1",
+        "DE.transfer.regional_to_long_distance_at_small.2",
+        "DE.transfer.regional_to_long_distance_at_small.3",
+        "DE.transfer.regional_to_long_distance_at_small.4",
+        "DE.transfer.regional_to_long_distance_at_small.5",
+        "DE.transfer.regional_to_long_distance_at_small.6",
+        "DE.transfer.regional_to_long_distance_at_small.7",
+        "DE.transfer.regional_to_regional_at_hub.1",
+        "DE.transfer.regional_to_regional_at_hub.3",
+        "DE.transfer.regional_to_regional_at_hub.7",
+        "DE.transfer.regional_to_regional_at_large.1",
+        "DE.transfer.regional_to_regional_at_large.2",
+        "DE.transfer.regional_to_regional_at_large.3",
+        "DE.transfer.regional_to_regional_at_large.4",
+        "DE.transfer.regional_to_regional_at_large.5",
+        "DE.transfer.regional_to_regional_at_large.6",
+        "DE.transfer.regional_to_regional_at_large.7",
+        "DE.transfer.regional_to_regional_at_medium.1",
+        "DE.transfer.regional_to_regional_at_medium.2",
+        "DE.transfer.regional_to_regional_at_medium.3",
+        "DE.transfer.regional_to_regional_at_medium.4",
+        "DE.transfer.regional_to_regional_at_medium.5",
+        "DE.transfer.regional_to_regional_at_medium.6",
+        "DE.transfer.regional_to_regional_at_medium.7",
+        "DE.transfer.regional_to_regional_at_small.1",
+        "DE.transfer.regional_to_regional_at_small.2",
+        "DE.transfer.regional_to_regional_at_small.3",
+        "DE.transfer.regional_to_regional_at_small.4",
+        "DE.transfer.regional_to_regional_at_small.5",
+        "DE.transfer.regional_to_regional_at_small.6",
+        "DE.transfer.regional_to_regional_at_small.7",
+        "DE.transfer.regional_to_sbahn_at_hub.1",
+        "DE.transfer.regional_to_sbahn_at_hub.2",
+        "DE.transfer.regional_to_sbahn_at_hub.3",
+        "DE.transfer.regional_to_sbahn_at_hub.4",
+        "DE.transfer.regional_to_sbahn_at_hub.5",
+        "DE.transfer.regional_to_sbahn_at_hub.6",
+        "DE.transfer.regional_to_sbahn_at_hub.7",
+        "DE.transfer.regional_to_sbahn_at_large.1",
+        "DE.transfer.regional_to_sbahn_at_large.2",
+        "DE.transfer.regional_to_sbahn_at_large.3",
+        "DE.transfer.regional_to_sbahn_at_large.4",
+        "DE.transfer.regional_to_sbahn_at_large.5",
+        "DE.transfer.regional_to_sbahn_at_large.6",
+        "DE.transfer.regional_to_sbahn_at_large.7",
+        "DE.transfer.regional_to_sbahn_at_medium.1",
+        "DE.transfer.regional_to_sbahn_at_medium.2",
+        "DE.transfer.regional_to_sbahn_at_medium.3",
+        "DE.transfer.regional_to_sbahn_at_medium.5",
+        "DE.transfer.regional_to_sbahn_at_medium.6",
+        "DE.transfer.regional_to_sbahn_at_medium.7",
+        "DE.transfer.regional_to_sbahn_at_small.1",
+        "DE.transfer.regional_to_sbahn_at_small.2",
+        "DE.transfer.regional_to_sbahn_at_small.3",
+        "DE.transfer.regional_to_sbahn_at_small.4",
+        "DE.transfer.regional_to_sbahn_at_small.5",
+        "DE.transfer.regional_to_sbahn_at_small.6",
+        "DE.transfer.regional_to_sbahn_at_small.7",
+        "DE.transfer.sbahn_to_long_distance_at_hub.1",
+        "DE.transfer.sbahn_to_long_distance_at_hub.2",
+        "DE.transfer.sbahn_to_long_distance_at_hub.3",
+        "DE.transfer.sbahn_to_long_distance_at_hub.4",
+        "DE.transfer.sbahn_to_long_distance_at_hub.5",
+        "DE.transfer.sbahn_to_long_distance_at_hub.6",
+        "DE.transfer.sbahn_to_long_distance_at_hub.7",
+        "DE.transfer.sbahn_to_long_distance_at_large.2",
+        "DE.transfer.sbahn_to_long_distance_at_large.3",
+        "DE.transfer.sbahn_to_long_distance_at_large.4",
+        "DE.transfer.sbahn_to_long_distance_at_large.5",
+        "DE.transfer.sbahn_to_long_distance_at_large.6",
+        "DE.transfer.sbahn_to_long_distance_at_large.7",
+        "DE.transfer.sbahn_to_long_distance_at_medium.1",
+        "DE.transfer.sbahn_to_long_distance_at_medium.2",
+        "DE.transfer.sbahn_to_long_distance_at_medium.3",
+        "DE.transfer.sbahn_to_long_distance_at_medium.4",
+        "DE.transfer.sbahn_to_long_distance_at_medium.5",
+        "DE.transfer.sbahn_to_long_distance_at_medium.6",
+        "DE.transfer.sbahn_to_long_distance_at_medium.7",
+        "DE.transfer.sbahn_to_long_distance_at_small.2",
+        "DE.transfer.sbahn_to_long_distance_at_small.3",
+        "DE.transfer.sbahn_to_long_distance_at_small.4",
+        "DE.transfer.sbahn_to_long_distance_at_small.5",
+        "DE.transfer.sbahn_to_long_distance_at_small.6",
+        "DE.transfer.sbahn_to_long_distance_at_small.7",
+        "DE.transfer.sbahn_to_regional_at_hub.1",
+        "DE.transfer.sbahn_to_regional_at_hub.2",
+        "DE.transfer.sbahn_to_regional_at_hub.3",
+        "DE.transfer.sbahn_to_regional_at_hub.4",
+        "DE.transfer.sbahn_to_regional_at_hub.5",
+        "DE.transfer.sbahn_to_regional_at_hub.6",
+        "DE.transfer.sbahn_to_regional_at_hub.7",
+        "DE.transfer.sbahn_to_regional_at_large.1",
+        "DE.transfer.sbahn_to_regional_at_large.2",
+        "DE.transfer.sbahn_to_regional_at_large.3",
+        "DE.transfer.sbahn_to_regional_at_large.4",
+        "DE.transfer.sbahn_to_regional_at_large.5",
+        "DE.transfer.sbahn_to_regional_at_large.6",
+        "DE.transfer.sbahn_to_regional_at_large.7",
+        "DE.transfer.sbahn_to_regional_at_medium.1",
+        "DE.transfer.sbahn_to_regional_at_medium.2",
+        "DE.transfer.sbahn_to_regional_at_medium.3",
+        "DE.transfer.sbahn_to_regional_at_medium.4",
+        "DE.transfer.sbahn_to_regional_at_medium.5",
+        "DE.transfer.sbahn_to_regional_at_medium.6",
+        "DE.transfer.sbahn_to_regional_at_medium.7",
+        "DE.transfer.sbahn_to_regional_at_small.1",
+        "DE.transfer.sbahn_to_regional_at_small.2",
+        "DE.transfer.sbahn_to_regional_at_small.3",
+        "DE.transfer.sbahn_to_regional_at_small.4",
+        "DE.transfer.sbahn_to_regional_at_small.5",
+        "DE.transfer.sbahn_to_regional_at_small.6",
+        "DE.transfer.sbahn_to_regional_at_small.7",
+        "DE.transfer.sbahn_to_sbahn_at_hub.1",
+        "DE.transfer.sbahn_to_sbahn_at_hub.2",
+        "DE.transfer.sbahn_to_sbahn_at_hub.3",
+        "DE.transfer.sbahn_to_sbahn_at_hub.4",
+        "DE.transfer.sbahn_to_sbahn_at_hub.5",
+        "DE.transfer.sbahn_to_sbahn_at_hub.6",
+        "DE.transfer.sbahn_to_sbahn_at_hub.7",
+        "DE.transfer.sbahn_to_sbahn_at_large.1",
+        "DE.transfer.sbahn_to_sbahn_at_large.2",
+        "DE.transfer.sbahn_to_sbahn_at_large.3",
+        "DE.transfer.sbahn_to_sbahn_at_large.4",
+        "DE.transfer.sbahn_to_sbahn_at_large.5",
+        "DE.transfer.sbahn_to_sbahn_at_large.6",
+        "DE.transfer.sbahn_to_sbahn_at_large.7",
+        "DE.transfer.sbahn_to_sbahn_at_medium.1",
+        "DE.transfer.sbahn_to_sbahn_at_medium.2",
+        "DE.transfer.sbahn_to_sbahn_at_medium.3",
+        "DE.transfer.sbahn_to_sbahn_at_medium.4",
+        "DE.transfer.sbahn_to_sbahn_at_medium.5",
+        "DE.transfer.sbahn_to_sbahn_at_medium.6",
+        "DE.transfer.sbahn_to_sbahn_at_medium.7",
+        "DE.transfer.sbahn_to_sbahn_at_small.1",
+        "DE.transfer.sbahn_to_sbahn_at_small.2",
+        "DE.transfer.sbahn_to_sbahn_at_small.3",
+        "DE.transfer.sbahn_to_sbahn_at_small.4",
+        "DE.transfer.sbahn_to_sbahn_at_small.5",
+        "DE.transfer.sbahn_to_sbahn_at_small.6",
+        "DE.transfer.sbahn_to_sbahn_at_small.7"
+      ],
+      "artefact": {
+        "path": "transfer-success/v1/transfer-success.json",
+        "format": "gerlines-transfer-success",
+        "formatVersion": 1,
+        "sha256": "d00c4fa31ff57a3d1c84c8b7d1647a65b39c7132836d883fb6d4453269d5a7bc",
+        "evidence": [
+          {
+            "file": "transfer/report.json",
+            "sha256": "4eeb28001cda046c57f46c0be5b9d2dcc8bab36eb0fb94afe96132a648f3c185"
+          },
+          {
+            "file": "second/report.json",
+            "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "disruption-duration",
+      "version": 1,
+      "kind": "duration",
+      "title": "How long completed runs of trains reporting one delay cause lasted at a station",
+      "state": "may_be_shown",
+      "sentence": "At 647 EVA numbers of DB stations, the 40 busiest stations of each Land, in 2024 and 2025, a run is three or more trains that carried one delay cause in DB's messages, never more than 60 minutes apart, counted from its first to its last train. Among the completed runs of a signal failure the median was 79 minutes and one in ten ran over 227 minutes (73,586 runs); for building works 90 and 270 minutes. These figures describe runs after they ended. A run counts only once it had three trains, so faults that touched one or two trains are missing, and nothing in them is a chance for a fault that has just begun. One reading is a chance: taken at the moment the third train of a run has passed, at 573 stations outside the 40 busiest of each Land with 100 or more arrivals a day that no earlier check had read, and only there, the run was over within 60 more minutes in 58.6 % of 36,880 cases for a signal failure (half were over within 44 minutes); for each of the 15 classes that carry it the 2024 chance lay within 5 points of the 2025 share. For each of the 22 classes shown the lengths of 2024 resembled those of January to August 2025 and of October to December 2025 within 10 points on the share of at most 60 minutes, a loose check: with one share for every cause in place of a class's own, 15 of them would pass it when only the share of at most 60 minutes is judged, and 11 when the runs longer than 30 and than 60 minutes are judged too, and the shares per class describe later runs only 2.5 % better than that one share (Brier 0.2089 against 0.2142 on 590,510 runs). This is how long trains at one station kept reporting a cause, not how long the fault lasted, and a cause is what DB's message named. Causes that involve persons are left out by rule.",
+      "labels": null,
+      "method": {
+        "document": "docs/forecasting.md",
+        "section": "15. Outlooks from history"
+      },
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2025-12-31"
+      },
+      "inputs": [
+        {
+          "id": "bahn-vorhersage",
+          "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+          "licence": {
+            "id": "ODbL-1.0",
+            "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+          "link": "https://mobilithek.info/offers/938616012299546624"
+        }
+      ],
+      "gates": [
+        {
+          "id": "resolved_states",
+          "result": "passed",
+          "rule": "at least 200 test episodes on at least 30 days in the class"
+        },
+        {
+          "id": "stable_between_years",
+          "result": "passed",
+          "rule": "a check of the description, not of a forecast: among completed runs of the class, the share of at most 60 minutes, and of those longer than 30 and than 60 minutes the share over within 60 more, in 2024 lies within 10 points of the later window's, its 95 % interval across days inside plus or minus 15 points"
+        },
+        {
+          "id": "untouched_months",
+          "result": "passed",
+          "rule": "October to December 2025, read once after every choice: 200 runs on 30 days and the same check"
+        },
+        {
+          "id": "beats_pooled_curve",
+          "result": "passed",
+          "rule": "the classes differ: over all causes the share of completed runs of at most 60 minutes per class describes later runs better than one share for every cause (Brier score, paired by day, the whole 95 % interval below zero)"
+        },
+        {
+          "id": "third_train_within_5_points",
+          "result": "passed",
+          "rule": "the reading at the third train of a run, at stations the first protocol never read: 200 runs of 2025 on 30 days, and the 2024 chance of ending within 60 more minutes within 5 points of the 2025 share, its 95 % interval across days inside plus or minus 10 points, for every class that carries the reading"
+        },
+        {
+          "id": "third_train_beats_pooled_chance",
+          "result": "passed",
+          "rule": "over the cause classes the Brier score of the chances per class at the third train is under that of one pooled chance, paired by day, the whole 95 % interval below zero"
+        }
+      ],
+      "shows": [
+        "DE.duration.construction.1",
+        "DE.duration.infrastructure_capacity.1",
+        "DE.duration.infrastructure_catenary.1",
+        "DE.duration.infrastructure_interlocking.1",
+        "DE.duration.infrastructure_level_crossing.1",
+        "DE.duration.infrastructure_signal.1",
+        "DE.duration.infrastructure_speed_restriction.1",
+        "DE.duration.infrastructure_switch.1",
+        "DE.duration.infrastructure_track.1",
+        "DE.duration.operational_connection.1",
+        "DE.duration.operational_crew.1",
+        "DE.duration.operational_crossing.1",
+        "DE.duration.operational_diversion.1",
+        "DE.duration.operational_dwell.1",
+        "DE.duration.operational_general.1",
+        "DE.duration.operational_overtaking.1",
+        "DE.duration.operational_preceding_train.1",
+        "DE.duration.operational_previous_trip.1",
+        "DE.duration.operational_rolling_stock.1",
+        "DE.duration.infrastructure.1",
+        "DE.duration.external.1",
+        "DE.duration.operational.1"
+      ],
+      "artefact": {
+        "path": "disruption-duration/v1/disruption-duration.json",
+        "format": "gerlines-disruption-duration",
+        "formatVersion": 1,
+        "sha256": "79cf859472a792cf71df6e01c70c96cb7cf6c9bc81f1bb8ed9adc9c1a9cf2eae",
+        "evidence": [
+          {
+            "file": "duration/report.json",
+            "sha256": "48932bfa3bd71c66637081cabd0c637336f0d1e33ad0858c554438e8f3f8de08"
+          },
+          {
+            "file": "second/report.json",
+            "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -8,7 +8,6 @@ const TICK_MS = 1000;
  */
 export function useCooldown(seconds: number | undefined, token: unknown): number {
   const [left, setLeft] = useState(seconds ?? 0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the token only restarts the count
   useEffect(() => {
     if (seconds === undefined || seconds <= 0) {
       setLeft(0);

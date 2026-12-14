@@ -1,3 +1,4 @@
+import { locales } from "@gerlines/i18n";
 import { CATEGORY_KEYS, CategoryMark, DelayValue, Num, TimePair } from "../../src/index.ts";
 import { Grid, Section, Specimen } from "../layout.tsx";
 import { SAMPLE, type SheetStrings } from "../strings.ts";
@@ -35,7 +36,7 @@ export function Atoms({ strings }: { strings: SheetStrings }) {
           ))}
         </Specimen>
         <Specimen label="Numbers by locale">
-          {(["en", "de", "pl"] as const).map((locale) => (
+          {locales.map((locale) => (
             <span key={locale} className="type-body-strong flex items-baseline gap-2">
               <span className="type-caption text-ink-muted">{locale}</span>
               <Num value={SAMPLE.total} locale={locale} />

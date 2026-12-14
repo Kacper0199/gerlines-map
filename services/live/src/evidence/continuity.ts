@@ -6,6 +6,7 @@ import {
   DEFAULT_CONTINUITY,
   MotionFleet,
   type Shape,
+  trackDirection,
 } from "@gerlines/geo";
 import { type MotionStop, motionPlanOf } from "@gerlines/geo/client-plan";
 import { decodeShapePack, type Head, shapePolyline, type TripRecord } from "@gerlines/live-frame";
@@ -61,11 +62,15 @@ interface Measured {
   readonly category: string;
   readonly meter: ContinuityMeter | null;
   swaps: number;
+  /** The segment of its shape the trip was on in the last frame. */
+  hint: number;
   lastUpdateAt: number | null;
   lastCrossfade: string | null;
   /** Arc range (m) the trip was drawn over. */
   minS: number;
   maxS: number;
+  /** Since when the visible train has been more than the chase distance behind, NaN when it is not. */
+  lagFrom: number;
 }
 
 /** A trip drawn through a U-turn of its shape that is not at a stop. */
@@ -92,6 +97,10 @@ export interface ContinuityResult {
   readonly updates: number;
   readonly crossfades: Record<CrossfadeReason, number>;
   readonly crossfadesPer1000Updates: Record<CrossfadeReason, number>;
+  /** Every hidden move of a measured train by its reason, also those the display began between updates. */
+  readonly swaps: Record<CrossfadeReason, number>;
+  /** The longest time (plan seconds) a visible train stayed more than the chase distance behind its target. */
+  readonly longestLagSeconds: number;
   readonly plansFailed: number;
   readonly continuity: Totals;
   readonly visibleSeconds: number;
@@ -117,11 +126,19 @@ const SUMMED = [
   "jumps",
   "stalls",
   "backwardSteps",
+  "drawnBackSteps",
   "visibleSwaps",
   "overspeedSteps",
   "offTrackFrames",
 ] as const;
-const MAXIMA = ["maxRatio", "maxSpeed", "maxTrackDistance", "maxStep", "maxAcceleration"] as const;
+const MAXIMA = [
+  "maxRatio",
+  "maxSpeed",
+  "maxTrackDistance",
+  "maxStep",
+  "maxAcceleration",
+  "maxDrawnBack",
+] as const;
 
 function seeded(seed: number): () => number {
   let state = seed >>> 0 || 1;
@@ -140,7 +157,7 @@ function sampled(key: number, share: number): boolean {
 }
 
 function emptyReasons(): Record<CrossfadeReason, number> {
-  return { start: 0, distance: 0, shape: 0, stop: 0, gap: 0, invalid: 0 };
+  return { start: 0, distance: 0, shape: 0, stop: 0, gap: 0, invalid: 0, lag: 0 };
 }
 
 function emptyTotals(): Totals {
@@ -154,6 +171,8 @@ function emptyTotals(): Totals {
     jumps: 0,
     stalls: 0,
     backwardSteps: 0,
+    drawnBackSteps: 0,
+    maxDrawnBack: 0,
     visibleSwaps: 0,
     overspeedSteps: 0,
     maxSpeed: 0,
@@ -193,6 +212,8 @@ class ContinuityRun {
   private readonly measured = new Map<number, Measured>();
   private readonly totals = emptyTotals();
   private readonly crossfades = emptyReasons();
+  private readonly swaps = emptyReasons();
+  private longestLag = 0;
   private readonly random: () => number;
   private updates = 0;
   private plansFailed = 0;
@@ -203,6 +224,7 @@ class ContinuityRun {
   private readonly offenders: Offender[] = [];
   private readonly events: ContinuityEvent[] = [];
   private uTurnShapes = 0;
+  private readonly direction = { x: 0, y: 0 };
   private uTurnPasses = 0;
   private uTurnTrips = 0;
   private readonly uTurnExamples: UTurnPass[] = [];
@@ -272,7 +294,7 @@ class ContinuityRun {
     const shapeNo = trip.shapeId as number;
     const shape = await this.shapeOf(shapeNo);
     const plan = shape
-      ? motionPlanOf(stopsOf(trip, shape.stops), trip.category, shape.length)
+      ? motionPlanOf(stopsOf(trip, shape.stops), trip.category, shape.length, shape.shape)
       : null;
     if (!shape || !plan) {
       this.plansFailed++;
@@ -304,10 +326,12 @@ class ContinuityRun {
       slot,
       shapeNo,
       category: trip.category,
+      hint: 0,
       lastUpdateAt: null,
       lastCrossfade: null,
       minS: Number.POSITIVE_INFINITY,
       maxS: Number.NEGATIVE_INFINITY,
+      lagFrom: Number.NaN,
       meter: measure ? new ContinuityMeter(DEFAULT_CONTINUITY, shape.shape) : null,
       swaps: this.fleet.swaps[slot] as number,
     });
@@ -329,11 +353,11 @@ class ContinuityRun {
       const swapped = swaps !== entry.swaps;
       entry.swaps = swaps;
       if (!entry.meter) continue;
+      if (swapped) this.swaps[fleet.lastCrossfade(slot)]++;
       const alpha = fleet.alpha[slot] as number;
-      const x = fleet.x[slot] as number;
-      const y = fleet.y[slot] as number;
+      this.measureLag(entry, now, alpha);
       const before = this.options.keys ? entry.meter.report() : null;
-      entry.meter.observe(now, x, y, alpha, fleet.s[slot] as number, swapped);
+      this.observe(entry, entry.meter, now, swapped);
       if (before) this.logEvents(entry, before, now);
       if (alpha <= 0) continue;
       const s = fleet.s[slot] as number;
@@ -343,6 +367,27 @@ class ContinuityRun {
       const stopped = (fleet.v[slot] as number) < 0.01 && (fleet.targetV[slot] as number) > 1;
       if (alpha === 1 && stopped) this.freezeSeconds += dt;
     }
+  }
+
+  /** One frame of a trip into its meter, with the direction of the track where the trip is (NaN while its arc length is not finite). */
+  private observe(entry: Measured, meter: ContinuityMeter, now: number, swapped: boolean): void {
+    const fleet = this.fleet;
+    const slot = entry.slot;
+    const arc = fleet.s[slot] as number;
+    const along = this.direction;
+    const known = Number.isFinite(arc);
+    if (known) entry.hint = trackDirection(fleet.shapeOf(slot), arc, along, entry.hint);
+    meter.observe(
+      now,
+      fleet.x[slot] as number,
+      fleet.y[slot] as number,
+      fleet.alpha[slot] as number,
+      arc,
+      swapped,
+      false,
+      known ? along.x : Number.NaN,
+      known ? along.y : Number.NaN,
+    );
   }
 
   private logEvents(entry: Measured, before: ContinuityReport, now: number): void {
@@ -404,6 +449,15 @@ class ContinuityRun {
     if (passed > 0) this.uTurnTrips++;
   }
 
+  private measureLag(entry: Measured, now: number, alpha: number): void {
+    const fleet = this.fleet;
+    const lag = (fleet.targetS[entry.slot] as number) - (fleet.s[entry.slot] as number);
+    if (alpha > 0 && lag > fleet.params.chaseDistance) {
+      if (Number.isNaN(entry.lagFrom)) entry.lagFrom = now;
+      this.longestLag = Math.max(this.longestLag, now - entry.lagFrom);
+    } else entry.lagFrom = Number.NaN;
+  }
+
   private result(frames: number, milliseconds: number): ContinuityResult {
     const per1000 = emptyReasons();
     for (const reason of Object.keys(per1000) as CrossfadeReason[]) {
@@ -418,6 +472,8 @@ class ContinuityRun {
       updates: this.updates,
       crossfades: this.crossfades,
       crossfadesPer1000Updates: per1000,
+      swaps: this.swaps,
+      longestLagSeconds: Math.round(this.longestLag * 10) / 10,
       plansFailed: this.plansFailed,
       continuity: { ...this.totals, minRatio },
       visibleSeconds: Math.round(this.visibleSeconds),

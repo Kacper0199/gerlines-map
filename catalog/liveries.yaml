@@ -828,3 +828,357 @@
   source: commons-arverio-by-mireo
   missing:
     ral: no source names the RAL colours of the Arverio scheme
+- livery_id: flixtrain-sampled
+  name: FlixTrain, green with a dark window band and a grey roof, colours sampled from photos
+  operator_id: flixtrain-de
+  series_ids: [flixtrain-ld]
+  colours:
+    - role: body
+      name: Grün, the green of the locomotive and the coaches in sunlight
+      hex: '#8dd71c'
+      source: commons-flixtrain-duesseldorf-flughafen
+      hex_source: commons-flixtrain-duesseldorf-flughafen
+    - role: doors
+      name: Grün, the doors in the body colour
+      hex: '#8dd71c'
+      source: commons-flixtrain-mannheim-2026
+      hex_source: commons-flixtrain-duesseldorf-flughafen
+    - role: window_band
+      name: Schwarzgrau, the band round the coach windows
+      hex: '#1f282e'
+      source: commons-flixtrain-mannheim-2026
+      hex_source: commons-flixtrain-mannheim-2026
+    - role: roof
+      name: Grau, the coach roofs under an overcast sky
+      hex: '#859db3'
+      source: commons-flixtrain-mannheim-2026
+      hex_source: commons-flixtrain-mannheim-2026
+    - role: skirt
+      name: Dunkelgrau, the frame below the body
+      hex: '#555860'
+      source: commons-flixtrain-duesseldorf-flughafen
+      hex_source: commons-flixtrain-duesseldorf-flughafen
+    - role: accent
+      name: Hellgrau, the roof cap over the locomotive's windscreen
+      hex: '#cdcbcd'
+      source: commons-flixtrain-duesseldorf-flughafen
+      hex_source: commons-flixtrain-duesseldorf-flughafen
+  source: commons-flixtrain-duesseldorf-flughafen
+  missing:
+    ral: no source names the RAL colours of the FlixTrain scheme; the logo file gives hex 73D600 for the brand green and
+      the paint on photos is sampled instead
+    lettering: the white FLIXTRAIN lettering on the sides is not drawn, the forge writes only the ICE logotype
+# Liveries sampled from the approved vehicle photos (photos.yaml): one operator livery per model, the boxes in
+# sources.yaml. No source names RAL colours for these schemes.
+- livery_id: obb-railjet-sampled
+  name: ÖBB Railjet, red above anthracite with a black window band, colours sampled from a photo
+  operator_id: oesterreichische-bundesbahnen
+  series_ids: [obb-railjet]
+  colours:
+    - role: body
+      name: Rot, the red of the end walls as on the sides
+      hex: '#f23c47'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+    - role: upper_body
+      name: Rot, the side above and round the windows in sunlight
+      hex: '#f23c47'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+    - role: window_band
+      name: Schwarz, the band between the windows
+      hex: '#282325'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+    - role: lower_body
+      name: Anthrazit, the lower body
+      hex: '#4c4645'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+    - role: doors
+      name: Rot, the doors in the red of the side
+      hex: '#f23c47'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+    - role: roof
+      name: Hellgrau, the roof
+      hex: '#acacaf'
+      source: commons-railjet-trainset
+      hex_source: commons-railjet-trainset
+  source: commons-railjet-trainset
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    lettering: the railjet lettering and the yellow door frames are not drawn
+- livery_id: obb-railjet-2-sampled
+  name: ÖBB Railjet of the second generation, red with a dark green window band, colours sampled from a photo
+  operator_id: oesterreichische-bundesbahnen
+  series_ids: [obb-railjet-2]
+  colours:
+    - role: body
+      name: Rot, the red of the locomotive and the coaches
+      hex: '#b72e24'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: upper_body
+      name: Rot, the side above the windows
+      hex: '#b72e24'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: window_band
+      name: Dunkelgrün, the band of the coach windows
+      hex: '#2c361a'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: lower_body
+      name: Dunkelgrau, the coach body below the windows
+      hex: '#353928'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: doors
+      name: Rot, the doors in the red of the side
+      hex: '#b72e24'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: roof
+      name: Grau, the coach roofs
+      hex: '#969596'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+    - role: skirt
+      name: Schwarz, the frame below the body
+      hex: '#181410'
+      source: commons-railjet-2-1293-051
+      hex_source: commons-railjet-2-1293-051
+  source: commons-railjet-2-1293-051
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    locomotive: the forge paints one livery per model, so the locomotive gets the dark lower body of the coaches, the real Vectron is red down to the frame
+    lettering: the ÖBB lettering on the locomotive is not drawn
+- livery_id: trans-regio-desiro-ml-sampled
+  name: trans regio Desiro ML, white with yellow doors, colours sampled from a photo
+  operator_id: mittelrheinbahn-trans-regio
+  series_ids: [siemens-desiro-ml]
+  colours:
+    - role: upper_body
+      name: Weiß, the body under an overcast sky
+      hex: '#b4b4b5'
+      source: commons-desiro-ml-bonn
+      hex_source: commons-desiro-ml-bonn
+    - role: lower_body
+      name: Weiß, the body under an overcast sky
+      hex: '#b4b4b5'
+      source: commons-desiro-ml-bonn
+      hex_source: commons-desiro-ml-bonn
+    - role: doors
+      name: Gelb, the doors and their surround
+      hex: '#d7b432'
+      source: commons-desiro-ml-bonn
+      hex_source: commons-desiro-ml-bonn
+    - role: accent
+      name: Gelb, the bar along the side
+      hex: '#d7b432'
+      source: commons-desiro-ml-bonn
+      hex_source: commons-desiro-ml-bonn
+    - role: roof
+      name: Grau, the roof
+      hex: '#999da4'
+      source: commons-desiro-ml-bonn
+      hex_source: commons-desiro-ml-bonn
+  source: commons-desiro-ml-bonn
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    lettering: the trans regio lettering is not drawn
+    light: sampled in flat light, the white reads greyer than the paint
+- livery_id: db-intercity-vectron-sampled
+  name: DB Intercity scheme on the Vectron, light grey with a Verkehrsrot stripe, colours sampled from a photo
+  operator_id: db-fernverkehr-ag
+  series_ids: [siemens-vectron]
+  colours:
+    - role: upper_body
+      name: Lichtgrau, the side in the shade
+      hex: '#90939b'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+    - role: lower_body
+      name: Lichtgrau, the side in the shade
+      hex: '#90939b'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+    - role: accent
+      name: Lichtgrau, the cap over the windscreen
+      hex: '#90939b'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+    - role: stripe
+      name: Verkehrsrot, the stripe low on the side
+      hex: '#8f0005'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+    - role: roof
+      name: Grau, the roof
+      hex: '#767f92'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+    - role: skirt
+      name: Schwarzgrau, the frame below the body
+      hex: '#1a1d26'
+      source: commons-vectron-248-513-stuttgart
+      hex_source: commons-vectron-248-513-stuttgart
+  source: commons-vectron-248-513-stuttgart
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    stripe: the coaches of the model carry no measured stripe height, so their red stripe is not drawn
+    operators: Vectron locomotives in Germany run in many liveries, the model wears the Intercity scheme of the approved photo
+- livery_id: sbb-giruno-sampled
+  name: SBB Giruno, white with a red front band and a black lower band, colours sampled from a photo
+  operator_id: sbb
+  series_ids: [sbb-rabe-501]
+  colours:
+    - role: upper_body
+      name: Weiß, the body
+      hex: '#d4d3d3'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: lower_body
+      name: Weiß, the body
+      hex: '#d4d3d3'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: window_band
+      name: Schwarzgrau, the surround of the windows
+      hex: '#20252c'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: stripe
+      name: Rot, the front band
+      hex: '#a61d1d'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: accent
+      name: Rot, the front band
+      hex: '#a61d1d'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: skirt
+      name: Schwarz, the lower band
+      hex: '#181819'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+    - role: roof
+      name: Dunkelgrau, the roof
+      hex: '#3e4554'
+      source: commons-giruno-innotrans-2016
+      hex_source: commons-giruno-innotrans-2016
+  source: commons-giruno-innotrans-2016
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    lettering: the SBB lettering is not drawn
+    front: the red band follows the forge's front levels, not the curved band of the real nose
+- livery_id: eurostar-e320-sampled
+  name: Eurostar e320, dark blue above silver with a yellow line, colours sampled from a photo
+  operator_id: eurostar
+  series_ids: [eurostar-e320]
+  colours:
+    - role: upper_body
+      name: Dunkelblau, the side above the windows
+      hex: '#2d406d'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: window_band
+      name: Dunkelblau, the window band
+      hex: '#273859'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: lower_body
+      name: Silber, the lower body
+      hex: '#918f8d'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: stripe
+      name: Gelb, the nose and the line along the side
+      hex: '#fee03b'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: accent
+      name: Gelb, the nose
+      hex: '#fee03b'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: skirt
+      name: Silber, the lower body
+      hex: '#918f8d'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+    - role: roof
+      name: Blau, the roof in sunlight
+      hex: '#39679e'
+      source: commons-e320-hs1
+      hex_source: commons-e320-hs1
+  source: commons-e320-hs1
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    lettering: the Eurostar lettering is not drawn
+    line: the yellow line runs diagonally on the real cars and is drawn only where the forge has a stripe level
+- livery_id: s-bahn-berlin-480-sampled
+  name: S-Bahn Berlin class 480, ochre above red, colours sampled from a photo
+  operator_id: s-bahn-berlin-gmbh
+  series_ids: [db-480]
+  colours:
+    - role: upper_body
+      name: Ocker, the side above the sill
+      hex: '#b4925f'
+      source: commons-480-560-berlin-hbf
+      hex_source: commons-480-560-berlin-hbf
+    - role: lower_body
+      name: Rot, the side below the sill
+      hex: '#7c151b'
+      source: commons-480-560-berlin-hbf
+      hex_source: commons-480-560-berlin-hbf
+    - role: skirt
+      name: Schwarz, the frame below the body
+      hex: '#14181a'
+      source: commons-480-560-berlin-hbf
+      hex_source: commons-480-560-berlin-hbf
+  source: commons-480-560-berlin-hbf
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    roof: the roof is not visible against the sky in the photo
+- livery_id: avg-gt8-100d-sampled
+  name: AVG tram-train, yellow with a red band low on the body, colours sampled from a photo
+  operator_id: albtal-verkehrs-gesellschaft
+  series_ids: [avg-gt8-100d-2s-m]
+  colours:
+    - role: upper_body
+      name: Gelb, the body in evening sun
+      hex: '#ffd65d'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+    - role: lower_body
+      name: Gelb, the body in evening sun
+      hex: '#ffd65d'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+    - role: stripe
+      name: Rot, the band at lamp height
+      hex: '#f71f19'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+    - role: accent
+      name: Rot, the band at lamp height
+      hex: '#f71f19'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+    - role: skirt
+      name: Rot, the band at the foot of the body
+      hex: '#f71f19'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+    - role: roof
+      name: Grau, the roof
+      hex: '#777d8e'
+      source: commons-gt8-864-ubstadt
+      hex_source: commons-gt8-864-ubstadt
+  source: commons-gt8-864-ubstadt
+  missing:
+    ral: no source names the RAL colours of this scheme, the paint is sampled from the photo
+    light: sampled in low evening sun, the yellow reads warmer than the paint

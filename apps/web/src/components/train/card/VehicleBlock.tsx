@@ -2,12 +2,14 @@ import type { Copy, Locale } from "@gerlines/i18n";
 import { useCopy, useLocale } from "@gerlines/i18n/react";
 import { useVehicleCopy } from "@gerlines/i18n/vehicle";
 import type { TrainPhoto, VehicleIdentity } from "@gerlines/schema";
-import { cn } from "@gerlines/ui";
+import { Badge, cn } from "@gerlines/ui";
+import type { ReactNode } from "react";
 import {
   type BodyTable,
   IDENTICAL_BODY_TABLE,
   relatedBody,
 } from "../../../cars/identical-bodies.ts";
+import { formatDay } from "../../../stats/format.ts";
 import { seriesDisplayName, sourceDisplayName, vehicleFactParts } from "./vehicle-labels.ts";
 
 export function confidenceLabel(confidence: number, copy: Copy["train"]): string {
@@ -77,7 +79,15 @@ function Photo({ photo, alt, wide }: { photo: TrainPhoto; alt: string; wide: boo
   );
 }
 
-function Facts({ vehicle, bodies }: { vehicle: VehicleIdentity; bodies: BodyTable }) {
+function Facts({
+  vehicle,
+  bodies,
+  operator,
+}: {
+  vehicle: VehicleIdentity;
+  bodies: BodyTable;
+  operator: string | null;
+}) {
   const train = useCopy().train;
   const vehicleCopy = useVehicleCopy();
   const related = relatedBody(vehicle.seriesId, bodies);
@@ -87,13 +97,31 @@ function Facts({ vehicle, bodies }: { vehicle: VehicleIdentity; bodies: BodyTabl
   const confidence = confidenceLabel(vehicle.confidence, train);
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="type-body-strong">{seriesLabel(vehicle, locale)}</span>
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="type-body-strong min-w-0">
+          {operator === null
+            ? seriesLabel(vehicle, locale)
+            : `${seriesLabel(vehicle, locale)}, ${operator}`}
+        </span>
+        <Badge
+          variant="default"
+          data-slot="confidence-chip"
+          className="h-[22px] rounded-md px-2 font-semibold text-[12px]"
+        >
+          {confidence}
+        </Badge>
+      </span>
       {parts.length > 0 ? (
         <span className="num type-data-small text-ink-muted">{parts.join(", ")}</span>
       ) : null}
-      <span className="type-caption text-ink-muted">
-        {source === null ? confidence : `${confidence}. ${train.vehicleSource(source)}`}
-      </span>
+      {source === null ? null : (
+        <span className="type-caption text-ink-muted">{train.vehicleSource(source)}</span>
+      )}
+      {vehicle.ruleEnded ? (
+        <span data-slot="rule-carried" className="type-caption text-ink-muted">
+          {vehicleCopy.ruleCarried(formatDay(vehicle.ruleEnded, locale))}
+        </span>
+      ) : null}
       {related ? (
         <span className="type-caption text-ink-muted">
           {train.vehicleRelatedModel(related.relatedName)}
@@ -107,11 +135,20 @@ export function VehicleBlock({
   vehicle,
   photo,
   wide,
+  operator = null,
+  stage = null,
   bodies = IDENTICAL_BODY_TABLE,
+  pending = false,
 }: {
   vehicle: VehicleIdentity | null;
+  /** The fleet data has not answered yet, so nothing is said about the vehicle. */
+  pending?: boolean;
   photo: TrainPhoto | null;
   wide: boolean;
+  /** Named beside the series where the stage shows the model in this operator's livery. */
+  operator?: string | null;
+  /** The model of the train, between the facts and the photo; a typical vehicle where the series is a guess or unknown. */
+  stage?: ReactNode;
   bodies?: BodyTable;
 }) {
   const train = useCopy().train;
@@ -120,13 +157,21 @@ export function VehicleBlock({
     <section aria-label={train.vehicle} className="flex flex-col gap-2 border-t px-4 pt-3 pb-3">
       <h3 className="type-label text-ink-muted">{train.vehicle}</h3>
       {vehicle === null ? (
-        <div className="flex flex-col gap-0.5">
-          <span className="type-body-strong">{train.vehicleMissing}</span>
-          <span className="type-caption text-ink-muted">{train.vehicleMissingNote}</span>
-        </div>
+        <>
+          <div className="flex flex-col gap-0.5">
+            <span className="type-body-strong">
+              {pending ? train.vehicleLoading : train.vehicleMissing}
+            </span>
+            <span className="type-caption text-ink-muted">
+              {pending ? train.vehicleLoadingNote : train.vehicleMissingNote}
+            </span>
+          </div>
+          {stage}
+        </>
       ) : (
         <div className={cn("flex gap-3", wide ? "flex-col" : "items-start justify-between")}>
-          <Facts vehicle={vehicle} bodies={bodies} />
+          <Facts vehicle={vehicle} bodies={bodies} operator={operator} />
+          {stage}
           {photo ? (
             <Photo photo={photo} alt={seriesLabel(vehicle, locale)} wide={wide} />
           ) : (
@@ -135,28 +180,5 @@ export function VehicleBlock({
         </div>
       )}
     </section>
-  );
-}
-
-/**
- * One line of the collapsed card: the series and what the data knows of the set, with the full block one
- * click deeper. A generic model (layer L4) is a guess from the category alone with a confidence of about
- * 10 %, so the line leaves it out and the block shows it with its confidence.
- */
-export function VehicleSummary({ vehicle }: { vehicle: VehicleIdentity }) {
-  const train = useCopy().train;
-  const locale = useLocale();
-  if (vehicle.layer === "L4") return null;
-  const series = seriesLabel(vehicle, locale);
-  const facts = vehicleFactParts(vehicle, locale);
-  return (
-    <p
-      data-slot="vehicle-summary"
-      title={`${train.vehicle}: ${[series, ...facts].join(", ")}. ${confidenceLabel(vehicle.confidence, train)}`}
-      className="type-caption -mt-2 shrink-0 truncate px-4 pl-[52px] text-ink-muted"
-    >
-      <span className="type-body-strong text-ink">{series}</span>
-      {facts.length > 0 ? <span className="num">{`, ${facts.join(", ")}`}</span> : null}
-    </p>
   );
 }

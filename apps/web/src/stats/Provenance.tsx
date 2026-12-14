@@ -1,7 +1,7 @@
 import { useFormatters } from "@gerlines/i18n/react";
 import { useStatsCopy } from "@gerlines/i18n/stats";
 import type { StatsFreshness, StatsNetwork } from "@gerlines/schema/stats";
-import { ChevronDown } from "lucide-react";
+import { ChevronDownIcon } from "@gerlines/ui/icons";
 import { coversWholeMonths } from "./periods.ts";
 import type { StatsData } from "./stats-client.ts";
 
@@ -14,7 +14,7 @@ function Outside({ foreign, unassigned }: { foreign: number; unassigned: number 
   return <p>{copy.stats.method.outside(count(foreign), count(unassigned))}</p>;
 }
 
-function Method({ data }: { data: StatsData }) {
+function Method({ data, lag }: { data: StatsData; lag: string }) {
   const copy = useStatsCopy();
   const { count } = useFormatters();
   const network = data.kind === "network" ? (data as StatsNetwork) : null;
@@ -24,12 +24,14 @@ function Method({ data }: { data: StatsData }) {
     <details className="group/method type-caption text-ink-muted">
       <summary className="focus-ring type-label flex min-h-target cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 text-ink marker:hidden [&::-webkit-details-marker]:hidden">
         {copy.stats.method.title}
-        <ChevronDown
+        <ChevronDownIcon
           aria-hidden="true"
           className="size-4 text-ink-muted transition-transform group-open/method:rotate-180"
         />
       </summary>
       <div className="flex flex-col gap-2 pb-2">
+        <p>{copy.stats.provenance.source}</p>
+        <p>{lag}</p>
         <p>{copy.stats.method.rule}</p>
         {network !== null && coversWholeMonths(network.period) ? (
           <p>{copy.stats.method.gap}</p>
@@ -60,12 +62,8 @@ export function Provenance({ data }: { data: StatsData }) {
         );
   return (
     <footer className="flex flex-col gap-1 border-t pt-3" data-slot="provenance">
-      <p className="type-caption text-ink-muted">{copy.stats.provenance.source}</p>
       <p className="type-caption text-ink-muted">{refreshed}</p>
-      <p className="type-caption text-ink-muted">
-        {copy.stats.provenance.lag(freshness.maxLagMinutes)}
-      </p>
-      <Method data={data} />
+      <Method data={data} lag={copy.stats.provenance.lag(freshness.maxLagMinutes)} />
     </footer>
   );
 }

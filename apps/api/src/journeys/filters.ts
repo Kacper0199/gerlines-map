@@ -1,12 +1,17 @@
 import type { JourneyRemovalReason, LongDistanceProduct } from "@gerlines/schema/journeys";
 import { type CategoryCode, categoryOfLeg, isFlixTrain } from "../router/categories.ts";
 import type { MotisItinerary, MotisLeg } from "../router/motis.ts";
+import { isReplacementBus } from "../router/replacement-bus.ts";
 
 export interface FilterOptions {
   readonly categories: readonly CategoryCode[];
   readonly exclude: readonly LongDistanceProduct[];
   readonly operators: readonly string[];
   readonly avoidOperators: readonly string[];
+  /** MOTIS modes no leg may use, beside the categories (long-distance coaches for the regional preset). */
+  readonly excludeModes?: readonly string[] | undefined;
+  /** Lets a bus in place of a train pass although the categories leave out buses. */
+  readonly replacementBuses?: boolean | undefined;
 }
 
 export interface JourneyFilter {
@@ -53,6 +58,8 @@ export function createJourneyFilter({
   exclude,
   operators,
   avoidOperators,
+  excludeModes = [],
+  replacementBuses = false,
 }: FilterOptions): JourneyFilter {
   const allowed = new Set(categories);
   const splitsLongDistance = exclude.length > 0 && allowed.has("ld");
@@ -61,12 +68,16 @@ export function createJourneyFilter({
   const included = operatorMatcher(operators);
   const avoided = operatorMatcher(avoidOperators);
 
+  const permitted = (leg: MotisLeg, category: CategoryCode) =>
+    !excludeModes.includes(leg.mode) &&
+    (allowed.has(category) || (replacementBuses && isReplacementBus(leg)));
+
   function legReason(leg: MotisLeg): JourneyRemovalReason | null {
     if (isStreetLeg(leg)) {
       return null;
     }
     const category = categoryOfLeg(leg);
-    if (!allowed.has(category)) {
+    if (!permitted(leg, category)) {
       return "category";
     }
     if (category === "ld" && exclude.includes(productOf(leg))) {

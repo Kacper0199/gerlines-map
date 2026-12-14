@@ -10,6 +10,7 @@ import {
   ShapeCache,
   setPaths,
 } from "./set-build.ts";
+import { packSetLimits, type SimplifyLimits } from "./simplify.ts";
 
 /** Seconds of one pack set window (FORMAT.md 4.2): set `id` covers [id, id + 1) times this. */
 export const PACK_SET_WINDOW_S = 600;
@@ -18,8 +19,9 @@ export const PACK_SET_LEAD_S = 120;
 /** Sets kept behind the latest: an hour of increments for clients that fall behind. */
 export const PACK_SETS_KEPT = 6;
 /**
- * Vertices of one base set part: about 2 MB plain and 0.5 MB brotli, so a national set of about
- * 1,900,000 vertices comes in about 13 parts and the first trains appear after the first.
+ * Vertices of one base set part as the set holds them: about 1.3 MB plain and 0.7 MB brotli of
+ * simplified shapes, so a national set of about 700,000 kept vertices comes in about 5 parts and
+ * the first trains appear after the first.
  */
 export const PACK_SET_PART_VERTICES = 150_000;
 
@@ -37,8 +39,15 @@ export interface PackSetOptions {
   readonly window?: number;
   readonly lead?: number;
   readonly kept?: number;
+  /** Leaves the sets of other epochs on disk, for a replay beside a live run in one folder. */
+  readonly keepOtherEpochs?: boolean;
   readonly partVertices?: number;
   readonly runner?: SetRunner;
+  /**
+   * The limits the shapes of a set are simplified to, null for full shapes; by default
+   * `packSetLimits()`: 5 m and 2 m unless `LIVE_PACK_SET_TOLERANCE_M` says otherwise.
+   */
+  readonly simplify?: SimplifyLimits | null;
 }
 
 interface PublishedSet {
@@ -111,7 +120,8 @@ export class WorkerRunner {
  * Publishes pack sets from the gated shape packs of one epoch (`s/<epoch>/<number>.bin`): for each
  * window a base set with every shape the frames name until the window ends, in parts of nearby
  * shapes, and an increment with the shapes the previous set lacks, each part one compact 1.4 pack
- * (FORMAT.md 4.2 and 5.4). Part 0 and the increment list the shape numbers without a pack (5.5),
+ * (FORMAT.md 4.2 and 5.4) of shapes simplified to the publisher's limits (5.6), each with its arc
+ * lengths as the single pack has them. Part 0 and the increment list the shape numbers without a pack (5.5),
  * so clients do not ask for them one by one; a single pack that does not decode counts as absent.
  * A build runs off the tick (`runner`), stages its files and moves them into place; a build that
  * fails is not tried again before the next window. Sets are immutable: after a restart the base
@@ -123,8 +133,10 @@ export class PackSetPublisher {
   readonly #window: number;
   readonly #lead: number;
   readonly #kept: number;
+  readonly #keepOtherEpochs: boolean;
   readonly #partVertices: number;
   readonly #runner: SetRunner;
+  readonly #simplify: SimplifyLimits | null;
   #latest: PublishedSet | null = null;
   #first = 0;
   #building = false;
@@ -136,8 +148,10 @@ export class PackSetPublisher {
     this.#window = options.window ?? PACK_SET_WINDOW_S;
     this.#lead = options.lead ?? PACK_SET_LEAD_S;
     this.#kept = options.kept ?? PACK_SETS_KEPT;
+    this.#keepOtherEpochs = options.keepOtherEpochs ?? false;
     this.#partVertices = options.partVertices ?? PACK_SET_PART_VERTICES;
     this.#runner = options.runner ?? inlineRunner();
+    this.#simplify = options.simplify === undefined ? packSetLimits() : options.simplify;
   }
 
   /** The head section: null until the first set is published. */
@@ -185,10 +199,11 @@ export class PackSetPublisher {
         wanted: shapesUntil((id + 1) * this.#window),
         previous: chained ? [...previous.shapes] : null,
         partVertices: this.#partVertices,
+        simplify: this.#simplify,
       });
       const { numbers, ...report } = result;
       this.#publish({ id, parts: result.parts, shapes: new Set(numbers) }, chained);
-      pruneSets(this.#root, this.#epoch, id - this.#kept, id);
+      pruneSets(this.#root, this.#epoch, id - this.#kept, id, this.#keepOtherEpochs);
       return { ...report, shapes: numbers.length, seconds: seconds(), adopted: false };
     } catch (error) {
       this.#failed = id;
@@ -223,6 +238,8 @@ const ADOPTED = {
   increment: 0,
   absent: 0,
   corrupt: [],
+  vertices: 0,
+  fullVertices: 0,
   plainBytes: 0,
   brBytes: 0,
   incrementBrBytes: 0,

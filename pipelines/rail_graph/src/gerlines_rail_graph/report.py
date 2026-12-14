@@ -1,4 +1,4 @@
-"""Markdown tables of evaluation results, as quoted in the verification file."""
+"""Markdown tables of evaluation results."""
 
 METHODS = ("pfaedle", "motis", "delfi")
 

@@ -2,9 +2,11 @@
 
 import csv
 import io
+import re
+import sys
 import zipfile
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -20,9 +22,16 @@ def rows(zip_path: Path, member: str) -> Iterator[dict[str, str]]:
         yield from csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", newline=""))
 
 
-def gtfs_seconds(value: str) -> int:
-    hours, minutes, seconds = value.split(":")
-    return int(hours) * 3600 + int(minutes) * 60 + int(seconds)
+GTFS_TIME = re.compile(r"([0-9]{1,3}):([0-5][0-9]):([0-5][0-9])")
+
+
+def gtfs_seconds(value: str) -> int | None:
+    """Seconds of a GTFS ``H:MM:SS`` time, past 24 h included; None for anything else."""
+    match = GTFS_TIME.fullmatch(value)
+    if match is None:
+        return None
+    hours, minutes, seconds = (int(part) for part in match.groups())
+    return hours * 3600 + minutes * 60 + seconds
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,22 +107,37 @@ def active_services(zip_path: Path, day: date) -> set[str]:
     return active
 
 
-def read_stop_times(zip_path: Path, trip_ids: set[str]) -> dict[str, list[tuple[str, int, int]]]:
-    """Per trip, (stop_id, arrival s, departure s) in stop_sequence order."""
+def _stderr(line: str) -> None:
+    print(line, file=sys.stderr, flush=True)
+
+
+def read_stop_times(
+    zip_path: Path, trip_ids: set[str], log: Callable[[str], None] = _stderr
+) -> dict[str, list[tuple[str, int, int]]]:
+    """Per trip, (stop_id, arrival s, departure s) in stop_sequence order.
+
+    A trip with a stop that has no readable time is left out, and their count is logged.
+    """
     found: dict[str, list[tuple[int, str, int, int]]] = defaultdict(list)
+    unreadable: set[str] = set()
     for r in rows(zip_path, "stop_times.txt"):
         if r["trip_id"] in trip_ids:
-            arrival = r["arrival_time"] or r["departure_time"]
-            departure = r["departure_time"] or r["arrival_time"]
-            found[r["trip_id"]].append(
-                (
-                    int(r["stop_sequence"]),
-                    r["stop_id"],
-                    gtfs_seconds(arrival),
-                    gtfs_seconds(departure),
-                )
-            )
-    return {trip: [(s, a, d) for _, s, a, d in sorted(stops)] for trip, stops in found.items()}
+            arrival = gtfs_seconds(r["arrival_time"])
+            departure = gtfs_seconds(r["departure_time"])
+            arrival = departure if arrival is None else arrival
+            departure = arrival if departure is None else departure
+            if arrival is None or departure is None:
+                unreadable.add(r["trip_id"])
+                continue
+            found[r["trip_id"]].append((int(r["stop_sequence"]), r["stop_id"], arrival, departure))
+    if unreadable:
+        trips = "trip" if len(unreadable) == 1 else "trips"
+        log(f"stop_times: {len(unreadable)} {trips} left out for a stop without a readable time")
+    return {
+        trip: [(s, a, d) for _, s, a, d in sorted(stops)]
+        for trip, stops in found.items()
+        if trip not in unreadable
+    }
 
 
 def read_shapes(zip_path: Path, shape_ids: set[str]) -> dict[str, list[tuple[float, float]]]:

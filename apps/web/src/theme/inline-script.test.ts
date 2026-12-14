@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { initialTheme, MAP_STYLE_STORAGE_KEY, THEME_STORAGE_KEY } from "./preference.ts";
 
 const html = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
@@ -28,11 +28,35 @@ function themeSetByScript(
 afterEach(() => {
   window.localStorage.clear();
   window.history.replaceState(null, "", "/");
+  vi.unstubAllGlobals();
 });
+
+function systemPrefers(scheme: "dark" | "light"): void {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === `(prefers-color-scheme: ${scheme})`,
+  }));
+}
 
 describe("the inline theme script of index.html", () => {
   it("exists and reads the storage key the app writes", () => {
     expect(inlineScript).toContain(`"${THEME_STORAGE_KEY}"`);
+  });
+
+  it.each([
+    ["dark", "", null],
+    ["light", "", null],
+    ["light", "", "dark"],
+    ["dark", "", "light"],
+    ["dark", "", "sepia"],
+    ["light", "", "sepia"],
+    ["light", "?theme=dark", null],
+  ] as const)("follows a %s system for %j and stored %j like the app", (scheme, search, stored) => {
+    systemPrefers(scheme);
+    const expected = initialTheme(search, {
+      getItem: (key) => (key === THEME_STORAGE_KEY ? stored : null),
+    });
+
+    expect(themeSetByScript(search, stored)).toBe(expected);
   });
 
   it.each([
@@ -75,24 +99,28 @@ describe("the inline theme script of index.html", () => {
     },
   );
 
-  it("falls back to dark when the storage throws", () => {
-    window.history.replaceState(null, "", "/");
-    delete document.documentElement.dataset.theme;
-    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      get() {
-        throw new Error("blocked");
-      },
-    });
-    try {
-      new Function(inlineScript)();
-    } finally {
-      if (original) {
-        Object.defineProperty(window, "localStorage", original);
+  it.each(["dark", "light"] as const)(
+    "falls back to a %s system when the storage throws",
+    (scheme) => {
+      systemPrefers(scheme);
+      window.history.replaceState(null, "", "/");
+      delete document.documentElement.dataset.theme;
+      const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get() {
+          throw new Error("blocked");
+        },
+      });
+      try {
+        new Function(inlineScript)();
+      } finally {
+        if (original) {
+          Object.defineProperty(window, "localStorage", original);
+        }
       }
-    }
 
-    expect(document.documentElement.dataset.theme).toBe("dark");
-  });
+      expect(document.documentElement.dataset.theme).toBe(scheme);
+    },
+  );
 });

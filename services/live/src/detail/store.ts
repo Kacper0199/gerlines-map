@@ -38,6 +38,8 @@ export interface DetailStore {
   ): Promise<void>;
   /** Deletes the stored details of trains whose new state could not be built. */
   discard(tripInstanceIds: readonly string[]): Promise<void>;
+  /** Deletes the tick time and the newest payloads, so the API calls the engine silent until the next `confirm`. */
+  unconfirm(): Promise<void>;
   /** Records the tick time and the newest payload per source, read by the API for `asOf`. */
   confirm(at: number, feeds: ReadonlyMap<string, number>): Promise<void>;
 }
@@ -83,6 +85,10 @@ export class ValkeyDetailStore implements DetailStore {
     if (tripInstanceIds.length === 0) return;
     const keys = tripInstanceIds.flatMap((id) => [trainDetailKey(id), trainLeftKey(id)]);
     await run(this.client.pipeline().del(...keys));
+  }
+
+  async unconfirm(): Promise<void> {
+    await run(this.client.pipeline().del(DETAIL_CONFIRMED_KEY, DETAIL_FEEDS_KEY));
   }
 
   async confirm(at: number, feeds: ReadonlyMap<string, number>): Promise<void> {

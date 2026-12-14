@@ -1,0 +1,6 @@
+Stations_ID;Stations_Name;Parameter;Von_Datum;Bis_Datum;Anzahl_Fehlwerte;Beschreibung;eor;
+5426;Weinbiet;TT_TU;15.07.2025-19:00;15.07.2025-22:00;4;;eor;
+5426;Weinbiet;TT_TU;01.08.2025-14:00;01.08.2025-15:00;2;;eor;
+5426;Weinbiet;TT_TU;02.08.2025-15:00;02.08.2025-17:00;3;;eor;
+5426;Weinbiet;TT_TU;04.08.2025-15:00;04.08.2025-17:00;3;;eor;
+generiert: 12.11.2026 --  Deutscher Wetterdienst  --

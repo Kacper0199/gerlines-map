@@ -12,7 +12,7 @@ import { COLOURED_GROUPS, OPERATOR_GROUPS, type OperatorGroup } from "./operator
 type Matrix = readonly (readonly [number, number, number])[];
 
 /**
- * The dataviz validator's measures: Euclidean distance in OKLab times 100, with the colour-blind
+ * The measures of the any-pair check: Euclidean distance in OKLab times 100, with the colour-blind
  * views from the Machado, Oliveira and Fernandes (2009) matrices at severity 1.0 and the WCAG 2
  * contrast ratio against the map land.
  */
@@ -168,6 +168,8 @@ describe.each(["dark", "light"] as const)("operator colours in %s", (theme) => {
     }
   });
 
+  // In Dark the closest pair sits at the floor (9.5, WP-14.6): the hues were lifted onto the lighter land, which left
+  // no room above it; any change to a dark operator colour must be checked against this test first.
   it("keeps any two of all groups, Deutsche Bahn, Other and Unknown included, apart for colour-blind eyes", () => {
     for (const [first, second] of pairsOf(OPERATOR_GROUPS)) {
       expect(

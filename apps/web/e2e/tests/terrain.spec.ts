@@ -1,15 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/test.ts";
 
-/** The style card folds into one row on a compact or short window; its thumbnails and switches then sit in a popover. */
+/** The map styles and their switches sit in the layers card, which the layers button opens. */
 async function openStyleCard(page: Page): Promise<void> {
-  const fold = page.getByTestId("style-fold");
-  if ((await fold.count()) > 0 && (await fold.getAttribute("aria-expanded")) !== "true") {
-    await fold.click();
-  }
+  const layers = page.getByRole("button", { name: "Map layers" });
+  if ((await layers.getAttribute("aria-expanded")) !== "true") await layers.click();
+  await expect(page.locator("[data-slot=layers-card]")).toBeVisible();
 }
 
-// Motion on, as in the stack script: with reduced motion the switch-off leaves the pitch limit at 60 (see W93.md, finding F-1).
+// Motion on, as in the stack script: with reduced motion the switch-off leaves the pitch limit at 60.
 test.use({ reducedMotion: "no-preference" });
 
 test("the 3D terrain and building switches live in the Terrain style and tilt the map", async ({

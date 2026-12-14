@@ -1,6 +1,6 @@
 import { useCopy, useFormatters } from "@gerlines/i18n/react";
 import { Badge, Button, DelayValue, SoonTag, TimePair } from "@gerlines/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@gerlines/ui/icons";
 import { type ReactNode, useEffect, useRef } from "react";
 import { type StopRow, type StopTimes, timeOf } from "../model.ts";
 import { PlatformText } from "./StopStrip.tsx";
@@ -70,7 +70,7 @@ export function StationCard({
     <div className="flex flex-col gap-3 pb-4">
       <div className="flex min-h-target items-center justify-between gap-2 px-4">
         <Button variant="quiet" className="-ml-3 min-w-0" onClick={onBack}>
-          <ArrowLeft aria-hidden="true" />
+          <ArrowLeftIcon aria-hidden="true" />
           <span className="truncate">{train.station.back(trainName)}</span>
         </Button>
         {closeSlot}

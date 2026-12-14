@@ -1,0 +1,36 @@
+[
+  {
+    "equipmentnumber": 10906606,
+    "type": "ELEVATOR",
+    "description": "zu Gleis 6/7",
+    "geocoordX": 9.7005148,
+    "geocoordY": 50.0494346,
+    "state": "ACTIVE",
+    "stateExplanation": "available",
+    "stationnumber": 2060,
+    "operatorname": "DB InfraGO"
+  },
+  {
+    "equipmentnumber": 10148561,
+    "type": "ESCALATOR",
+    "description": "zu Gleis 1/2 (S-Bahn)",
+    "geocoordX": 13.4423653,
+    "geocoordY": 52.46931305,
+    "state": "INACTIVE",
+    "stateExplanation": "not available",
+    "stationnumber": 554,
+    "operatorname": "DB InfraGO"
+  },
+  {
+    "equipmentnumber": 10472095,
+    "type": "ELEVATOR",
+    "description": "Nicht Reisendenrelevant",
+    "geocoordX": 11.46119,
+    "geocoordY": 48.14931,
+    "state": "INACTIVE",
+    "stateExplanation": "not available",
+    "stationnumber": 4266,
+    "operatorname": "DB InfraGO",
+    "operationalResumeDate": "2026-11-13"
+  }
+]

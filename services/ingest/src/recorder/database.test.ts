@@ -29,6 +29,17 @@ function capture(): { logger: Logger; lines: string[] } {
 }
 
 describe("recorderDatabaseOptions", () => {
+  it("bounds every index statement, its lock waits and the client's wait for an answer", () => {
+    const { logger } = capture();
+
+    expect(recorderDatabaseOptions("postgres://u@127.0.0.1:1/gerlines", logger)).toMatchObject({
+      connectionTimeoutMs: 5_000,
+      statementTimeoutMs: 10_000,
+      lockTimeoutMs: 5_000,
+      queryTimeoutMs: 15_000,
+    });
+  });
+
   it("logs an idle connection error instead of ending the process", () => {
     const { logger, lines } = capture();
     const options = recorderDatabaseOptions("postgres://u@127.0.0.1:1/gerlines", logger);

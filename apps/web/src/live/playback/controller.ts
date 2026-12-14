@@ -9,6 +9,7 @@ import {
   type PlaybackState,
 } from "./driver.ts";
 import { PackChecker } from "./pack-check.ts";
+import type { WindowIndex } from "./window-index.ts";
 
 const FADE_MS = 160;
 
@@ -17,6 +18,12 @@ export interface PlaybackContext {
   readonly environment: Pick<LiveEnvironment, "now" | "fetch" | "post">;
   config(): LiveConfig | undefined;
   hasTrains(): boolean;
+  /** The live shape store knows the shape has no pack: the same absent list live mode reads. */
+  packKnownMissing(epoch: number, shapeId: string | number): boolean;
+  /** The shape epoch of the pack sets the last live head named, null when it named none. */
+  livePackEpoch(): number | null;
+  /** Hands the parts of a window's pack set to the shape store; resolves with how many parts were read. */
+  loadSet(epoch: number, parts: readonly (() => Promise<Uint8Array | null>)[]): Promise<number>;
   /** Frames to apply at their own times. */
   enqueue(steps: readonly ChainChanges[]): void;
   /** Drops every train and queued frame, and the live chain with them. */
@@ -38,6 +45,8 @@ export class PlaybackController {
   private driver: PlaybackDriver | undefined;
   private noFades = false;
   private readonly packs: PackChecker;
+  /** Windows whose pack set is being read now, by start and revision, with whether the set is there. */
+  private readonly setsLoading = new Map<string, Promise<boolean>>();
 
   constructor(context: PlaybackContext) {
     this.context = context;
@@ -64,8 +73,9 @@ export class PlaybackController {
   }
 
   /** The virtual clock while the trains on screen are the playback's (from its first swap to the swap back), else null. */
-  position(): number | null {
-    return this.driver?.ownsClock ? this.driver.position : null;
+  position(wallMs?: number): number | null {
+    if (!this.driver?.ownsClock) return null;
+    return wallMs === undefined ? this.driver.position : this.driver.positionAt(wallMs);
   }
 
   /** The playback's clock owns the time and is stopped. */
@@ -166,7 +176,49 @@ export class PlaybackController {
         return bytes;
       },
       packExists: (epoch, shapeId) => this.packs.exists(epoch, shapeId),
+      packKnownMissing: (epoch, shapeId) => this.context.packKnownMissing(epoch, shapeId),
+      livePackEpoch: () => this.context.livePackEpoch(),
+      loadShapes: (index) => this.loadShapes(index),
     };
+  }
+
+  /**
+   * Reads a window's pack set every time the window is opened: the parts are immutable, so a
+   * second read comes from the browser's cache, and the store skips what it holds and takes back
+   * what it dropped since (an hour visited again would else ask for one pack per shape). One read
+   * of a window runs at a time. The answer is whether the set is there: true as soon as its first
+   * part is read (the store asks for the second), else when the read ends.
+   */
+  private loadShapes(index: WindowIndex): Promise<boolean> {
+    const key = `${index.start}/${index.revision}`;
+    const count = index.setParts;
+    if (count === undefined) return Promise.resolve(false);
+    const running = this.setsLoading.get(key);
+    if (running) return running;
+    const { environment } = this.context;
+    const base = this.base();
+    const there = new Promise<boolean>((resolve) => {
+      const parts = Array.from({ length: count }, (_, part) => async () => {
+        if (part > 0) resolve(true);
+        const response = await environment.fetch(
+          `${base}/w/${index.start}/${index.revision}/s/${part}.bin`,
+        );
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error(`set part ${part}: ${response.status}`);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        this.context.counted(bytes.length);
+        return bytes;
+      });
+      void this.context
+        .loadSet(index.shapeEpoch, parts)
+        .then(
+          (read) => resolve(read > 0),
+          () => resolve(false),
+        )
+        .finally(() => this.setsLoading.delete(key));
+    });
+    this.setsLoading.set(key, there);
+    return there;
   }
 
   private sink(): PlaybackSink {

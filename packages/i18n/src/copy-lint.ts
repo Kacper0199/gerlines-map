@@ -54,6 +54,7 @@ export interface Finding {
 const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s;"'“”„«»<>]*[^\s;"'“”„«»<>.,)]/gi;
 const EXPRESSION_PATTERN = /\{[^{}]*\}/g;
 const PLACEHOLDER_PATTERN = /\{(\w+)\}/g;
+const ELISION_APOSTROPHE = /(?<=\p{L})\u2019(?=\p{L})/gu;
 
 function messageKeys(catalog: MessageCatalog): string[] {
   return Object.keys(catalog).filter((key) => !key.startsWith("$") && catalog[key] !== undefined);
@@ -226,7 +227,11 @@ function usedKeys(
 }
 
 export function copyViolations(text: string): CharacterRule[] {
-  const visible = text.normalize("NFKC").replace(URL_PATTERN, "").replace(EXPRESSION_PATTERN, "");
+  const visible = text
+    .normalize("NFKC")
+    .replace(URL_PATTERN, "")
+    .replace(EXPRESSION_PATTERN, "")
+    .replace(ELISION_APOSTROPHE, "");
   return CHARACTER_RULES.filter(([, pattern]) => pattern.test(visible)).map(([name]) => name);
 }
 

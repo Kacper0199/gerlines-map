@@ -1,6 +1,5 @@
 # Canonical categories of docs/architecture.md section 9, in the order and with the codes of
-# migration 0010. English names as in that migration; German and Polish names wait for the
-# user's review.
+# migration 0010. English names as in that migration.
 - code: hsr
   name: {en: High-speed rail, de: Hochgeschwindigkeitsverkehr, pl: Koleje dużych prędkości}
   sort_order: 1

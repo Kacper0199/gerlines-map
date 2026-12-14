@@ -2,27 +2,26 @@ import type { ThemeName } from "@gerlines/ui/tokens";
 import type { OperatorGroup } from "./operator-groups.ts";
 
 /**
- * The colour of each operator group on the dark and the light map. The five hues pass the dataviz
- * validator in its any-pair mode, the one for map dots (any two trains can sit side by side), in both
- * themes: colour-blind distance 11.9 and 12.0, normal-vision distance 17.0 and 19.2, 3:1 against the
- * land, no amber, which is the selection. Under tritanopia, which the validator does not cover, the
- * five hues stay at least 10.4 apart on dark and 8.6 on light. Deutsche Bahn, most of the trains, is
- * the quiet ivory and charcoal of the high speed mark. Other and Unknown are neutrals that stay at
- * least 10.0 from every other colour for protan and deutan eyes and 11.1 for normal vision; they also
- * draw as smaller dots, so colour is not their only channel (SWEG against Other is 4.6 under
- * tritanopia on light). The colours encode groups and are not brand colours.
+ * The colour of each operator group on the dark and the light map. The five hues pass the
+ * any-pair check for map dots (any two trains can sit side by side), in both themes, with no amber, which is the selection; the floors are in the test. Since the L1 and D1
+ * basemaps (WP-14.6) every group keeps 3:1 against each dark ground fill (the dark buildings excepted:
+ * Transdev and Unknown 2.93 and 2.94 there) and 3.85:1 against the white ring of the light map, which
+ * lifted the dark hues within their own hue and darkened light Netinera and Transdev a step. Deutsche
+ * Bahn, most of the trains, is the quiet ivory and charcoal of the high speed mark. Other and Unknown
+ * are neutrals that also draw as smaller dots, so colour is not their only channel. The colours encode
+ * groups and are not brand colours.
  */
 export const OPERATOR_COLOURS: Readonly<
   Record<OperatorGroup, { readonly dark: string; readonly light: string }>
 > = {
   db: { dark: "#EDE6D6", light: "#26231E" },
-  transdev: { dark: "#9B5724", light: "#B87240" },
-  netinera: { dark: "#2697F0", light: "#0E8AE2" },
-  kvvh: { dark: "#6254CC", light: "#482AB4" },
-  hlb: { dark: "#DB5DAB", light: "#DE459F" },
-  sweg: { dark: "#849E4E", light: "#465C00" },
+  transdev: { dark: "#B16309", light: "#B3703A" },
+  netinera: { dark: "#3D9AEA", light: "#1484D7" },
+  kvvh: { dark: "#7C5FF5", light: "#482AB4" },
+  hlb: { dark: "#D65FB6", light: "#DA419C" },
+  sweg: { dark: "#88A155", light: "#465C00" },
   other: { dark: "#B5B7BA", light: "#46484A" },
-  unknown: { dark: "#736371", light: "#79635F" },
+  unknown: { dark: "#827378", light: "#79635F" },
 };
 
 /** Other and Unknown draw this much smaller than the named groups, as a second channel beside their colour. */

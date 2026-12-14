@@ -17,10 +17,11 @@ import {
   type RestoredChain,
   SWITCH_COVERAGE_FLOOR,
   SWITCH_RUNS_FLOOR,
+  type TickReport,
   VERSIONS_REFRESH_S,
   type VersionDecision,
 } from "./engine.ts";
-import { MemoryKeyStore } from "./keys.ts";
+import { type KeyStore, MemoryKeyStore } from "./keys.ts";
 
 /** 2026-10-25T10:00:00Z, a Sunday (CET from 01:00Z that day). */
 const T = 1_792_922_400;
@@ -169,7 +170,7 @@ function engineFor(
   runs: StaticRun[],
   rows: ForecastRow[] = [],
   sink = new MemorySink(),
-  keys = new MemoryKeyStore(1),
+  keys: KeyStore = new MemoryKeyStore(1),
   versions: FeedVersionInfo[] = [V1],
   byVersion = new Map([[1, runs]]),
   extra: Partial<EngineOptions> = {},
@@ -353,6 +354,34 @@ describe("LiveEngine", () => {
       if (second.currentState.has(key))
         expect(second.currentState.get(key)?.trainNumber).toBe(before.get(key)?.trainNumber);
     }
+  });
+
+  it("keeps a restored key the store still gives the instance, though it lost the reverse mapping", async () => {
+    const runs = Array.from({ length: 5 }, (_, i) => run(i + 1, T + 60 * i));
+    const sink = new MemorySink();
+    const keys = new MemoryKeyStore(1);
+    const first = engineFor(runs, [], sink, keys).engine;
+    await runFor(first, T - 600, T + 300);
+    const before = new Map([...first.currentState].map(([key, trip]) => [key, trip.trainNumber]));
+    const head = sink.latest as Head;
+    const forwardOnly: KeyStore = {
+      keysFor: (ids) => keys.keysFor(ids),
+      instancesOf: async () => new Map(),
+      renew: (ids) => keys.renew(ids),
+    };
+    const second = engineFor(runs, [], sink, forwardOnly).engine;
+    await second.restore({
+      sequence: head.sequence,
+      keyframeSequence: head.keyframeSequence,
+      oldestSequence: head.oldestSequence,
+      timetableVersion: head.timetableVersion,
+      trips: new Map(first.currentState),
+    });
+    await runFor(second, T + 301, T + 320);
+    const after = new Map([...second.currentState].map(([key, trip]) => [key, trip.trainNumber]));
+    expect(after).toEqual(before);
+    const result = await checkChain(sink.reader(), sink.heads, { clients: 10, seed: 13 });
+    expect(result).toMatchObject({ mismatches: 0, chainErrors: [], finalStatesEqual: true });
   });
 
   it("switches the timetable at 03:00 local with a keyframe without delta and carries running trains over", async () => {
@@ -1282,6 +1311,39 @@ describe("LiveEngine detail port", () => {
     expect(removed[0]).toMatchObject({ lastPassedIndex: 2, nextIndex: null, key: 1 });
   });
 
+  it("confirms no tick that failed, so the status the API reads goes stale while ticks fail", async () => {
+    class FailingHeads extends MemorySink {
+      failing = false;
+      override async head(bytes: Uint8Array, head: Head) {
+        if (this.failing) throw new Error("ENOSPC: no space left on device");
+        return super.head(bytes, head);
+      }
+    }
+    const sink = new FailingHeads();
+    const port = new RecordingPort();
+    const engine = new LiveEngine({
+      timetable: new FakeTimetable(new Map([[1, [run(1, T)]]]), [V1]),
+      reader: new ScriptedReader([]),
+      keys: new MemoryKeyStore(1),
+      sink,
+      shapeEpoch: 1,
+      firstSequence: 500,
+      detail: port,
+      detailRetryWait: async () => {},
+    });
+    await runFor(engine, T - 300, T - 250);
+    await engine.detailIdle();
+    const confirmedBefore = port.updates.at(-1)?.at;
+    sink.failing = true;
+    for (let now = T - 249; now <= T - 150; now++) await engine.tick(now).catch(() => {});
+    await engine.detailIdle();
+    expect(port.updates.at(-1)?.at).toBe(confirmedBefore);
+    sink.failing = false;
+    await runFor(engine, T - 149, T - 140);
+    await engine.detailIdle();
+    expect(port.updates.at(-1)?.at).toBeGreaterThan(T - 150);
+  });
+
   it("sends the source delay and progress for a train it does not draw", async () => {
     const r = run(2, T, { shape: null, gap: "no_shape", feedVersionId: 1 });
     const rows = [0, 1, 2].map((j) => delayRow(r, j, 120, T - 400));
@@ -1449,6 +1511,282 @@ describe("LiveEngine sink failures", () => {
     expect(deltas[0]).toBe(before + 1);
     expect(deltas.length).toBeGreaterThan(1);
     expect(deltas).toEqual(deltas.map((_, i) => before + 1 + i));
+  });
+});
+
+describe("LiveEngine after a failed tick", () => {
+  async function ticksWithFailures(engine: LiveEngine, from: number, to: number) {
+    let failed = 0;
+    for (let now = from; now <= to; now++) await engine.tick(now).catch(() => failed++);
+    return failed;
+  }
+
+  it("keeps publishing while a day's read fails for ten minutes, retries it with a back-off, then draws its trains", async () => {
+    const midnight = Date.parse("2026-10-25T23:00:00Z") / 1000;
+    const leaving = run(1, midnight - 1200, { serviceDate: "2026-10-25" });
+    const staying = run(2, midnight - 600, { serviceDate: "2026-10-25" }, 3, 1200);
+    const today = run(3, midnight + 900, { serviceDate: "2026-10-26" });
+    let now = midnight - 300;
+    let reads = 0;
+    class FailingDay extends FakeTimetable {
+      override async shapeCoverage() {
+        return { coverage: 1, runs: 3 };
+      }
+      override async runsOn(feedVersionId: number, serviceDate: string) {
+        if (serviceDate === "2026-10-26") {
+          reads++;
+          if (now < midnight + 300) throw new Error("Connection terminated unexpectedly");
+        }
+        return super.runsOn(feedVersionId, serviceDate);
+      }
+    }
+    const failures: { serviceDate: string; retryInS: number }[] = [];
+    const sink = new MemorySink();
+    const engine = new LiveEngine({
+      timetable: new FailingDay(new Map([[1, [leaving, staying, today]]]), [V1]),
+      reader: new ScriptedReader([]),
+      keys: new MemoryKeyStore(1),
+      sink,
+      shapeEpoch: 1,
+      firstSequence: 500,
+      onTimetableError: ({ serviceDate, retryInS }) => failures.push({ serviceDate, retryInS }),
+    });
+    let failedTicks = 0;
+    for (; now < midnight; now++) await engine.tick(now).catch(() => failedTicks++);
+    expect(engine.currentState.size).toBe(2);
+    const sequenceAtMidnight = engine.latestSequence;
+    for (; now < midnight + 300; now++) await engine.tick(now).catch(() => failedTicks++);
+    expect(failedTicks).toBe(0);
+    expect(sink.heads.length).toBe(600);
+    expect(engine.latestSequence).toBeGreaterThan(sequenceAtMidnight);
+    expect([...engine.currentState.values()].map((trip) => trip.trainNumber)).toEqual([1002]);
+    expect(reads).toBe(5);
+    expect(failures).toEqual(
+      [30, 60, 120, 240, 300].map((retryInS) => ({ serviceDate: "2026-10-26", retryInS })),
+    );
+    for (; now <= midnight + 600; now++) await engine.tick(now).catch(() => failedTicks++);
+    expect(failedTicks).toBe(0);
+    expect(reads).toBe(6);
+    expect([...engine.currentState.values()].map((trip) => trip.trainNumber).sort()).toEqual([
+      1002, 1003,
+    ]);
+  });
+
+  it("leaves out a trip whose evaluation throws, logs it once, and updates every other train", async () => {
+    const broken = run(1, T);
+    Object.defineProperty(broken, "gap", {
+      get() {
+        throw new TypeError("Cannot read properties of undefined (reading 'length')");
+      },
+    });
+    const good = [run(2, T + 30), run(3, T + 60)];
+    const rows = Array.from({ length: 120 }, (_, i) => delayRow(broken, 1, 60, T - 300 + i));
+    const errors: { instanceId: string; stage: string }[] = [];
+    const { engine } = engineFor(
+      [broken, ...good],
+      rows,
+      new MemorySink(),
+      new MemoryKeyStore(1),
+      [V1],
+      undefined,
+      {
+        onTripError: ({ instanceId, stage }) => errors.push({ instanceId, stage }),
+      },
+    );
+    expect(await ticksWithFailures(engine, T - 300, T - 181)).toBe(0);
+    expect([...engine.currentState.values()].map((trip) => trip.trainNumber).sort()).toEqual([
+      1002, 1003,
+    ]);
+    expect(errors).toEqual([{ instanceId: broken.instanceId, stage: "evaluate" }]);
+    expect(engine.counters.tripErrors).toBeGreaterThanOrEqual(100);
+  });
+
+  class FailingCoverage extends FakeTimetable {
+    failUntil = Number.NEGATIVE_INFINITY;
+    now = 0;
+    coverageReads = 0;
+    override async shapeCoverage(feedVersionId: number, serviceDate: string) {
+      this.coverageReads++;
+      if (this.now < this.failUntil) throw new Error("Connection terminated unexpectedly");
+      return super.shapeCoverage(feedVersionId, serviceDate);
+    }
+  }
+
+  it("keeps the active version and publishing while the 03:00 decision's read fails, retried with a back-off", async () => {
+    const night = Date.parse("2026-10-27T02:00:00Z") / 1000;
+    const late = run(1, night - 1200, { serviceDate: "2026-10-27" }, 3, 1200);
+    const versions: FeedVersionInfo[] = [
+      V1,
+      { feedVersionId: 2, publishedOn: "2026-10-26", validFrom: null, validTo: null },
+    ];
+    const timetable = new FailingCoverage(
+      new Map([
+        [1, [late]],
+        [2, [{ ...late, feedVersionId: 2 }]],
+      ]),
+      versions,
+    );
+    const failures: { read: string; retryInS: number }[] = [];
+    const sink = new MemorySink();
+    const engine = new LiveEngine({
+      timetable,
+      reader: new ScriptedReader([]),
+      keys: new MemoryKeyStore(1),
+      sink,
+      shapeEpoch: 1,
+      firstSequence: 500,
+      pinnedVersion: 1,
+      onTimetableError: ({ read, retryInS }) => failures.push({ read, retryInS }),
+    });
+    let failedTicks = 0;
+    const tickTo = async (from: number, to: number) => {
+      for (let now = from; now <= to; now++) {
+        timetable.now = now;
+        await engine.tick(now).catch(() => failedTicks++);
+      }
+    };
+    await tickTo(night - 600, night - 1);
+    expect(engine.timetableVersion).toBe(1);
+    delete (engine as unknown as { options: { pinnedVersion?: number } }).options.pinnedVersion;
+    timetable.failUntil = night + 600;
+    const readsBefore = timetable.coverageReads;
+    const headsBefore = sink.heads.length;
+    await tickTo(night, night + 599);
+    expect(failedTicks).toBe(0);
+    expect(sink.heads.length - headsBefore).toBe(600);
+    expect(engine.timetableVersion).toBe(1);
+    expect(engine.currentState.size).toBe(1);
+    expect(timetable.coverageReads - readsBefore).toBe(5);
+    expect(failures).toEqual(
+      [30, 60, 120, 240, 300].map((retryInS) => ({ read: "decision", retryInS })),
+    );
+    await tickTo(night + 600, night + 800);
+    expect(failedTicks).toBe(0);
+    expect(engine.timetableVersion).toBe(2);
+  });
+
+  it("writes no frame and reads with a back-off at a cold start whose decision read fails, then starts", async () => {
+    const timetable = new FailingCoverage(new Map([[1, [run(1, T + 900)]]]), [V1]);
+    timetable.failUntil = T + 600;
+    const sink = new MemorySink();
+    const engine = new LiveEngine({
+      timetable,
+      reader: new ScriptedReader([]),
+      keys: new MemoryKeyStore(1),
+      sink,
+      shapeEpoch: 1,
+      firstSequence: 500,
+    });
+    let failedTicks = 0;
+    const reports: TickReport[] = [];
+    for (let now = T; now <= T + 800; now++) {
+      timetable.now = now;
+      const report = await engine.tick(now).catch(() => {
+        failedTicks++;
+        return null;
+      });
+      if (report) reports.push(report);
+      if (now === T + 599) {
+        expect(sink.heads).toHaveLength(0);
+        expect(reports.every((r) => !r.headWritten)).toBe(true);
+        expect(timetable.coverageReads).toBeLessThanOrEqual(6);
+      }
+    }
+    expect(failedTicks).toBe(0);
+    expect(engine.timetableVersion).toBe(1);
+    expect(sink.latest?.timetableVersion).toBe(1);
+    expect(engine.currentState.size).toBe(1);
+    expect(reports.at(-1)?.headWritten).toBe(true);
+  });
+
+  it("takes a drawn trip out of the frames when its evaluation throws and brings it back when it evaluates again", async () => {
+    let throwing = false;
+    const flaky = run(1, T);
+    const gap = flaky.gap;
+    Object.defineProperty(flaky, "gap", {
+      get() {
+        if (throwing) throw new TypeError("Cannot read properties of undefined (reading 'length')");
+        return gap;
+      },
+    });
+    const rows = Array.from({ length: 400 }, (_, i) => delayRow(flaky, 1, 60, T - 300 + i));
+    const sink = new MemorySink();
+    const { engine } = engineFor([flaky, run(2, T + 30)], rows, sink);
+    await runFor(engine, T - 300, T - 280);
+    const key = [...engine.currentState.values()].find((trip) => trip.trainNumber === 1001)?.key;
+    expect(key).toBeDefined();
+    throwing = true;
+    await runFor(engine, T - 279, T - 270);
+    expect(engine.currentState.has(key as number)).toBe(false);
+    expect(engine.tripsLeftOut).toBe(1);
+    throwing = false;
+    await runFor(engine, T - 269, T - 260);
+    expect(engine.currentState.get(key as number)?.trainNumber).toBe(1001);
+    expect(engine.tripsLeftOut).toBe(0);
+    const result = await checkChain(sink.reader(), sink.heads, { clients: 10, seed: 19 });
+    expect(result).toMatchObject({ mismatches: 0, chainErrors: [], finalStatesEqual: true });
+  });
+
+  it("forgets a refused plan, so the same plan enters once its record passes", async () => {
+    const refused = run(1, T, { trainNumber: 0 });
+    const rows = Array.from({ length: 200 }, (_, i) => delayRow(refused, 1, 60, T - 300 + i));
+    const { engine } = engineFor([refused, run(2, T + 30)], rows);
+    await runFor(engine, T - 300, T - 290);
+    expect(engine.tripsLeftOut).toBe(1);
+    (refused as { trainNumber: number | null }).trainNumber = 1001;
+    await runFor(engine, T - 289, T - 280);
+    expect([...engine.currentState.values()].map((trip) => trip.trainNumber).sort()).toEqual([
+      1001, 1002,
+    ]);
+    expect(engine.tripsLeftOut).toBe(0);
+  });
+
+  it("leaves out a trip whose record the frame encoder refuses, so the chain goes on", async () => {
+    const refused = run(1, T, { trainNumber: 0 });
+    const good = [run(2, T + 30), run(3, T + 60)];
+    const errors: { instanceId: string; stage: string }[] = [];
+    const sink = new MemorySink();
+    const { engine } = engineFor(
+      [refused, ...good],
+      [],
+      sink,
+      new MemoryKeyStore(1),
+      [V1],
+      undefined,
+      {
+        onTripError: ({ instanceId, stage }) => errors.push({ instanceId, stage }),
+      },
+    );
+    expect(await ticksWithFailures(engine, T - 300, T + 120)).toBe(0);
+    expect([...engine.currentState.values()].map((trip) => trip.trainNumber).sort()).toEqual([
+      1002, 1003,
+    ]);
+    expect(errors).toEqual([{ instanceId: refused.instanceId, stage: "record" }]);
+    expect(engine.tripsLeftOut).toBe(1);
+    expect(sink.heads).toHaveLength(421);
+    expect([...sink.objects.keys()].some((path) => path.startsWith("k/"))).toBe(true);
+    const result = await checkChain(sink.reader(), sink.heads, { clients: 10, seed: 17 });
+    expect(result).toMatchObject({ mismatches: 0, chainErrors: [], finalStatesEqual: true });
+  });
+
+  it("gives a key to every drawn train whose key request failed", async () => {
+    const runs = Array.from({ length: 3 }, (_, i) => run(i + 1, T + 60 * i));
+    const memory = new MemoryKeyStore(1);
+    let failures = 1;
+    const flaky: KeyStore = {
+      keysFor: async (ids) => {
+        if (failures > 0) {
+          failures--;
+          throw new Error("Connection is closed.");
+        }
+        return memory.keysFor(ids);
+      },
+      instancesOf: (keys) => memory.instancesOf(keys),
+      renew: (ids) => memory.renew(ids),
+    };
+    const { engine } = engineFor(runs, [], new MemorySink(), flaky);
+    expect(await ticksWithFailures(engine, T - 300, T - 290)).toBe(1);
+    expect(engine.currentState.size).toBe(3);
   });
 });
 

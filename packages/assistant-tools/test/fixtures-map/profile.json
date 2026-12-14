@@ -1,0 +1,514 @@
+{
+  "lineId": "s1.db-regio-ag-nrw",
+  "name": "S 1",
+  "at": "2026-11-13T16:00:00.000Z",
+  "days": { "from": "2026-11-07", "to": "2026-11-13", "requested": 7, "observed": 2 },
+  "minRuns": 20,
+  "hourMinRuns": 8,
+  "lossSeconds": 60,
+  "directions": [
+    {
+      "direction": 0,
+      "from": { "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16", "name": "Dortmund Hbf" },
+      "to": { "stopPlaceId": "9d066905-d067-5108-a24e-2039da044015", "name": "Düsseldorf Hbf" },
+      "lengthM": 78338,
+      "sections": [
+        {
+          "index": 0,
+          "from": { "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16", "name": "Dortmund Hbf" },
+          "to": {
+            "stopPlaceId": "60892c6e-62b0-5636-a9dd-c8c3b8a624b8",
+            "name": "Dortmund Dorstfeld"
+          },
+          "fromM": 26,
+          "toM": 2641,
+          "status": "known",
+          "runs": 43,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.093,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 78.5, "observedKmh": 78.5 }
+        },
+        {
+          "index": 1,
+          "from": {
+            "stopPlaceId": "60892c6e-62b0-5636-a9dd-c8c3b8a624b8",
+            "name": "Dortmund Dorstfeld"
+          },
+          "to": {
+            "stopPlaceId": "9df289ff-3dac-514e-bb65-d4fe4b60fecd",
+            "name": "Dortmund Dorstfeld Süd"
+          },
+          "fromM": 2641,
+          "toM": 3657,
+          "status": "known",
+          "runs": 43,
+          "medianChangeS": 0,
+          "p90ChangeS": 120,
+          "losingShare": 0.279,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 61, "observedKmh": 61 }
+        },
+        {
+          "index": 2,
+          "from": {
+            "stopPlaceId": "9df289ff-3dac-514e-bb65-d4fe4b60fecd",
+            "name": "Dortmund Dorstfeld Süd"
+          },
+          "to": {
+            "stopPlaceId": "eee20378-b6f5-536e-89a0-6cdf4b7aef64",
+            "name": "Dortmund Universität"
+          },
+          "fromM": 3657,
+          "toM": 4573,
+          "status": "known",
+          "runs": 43,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.233,
+          "medianDelayS": 60,
+          "speed": { "scheduledKmh": 55, "observedKmh": 55 }
+        },
+        {
+          "index": 3,
+          "from": {
+            "stopPlaceId": "eee20378-b6f5-536e-89a0-6cdf4b7aef64",
+            "name": "Dortmund Universität"
+          },
+          "to": {
+            "stopPlaceId": "843beb3a-ead1-5000-bd91-417fd585475b",
+            "name": "Dortmund Oespel"
+          },
+          "fromM": 4573,
+          "toM": 7156,
+          "status": "known",
+          "runs": 42,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.238,
+          "gainingShare": 0.119,
+          "meanChangeS": 18,
+          "medianDelayS": 60,
+          "speed": { "scheduledKmh": 77.5, "observedKmh": 77.5 }
+        },
+        {
+          "index": 4,
+          "from": {
+            "stopPlaceId": "843beb3a-ead1-5000-bd91-417fd585475b",
+            "name": "Dortmund Oespel"
+          },
+          "to": { "stopPlaceId": "b56dd1b5-3fdc-58e6-a08e-a0b4ac281497", "name": "Dortmund Kley" },
+          "fromM": 7156,
+          "toM": 8423,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.366,
+          "medianDelayS": 120,
+          "speed": { "scheduledKmh": 76, "observedKmh": 76 }
+        },
+        {
+          "index": 5,
+          "from": {
+            "stopPlaceId": "b56dd1b5-3fdc-58e6-a08e-a0b4ac281497",
+            "name": "Dortmund Kley"
+          },
+          "to": {
+            "stopPlaceId": "13e0f253-b2e4-5534-a677-a483b7db3bd9",
+            "name": "Bochum Langendreer"
+          },
+          "fromM": 8423,
+          "toM": 11789,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.073,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 67.3, "observedKmh": 67.3 }
+        },
+        {
+          "index": 6,
+          "from": {
+            "stopPlaceId": "13e0f253-b2e4-5534-a677-a483b7db3bd9",
+            "name": "Bochum Langendreer"
+          },
+          "to": {
+            "stopPlaceId": "30258af4-7d7e-5bc6-b633-175a35cdfcd3",
+            "name": "Bochum Langendreer West"
+          },
+          "fromM": 11789,
+          "toM": 13157,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.341,
+          "medianDelayS": 60,
+          "speed": { "scheduledKmh": 82.1, "observedKmh": 82.1 }
+        },
+        {
+          "index": 7,
+          "from": {
+            "stopPlaceId": "30258af4-7d7e-5bc6-b633-175a35cdfcd3",
+            "name": "Bochum Langendreer West"
+          },
+          "to": { "stopPlaceId": "2173b518-5a41-5e91-8856-d70cc5c587b5", "name": "Bochum Hbf" },
+          "fromM": 13157,
+          "toM": 19103,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.125,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 71.4, "observedKmh": 71.4 }
+        },
+        {
+          "index": 8,
+          "from": { "stopPlaceId": "2173b518-5a41-5e91-8856-d70cc5c587b5", "name": "Bochum Hbf" },
+          "to": {
+            "stopPlaceId": "7d9db28b-1cdc-5dd7-b944-335f5bdf6114",
+            "name": "Bochum Ehrenfeld"
+          },
+          "fromM": 19103,
+          "toM": 20231,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.125,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 67.7, "observedKmh": 67.7 }
+        },
+        {
+          "index": 9,
+          "from": {
+            "stopPlaceId": "7d9db28b-1cdc-5dd7-b944-335f5bdf6114",
+            "name": "Bochum Ehrenfeld"
+          },
+          "to": { "stopPlaceId": "559d2a93-b5e4-5221-8861-bfc65ee345f9", "name": "Bochum Höntrop" },
+          "fromM": 20231,
+          "toM": 24389,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.025,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 83.2, "observedKmh": 83.2 }
+        },
+        {
+          "index": 10,
+          "from": {
+            "stopPlaceId": "559d2a93-b5e4-5221-8861-bfc65ee345f9",
+            "name": "Bochum Höntrop"
+          },
+          "to": { "stopPlaceId": "4aae340f-e46f-5f11-bf84-947546fedf6b", "name": "Essen Eiberg" },
+          "fromM": 24389,
+          "toM": 28213,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 60,
+          "p90ChangeS": 120,
+          "losingShare": 0.725,
+          "medianDelayS": 60,
+          "speed": { "scheduledKmh": 76.5, "observedKmh": 57.4 }
+        },
+        {
+          "index": 11,
+          "from": { "stopPlaceId": "4aae340f-e46f-5f11-bf84-947546fedf6b", "name": "Essen Eiberg" },
+          "to": {
+            "stopPlaceId": "d1284df6-67d7-5b88-aac5-30819a1e1521",
+            "name": "Essen Steele Ost"
+          },
+          "fromM": 28213,
+          "toM": 29780,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.075,
+          "medianDelayS": 0,
+          "speed": { "scheduledKmh": 47, "observedKmh": 47 }
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": { "stopPlaceId": "9d066905-d067-5108-a24e-2039da044015", "name": "Düsseldorf Hbf" },
+      "to": { "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16", "name": "Dortmund Hbf" },
+      "lengthM": 78324,
+      "sections": [
+        {
+          "index": 0,
+          "from": {
+            "stopPlaceId": "9d066905-d067-5108-a24e-2039da044015",
+            "name": "Düsseldorf Hbf"
+          },
+          "to": {
+            "stopPlaceId": "050faae3-8f4f-58a7-86fd-32ea22364c72",
+            "name": "Düsseldorf-Wehrhahn"
+          },
+          "fromM": 0,
+          "toM": 1092,
+          "status": "known",
+          "runs": 35,
+          "medianChangeS": 60,
+          "p90ChangeS": 216,
+          "losingShare": 0.514,
+          "medianDelayS": 120,
+          "speed": { "scheduledKmh": 65.5, "observedKmh": 32.8 }
+        },
+        {
+          "index": 1,
+          "from": {
+            "stopPlaceId": "050faae3-8f4f-58a7-86fd-32ea22364c72",
+            "name": "Düsseldorf-Wehrhahn"
+          },
+          "to": { "stopPlaceId": "83556ec4-c465-5de4-92a4-d2327a342468", "name": "Düsseldorf-Zoo" },
+          "fromM": 1092,
+          "toM": 2020,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 42,
+          "losingShare": 0.118,
+          "medianDelayS": 180,
+          "speed": { "scheduledKmh": 55.7, "observedKmh": 55.7 }
+        },
+        {
+          "index": 2,
+          "from": {
+            "stopPlaceId": "83556ec4-c465-5de4-92a4-d2327a342468",
+            "name": "Düsseldorf-Zoo"
+          },
+          "to": {
+            "stopPlaceId": "e57137e7-5b40-52d8-88ff-8b95e4dfee6e",
+            "name": "Düsseldorf-Derendorf"
+          },
+          "fromM": 2020,
+          "toM": 3232,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.206,
+          "medianDelayS": 240,
+          "speed": { "scheduledKmh": 72.7, "observedKmh": 72.7 }
+        },
+        {
+          "index": 3,
+          "from": {
+            "stopPlaceId": "e57137e7-5b40-52d8-88ff-8b95e4dfee6e",
+            "name": "Düsseldorf-Derendorf"
+          },
+          "to": {
+            "stopPlaceId": "b9525808-4765-59ec-b735-32b43e8fa172",
+            "name": "Düsseldorf-Unterrath"
+          },
+          "fromM": 3232,
+          "toM": 6482,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.206,
+          "medianDelayS": 240,
+          "speed": { "scheduledKmh": 97.5, "observedKmh": 97.5 }
+        },
+        {
+          "index": 4,
+          "from": {
+            "stopPlaceId": "b9525808-4765-59ec-b735-32b43e8fa172",
+            "name": "Düsseldorf-Unterrath"
+          },
+          "to": {
+            "stopPlaceId": "246ffb7f-050d-5838-ad91-8c98ad2e9c26",
+            "name": "Düsseldorf-Flughafen"
+          },
+          "fromM": 6482,
+          "toM": 8126,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 42,
+          "losingShare": 0.118,
+          "medianDelayS": 180,
+          "speed": { "scheduledKmh": 49.3, "observedKmh": 49.3 }
+        },
+        {
+          "index": 5,
+          "from": {
+            "stopPlaceId": "246ffb7f-050d-5838-ad91-8c98ad2e9c26",
+            "name": "Düsseldorf-Flughafen"
+          },
+          "to": {
+            "stopPlaceId": "cc97acd7-0851-5b0c-bfef-b0f82798e860",
+            "name": "Düsseldorf-Angermund"
+          },
+          "fromM": 8126,
+          "toM": 12547,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 60,
+          "losingShare": 0.206,
+          "medianDelayS": 300,
+          "speed": { "scheduledKmh": 88.4, "observedKmh": 88.4 }
+        },
+        {
+          "index": 6,
+          "from": {
+            "stopPlaceId": "cc97acd7-0851-5b0c-bfef-b0f82798e860",
+            "name": "Düsseldorf-Angermund"
+          },
+          "to": {
+            "stopPlaceId": "26dd1113-4986-5390-aed2-eb63205e7811",
+            "name": "Duisburg Rahm BF"
+          },
+          "fromM": 12547,
+          "toM": 14315,
+          "status": "known",
+          "runs": 34,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.088,
+          "medianDelayS": 300,
+          "speed": { "scheduledKmh": 53, "observedKmh": 53 }
+        },
+        {
+          "index": 7,
+          "from": {
+            "stopPlaceId": "26dd1113-4986-5390-aed2-eb63205e7811",
+            "name": "Duisburg Rahm BF"
+          },
+          "to": {
+            "stopPlaceId": "9b1abd08-9859-5a23-8f7a-0ce057f86ac7",
+            "name": "Duisburg Großenbaum"
+          },
+          "fromM": 14315,
+          "toM": 16307,
+          "status": "known",
+          "runs": 33,
+          "medianChangeS": 0,
+          "p90ChangeS": 120,
+          "losingShare": 0.333,
+          "medianDelayS": 360,
+          "speed": { "scheduledKmh": 59.8, "observedKmh": 59.8 }
+        },
+        {
+          "index": 8,
+          "from": {
+            "stopPlaceId": "9b1abd08-9859-5a23-8f7a-0ce057f86ac7",
+            "name": "Duisburg Großenbaum"
+          },
+          "to": {
+            "stopPlaceId": "5ca8f161-ca7f-5fa9-8c77-1c379aa7ceb8",
+            "name": "Duisburg Buchholz"
+          },
+          "fromM": 16307,
+          "toM": 18321,
+          "status": "known",
+          "runs": 33,
+          "medianChangeS": 0,
+          "p90ChangeS": 120,
+          "losingShare": 0.273,
+          "medianDelayS": 420,
+          "speed": { "scheduledKmh": 60.4, "observedKmh": 60.4 }
+        },
+        {
+          "index": 9,
+          "from": {
+            "stopPlaceId": "5ca8f161-ca7f-5fa9-8c77-1c379aa7ceb8",
+            "name": "Duisburg Buchholz"
+          },
+          "to": {
+            "stopPlaceId": "89c129c4-637d-5e04-9037-fc329d7ec8db",
+            "name": "Duisburg Schlenk"
+          },
+          "fromM": 18321,
+          "toM": 20486,
+          "status": "known",
+          "runs": 33,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.03,
+          "medianDelayS": 540,
+          "speed": { "scheduledKmh": 65, "observedKmh": 65 }
+        },
+        {
+          "index": 10,
+          "from": {
+            "stopPlaceId": "89c129c4-637d-5e04-9037-fc329d7ec8db",
+            "name": "Duisburg Schlenk"
+          },
+          "to": { "stopPlaceId": "2c655c84-84e4-5088-b0f2-a0c4e391ae0e", "name": "Duisburg Hbf" },
+          "fromM": 20486,
+          "toM": 23695,
+          "status": "known",
+          "runs": 33,
+          "medianChangeS": 0,
+          "p90ChangeS": 168,
+          "losingShare": 0.394,
+          "medianDelayS": 540,
+          "speed": { "scheduledKmh": 64.2, "observedKmh": 64.2 }
+        },
+        {
+          "index": 11,
+          "from": { "stopPlaceId": "2c655c84-84e4-5088-b0f2-a0c4e391ae0e", "name": "Duisburg Hbf" },
+          "to": {
+            "stopPlaceId": "74b1faf9-8912-5b74-a4f3-67861a068b6c",
+            "name": "Mülheim (Ruhr)-Styrum"
+          },
+          "fromM": 23695,
+          "toM": 29798,
+          "status": "known",
+          "runs": 23,
+          "medianChangeS": 0,
+          "p90ChangeS": 108,
+          "losingShare": 0.261,
+          "medianDelayS": 300,
+          "speed": { "scheduledKmh": 91.5, "observedKmh": 91.5 }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "delfi-gtfs-rt",
+      "role": "observations",
+      "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      "attribution": "DELFI e.V., mirrored by traines.eu",
+      "licence": { "id": "LicenseRef-dcat-ap-de-cc-by-sa", "url": null },
+      "link": "https://mobilithek.info/offers/858688352316981248",
+      "version": null,
+      "from": "2026-11-07",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "gtfsde-rt",
+      "role": "observations",
+      "name": "gtfs.de realtime (free, beta)",
+      "attribution": "DELFI e.V. and GTFS.de",
+      "licence": { "id": "CC-BY-SA-4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/" },
+      "link": "https://gtfs.de/",
+      "version": null,
+      "from": "2026-11-07",
+      "to": "2026-11-13"
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "id": "boards-compare.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "Where are departures more delayed right now, at Köln Hbf or at Hamburg Hbf?",
+  "questionId": "boards-compare",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "5050a107-1664-4447-bd11-ad9d1d23a9f8",
+      "messageMetadata": {
+        "turnId": "5050a107-1664-4447-bd11-ad9d1d23a9f8",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "boards-compare",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 868
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking up Hamburg Hbf",
+        "tool": "find",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 182
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking up Hamburg Hbf",
+        "tool": "find",
+        "call": 1,
+        "ms": 198
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-2",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the board of Köln Hbf",
+        "tool": "station_board",
+        "call": 2,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-3",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the board of Hamburg Hbf",
+        "tool": "station_board",
+        "call": 3,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-2",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the board of Köln Hbf",
+        "tool": "station_board",
+        "call": 2,
+        "ms": 5235
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-3",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the board of Hamburg Hbf",
+        "tool": "station_board",
+        "call": 3,
+        "ms": 7541
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Köln Hbf is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "clearly worse right "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "now. This is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "based on the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "next departures on "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "each board. Many "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hamburg Hbf rows, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "mostly S-Bahn, have "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "no live data, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "so that comparison "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is partial.\n\n- "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Köln Hbf: ICE "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "201 to Basel "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "SBB "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is 65 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "late. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "The RE5 to "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Koblenz Hbf is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "38 minutes"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": " late, and the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "RE7 to Krefeld "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is 24 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "late. Other departures "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "are only a "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "few minutes late "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "or on "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "time.\n- Hamburg "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf: the RE7 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "trains to Kiel "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "and to Flensburg "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "are "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "each 13 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "late. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "The RB81 is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "4 minutes late "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "and "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "the ICE 1275 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is 0 minutes"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": " late. Delays for "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "the S-Bahn departures "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "are not "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "known."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 1491
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 214,
+            "end": 224,
+            "text": "65 minutes",
+            "status": "value",
+            "call": 2,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.0.delayMinutes"
+          },
+          {
+            "start": 257,
+            "end": 267,
+            "text": "38 minutes",
+            "status": "value",
+            "call": 2,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.2.delayMinutes"
+          },
+          {
+            "start": 304,
+            "end": 314,
+            "text": "24 minutes",
+            "status": "value",
+            "call": 2,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.5.delayMinutes"
+          },
+          {
+            "start": 446,
+            "end": 456,
+            "text": "13 minutes",
+            "status": "value",
+            "call": 3,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.0.delayMinutes"
+          },
+          {
+            "start": 475,
+            "end": 484,
+            "text": "4 minutes",
+            "status": "value",
+            "call": 3,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.2.delayMinutes"
+          },
+          {
+            "start": 510,
+            "end": 519,
+            "text": "0 minutes",
+            "status": "value",
+            "call": 3,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.9.delayMinutes"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "station",
+            "id": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+            "label": "Köln Hbf",
+            "at": {
+              "start": 0,
+              "end": 8,
+              "text": "Köln Hbf"
+            }
+          },
+          {
+            "kind": "station",
+            "id": "efa75307-7081-52d9-90a7-49ccda1ff516",
+            "label": "Hamburg Hbf",
+            "at": {
+              "start": 94,
+              "end": 105,
+              "text": "Hamburg Hbf"
+            }
+          },
+          {
+            "kind": "station",
+            "id": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+            "label": "Köln Hbf",
+            "at": {
+              "start": 180,
+              "end": 188,
+              "text": "Köln Hbf"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "abcb4f72-a4f1-52fb-a663-8a7ba71ebdbc",
+            "label": "ICE 201",
+            "at": {
+              "start": 190,
+              "end": 197,
+              "text": "ICE 201"
+            }
+          },
+          {
+            "kind": "station",
+            "id": "efa75307-7081-52d9-90a7-49ccda1ff516",
+            "label": "Hamburg Hbf",
+            "at": {
+              "start": 380,
+              "end": 391,
+              "text": "Hamburg Hbf"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "40ae7bb9-50ed-5f3f-a5e2-13fea4105cf5",
+            "label": "RB81",
+            "at": {
+              "start": 467,
+              "end": 471,
+              "text": "RB81"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "24c5dee5-fb3f-5b1f-8042-55a322743d0a",
+            "label": "ICE 1275",
+            "at": {
+              "start": 498,
+              "end": 506,
+              "text": "ICE 1275"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "timetable",
+            "name": "gtfs.de static GTFS, long distance rail",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+            "attribution": "Deutsche Bahn AG",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          }
+        ],
+        "dataTimes": ["2026-11-13T17:44:14+01:00", "2026-11-13T17:45:14+01:00"],
+        "text": "Sources: DELFI national GTFS timetable (CC-BY-4.0), gtfs.de static GTFS, long distance rail (CC-BY-4.0), DB Timetables (IRIS) realtime of the long-distance station cover (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa). Data as of 17:44. Data as of 17:45."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Are there weather warnings in Schleswig-Holstein right now?",
+            "questionId": "warnings-land"
+          },
+          {
+            "text": "Is a weather warning in force at Rostock Hbf?",
+            "questionId": "warnings-station"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "5050a107-1664-4447-bd11-ad9d1d23a9f8",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "boards-compare",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 15437,
+          "totalMs": 17748
+        }
+      }
+    }
+  ]
+}

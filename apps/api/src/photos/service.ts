@@ -3,6 +3,8 @@ import { readFile, stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import { PHOTO_FILE, type TrainPhoto } from "@gerlines/schema";
 import { PHOTOS_PATH, type PhotoCredit } from "@gerlines/schema/photos";
+import { errorName } from "../errors.ts";
+import { monotonicNow } from "../monotonic.ts";
 import type { PhotoRow, PhotoStore } from "./repository.ts";
 
 export interface PhotoServiceOptions {
@@ -78,10 +80,6 @@ function sha256(body: Buffer): string {
   return createHash("sha256").update(body).digest("hex");
 }
 
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : String(error);
-}
-
 /**
  * Approved vehicle photos (WP-6.3): the rank-1 photo of each series for the train card, every photo
  * for the credits page, and the local copies. Rows come from `vehicle_photo` and are kept for
@@ -106,7 +104,7 @@ export class PhotoService {
   constructor(options: PhotoServiceOptions) {
     this.options = options;
     this.root = resolve(options.root);
-    this.now = options.now ?? Date.now;
+    this.now = options.now ?? monotonicNow;
     this.ttl = options.catalogueTtlMs ?? 600_000;
     this.maxCachedFiles = options.maxCachedFiles ?? MAX_CACHED_FILES;
   }

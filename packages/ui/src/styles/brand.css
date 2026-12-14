@@ -1,0 +1,25 @@
+.brand {
+  --brand-g-edge: #000000;
+  --brand-r: #f2b600;
+}
+
+[data-theme="dark"] .brand {
+  --brand-g-edge: var(--gl-ink);
+  --brand-r: #ffce00;
+}
+
+.brand-g {
+  fill: #000000;
+}
+
+.brand-g-edge {
+  fill: var(--brand-g-edge);
+}
+
+.brand-e {
+  fill: #dd0000;
+}
+
+.brand-r {
+  fill: var(--brand-r);
+}

@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: a screenshot style must win over the page's own rules */
 canvas,
 .maplibregl-map {
   visibility: hidden !important;

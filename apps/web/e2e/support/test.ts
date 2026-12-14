@@ -3,17 +3,27 @@ import { test as base, type ConsoleMessage, expect, type Page } from "@playwrigh
 import { FIXTURE } from "./fixture.ts";
 
 const DIST = fileURLToPath(new URL("../../dist", import.meta.url)).replace(/\/$/, "");
-const READY_MS = process.env.CI ? 120_000 : 30_000;
+export const READY_MS = process.env.CI ? 120_000 : 30_000;
 const TEST_HEADER = "x-e2e-test";
 const BASEMAP_TILE = /\/basemap\/tiles\/[^/]+\/[^/]+\/[^/]+\.pbf$/;
 const NATIONAL_SHAPES = /\/geo\/germany-(mask|outline)\.geojson$/;
 const NO_FEATURES = JSON.stringify({ type: "FeatureCollection", features: [] });
 
 const OPENFREEMAP = "tiles.openfreemap.org";
+/**
+ * A selected train the reader zoomed in on makes the map travel with it (`gerlines-auto-follow`). The flows of this
+ * suite place the camera themselves, so the switch starts off unless a test turns it on.
+ */
+export const AUTO_FOLLOW_KEY = "gerlines-auto-follow";
+/**
+ * The glass material is on by default on a strong desktop (`gerlines-glass`). This suite draws the opaque surfaces,
+ * which the baselines and the contrast checks of axe were made on, unless a test turns the glass on.
+ */
+export const GLASS_KEY = "gerlines-glass";
 const WITHOUT_FIXTURE = new Set(["tiles.mapterhorn.com", "tiles.versatiles.org"]);
 
 export interface OpenOptions {
-  readonly lang?: "en" | "de" | "pl";
+  readonly lang?: "en" | "de" | "cs" | "da" | "es" | "fr" | "it" | "nl" | "pl";
   readonly style?: "dark" | "light" | "satellite" | "terrain";
   readonly query?: Record<string, string>;
   readonly waitForTrains?: boolean;
@@ -108,6 +118,14 @@ export const test = base.extend<{ app: App; leanMap: boolean }>({
       await session.send("Emulation.setCPUThrottlingRate", { rate: throttle });
     }
     await page.clock.setFixedTime(FIXTURE.frozenAt);
+    await context.addInitScript(
+      (keys) => {
+        for (const key of keys) {
+          if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, "off");
+        }
+      },
+      [AUTO_FOLLOW_KEY, GLASS_KEY],
+    );
     page.on("pageerror", (error) => errors.push(String(error)));
     page.on("console", (message) => {
       if (message.type() === "error" && !isTolerated(message, tolerated))
@@ -158,17 +176,6 @@ export const test = base.extend<{ app: App; leanMap: boolean }>({
         await page.waitForFunction(() => window.gerlinesMap?.loaded() === true, null, {
           timeout: READY_MS,
         });
-        // A compact window opens the credits and collapses them after five real seconds. The button toggles, so a
-        // click that lands after the timer would reopen them: close them in one page task, never by a click that waits
-        // for a slow frame.
-        await page.locator("aside > button[aria-controls]").evaluateAll((buttons) =>
-          buttons.forEach((button) => {
-            if (button.getAttribute("aria-expanded") === "true") (button as HTMLElement).click();
-          }),
-        );
-        await expect(page.locator("aside > button[aria-controls][aria-expanded=true]")).toHaveCount(
-          0,
-        );
         await expect
           .poll(
             () =>
@@ -176,10 +183,13 @@ export const test = base.extend<{ app: App; leanMap: boolean }>({
             { timeout: READY_MS },
           )
           .toBe(FIXTURE.trainCount);
+        await page.waitForFunction(() => window.gerlinesLive?.reliefSettled() === true, null, {
+          timeout: READY_MS,
+        });
         await page.waitForFunction(
           () => {
             const map = window.gerlinesMap;
-            return map !== undefined && !map.isMoving() && map.areTilesLoaded();
+            return map?.loaded() === true && !map.isMoving() && map.areTilesLoaded();
           },
           null,
           { timeout: READY_MS },
@@ -216,7 +226,48 @@ export { expect };
 
 declare global {
   interface Window {
+    gerlines?: {
+      /** Switches the interface language in place, as the language menu does, without storing it. */
+      language(code: string): Promise<void>;
+    };
     gerlinesMap?: import("maplibre-gl").Map;
-    gerlinesLive?: { diagnostics(): Promise<{ trains: number; ticks: number }> };
+    /** Steps the map's motion by fixed frame times (builds made with `GERLINES_E2E_HOOKS=on`). */
+    gerlinesStep?: import("../../src/map/stepped-frames.ts").SteppingProbe;
+    gerlinesLive?: {
+      diagnostics(): Promise<{ trains: number; ticks: number }>;
+      cameraOwner(): string;
+      /** Whether Follow is on and where it is heading: its view and the zoom it eases to. */
+      follow(): { following: boolean; view: "behind" | "around" | "north"; zoom: number | null };
+      trainsNear(
+        near: [number, number],
+        limit: number,
+      ): {
+        id: string;
+        lon: number;
+        lat: number;
+        bearing: number;
+        colour: [number, number, number, number];
+        group: number;
+      }[];
+      reliefSettled(): boolean;
+      /** The layer a click at this point of the map would pick, or null over the bare map. */
+      pickedLayerAt(x: number, y: number): string | null;
+      /** The selected train's route as last drawn, XYZ triples of the passed part and the part ahead. */
+      drawnRoute(): { passed: number[]; ahead: number[] } | null;
+      /** Draws every layer but the one named, for a picture without it; null draws them all. */
+      hideLayer(id: string | null): void;
+      badges(): {
+        id: string;
+        text: string;
+        lon: number;
+        lat: number;
+        z: number;
+        liftPx: number;
+        asidePx: number;
+        place: number;
+        fill: [number, number, number, number];
+        ink: [number, number, number];
+      }[];
+    };
   }
 }

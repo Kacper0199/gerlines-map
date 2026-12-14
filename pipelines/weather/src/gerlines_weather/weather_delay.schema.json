@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gerlines-weather-delay-1",
+  "title": "Weather against delay, the served artefact, format version 1 (model version 2)",
+  "description": "Written by gerlines-weather statements from <curves>/curves.csv, <curves>/run.json and plan/plan.json, <curves> being curves or curves-second-year. Each statement carries the service days it rests on and its mark. Differences are more late arrivals per 100 arrivals (percentage points) at the precision of docs/weather-delay.md: one decimal, the Holm p-value to two significant digits, effective days and episodes as the curve table holds them.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^DE\\.(long_distance|regional|sbahn)\\.(temperature|gust|precipitation|snow|gust_24h|snow_next)\\.[0-9]$"
+    },
+    "group": { "enum": ["long_distance", "regional", "sbahn"] },
+    "variable": {
+      "enum": ["temperature", "gust", "precipitation", "snow", "gust_24h", "snow_next"]
+    },
+    "unit": { "enum": ["°C", "m/s", "mm", "cm"] },
+    "bin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "label"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 }
+      }
+    },
+    "points": { "type": "number", "minimum": -100, "maximum": 100 },
+    "day": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "count": { "type": "integer", "minimum": 0 },
+    "gate": {
+      "enum": [
+        "minimum_sample",
+        "effective_days",
+        "effective_episodes",
+        "newey_west",
+        "blocks",
+        "holm",
+        "placebo_newey_west",
+        "placebo_blocks",
+        "robustness"
+      ]
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "scope",
+        "group",
+        "variable",
+        "unit",
+        "bin",
+        "reference",
+        "outcome",
+        "difference",
+        "blocks",
+        "paired",
+        "holmP",
+        "counts",
+        "referenceCounts",
+        "sentence",
+        "window",
+        "mark"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "scope": { "const": "DE" },
+        "group": { "$ref": "#/$defs/group" },
+        "variable": { "$ref": "#/$defs/variable" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "bin": { "$ref": "#/$defs/bin" },
+        "reference": { "$ref": "#/$defs/bin" },
+        "outcome": { "const": "late6" },
+        "difference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["estimate", "low", "high"],
+          "properties": {
+            "estimate": { "$ref": "#/$defs/points" },
+            "low": { "$ref": "#/$defs/points" },
+            "high": { "$ref": "#/$defs/points" }
+          }
+        },
+        "blocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["low", "high"],
+          "properties": {
+            "low": { "$ref": "#/$defs/points" },
+            "high": { "$ref": "#/$defs/points" }
+          }
+        },
+        "paired": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["estimate", "low", "high", "blockLow", "blockHigh"],
+          "properties": {
+            "estimate": { "$ref": "#/$defs/points" },
+            "low": { "$ref": "#/$defs/points" },
+            "high": { "$ref": "#/$defs/points" },
+            "blockLow": { "$ref": "#/$defs/points" },
+            "blockHigh": { "$ref": "#/$defs/points" }
+          }
+        },
+        "holmP": { "type": "number", "minimum": 0, "maximum": 1 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planned",
+            "observed",
+            "days",
+            "effectiveDays",
+            "spells",
+            "episodes",
+            "effectiveEpisodes"
+          ],
+          "properties": {
+            "planned": { "$ref": "#/$defs/count" },
+            "observed": { "$ref": "#/$defs/count" },
+            "days": { "$ref": "#/$defs/count" },
+            "effectiveDays": { "type": "number", "minimum": 0 },
+            "spells": { "$ref": "#/$defs/count" },
+            "episodes": { "$ref": "#/$defs/count" },
+            "effectiveEpisodes": { "type": "number", "minimum": 0 }
+          }
+        },
+        "referenceCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["observed", "days"],
+          "properties": {
+            "observed": { "$ref": "#/$defs/count" },
+            "days": { "$ref": "#/$defs/count" }
+          }
+        },
+        "sentence": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["firstDay", "lastDay", "days"],
+          "properties": {
+            "firstDay": { "$ref": "#/$defs/day" },
+            "lastDay": { "$ref": "#/$defs/day" },
+            "days": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "mark": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    },
+    "notShownBin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "scope", "group", "variable", "unit", "bin", "reference", "gatesFailed"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "scope": { "const": "DE" },
+        "group": { "$ref": "#/$defs/group" },
+        "variable": { "$ref": "#/$defs/variable" },
+        "unit": { "$ref": "#/$defs/unit" },
+        "bin": { "$ref": "#/$defs/bin" },
+        "reference": { "$ref": "#/$defs/bin" },
+        "gatesFailed": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/gate" } }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "bytes", "sha256"],
+      "properties": {
+        "file": {
+          "enum": [
+            "curves/curves.csv",
+            "curves/run.json",
+            "curves-second-year/curves.csv",
+            "curves-second-year/run.json",
+            "plan/plan.json"
+          ]
+        },
+        "bytes": { "$ref": "#/$defs/count" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "model",
+    "label",
+    "method",
+    "window",
+    "rows",
+    "stations",
+    "statements",
+    "notShown",
+    "inputs"
+  ],
+  "properties": {
+    "format": { "const": "gerlines-weather-delay" },
+    "formatVersion": { "const": 1 },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "weather-delay" },
+        "version": { "const": 2 }
+      }
+    },
+    "label": { "const": "An association in past data, not a forecast and not a cause." },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "outcomeSeconds",
+        "unit",
+        "strata",
+        "replicates",
+        "seed",
+        "blockDays",
+        "placeboShiftDays",
+        "withoutTimetableChange",
+        "germanyOnly"
+      ],
+      "properties": {
+        "outcome": { "const": "late6" },
+        "outcomeSeconds": { "const": 360 },
+        "unit": { "const": "more late arrivals per 100 arrivals" },
+        "strata": { "enum": ["half-month", "month"] },
+        "replicates": { "type": "integer", "minimum": 1 },
+        "seed": { "type": "integer", "minimum": 0 },
+        "blockDays": { "type": "integer", "minimum": 1 },
+        "placeboShiftDays": { "const": 28 },
+        "withoutTimetableChange": { "type": "boolean" },
+        "germanyOnly": { "type": "boolean" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["firstDay", "lastDay", "days", "daysLeftOut"],
+      "properties": {
+        "firstDay": { "$ref": "#/$defs/day" },
+        "lastDay": { "$ref": "#/$defs/day" },
+        "days": { "type": "integer", "minimum": 1 },
+        "daysLeftOut": { "type": "array", "items": { "$ref": "#/$defs/day" } }
+      }
+    },
+    "rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planned", "observed", "cancelled"],
+      "properties": {
+        "planned": { "$ref": "#/$defs/count" },
+        "observed": { "$ref": "#/$defs/count" },
+        "cancelled": { "$ref": "#/$defs/count" }
+      }
+    },
+    "stations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stations", "evaNumbers", "perLand"],
+      "properties": {
+        "stations": { "type": "integer", "minimum": 1 },
+        "evaNumbers": { "type": "integer", "minimum": 1 },
+        "perLand": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "statements": { "type": "array", "maxItems": 33, "items": { "$ref": "#/$defs/statement" } },
+    "notShown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "exploratory"],
+      "properties": {
+        "primary": { "type": "array", "maxItems": 33, "items": { "$ref": "#/$defs/notShownBin" } },
+        "exploratory": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "laender",
+              "late16",
+              "late6_or_cancelled",
+              "cancelled",
+              "median",
+              "bins_outside_the_primary_set",
+              "gust_24h",
+              "snow_next"
+            ]
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/input" }
+    }
+  }
+}

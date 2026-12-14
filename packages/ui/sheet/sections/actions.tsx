@@ -1,6 +1,13 @@
-import { copyFor } from "@gerlines/i18n";
-import { Link2, LocateFixed, Route, Share2, X } from "lucide-react";
+import { copyFor, locales } from "@gerlines/i18n";
 import { useState } from "react";
+import {
+  CloseIcon,
+  FollowIcon,
+  type Icon,
+  LinkIcon,
+  RouteIcon,
+  ShareIcon,
+} from "../../src/icons/index.ts";
 import { Button, IconButton } from "../../src/index.ts";
 import { Section, Specimen } from "../layout.tsx";
 import type { SheetStrings } from "../strings.ts";
@@ -10,10 +17,10 @@ type Variant = "selection" | "solid" | "secondary" | "quiet";
 const VARIANTS: readonly Variant[] = ["selection", "solid", "secondary", "quiet"];
 
 const FORCED: Readonly<Record<Variant, Readonly<Record<"hover" | "active", string>>>> = {
-  selection: { hover: "bg-selection-hover", active: "translate-y-px bg-selection-active" },
-  solid: { hover: "bg-ink/85", active: "translate-y-px bg-ink/75" },
-  secondary: { hover: "bg-raised-hover", active: "translate-y-px bg-raised-hover" },
-  quiet: { hover: "bg-raised text-ink", active: "translate-y-px bg-raised text-ink" },
+  selection: { hover: "bg-selection-hover", active: "scale-[0.97] bg-selection-active" },
+  solid: { hover: "bg-ink/85", active: "scale-[0.97] bg-ink/75" },
+  secondary: { hover: "bg-raised-hover", active: "scale-[0.97] bg-raised-hover" },
+  quiet: { hover: "bg-raised text-ink", active: "scale-[0.97] bg-raised text-ink" },
 };
 
 const FOCUS_CLASS = "outline-2 outline-offset-2 outline-focus";
@@ -29,11 +36,11 @@ const STATES = ["default", "hover", "focus", "active", "disabled", "loading"] as
 
 export function Actions({ strings }: { strings: SheetStrings }) {
   const [pending, setPending] = useState(false);
-  const icons: Readonly<Record<Variant, typeof LocateFixed>> = {
-    selection: LocateFixed,
-    solid: Link2,
-    secondary: Route,
-    quiet: Share2,
+  const icons: Readonly<Record<Variant, Icon>> = {
+    selection: FollowIcon,
+    solid: LinkIcon,
+    secondary: RouteIcon,
+    quiet: ShareIcon,
   };
   const labels: Readonly<Record<Variant, string>> = {
     selection: strings.follow,
@@ -63,7 +70,7 @@ export function Actions({ strings }: { strings: SheetStrings }) {
           </thead>
           <tbody>
             {VARIANTS.map((variant) => {
-              const Icon = icons[variant];
+              const VariantIcon = icons[variant];
               return (
                 <tr key={variant}>
                   <th scope="row" className="type-label pr-3 text-left">
@@ -77,7 +84,7 @@ export function Actions({ strings }: { strings: SheetStrings }) {
                         loading={state === "loading"}
                         className={stateClass(variant, state)}
                       >
-                        <Icon aria-hidden="true" />
+                        <VariantIcon aria-hidden="true" />
                         {labels[variant]}
                       </Button>
                     </td>
@@ -91,13 +98,13 @@ export function Actions({ strings }: { strings: SheetStrings }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <Specimen label="Icon buttons with tooltip">
           <IconButton label={strings.close} tooltip>
-            <X aria-hidden="true" />
+            <CloseIcon aria-hidden="true" />
           </IconButton>
           <IconButton label={strings.share} variant="secondary" tooltip>
-            <Share2 aria-hidden="true" />
+            <ShareIcon aria-hidden="true" />
           </IconButton>
           <IconButton label={strings.follow} variant="selection" tooltip>
-            <LocateFixed aria-hidden="true" />
+            <FollowIcon aria-hidden="true" />
           </IconButton>
         </Specimen>
         <Specimen label="Loading on demand">
@@ -113,7 +120,7 @@ export function Actions({ strings }: { strings: SheetStrings }) {
           </Button>
         </Specimen>
         <Specimen label="Longest messages of each language on a button">
-          {(["en", "de", "pl"] as const).map((locale) => (
+          {locales.map((locale) => (
             <Button key={locale} variant="secondary" lang={locale}>
               {copyFor(locale).live.errors.unreadable}
             </Button>

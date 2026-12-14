@@ -314,12 +314,14 @@ describe("STATS_READ_QUERIES", () => {
     const counting = new Proxy(reader, {
       get(target, property, receiver) {
         const value = Reflect.get(target, property, receiver);
-        if (typeof value !== "function") return value;
+        if (typeof value !== "function" || property === "sources") return value;
         return async (...args: unknown[]) => {
           running += 1;
           peak = Math.max(peak, running);
           try {
-            await new Promise((resolve) => setImmediate(resolve));
+            for (let tick = property === "refreshedAt" ? 3 : 1; tick > 0; tick -= 1) {
+              await new Promise((resolve) => setImmediate(resolve));
+            }
             return await value.apply(target, args);
           } finally {
             running -= 1;
@@ -338,9 +340,12 @@ describe("STATS_READ_QUERIES", () => {
     ["train", (stats: StatsService) => stats.train("596", null, range)],
     ["line", (stats: StatsService) => stats.line("RE 5", null, range)],
     ["segments", (stats: StatsService) => stats.trainSegments("596", null, range)],
-  ] as const)("names the most queries a %s read runs at once", async (kind, read) => {
-    const { service, peak } = counted();
-    await read(service);
-    expect(peak()).toBe(STATS_READ_QUERIES[kind]);
-  });
+  ] as const)(
+    "names the most queries a %s read runs at once, its block read in the lane apart",
+    async (kind, read) => {
+      const { service, peak } = counted();
+      await read(service);
+      expect(peak()).toBe(STATS_READ_QUERIES[kind]);
+    },
+  );
 });

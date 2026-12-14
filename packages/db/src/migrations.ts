@@ -37,6 +37,20 @@ export interface MigrationStatusRow {
   state: "applied" | "pending";
 }
 
+/**
+ * How a database's applied migrations relate to a set of migration files: `behind` when a file is not
+ * applied (under its version and name), else `ahead` when the database holds a migration with no file,
+ * else `equal`. `changed` names versions applied under the same name whose checksums differ.
+ */
+export interface MigrationComparison {
+  state: "equal" | "ahead" | "behind";
+  codeNewest: number;
+  databaseNewest: number;
+  pending: number[];
+  unknown: number[];
+  changed: number[];
+}
+
 export class MigrationError extends Error {
   override readonly name = "MigrationError";
 }
@@ -291,6 +305,37 @@ export function verifyHistory(migrations: Migration[], applied: AppliedMigration
       `migration ${skipped.version} ${skipped.name} is pending but older than applied version ${highestApplied}`,
     );
   }
+}
+
+export function compareMigrations(
+  migrations: Migration[],
+  applied: AppliedMigration[],
+): MigrationComparison {
+  const key = (version: number, name: string) => `${version}\u0000${name}`;
+  const files = new Map(
+    migrations.map((migration) => [key(migration.version, migration.name), migration]),
+  );
+  const rows = new Set(applied.map((row) => key(row.version, row.name)));
+  const pending = migrations
+    .filter((migration) => !rows.has(key(migration.version, migration.name)))
+    .map((migration) => migration.version);
+  const unknown: number[] = [];
+  const changed: number[] = [];
+  for (const row of [...applied].sort((a, b) => a.version - b.version)) {
+    const file = files.get(key(row.version, row.name));
+    if (!file) unknown.push(row.version);
+    else if (file.upChecksum !== row.upChecksum || file.downChecksum !== row.downChecksum) {
+      changed.push(row.version);
+    }
+  }
+  return {
+    state: pending.length > 0 ? "behind" : unknown.length > 0 ? "ahead" : "equal",
+    codeNewest: Math.max(0, ...migrations.map((migration) => migration.version)),
+    databaseNewest: Math.max(0, ...applied.map((row) => row.version)),
+    pending,
+    unknown,
+    changed,
+  };
 }
 
 export function planUp(

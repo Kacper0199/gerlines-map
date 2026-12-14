@@ -1,3 +1,4 @@
+import { statsCopyFor } from "@gerlines/i18n/stats";
 import { describe, expect, it, vi } from "vitest";
 import land from "./fixtures/land-by-2025-11.json" with { type: "json" };
 import network from "./fixtures/network-2025-11.json" with { type: "json" };
@@ -5,6 +6,7 @@ import station from "./fixtures/station-2025-11.json" with { type: "json" };
 import today from "./fixtures/today.json" with { type: "json" };
 import train from "./fixtures/train-596-2025-11.json" with { type: "json" };
 import { fetchStats, statsUrl } from "./stats-client.ts";
+import { fetchResource } from "./use-resource.ts";
 
 const RANGE = { from: "2025-11-01", to: "2025-11-30" };
 
@@ -17,6 +19,20 @@ describe("statsUrl", () => {
     expect(statsUrl({ kind: "network" }, RANGE, true)).toBe("/api/v1/stats/today");
     expect(statsUrl({ kind: "network" }, RANGE, false)).toBe(
       "/api/v1/stats/period?from=2025-11-01&to=2025-11-30",
+    );
+  });
+  it("names the instant of the map when the range reaches into its day, today included", () => {
+    const shown = Date.parse("2025-11-30T17:00:00Z");
+    const at = "at=2025-11-30T17%3A00%3A00.000Z";
+    expect(statsUrl({ kind: "network" }, RANGE, false, shown)).toBe(
+      `/api/v1/stats/period?from=2025-11-01&to=2025-11-30&${at}`,
+    );
+    const day = { from: "2025-11-30", to: "2025-11-30" };
+    expect(statsUrl({ kind: "network" }, day, true, shown)).toBe(
+      `/api/v1/stats/period?from=2025-11-30&to=2025-11-30&${at}`,
+    );
+    expect(statsUrl({ kind: "network" }, { ...RANGE, to: "2025-11-29" }, false, shown)).toBe(
+      "/api/v1/stats/period?from=2025-11-01&to=2025-11-29",
     );
   });
   it("addresses a Land, a station, a train and a line by their own route", () => {
@@ -77,6 +93,27 @@ describe("fetchStats", () => {
     expect(await run(404, { error: "not_found" })).toEqual({ kind: "not-found" });
     expect(await run(500)).toEqual({ kind: "unavailable" });
     expect(await run(200, { kind: "network" })).toEqual({ kind: "unreadable" });
+  });
+
+  it("says the server did not answer in time when the read ran into its deadline", async () => {
+    const late = await fetchStats({ kind: "network" }, RANGE, false, {
+      fetch: async () => {
+        throw new DOMException("The operation timed out.", "TimeoutError");
+      },
+    });
+    expect(late).toEqual({ kind: "timeout" });
+    vi.stubGlobal("fetch", async () => {
+      throw new DOMException("The operation timed out.", "TimeoutError");
+    });
+    try {
+      const resource = await fetchResource("/api/v1/stats/x", {
+        safeParse: (value: unknown) => ({ success: true as const, data: value }),
+      });
+      expect(resource).toEqual({ kind: "timeout" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(statsCopyFor("en").stats.errors.timeout).toBe("The server did not answer in time.");
   });
 
   it("reports a network failure and lets an abort through", async () => {

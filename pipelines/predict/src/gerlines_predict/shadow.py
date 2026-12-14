@@ -1,4 +1,5 @@
-"""Shadow check of the served B1 table against recorded live arrivals.
+"""Shadow check of the served B1 table against recorded live arrivals: its diagnostics, and
+the frozen reference of its score tables (the scores come from ``gerlines-predict score-shadow``).
 
 Input is what ``scripts/shadow_details.ts`` wrote for replay instants (the train card's state:
 current delay at the last passed stop, the feed's own predicted arrival delay at each served stop
@@ -478,27 +479,20 @@ def with_groups(scored: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def run(
+def score_tables(
     details: Path,
     finals: Path,
-    table: Path,
-    trip_files: Sequence[Path] = (),
     replicates: int = REPLICATES,
 ) -> dict:
-    """The whole shadow check as one JSON-ready report."""
+    """The score tables of the shadow check, kept as the frozen reference the scorer's
+    shadow profile is compared with (``gerlines-predict score-shadow --legacy``); no command
+    writes them any more."""
     trips, stops = read_details(details)
     final_rows = read_finals(finals)
-    served = read_table(table)
-    meta = served["meta"]
-    numbers = train_numbers(served)
     scored = with_groups(forecasts(pairs(trips, stops, final_rows)))
     both = common(scored)
     groups = ("ahead_bin", "minutes_bin", "category", "band", "source", "prediction")
-    report: dict = {
-        "instants": sorted(str(at) for at in trips["at"].unique().to_list()),
-        "train_rows": trips.height,
-        "stop_rows": stops.height,
-        "trips": trips["trip"].n_unique(),
+    return {
         "scored_pairs": scored.height,
         "common_pairs": both.height,
         "common_trips": both["trip"].n_unique(),
@@ -513,9 +507,35 @@ def run(
         ).to_dicts(),
         "b1_minus_feed": bootstrap(both, "ahead_bin", "b1", "feed", replicates).to_dicts(),
         "b1_minus_b0": bootstrap(both, "ahead_bin", "b1", "b0", replicates).to_dicts(),
-        "mapping": mapping(trips, numbers, meta["key"]["categories"]),
         "card": card_report(scored, replicates) if scored["card"].is_not_null().any() else None,
-        "levels": levels(both).to_dicts(),
+    }
+
+
+def run(
+    details: Path,
+    finals: Path,
+    table: Path,
+    trip_files: Sequence[Path] = (),
+) -> dict:
+    """The check's diagnostics of the B1 table on live trains: counts, how often B1 and the feed
+    answer, how live trains find train-level rows, the answering levels and why rows are missing.
+    The scores of the replay come from ``gerlines-predict score-shadow``."""
+    trips, stops = read_details(details)
+    final_rows = read_finals(finals)
+    served = read_table(table)
+    meta = served["meta"]
+    numbers = train_numbers(served)
+    scored = with_groups(forecasts(pairs(trips, stops, final_rows)))
+    report: dict = {
+        "instants": sorted(str(at) for at in trips["at"].unique().to_list()),
+        "train_rows": trips.height,
+        "stop_rows": stops.height,
+        "trips": trips["trip"].n_unique(),
+        "scored_pairs": scored.height,
+        "coverage": coverage(scored, ["ahead_bin"]).to_dicts(),
+        "mapping": mapping(trips, numbers, meta["key"]["categories"]),
+        "levels": levels(common(scored)).to_dicts(),
+        "scores": "retired; run gerlines-predict score-shadow",
     }
     if trip_files:
         report["mapping"]["missing_reasons"] = missing_reasons(

@@ -161,8 +161,10 @@ function writeVertexTangents(records: Float64Array, attributes: Float32Array, co
  * Builds a shape from Web Mercator coordinates. Without `s`, arc length is computed per segment on
  * the WGS84 ellipsoid (plus the elevation difference when `z` is given); with `s` (for example
  * geodesic metres from the shape pipeline) it is used as given and must start at 0 and never
- * decrease, a RangeError otherwise. Arc length 0 is the first vertex in both cases, and stop arc
- * lengths in a MotionPlan use the same origin. Repeated points are dropped.
+ * decrease, a RangeError otherwise: every kept vertex then has exactly its `s` and the length is
+ * the last one's, so two shapes that share vertices of one track agree on them to the bit. Arc
+ * length 0 is the first vertex in both cases, and stop arc lengths in a MotionPlan use the same
+ * origin. Repeated points are dropped.
  */
 export function createShape(input: MercatorPolyline): Shape {
   const count = input.x.length;
@@ -183,7 +185,7 @@ export function createShape(input: MercatorPolyline): Shape {
   let cumulative = 0;
   for (let k = 0; k < kept; k++) {
     const source = indices[k] as number;
-    cumulative += lengths[k] as number;
+    cumulative = input.s ? (input.s[source] as number) : cumulative + (lengths[k] as number);
     records[k * RECORD_DOUBLES] = cumulative;
     records[k * RECORD_DOUBLES + X] = input.x[source] as number;
     records[k * RECORD_DOUBLES + Y] = input.y[source] as number;
@@ -302,6 +304,29 @@ export function sampleShapeArrays(
   out.tangentY = ty / norm;
   out.segment = i;
   out.beyondEnd = s < 0 ? -s : s > length ? s - length : 0;
+  return i;
+}
+
+/**
+ * The direction of the track at arc length s: the unit vector of the segment that holds s, in the
+ * map plane, written into `out`. This is the way a point moves when s grows, which the smoothed
+ * tangent of `sampleShape` (made for headings) is not near a sharp vertex. Returns the segment
+ * index to pass back as the next hint.
+ */
+export function trackDirection(
+  shape: Shape,
+  s: number,
+  out: { x: number; y: number },
+  hint = 0,
+): number {
+  const i = segmentIn(shape.records, shape.vertexCount, s, hint);
+  const a = i * RECORD_DOUBLES;
+  const b = a + RECORD_DOUBLES;
+  const dx = (shape.records[b + X] as number) - (shape.records[a + X] as number);
+  const dy = (shape.records[b + Y] as number) - (shape.records[a + Y] as number);
+  const norm = Math.hypot(dx, dy) || 1;
+  out.x = dx / norm;
+  out.y = dy / norm;
   return i;
 }
 

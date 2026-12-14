@@ -1,0 +1,18 @@
+<!-- Cut from https://de.wikipedia.org/w/index.php?oldid=271385289 (CC BY-SA 4.0, Wikipedia contributors) for the tests: lines 173-190; references removed. -->
+=== RE 11 ===
+Der '''RE 11 (Göttingen–Erfurt Hbf)''' beginnt seinen Laufweg im Bahnhof Göttingen. Zunächst fährt er auf der Bahnstrecke Göttingen–Bebra, bevor er ohne Halt am Bahnhof Eichenberg vorbei auf die Bahnstrecke Hann Münden–Halle und damit in Thüringen verkehrt. Erster Halt in Thüringen ist Heilbad Heiligenstadt. Anschließend geht es größtenteils entlang der Linie RE 1 bis zum Endbahnhof Erfurt Hbf. Besonderheit ist, dass der Zug nicht in Gotha, sondern in Gotha Ost hält und dann die Verbindungskurve auf die Thüringer Bahn nutzt. Somit entfällt in Gotha der Richtungswechsel. Die Linie verkehrt alle 120 Minuten.
+
+{| class="wikitable sortable" style="font-size:90%"
+|- class="hintergrundfarbe6"
+! [[Liste der Züge und Zugarten#Nahverkehr|Zug-<br />gattung]]<br /> Linie
+! Befahrene Strecken
+! Laufweg
+! [[Kursbuch (Eisenbahn)|Kursbuch-<br />strecken-<br />nummer<br />]]
+! [[Verkehrsunternehmen|Verkehrs-<br />unter-<br />nehmen]]
+! [[Eisenbahn#Fahrzeuge|Fahrzeuge im<br /> Regelbetrieb]]
+|-
+| style="text-align:center;" | {{Bahnlinie|RE|11}}|| style="background:#FFEBAD" | {{Nowrap|[[Bahnstrecke Frankfurt–Göttingen|Göttingen–Eichenberg]]}}<br />{{Nowrap|[[Bahnstrecke Halle–Hann. Münden|Eichenberg–Leinefelde]]}}<br />{{Nowrap|[[Bahnstrecke Gotha–Leinefelde|Leinefelde–Gotha]]}}<br />{{Nowrap|[[Bahnstrecke Halle–Bebra|Gotha–Erfurt]]}}
+| [[Bahnhof Göttingen|Göttingen]] – '''[[Bahnhof Heilbad Heiligenstadt|Heiligenstadt]] – [[Bahnhof Leinefelde|Leinefelde]] – [[Bahnhof Silberhausen|Silberhausen]] – [[Bahnhof Mühlhausen (Thür)|Mühlhausen]] – Großengottern – [[Bahnhof Bad Langensalza|Bad Langensalza]] – Gotha Ost – [[Bahnhof Neudietendorf|Neudietendorf]] – [[Erfurt Hauptbahnhof|Erfurt Hbf]]''' || 540.1<br />600 <br />604 <br />605 <br />611
+| [[DB Regio Südost]]
+|[[Siemens Desiro Classic|BR 642]]
+|}

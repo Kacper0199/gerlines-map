@@ -9,6 +9,7 @@ import {
   monthOf,
   periodRange,
   shiftMonth,
+  startsAfter,
   validateRange,
 } from "./periods.ts";
 
@@ -136,5 +137,29 @@ describe("coversWholeMonths", () => {
     expect(coversWholeMonths({ from: "2025-11-02", to: "2025-11-30" })).toBe(false);
     expect(coversWholeMonths({ from: "2025-11-08", to: "2025-11-08" })).toBe(false);
     expect(coversWholeMonths({ from: "2025-11-01", to: "2025-11-29" })).toBe(false);
+  });
+});
+
+describe("startsAfter", () => {
+  it("names a month or range the map's day has not reached", () => {
+    expect(startsAfter({ kind: "month", year: 2026, month: 12 }, "2026-11-13")).toBe(true);
+    expect(startsAfter({ kind: "month", year: 2026, month: 11 }, "2026-11-13")).toBe(false);
+    expect(startsAfter({ kind: "month", year: 2027, month: 1 }, "2026-12-31")).toBe(true);
+    expect(
+      startsAfter({ kind: "custom", from: "2026-11-14", to: "2026-11-20" }, "2026-11-13"),
+    ).toBe(true);
+    expect(
+      startsAfter({ kind: "custom", from: "2026-11-13", to: "2026-11-20" }, "2026-11-13"),
+    ).toBe(false);
+    expect(startsAfter({ kind: "days", count: 7 }, "2026-11-13")).toBe(false);
+  });
+
+  it("turns at Berlin midnight, not at UTC midnight", () => {
+    const december = { kind: "month", year: 2026, month: 12 } as const;
+    expect(startsAfter(december, berlinDay(Date.parse("2026-11-30T22:59:59Z")))).toBe(true);
+    expect(startsAfter(december, berlinDay(Date.parse("2026-11-30T23:00:00Z")))).toBe(false);
+    const day = { kind: "custom", from: "2026-07-01", to: "2026-07-02" } as const;
+    expect(startsAfter(day, berlinDay(Date.parse("2026-06-30T21:59:59Z")))).toBe(true);
+    expect(startsAfter(day, berlinDay(Date.parse("2026-06-30T22:00:00Z")))).toBe(false);
   });
 });

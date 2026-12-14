@@ -7,21 +7,29 @@ import { type Logger, TrainDetailPublisher } from "./detail/publisher.ts";
 import { DetailRepository, type ReadMode } from "./detail/repository.ts";
 import { productCoverage } from "./detail/running.ts";
 import { ValkeyDetailStore, type ValkeyWriter } from "./detail/store.ts";
-import { LiveEngine } from "./engine/engine.ts";
-import { type KeyStore, MemoryKeyStore, ValkeyKeyStore } from "./engine/keys.ts";
+import { type FrameSink, LiveEngine, type TickReport } from "./engine/engine.ts";
+import { type KeyStore, ListedKeyStore, MemoryKeyStore, ValkeyKeyStore } from "./engine/keys.ts";
 import { durationSummary } from "./metrics.ts";
 import { playbackDirectory, playbackState } from "./playback/mount.ts";
+import { listingIds } from "./publish/id-list.ts";
+import {
+  type EngineLock,
+  heldSink,
+  type LockLost,
+  type LockOwner,
+  lockOutput,
+} from "./publish/lock.ts";
 import {
   BackgroundNotifier,
   CentrifugoNotifier,
   ChangedHeadNotifier,
   type Notifier,
 } from "./publish/notice.ts";
-import { newChainStart, restoreChain } from "./publish/restore.ts";
+import { keyFloorAt, newChainStart, type RestoreResult, restoreChain } from "./publish/restore.ts";
 import { FileStore, PACKS_COMPLETE } from "./publish/storage.ts";
 import { RebuildListener, type RebuildNotices } from "./realtime/notices.ts";
 import { FollowReader, type RealtimeReader, SnapshotThen } from "./realtime/readers.ts";
-import { createWaitingApp } from "./server/app.ts";
+import { createWaitingApp, type EngineHealth } from "./server/app.ts";
 import { type HttpThread, startHttpThread } from "./server/http-thread.ts";
 import { currentShapeEpoch } from "./shapes/packs.ts";
 import { PackSetPublisher, WorkerRunner } from "./shapes/sets.ts";
@@ -84,7 +92,7 @@ function log(fields: Record<string, unknown>): void {
 }
 
 /**
- * Valkey keeps trip keys stable across restarts (F-15: without it every restored train would be
+ * Valkey keeps trip keys stable across restarts (without it every restored train would be
  * removed and re-added under a new key); running without it needs `--memory-keys`.
  */
 export async function connectValkey(memoryKeys: boolean): Promise<Valkey | null> {
@@ -217,7 +225,7 @@ export function startPackSetBuild(
 }
 
 /** One engine tick per new clock second, a log line per minute and a prune every five minutes. */
-class Ticker {
+export class Ticker {
   readonly #engine: LiveEngine;
   readonly #store: FileStore;
   readonly #keys: KeyStore;
@@ -228,7 +236,11 @@ class Ticker {
   readonly #detail: TrainDetailPublisher | null;
   readonly #onVersion: (feedVersionId: number) => void;
   readonly #sets: PackSetPublisher | null;
+  readonly #write: (fields: Record<string, unknown>) => void;
   #version = 0;
+  #failedInARow = 0;
+  #lastCompleted = true;
+  #lastError = "";
 
   constructor(
     engine: LiveEngine,
@@ -237,6 +249,7 @@ class Ticker {
     detail: TrainDetailPublisher | null,
     onVersion: (feedVersionId: number) => void = () => {},
     sets: PackSetPublisher | null = null,
+    write: (fields: Record<string, unknown>) => void = log,
   ) {
     this.#engine = engine;
     this.#store = store;
@@ -244,17 +257,40 @@ class Ticker {
     this.#detail = detail;
     this.#onVersion = onVersion;
     this.#sets = sets;
+    this.#write = write;
   }
 
   #buildSets(now: number): void {
-    if (this.#sets) startPackSetBuild(this.#sets, this.#engine, now, log);
+    if (this.#sets) startPackSetBuild(this.#sets, this.#engine, now, this.#write);
   }
 
-  async step(now: number): Promise<void> {
-    if (now <= this.#lastTick) return;
+  /**
+   * Ticks the engine when the clock reached a new second, and says whether the newest tick
+   * completed: false after a failed tick, also on the steps of the same second that do not tick,
+   * so the caller sends no heartbeat and `/healthz` reports the engine down once ticks keep failing.
+   */
+  async step(now: number): Promise<boolean> {
+    if (now <= this.#lastTick) return this.#lastCompleted;
     this.#lastTick = now;
+    this.#lastCompleted = await this.#tick(now);
+    return this.#lastCompleted;
+  }
+
+  async #tick(now: number): Promise<boolean> {
+    let report: TickReport;
     try {
-      const report = await this.#engine.tick(now);
+      report = await this.#engine.tick(now);
+    } catch (error) {
+      this.#tickFailed(error);
+      return false;
+    }
+    if (!report.headWritten) return false;
+    if (this.#failedInARow > 0) {
+      this.#write({ level: "info", msg: "tick recovered", failedTicks: this.#failedInARow });
+      this.#failedInARow = 0;
+      this.#lastError = "";
+    }
+    try {
       this.#buildSets(now);
       if (this.#engine.timetableVersion !== this.#version) {
         this.#version = this.#engine.timetableVersion;
@@ -263,18 +299,37 @@ class Ticker {
       if (now - this.#lastLog >= 60) this.#logTick(now, report.sequence);
       if (now - this.#lastPrune >= 300) await this.#prune(now);
     } catch (error) {
-      log({ level: "error", msg: "tick failed", error: String(error).slice(0, 300) });
+      this.#write({ level: "error", msg: "after tick failed", error: String(error).slice(0, 300) });
     }
+    return true;
+  }
+
+  /** Logs the first failure in a row, then every 60th and whenever the error changes. */
+  #tickFailed(error: unknown): void {
+    this.#failedInARow++;
+    const text = String(error).slice(0, 300);
+    if (this.#failedInARow === 1 || this.#failedInARow % 60 === 0 || text !== this.#lastError) {
+      this.#write({
+        level: "error",
+        msg: "tick failed",
+        failedInARow: this.#failedInARow,
+        error: text,
+      });
+    }
+    this.#lastError = text;
   }
 
   #logTick(now: number, sequence: number): void {
     this.#lastLog = now;
-    log({
+    this.#write({
       level: "info",
       msg: "tick",
       at: new Date(now * 1000).toISOString(),
       sequence,
       trips: this.#engine.currentState.size,
+      keysRefused: this.#engine.counters.keysRefused,
+      tripErrors: this.#engine.counters.tripErrors,
+      tripsLeftOut: this.#engine.tripsLeftOut,
       timetable: {
         version: this.#engine.timetableVersion,
         publishedOn: this.#engine.activeVersionPublishedOn,
@@ -282,9 +337,7 @@ class Ticker {
         refusals: this.#engine.counters.versionRefusals,
       },
       rssMb: Math.round(process.memoryUsage().rss / 1_048_576),
-      ...(this.#keys instanceof ValkeyKeyStore
-        ? { lastKey: this.#keys.lastKey, keysAheadOfClock: this.#keys.aheadOfClock }
-        : {}),
+      ...valkeyCounters(this.#keys),
       durations: durationSummary().filter((d) => d.name !== "compress"),
       ...(this.#detail ? { detail: this.#detailSummary() } : {}),
     });
@@ -311,6 +364,13 @@ class Ticker {
     this.#lastPrune = now;
     if (await this.#store.read("head")) await this.#store.prune(this.#engine.latestSequence - 3600);
   }
+}
+
+function valkeyCounters(keys: KeyStore): Record<string, number> {
+  const store = keys instanceof ListedKeyStore ? keys.inner : keys;
+  return store instanceof ValkeyKeyStore
+    ? { lastKey: store.lastKey, keysAheadOfClock: store.aheadOfClock }
+    : {};
 }
 
 /** A Valkey client the detail writer duplicates for a connection of its own. */
@@ -483,6 +543,76 @@ function pinnedOption(pinned: number | undefined): { pinnedVersion?: number } {
   return pinned === undefined ? {} : { pinnedVersion: pinned };
 }
 
+export interface OpenedChain {
+  readonly restored: RestoreResult;
+  /** The key store, answering restored keys from the id lists beside the frames first. */
+  readonly keys: ListedKeyStore;
+  /** The output folder's `engine.lock`, held until released (one engine per folder). */
+  readonly lock: EngineLock;
+  /** Every sequence on disk stays below a new chain. */
+  readonly sequenceFloor: number;
+  readonly firstSequence: number;
+  /**
+   * The lowest key either store hands out from now (FORMAT.md 3: keys are never reused): the clock
+   * floor at the start or the key above the newest frames on disk, whichever is higher, also when a
+   * Valkey counter exists (one restored from a backup or cut by a crash is older than the chain).
+   */
+  readonly keyFloor: number;
+}
+
+/**
+ * What `live run` starts on: the output folder's lock (`OutputLocked` when another engine holds it),
+ * the published chain read back from `store` and the trip key store (Valkey, or memory with
+ * `--memory-keys`), floored at `keyFloor`, so a store that is new, lost or older than the chain never
+ * hands a restored key to another train, and answering restored keys from the chain's id lists, so a
+ * lost store costs no published plan. The lock is released when opening fails.
+ */
+export async function openChain(input: {
+  readonly store: FileStore;
+  readonly shapeEpoch: number;
+  readonly clock: Clock;
+  readonly valkey: Valkey | null;
+  readonly onLockTakeover?: (stale: LockOwner | null) => void;
+  /** Called once when the folder's lock is found taken over or removed while held. */
+  readonly onLockLost?: (error: LockLost) => void;
+}): Promise<OpenedChain> {
+  const { clock, valkey } = input;
+  const lock = await lockOutput(input.store.root, {
+    ...(input.onLockTakeover ? { onTakeover: input.onLockTakeover } : {}),
+    ...(input.onLockLost ? { onLost: input.onLockLost } : {}),
+  });
+  try {
+    const restored = await restoreChain(input.store, input.shapeEpoch);
+    const sequenceFloor = restored.kind === "none" ? restored.floor : restored.chain.sequence;
+    const start = clock.now();
+    const keyFloor = keyFloorAt(start, restored);
+    const inner: KeyStore = valkey
+      ? new ValkeyKeyStore(valkey, {
+          start: keyFloor,
+          minimum: keyFloor,
+          clockFloor: () => newChainStart(clock.now(), 0),
+        })
+      : new MemoryKeyStore(keyFloor);
+    return {
+      restored,
+      keys: new ListedKeyStore(inner, restored.kind === "chain" ? restored.ids : new Map()),
+      lock,
+      sequenceFloor,
+      firstSequence: newChainStart(start, sequenceFloor),
+      keyFloor,
+    };
+  } catch (error) {
+    await lock.release();
+    throw error;
+  }
+}
+
+/** The sink `live run` writes through: the instance id lists, then the frames (`listingIds`). */
+export function listedSink(opened: OpenedChain, store: FileStore, sink: FrameSink): FrameSink {
+  const listed = opened.restored.kind === "chain" ? opened.restored.ids.keys() : [];
+  return listingIds(sink, store, opened.keys, listed);
+}
+
 /** `live run`: one tick per second, objects then head, a push notice, and the HTTP server. */
 export async function runLive(options: RunOptions): Promise<number> {
   const db = options.openDatabase();
@@ -505,12 +635,54 @@ export async function runLive(options: RunOptions): Promise<number> {
     ...(newest === undefined ? {} : { timetableVersion: newest }),
   });
   if (!ready) return closeBeforeStart(db, shapesDb, valkey);
-  const restored = await restoreChain(store, shapeEpoch);
-  const floor = restored.kind === "none" ? restored.floor : restored.chain.sequence;
-  const start = clock.now();
-  const keys: KeyStore = valkey
-    ? new ValkeyKeyStore(valkey, newChainStart(start, 0), () => newChainStart(clock.now(), 0))
-    : new MemoryKeyStore(newChainStart(start, 0));
+  const opened = await openChain({
+    store,
+    shapeEpoch,
+    clock,
+    valkey,
+    onLockTakeover: (stale) =>
+      log({ level: "warn", msg: "took over a stale engine lock", stale: stale ?? "unreadable" }),
+    onLockLost: (error) => {
+      log({ level: "error", msg: "engine lock lost", error: error.message });
+      stop();
+    },
+  }).catch(async (error: unknown) => {
+    await closeBeforeStart(db, shapesDb, valkey);
+    throw error;
+  });
+  try {
+    const code = await runOpened(
+      options,
+      { db, shapesDb, clock, store, valkey, shapeEpoch },
+      opened,
+      {
+        stopped: () => stopping,
+        stop,
+      },
+    );
+    if (opened.lock.lost) throw opened.lock.lost;
+    return code;
+  } finally {
+    await opened.lock.release();
+  }
+}
+
+async function runOpened(
+  options: RunOptions,
+  open: {
+    readonly db: Kysely<DB>;
+    readonly shapesDb: Kysely<DB> | null;
+    readonly clock: Clock;
+    readonly store: FileStore;
+    readonly valkey: Valkey | null;
+    readonly shapeEpoch: number;
+  },
+  opened: OpenedChain,
+  control: { readonly stopped: () => boolean; readonly stop: () => void },
+): Promise<number> {
+  const { db, shapesDb, clock, store, valkey, shapeEpoch } = open;
+  const { stopped, stop } = control;
+  const { restored, keys, sequenceFloor, firstSequence, keyFloor } = opened;
   const notifier = notifierFromEnvironment();
   const detailResources = await openDetail({
     valkey,
@@ -539,17 +711,39 @@ export async function runLive(options: RunOptions): Promise<number> {
       log({ level: "warn", ...fields }),
     ),
     keys,
-    sink: {
-      object: (kind, sequence, bytes) => store.object(kind, sequence, bytes),
-      head: async (bytes, head) => {
-        await store.head(bytes, head);
-        http?.postHead(bytes);
-        await notifier?.notify(head);
-      },
-    },
+    sink: listedSink(
+      opened,
+      store,
+      heldSink(opened.lock, {
+        object: (kind, sequence, bytes) => store.object(kind, sequence, bytes),
+        head: async (bytes, head) => {
+          await store.head(bytes, head);
+          http?.postHead(bytes);
+          await notifier?.notify(head);
+        },
+      }),
+    ),
     shapeEpoch,
-    firstSequence: newChainStart(start, floor),
+    firstSequence,
+    keyFloor,
     onVersionDecision: (decision) => log({ level: "info", msg: "timetable decision", ...decision }),
+    onTripError: ({ instanceId, stage, error }) =>
+      log({
+        level: "warn",
+        msg: "trip left out",
+        instanceId,
+        stage,
+        error: String(error).slice(0, 300),
+      }),
+    onTimetableError: ({ serviceDate, read, retryInS, error }) =>
+      log({
+        level: "warn",
+        msg: "timetable read failed",
+        read,
+        serviceDate,
+        retryInS,
+        error: String(error).slice(0, 300),
+      }),
     vehicles: new VehicleIdentities(new DatabaseFleetSource(db), {
       onError: (error) =>
         log({ level: "warn", msg: "vehicle read failed", error: String(error).slice(0, 300) }),
@@ -574,7 +768,9 @@ export async function runLive(options: RunOptions): Promise<number> {
     level: "info",
     msg: "live starting",
     restored: restored.kind,
-    sequenceFloor: floor,
+    ...(restored.kind === "none" ? { reason: restored.reason } : {}),
+    sequenceFloor,
+    keyFloor,
     detail: detail
       ? { mode: detailReadMode(options.clock), push: detail.pushes }
       : "off (no VALKEY_URL or LIVE_DETAIL=0)",
@@ -601,7 +797,8 @@ export async function runLive(options: RunOptions): Promise<number> {
       return http;
     },
     step: () => ticker.step(clock.now()),
-    stopped: () => stopping,
+    health: () => ({ tripsLeftOut: engine.tripsLeftOut }),
+    stopped,
     stop,
     close: async () => {
       await settleWithin(engine.detailIdle(), DETAIL_DRAIN_MS);
@@ -618,12 +815,15 @@ export async function runLive(options: RunOptions): Promise<number> {
 
 export interface ServeAndTick {
   readonly start: () => Promise<HttpThread>;
-  readonly step: () => Promise<void>;
+  /** False when the step's tick failed: no heartbeat follows it. */
+  readonly step: () => Promise<boolean>;
   readonly stopped: () => boolean;
   readonly stop: () => void;
   /** Closes what the engine holds (listener, pools, Valkey), also when the server never started. */
   readonly close: () => Promise<void>;
   readonly log: (fields: Record<string, unknown>) => void;
+  /** What each heartbeat carries to `/healthz`. */
+  readonly health?: () => EngineHealth;
   readonly pauseMs?: number;
 }
 
@@ -645,8 +845,8 @@ export async function serveAndTick(input: ServeAndTick): Promise<number> {
       input.stop();
     });
     while (!input.stopped()) {
-      await input.step();
-      http.beat();
+      const healthy = await input.step();
+      if (healthy) http.beat(input.health?.());
       await new Promise((resolve) => setTimeout(resolve, input.pauseMs ?? 200));
     }
   } finally {

@@ -1,0 +1,1005 @@
+{
+  "format": "gerlines-weather-delay",
+  "formatVersion": 1,
+  "model": {
+    "id": "weather-delay",
+    "version": 2
+  },
+  "label": "An association in past data, not a forecast and not a cause.",
+  "method": {
+    "outcome": "late6",
+    "outcomeSeconds": 360,
+    "unit": "more late arrivals per 100 arrivals",
+    "strata": "half-month",
+    "replicates": 400,
+    "seed": 20261112,
+    "blockDays": 7,
+    "placeboShiftDays": 28,
+    "withoutTimetableChange": false,
+    "germanyOnly": true
+  },
+  "window": {
+    "firstDay": "2024-01-02",
+    "lastDay": "2026-10-31",
+    "days": 992,
+    "daysLeftOut": [
+      "2024-03-06",
+      "2024-03-09",
+      "2024-03-13",
+      "2024-05-29",
+      "2024-05-30",
+      "2024-12-01",
+      "2025-01-11",
+      "2025-01-13",
+      "2025-01-30",
+      "2025-03-19",
+      "2025-03-20",
+      "2025-04-09",
+      "2025-09-01",
+      "2025-09-02",
+      "2025-09-03",
+      "2025-09-04",
+      "2025-09-09",
+      "2025-09-10",
+      "2025-09-11",
+      "2025-09-12",
+      "2025-09-13",
+      "2025-09-14",
+      "2025-09-15",
+      "2025-09-16",
+      "2025-09-17",
+      "2025-09-18",
+      "2025-09-19",
+      "2025-09-20",
+      "2025-09-21",
+      "2025-09-22",
+      "2025-09-23",
+      "2025-09-24",
+      "2025-09-25",
+      "2025-09-26",
+      "2025-09-27",
+      "2025-09-28",
+      "2025-11-01",
+      "2025-11-02"
+    ]
+  },
+  "rows": {
+    "planned": 162405272,
+    "observed": 154331313,
+    "cancelled": 7272334
+  },
+  "stations": {
+    "stations": 616,
+    "evaNumbers": 653,
+    "perLand": 40
+  },
+  "statements": [
+    {
+      "id": "DE.long_distance.temperature.9",
+      "scope": "DE",
+      "group": "long_distance",
+      "variable": "temperature",
+      "unit": "°C",
+      "bin": {
+        "index": 9,
+        "label": "30 and above"
+      },
+      "reference": {
+        "index": 5,
+        "label": "10 to 15"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 10.4,
+        "low": 7.7,
+        "high": 13.0
+      },
+      "blocks": {
+        "low": 6.2,
+        "high": 13.0
+      },
+      "paired": {
+        "estimate": 10.5,
+        "low": 7.3,
+        "high": 13.7,
+        "blockLow": 5.5,
+        "blockHigh": 13.4
+      },
+      "holmP": 5e-13,
+      "counts": {
+        "planned": 108992,
+        "observed": 95803,
+        "days": 134,
+        "effectiveDays": 56.3,
+        "spells": 40,
+        "episodes": 11,
+        "effectiveEpisodes": 4.75
+      },
+      "referenceCounts": {
+        "observed": 1294497,
+        "days": 850
+      },
+      "sentence": "In hours with 30 °C or more at the nearest DWD station, 10.4 more in 100 long-distance arrivals were 6 or more minutes late than in hours with 10 to 15 °C at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31",
+        "days": 992
+      },
+      "mark": "three summers, 2024 to 2026"
+    },
+    {
+      "id": "DE.regional.temperature.9",
+      "scope": "DE",
+      "group": "regional",
+      "variable": "temperature",
+      "unit": "°C",
+      "bin": {
+        "index": 9,
+        "label": "30 and above"
+      },
+      "reference": {
+        "index": 5,
+        "label": "10 to 15"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 6.4,
+        "low": 4.8,
+        "high": 8.1
+      },
+      "blocks": {
+        "low": 4.1,
+        "high": 8.1
+      },
+      "paired": {
+        "estimate": 7.7,
+        "low": 5.6,
+        "high": 9.7,
+        "blockLow": 4.4,
+        "blockHigh": 9.3
+      },
+      "holmP": 1.3e-12,
+      "counts": {
+        "planned": 673697,
+        "observed": 627332,
+        "days": 139,
+        "effectiveDays": 54.5,
+        "spells": 40,
+        "episodes": 9,
+        "effectiveEpisodes": 4.62
+      },
+      "referenceCounts": {
+        "observed": 8913593,
+        "days": 853
+      },
+      "sentence": "In hours with 30 °C or more at the nearest DWD station, 6.4 more in 100 regional arrivals were 6 or more minutes late than in hours with 10 to 15 °C at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31",
+        "days": 992
+      },
+      "mark": "three summers, 2024 to 2026"
+    },
+    {
+      "id": "DE.sbahn.temperature.9",
+      "scope": "DE",
+      "group": "sbahn",
+      "variable": "temperature",
+      "unit": "°C",
+      "bin": {
+        "index": 9,
+        "label": "30 and above"
+      },
+      "reference": {
+        "index": 5,
+        "label": "10 to 15"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 5.5,
+        "low": 3.4,
+        "high": 7.7
+      },
+      "blocks": {
+        "low": 2.7,
+        "high": 7.8
+      },
+      "paired": {
+        "estimate": 6.8,
+        "low": 4.4,
+        "high": 9.3,
+        "blockLow": 3.4,
+        "blockHigh": 9.4
+      },
+      "holmP": 1.3e-05,
+      "counts": {
+        "planned": 1600455,
+        "observed": 1464064,
+        "days": 136,
+        "effectiveDays": 52.0,
+        "spells": 42,
+        "episodes": 10,
+        "effectiveEpisodes": 4.62
+      },
+      "referenceCounts": {
+        "observed": 22249593,
+        "days": 848
+      },
+      "sentence": "In hours with 30 °C or more at the nearest DWD station, 5.5 more in 100 S-Bahn arrivals were 6 or more minutes late than in hours with 10 to 15 °C at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31",
+        "days": 992
+      },
+      "mark": "three summers, 2024 to 2026"
+    },
+    {
+      "id": "DE.sbahn.snow.2",
+      "scope": "DE",
+      "group": "sbahn",
+      "variable": "snow",
+      "unit": "cm",
+      "bin": {
+        "index": 2,
+        "label": "5 to 14"
+      },
+      "reference": {
+        "index": 0,
+        "label": "none"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 2.9,
+        "low": 1.7,
+        "high": 4.2
+      },
+      "blocks": {
+        "low": 1.4,
+        "high": 4.4
+      },
+      "paired": {
+        "estimate": 3.5,
+        "low": 1.5,
+        "high": 5.6,
+        "blockLow": 1.7,
+        "blockHigh": 6.2
+      },
+      "holmP": 0.0001,
+      "counts": {
+        "planned": 1662874,
+        "observed": 1499644,
+        "days": 94,
+        "effectiveDays": 44.2,
+        "spells": 13,
+        "episodes": 8,
+        "effectiveEpisodes": 2.11
+      },
+      "referenceCounts": {
+        "observed": 93700175,
+        "days": 992
+      },
+      "sentence": "In hours with 5 to 14 cm of snow at the nearest DWD station, 2.9 more in 100 S-Bahn arrivals were 6 or more minutes late than in hours without snow at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2024-01-02",
+        "lastDay": "2026-10-31",
+        "days": 992
+      },
+      "mark": "three winters, most of it January to February 2026"
+    },
+    {
+      "id": "DE.long_distance.precipitation.3",
+      "scope": "DE",
+      "group": "long_distance",
+      "variable": "precipitation",
+      "unit": "mm",
+      "bin": {
+        "index": 3,
+        "label": "5 to 14.9"
+      },
+      "reference": {
+        "index": 0,
+        "label": "dry"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 5.5,
+        "low": 2.9,
+        "high": 8.1
+      },
+      "blocks": {
+        "low": 2.6,
+        "high": 7.7
+      },
+      "paired": {
+        "estimate": 5.7,
+        "low": 1.8,
+        "high": 9.6,
+        "blockLow": 2.5,
+        "blockHigh": 10.2
+      },
+      "holmP": 0.00067,
+      "counts": {
+        "planned": 2443,
+        "observed": 2263,
+        "days": 105,
+        "effectiveDays": 40.1,
+        "spells": 42,
+        "episodes": 10,
+        "effectiveEpisodes": 3.12
+      },
+      "referenceCounts": {
+        "observed": 1979016,
+        "days": 363
+      },
+      "sentence": "In hours with 5 to 14.9 mm of rain at the nearest DWD station, 5.5 more in 100 long-distance arrivals were 6 or more minutes late than in dry hours at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-10-31",
+        "days": 363
+      },
+      "mark": "one year, 2025-11-03 to 2026-10-31"
+    },
+    {
+      "id": "DE.regional.precipitation.3",
+      "scope": "DE",
+      "group": "regional",
+      "variable": "precipitation",
+      "unit": "mm",
+      "bin": {
+        "index": 3,
+        "label": "5 to 14.9"
+      },
+      "reference": {
+        "index": 0,
+        "label": "dry"
+      },
+      "outcome": "late6",
+      "difference": {
+        "estimate": 5.4,
+        "low": 3.6,
+        "high": 7.1
+      },
+      "blocks": {
+        "low": 3.4,
+        "high": 6.7
+      },
+      "paired": {
+        "estimate": 5.3,
+        "low": 3.2,
+        "high": 7.5,
+        "blockLow": 2.8,
+        "blockHigh": 7.2
+      },
+      "holmP": 4e-08,
+      "counts": {
+        "planned": 16931,
+        "observed": 16218,
+        "days": 132,
+        "effectiveDays": 42.7,
+        "spells": 42,
+        "episodes": 10,
+        "effectiveEpisodes": 3.04
+      },
+      "referenceCounts": {
+        "observed": 13415168,
+        "days": 363
+      },
+      "sentence": "In hours with 5 to 14.9 mm of rain at the nearest DWD station, 5.4 more in 100 regional arrivals were 6 or more minutes late than in dry hours at the same time of day, weekday type and half month. An association in past data, not a forecast and not a cause.",
+      "window": {
+        "firstDay": "2025-11-03",
+        "lastDay": "2026-10-31",
+        "days": 363
+      },
+      "mark": "one year, 2025-11-03 to 2026-10-31"
+    }
+  ],
+  "notShown": {
+    "primary": [
+      {
+        "id": "DE.long_distance.temperature.0",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 0,
+          "label": "below -10"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "effective_days",
+          "blocks",
+          "holm",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.temperature.1",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 1,
+          "label": "-10 to -5"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.snow.2",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 2,
+          "label": "5 to 14"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "effective_episodes"
+        ]
+      },
+      {
+        "id": "DE.long_distance.snow.3",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 3,
+          "label": "15 to 29"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "effective_days",
+          "robustness"
+        ]
+      },
+      {
+        "id": "DE.long_distance.snow.4",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 4,
+          "label": "30 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "effective_episodes",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.temperature.0",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 0,
+          "label": "below -10"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "effective_days"
+        ]
+      },
+      {
+        "id": "DE.regional.temperature.1",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 1,
+          "label": "-10 to -5"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.snow.2",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 2,
+          "label": "5 to 14"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "effective_episodes"
+        ]
+      },
+      {
+        "id": "DE.regional.snow.3",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 3,
+          "label": "15 to 29"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "robustness"
+        ]
+      },
+      {
+        "id": "DE.regional.snow.4",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 4,
+          "label": "30 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "effective_episodes",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.sbahn.temperature.0",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 0,
+          "label": "below -10"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "effective_days"
+        ]
+      },
+      {
+        "id": "DE.sbahn.temperature.1",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "temperature",
+        "unit": "°C",
+        "bin": {
+          "index": 1,
+          "label": "-10 to -5"
+        },
+        "reference": {
+          "index": 5,
+          "label": "10 to 15"
+        },
+        "gatesFailed": [
+          "effective_episodes"
+        ]
+      },
+      {
+        "id": "DE.sbahn.snow.3",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 3,
+          "label": "15 to 29"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "effective_days",
+          "effective_episodes",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.sbahn.snow.4",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "snow",
+        "unit": "cm",
+        "bin": {
+          "index": 4,
+          "label": "30 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "none"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "effective_episodes",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.gust.3",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 3,
+          "label": "18.1 to 25"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.gust.4",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 4,
+          "label": "25 to 29.2"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.gust.5",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 5,
+          "label": "29.2 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.long_distance.precipitation.4",
+        "scope": "DE",
+        "group": "long_distance",
+        "variable": "precipitation",
+        "unit": "mm",
+        "bin": {
+          "index": 4,
+          "label": "15 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "dry"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.gust.3",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 3,
+          "label": "18.1 to 25"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.gust.4",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 4,
+          "label": "25 to 29.2"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.gust.5",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 5,
+          "label": "29.2 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.regional.precipitation.4",
+        "scope": "DE",
+        "group": "regional",
+        "variable": "precipitation",
+        "unit": "mm",
+        "bin": {
+          "index": 4,
+          "label": "15 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "dry"
+        },
+        "gatesFailed": [
+          "effective_days"
+        ]
+      },
+      {
+        "id": "DE.sbahn.gust.3",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 3,
+          "label": "18.1 to 25"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "effective_days",
+          "holm"
+        ]
+      },
+      {
+        "id": "DE.sbahn.gust.4",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 4,
+          "label": "25 to 29.2"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.sbahn.gust.5",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "gust",
+        "unit": "m/s",
+        "bin": {
+          "index": 5,
+          "label": "29.2 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "below 10"
+        },
+        "gatesFailed": [
+          "minimum_sample",
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_newey_west",
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.sbahn.precipitation.3",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "precipitation",
+        "unit": "mm",
+        "bin": {
+          "index": 3,
+          "label": "5 to 14.9"
+        },
+        "reference": {
+          "index": 0,
+          "label": "dry"
+        },
+        "gatesFailed": [
+          "placebo_blocks"
+        ]
+      },
+      {
+        "id": "DE.sbahn.precipitation.4",
+        "scope": "DE",
+        "group": "sbahn",
+        "variable": "precipitation",
+        "unit": "mm",
+        "bin": {
+          "index": 4,
+          "label": "15 and above"
+        },
+        "reference": {
+          "index": 0,
+          "label": "dry"
+        },
+        "gatesFailed": [
+          "effective_days",
+          "newey_west",
+          "blocks",
+          "holm",
+          "placebo_blocks",
+          "robustness"
+        ]
+      }
+    ],
+    "exploratory": [
+      "laender",
+      "late16",
+      "late6_or_cancelled",
+      "cancelled",
+      "median",
+      "bins_outside_the_primary_set",
+      "gust_24h",
+      "snow_next"
+    ]
+  },
+  "inputs": [
+    {
+      "file": "curves-second-year/curves.csv",
+      "bytes": 222507,
+      "sha256": "f53aabec43dcaa8f3b12259b5648e1299a9922d63eb79f876f7974ef94b51f5d"
+    },
+    {
+      "file": "curves-second-year/run.json",
+      "bytes": 1737,
+      "sha256": "ca8dfcd0d57f506513866a2344dd7c34c698cb61d6c82b84403ea06bf29f1bfc"
+    },
+    {
+      "file": "plan/plan.json",
+      "bytes": 3017,
+      "sha256": "efaf1e9d3254444d0d45900c2fa162817cade8f65c2ae00365d414b7fa0f07ab"
+    }
+  ]
+}

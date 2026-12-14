@@ -1,13 +1,13 @@
 import {
+  meanHeight,
   type Shape,
   segmentAt,
   vertexS,
   vertexX,
   vertexY,
-  vertexZ,
   WEB_MERCATOR_RADIUS,
 } from "@gerlines/geo";
-import { drawnHeight, type Elevation } from "../map/terrain/elevation.ts";
+import { drawnHeight, type Elevation, TRACK_HEIGHT_WINDOW_M } from "../map/terrain/elevation.ts";
 
 const RADIANS_TO_DEGREES = 180 / Math.PI;
 
@@ -34,11 +34,16 @@ export function shapeLonLat(shape: Shape): Float32Array {
   return path;
 }
 
+/** The height a train passes vertex `index` of a shape at, metres above sea level: the mean over the track around it. */
+export function trackHeight(shape: Shape, index: number): number {
+  return meanHeight(shape, vertexS(shape, index), TRACK_HEIGHT_WINDOW_M, index);
+}
+
 /** The height of each vertex of a shape on the relief, in the order of `shapeLonLat`. */
 export function shapeHeights(shape: Shape, elevation: Elevation): Float32Array {
   const heights = new Float32Array(shape.vertexCount);
   for (let i = 0; i < shape.vertexCount; i++) {
-    heights[i] = drawnHeight(vertexZ(shape, i), elevation);
+    heights[i] = drawnHeight(trackHeight(shape, i), elevation);
   }
   return heights;
 }

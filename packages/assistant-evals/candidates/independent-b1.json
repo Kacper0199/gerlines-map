@@ -1,0 +1,96 @@
+[
+  {
+    "id": "rv.b1.b1-23",
+    "case": "live-delay-now.en",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set b1",
+    "failing": ["numbers"],
+    "answer": "Your RE7 17420 is 23 minutes late. It has passed Hamm (Westf) Hbf; next stop Drensteinfurt at 17:09.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.b1.b1-65",
+    "case": "live-delay-now.en",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set b1",
+    "failing": ["numbers"],
+    "answer": "Your RE7 17420 is 65 minutes late. It has passed Hamm (Westf) Hbf; next stop Drensteinfurt at 17:09.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.b1.num-swallow",
+    "case": "reliability-named-trains.de",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set b1",
+    "failing": ["numbers"],
+    "answer": "Nur Daten vom 25. Oktober 2026: ICE 104 100 % pünktlich, ICE 1205 94,4 %. Zum RB 99999 gibt es keine Daten.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "hsr",
+              "number": "104"
+            },
+            {
+              "category": "hsr",
+              "number": "1205"
+            },
+            {
+              "category": "ld",
+              "number": "2163"
+            },
+            {
+              "category": "rfast",
+              "number": "82289"
+            },
+            {
+              "category": "sbahn",
+              "number": "38131"
+            },
+            {
+              "category": "reg",
+              "number": "18366"
+            },
+            {
+              "category": "ld",
+              "number": "8308"
+            },
+            {
+              "category": "hsr",
+              "number": "200"
+            },
+            {
+              "category": "hsr",
+              "number": "201"
+            },
+            {
+              "category": "reg",
+              "number": "99999"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  }
+]

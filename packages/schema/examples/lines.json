@@ -1,0 +1,728 @@
+{
+  "at": "2026-11-13T05:30:00.000Z",
+  "serviceDate": "2026-11-13",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "total": 925,
+  "lines": [
+    {
+      "id": "3.db-fernverkehr-ag",
+      "name": "3",
+      "rawName": "3",
+      "productName": null,
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 2
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "995c5e11-dbda-51a8-bb20-8e924fb6fb73",
+          "name": "Frankfurt (Main) Flughafen Regionalbahnhof"
+        },
+        {
+          "stopPlaceId": "26559582-1223-5d5a-b767-5568fde47742",
+          "name": "Hannover Hbf"
+        }
+      ],
+      "lands": ["DE-BE", "DE-HE", "DE-NI"],
+      "colour": null,
+      "stops": 9,
+      "lengthKm": 348,
+      "tripsToday": 2,
+      "firstDeparture": "2026-11-13T06:41:00.000Z",
+      "lastArrival": "2026-11-13T19:39:00.000Z",
+      "bbox": [8.571251, 50.051219, 13.388372, 52.548637]
+    },
+    {
+      "id": "4.db-fernverkehr-ag",
+      "name": "4",
+      "rawName": "4",
+      "productName": null,
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 2
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+          "name": "Frankfurt (Main) Hbf"
+        },
+        {
+          "stopPlaceId": "a45b2786-2b2e-580d-ba0c-63eae78d5310",
+          "name": "Flensburg"
+        }
+      ],
+      "lands": ["DE-HH", "DE-SH", "DE-HE", "DE-NI"],
+      "colour": null,
+      "stops": 14,
+      "lengthKm": 678.5,
+      "tripsToday": 2,
+      "firstDeparture": "2026-11-13T05:02:00.000Z",
+      "lastArrival": "2026-11-13T17:14:00.000Z",
+      "bbox": [8.571251, 50.051219, 10.006909, 54.824251]
+    },
+    {
+      "id": "84.db-fernverkehr-ag",
+      "name": "84",
+      "rawName": "84",
+      "productName": null,
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 2
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+          "name": "Frankfurt (Main) Hbf"
+        },
+        {
+          "stopPlaceId": "2234d3a2-3b21-585c-89aa-cc410cd1ac95",
+          "name": "Strasbourg"
+        }
+      ],
+      "lands": ["DE-BW", "DE-HE"],
+      "colour": null,
+      "stops": 7,
+      "lengthKm": 218.2,
+      "tripsToday": 2,
+      "firstDeparture": "2026-11-13T12:55:00.000Z",
+      "lastArrival": "2026-11-13T15:10:00.000Z",
+      "bbox": [7.734067, 48.575646, 8.662828, 50.106682]
+    },
+    {
+      "id": "1.db-fernverkehr-ag",
+      "name": "ICE 1",
+      "rawName": "1",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 6
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+          "name": "Frankfurt (Main) Hbf"
+        },
+        {
+          "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+          "name": "Hamburg-Altona"
+        }
+      ],
+      "lands": ["DE-NW", "DE-HE", "DE-HH", "DE-MV", "DE-BY", "DE-RP"],
+      "colour": null,
+      "stops": 25,
+      "lengthKm": null,
+      "tripsToday": 6,
+      "firstDeparture": "2026-11-13T05:02:00.000Z",
+      "lastArrival": "2026-11-13T21:13:00.000Z",
+      "bbox": [6.774528, 49.445616, 12.130724, 54.078177]
+    },
+    {
+      "id": "6.db-fernverkehr-ag",
+      "name": "ICE 6",
+      "rawName": "6",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 0
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "4e542447-68e4-5228-9b4a-a7cc7b9a1072",
+          "name": "Stuttgart Hbf"
+        },
+        {
+          "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+          "name": "Berlin Gesundbrunnen"
+        }
+      ],
+      "lands": ["DE-BE", "DE-BW", "DE-BY", "DE-ST"],
+      "colour": null,
+      "stops": 6,
+      "lengthKm": 641.6,
+      "tripsToday": 0,
+      "firstDeparture": null,
+      "lastArrival": null,
+      "bbox": [9.183172, 48.784729, 13.388372, 52.548637]
+    },
+    {
+      "id": "10.db-fernverkehr-ag",
+      "name": "ICE 10",
+      "rawName": "10",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 55
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+          "name": "Berlin Hbf"
+        },
+        {
+          "stopPlaceId": "baceaeaf-9887-57ab-80b5-689d5e43c391",
+          "name": "Essen Hbf"
+        }
+      ],
+      "lands": ["DE-NW", "DE-BE", "DE-BB", "DE-NI", "DE-ST"],
+      "colour": null,
+      "stops": 33,
+      "lengthKm": 529.4,
+      "tripsToday": 55,
+      "firstDeparture": "2026-11-13T02:14:00.000Z",
+      "lastArrival": "2026-11-14T05:15:00.000Z",
+      "bbox": [6.091499, 50.7678, 13.388372, 52.548637]
+    },
+    {
+      "id": "11.db-fernverkehr-ag",
+      "name": "ICE 11",
+      "rawName": "11",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 22
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "3349710b-e1ee-5c92-847b-6760904e5135",
+          "name": "München Hbf"
+        },
+        {
+          "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+          "name": "Berlin Gesundbrunnen"
+        }
+      ],
+      "lands": ["DE-HE", "DE-BY", "DE-BW", "DE-BE", "DE-ST", "DE-RP", "DE-TH", "DE-SN"],
+      "colour": null,
+      "stops": 29,
+      "lengthKm": 969.4,
+      "tripsToday": 22,
+      "firstDeparture": "2026-11-13T04:26:00.000Z",
+      "lastArrival": "2026-11-14T07:29:00.000Z",
+      "bbox": [8.243731, 48.140291, 13.388372, 52.548637]
+    },
+    {
+      "id": "12.db-fernverkehr-ag",
+      "name": "ICE 12",
+      "rawName": "12",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 21
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+          "name": "Basel SBB"
+        },
+        {
+          "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+          "name": "Berlin Hbf"
+        }
+      ],
+      "lands": ["DE-BW", "DE-HE", "DE-BY", "DE-BE", "DE-TH", "DE-SN", "DE-ST"],
+      "colour": null,
+      "stops": 26,
+      "lengthKm": 847.3,
+      "tripsToday": 21,
+      "firstDeparture": "2026-11-12T23:08:00.000Z",
+      "lastArrival": "2026-11-14T06:10:00.000Z",
+      "bbox": [7.589563, 47.547412, 13.388372, 52.548637]
+    },
+    {
+      "id": "13.db-fernverkehr-ag",
+      "name": "ICE 13",
+      "rawName": "13",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 16
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "1327fb01-77c8-54ce-b7f5-97f7957e8725",
+          "name": "Frankfurt (Main) Flughafen Fernbahnhof"
+        },
+        {
+          "stopPlaceId": "8c096281-31f1-502d-9871-2a04214f0bc9",
+          "name": "Braunschweig Hbf"
+        }
+      ],
+      "lands": ["DE-HE", "DE-BW", "DE-NI", "DE-HB", "DE-ST"],
+      "colour": null,
+      "stops": 20,
+      "lengthKm": 365.7,
+      "tripsToday": 16,
+      "firstDeparture": "2026-11-13T05:11:00.000Z",
+      "lastArrival": "2026-11-13T22:00:00.000Z",
+      "bbox": [8.401036, 48.784729, 11.626963, 53.083481]
+    },
+    {
+      "id": "14.db-fernverkehr-ag",
+      "name": "ICE 14",
+      "rawName": "14",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 4
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "26559582-1223-5d5a-b767-5568fde47742",
+          "name": "Hannover Hbf"
+        },
+        {
+          "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+          "name": "Köln Hbf"
+        }
+      ],
+      "lands": ["DE-NW", "DE-NI"],
+      "colour": null,
+      "stops": 12,
+      "lengthKm": 349.4,
+      "tripsToday": 4,
+      "firstDeparture": "2026-11-13T09:56:00.000Z",
+      "lastArrival": "2026-11-13T19:31:00.000Z",
+      "bbox": [6.774528, 50.94303, 9.741021, 52.376761]
+    },
+    {
+      "id": "15.db-fernverkehr-ag",
+      "name": "ICE 15",
+      "rawName": "15",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 11
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "725a081a-1e6d-5d52-9bff-527cb16610e0",
+          "name": "Saarbrücken Hbf"
+        },
+        {
+          "stopPlaceId": "928d6d3f-ab91-5c33-838c-fe314acc53c9",
+          "name": "Dresden Hbf"
+        }
+      ],
+      "lands": [
+        "DE-HE",
+        "DE-MV",
+        "DE-BE",
+        "DE-SN",
+        "DE-TH",
+        "DE-BB",
+        "DE-RP",
+        "DE-SL",
+        "DE-BW",
+        "DE-ST"
+      ],
+      "colour": null,
+      "stops": 32,
+      "lengthKm": 712.4,
+      "tripsToday": 11,
+      "firstDeparture": "2026-11-13T05:28:00.000Z",
+      "lastArrival": "2026-11-13T18:46:00.000Z",
+      "bbox": [6.99102, 49.241069, 13.989293, 54.420821]
+    },
+    {
+      "id": "18.db-fernverkehr-ag",
+      "name": "ICE 18",
+      "rawName": "18",
+      "productName": "ICE",
+      "category": "hsr",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr",
+          "tripsToday": 22
+        }
+      ],
+      "termini": [
+        {
+          "stopPlaceId": "3349710b-e1ee-5c92-847b-6760904e5135",
+          "name": "München Hbf"
+        },
+        {
+          "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+          "name": "Berlin Gesundbrunnen"
+        }
+      ],
+      "lands": ["DE-BY", "DE-SH", "DE-BE", "DE-ST", "DE-TH", "DE-HH", "DE-BB", "DE-MV", "DE-SN"],
+      "colour": null,
+      "stops": 35,
+      "lengthKm": 693.7,
+      "tripsToday": 22,
+      "firstDeparture": "2026-11-13T04:05:00.000Z",
+      "lastArrival": "2026-11-14T06:15:00.000Z",
+      "bbox": [8.310925, 48.140291, 13.388372, 54.906839]
+    }
+  ],
+  "nextCursor": "TlZuWjA2TERsSnwxMnwxOC5kYi1mZXJudmVya2Voci1hZw",
+  "facets": {
+    "categories": [
+      {
+        "category": "hsr",
+        "lines": 39
+      },
+      {
+        "category": "ld",
+        "lines": 27
+      },
+      {
+        "category": "night",
+        "lines": 7
+      },
+      {
+        "category": "rfast",
+        "lines": 228
+      },
+      {
+        "category": "reg",
+        "lines": 446
+      },
+      {
+        "category": "sbahn",
+        "lines": 178
+      }
+    ],
+    "lands": [
+      {
+        "land": "DE-BW",
+        "lines": 212
+      },
+      {
+        "land": "DE-BY",
+        "lines": 200
+      },
+      {
+        "land": "DE-NW",
+        "lines": 134
+      },
+      {
+        "land": "DE-HE",
+        "lines": 132
+      },
+      {
+        "land": "DE-NI",
+        "lines": 99
+      },
+      {
+        "land": "DE-RP",
+        "lines": 99
+      },
+      {
+        "land": "DE-SN",
+        "lines": 90
+      },
+      {
+        "land": "DE-BB",
+        "lines": 79
+      },
+      {
+        "land": "DE-ST",
+        "lines": 66
+      },
+      {
+        "land": "DE-TH",
+        "lines": 63
+      },
+      {
+        "land": "DE-BE",
+        "lines": 60
+      },
+      {
+        "land": "DE-SH",
+        "lines": 47
+      },
+      {
+        "land": "DE-HH",
+        "lines": 44
+      },
+      {
+        "land": "DE-MV",
+        "lines": 38
+      },
+      {
+        "land": "DE-SL",
+        "lines": 25
+      },
+      {
+        "land": "DE-HB",
+        "lines": 21
+      }
+    ],
+    "operators": [
+      {
+        "id": "db-regio-ag-bayern",
+        "name": "DB Regio Bayern",
+        "lines": 70
+      },
+      {
+        "id": "db-fernverkehr-ag",
+        "name": "DB Fernverkehr",
+        "lines": 55
+      },
+      {
+        "id": "db-regio-ag-suedost",
+        "name": "DB Regio Südost",
+        "lines": 53
+      },
+      {
+        "id": "db-regio-ag-baden-wuerttemberg",
+        "name": "DB Regio Baden-Württemberg",
+        "lines": 43
+      },
+      {
+        "id": "db-regio-ag-nrw",
+        "name": "DB Regio NRW",
+        "lines": 43
+      },
+      {
+        "id": "db-regio-ag-mitte-region-suedwest",
+        "name": "DB Regio Mitte",
+        "lines": 40
+      },
+      {
+        "id": "db-regio-ag-nordost",
+        "name": "DB Regio Nordost",
+        "lines": 39
+      },
+      {
+        "id": "db-regio-ag-nord",
+        "name": "DB Regio Nord",
+        "lines": 29
+      },
+      {
+        "id": "hessische-landesbahn-gmbh",
+        "name": "Hessische Landesbahn",
+        "lines": 24
+      },
+      {
+        "id": "suedwestdeutsche-verkehrs-ag",
+        "name": "SWEG Südwestdeutsche Landesverkehrs-GmbH",
+        "lines": 22
+      },
+      {
+        "id": "cd",
+        "name": "České dráhy",
+        "lines": 21
+      },
+      {
+        "id": "db-regio-ag-mitte",
+        "name": "DB Regio Mitte",
+        "lines": 20
+      },
+      {
+        "id": "oesterreichische-bundesbahnen",
+        "name": "Österreichische Bundesbahnen",
+        "lines": 19
+      },
+      {
+        "id": "db-regio-ag-mitte-region-hessen",
+        "name": "DB Regio Mitte",
+        "lines": 18
+      },
+      {
+        "id": "vlexx",
+        "name": "vlexx",
+        "lines": 18
+      },
+      {
+        "id": "albtal-verkehrs-gesellschaft",
+        "name": "Albtal-Verkehrs-Gesellschaft",
+        "lines": 17
+      },
+      {
+        "id": "ostdeutsche-eisenbahn-gmbh",
+        "name": "Ostdeutsche Eisenbahn",
+        "lines": 16
+      },
+      {
+        "id": "s-bahn-berlin-gmbh",
+        "name": "S-Bahn Berlin GmbH",
+        "lines": 16
+      },
+      {
+        "id": "agilis",
+        "name": "Agilis",
+        "lines": 15
+      },
+      {
+        "id": "bayerische-regiobahn",
+        "name": "Bayerische Regiobahn",
+        "lines": 15
+      },
+      {
+        "id": "eurobahn",
+        "name": "Eurobahn",
+        "lines": 15
+      },
+      {
+        "id": "vias-rail-gmbh",
+        "name": "Vias",
+        "lines": 15
+      },
+      {
+        "id": "db-regionetz-verkehrs-gmbh-suedostbayernbahn",
+        "name": "Südostbayernbahn",
+        "lines": 13
+      },
+      {
+        "id": "nordwestbahn",
+        "name": "NordWestBahn",
+        "lines": 13
+      },
+      {
+        "id": "sbb",
+        "name": "Schweizerische Bundesbahnen",
+        "lines": 12
+      },
+      {
+        "id": "erfurter-bahn",
+        "name": "Erfurter Bahn",
+        "lines": 11
+      },
+      {
+        "id": "nordbahn-eisenbahngesellschaft",
+        "name": "NBE nordbahn Eisenbahngesellschaft mbH & Co. KG",
+        "lines": 11
+      },
+      {
+        "id": "thurbo",
+        "name": "Thurbo",
+        "lines": 11
+      },
+      {
+        "id": "neb-niederbarnimer-eisenbahn",
+        "name": "Niederbarnimer Eisenbahn",
+        "lines": 10
+      },
+      {
+        "id": "arverio-bayern-gmbh",
+        "name": "Arverio Bayern",
+        "lines": 9
+      },
+      {
+        "id": "db-regio-ag-s-bahn-muenchen",
+        "name": "S-Bahn München",
+        "lines": 9
+      },
+      {
+        "id": "db-regio-ag-s-bahn-rhein-main",
+        "name": "S-Bahn Rhein-Main",
+        "lines": 9
+      },
+      {
+        "id": "db-regio-ag-s-bahn-stuttgart",
+        "name": "S-Bahn Stuttgart",
+        "lines": 9
+      },
+      {
+        "id": "s-bahn-hannover",
+        "name": "Transdev Hannover GmbH",
+        "lines": 9
+      },
+      {
+        "id": "abellio-rail-mitteldeutschland-gmbh",
+        "name": "Abellio Rail Mitteldeutschland",
+        "lines": 8
+      },
+      {
+        "id": "arverio-baden-wuerttemberg-gmbh",
+        "name": "Arverio Baden-Württemberg",
+        "lines": 8
+      },
+      {
+        "id": "db-regionetz-verkehrs-gmbh-westfrankenbahn",
+        "name": "Westfrankenbahn",
+        "lines": 8
+      },
+      {
+        "id": "erixx",
+        "name": "Erixx",
+        "lines": 8
+      },
+      {
+        "id": "vogtlandbahn-die-laenderbahn-gmbh-dlb",
+        "name": "Vogtlandbahn",
+        "lines": 8
+      },
+      {
+        "id": "db-fernverkehr-codesharing",
+        "name": "DB Fernverkehr",
+        "lines": 7
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

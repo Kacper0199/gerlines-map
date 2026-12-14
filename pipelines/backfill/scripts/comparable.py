@@ -1,4 +1,4 @@
-"""Monthly punctuality of converted months on DB's scope and on ours (G7, docs/history.md).
+"""Monthly punctuality of converted months on DB's scope and on ours (docs/history.md).
 
 Comparable scope: Fernverkehr is the DB Fernverkehr products ICE, IC and EC; Nahverkehr the
 regional rail runs (rfast, reg, sbahn) whose train number the DELFI trains feed gives to DB Regio

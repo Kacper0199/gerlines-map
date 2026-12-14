@@ -1,7 +1,13 @@
 import { STATUS_CACHE_S, STATUS_PATH } from "@gerlines/schema/status";
 import type { Context, Hono } from "hono";
-import { type ClientSource, clientKeyOf, refuseOverLimit } from "../client-limit.ts";
+import {
+  type ClientSource,
+  classedLimiter,
+  clientKeyOf,
+  refuseOverLimit,
+} from "../client-limit.ts";
 import { STATUS_RATE_LIMIT } from "../limits.ts";
+import { monotonicNow } from "../monotonic.ts";
 import { fixedWindowLimiter, type RateLimiter } from "../search/rate-limit.ts";
 import { throttledLog } from "../trains/routes.ts";
 import { type StatusService, StatusUnavailableError } from "./service.ts";
@@ -11,7 +17,7 @@ export { STATUS_RATE_LIMIT } from "../limits.ts";
 export interface StatusRouteDependencies extends ClientSource {
   readonly service: Pick<StatusService, "status"> | undefined;
   readonly logger: { error(line: string): void };
-  readonly now?: () => number;
+  readonly elapsed?: () => number;
   readonly limiter?: RateLimiter | undefined;
 }
 
@@ -33,16 +39,18 @@ export function registerStatusRoutes(
   {
     service,
     logger,
-    now = Date.now,
-    limiter = fixedWindowLimiter({ limit: STATUS_RATE_LIMIT, windowMs: 60_000, now }),
+    elapsed = monotonicNow,
+    limiter = fixedWindowLimiter({ limit: STATUS_RATE_LIMIT, windowMs: 60_000, now: elapsed }),
     trustedProxies,
     peerAddress,
+    classes,
   }: StatusRouteDependencies,
 ): void {
-  const log = throttledLog(logger, now);
-  const clientKey = clientKeyOf({ trustedProxies, peerAddress });
+  const log = throttledLog(logger, elapsed);
+  const clientKey = clientKeyOf({ trustedProxies, peerAddress, classes });
+  const budget = classedLimiter(limiter, classes, "status", 60_000, elapsed);
   app.get(STATUS_PATH, async (context) => {
-    const over = refuseOverLimit(context, limiter, clientKey(context));
+    const over = refuseOverLimit(context, budget, clientKey(context));
     if (over) return over;
     if (!service) return refused(context, "not_configured");
     try {

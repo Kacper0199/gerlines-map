@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { brotliDecompressSync, gunzipSync } from "node:zlib";
@@ -118,5 +118,39 @@ describe("FileStore.hasPacks", () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("FileStore strict reads and id lists", () => {
+  it("loads a missing path as null and throws any other read error", async () => {
+    const store = new FileStore(root);
+    expect(await store.load("head")).toBeNull();
+    expect(await store.load("k/1.bin")).toBeNull();
+    await store.object("d", 1, bytes(1));
+    await expect(store.load("d")).rejects.toMatchObject({ code: "EISDIR" });
+  });
+
+  it("throws when a sequence folder cannot be listed instead of reading it as empty", async () => {
+    const store = new FileStore(root);
+    await writeFile(join(root, "k"), "not a folder");
+    await expect(store.highestSequence()).rejects.toMatchObject({ code: "ENOTDIR" });
+    await expect(store.sequences("k")).rejects.toMatchObject({ code: "ENOTDIR" });
+  });
+
+  it("writes id lists outside the served objects, reads them back and prunes them with the frames", async () => {
+    const store = new FileStore(root);
+    await store.writeIds("k", 4, [
+      [10, "a"],
+      [11, "b"],
+    ]);
+    await store.writeIds("d", 9, [[12, "c"]]);
+    expect([...((await store.readIds("k", 4)) ?? [])]).toEqual([
+      [10, "a"],
+      [11, "b"],
+    ]);
+    expect(await store.readIds("d", 5)).toBeNull();
+    expect(await store.highestSequence()).toBe(0);
+    await store.prune(5);
+    expect(await readdir(join(root, "ids"))).toEqual(["d9.json"]);
   });
 });

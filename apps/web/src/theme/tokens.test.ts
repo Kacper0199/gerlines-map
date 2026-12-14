@@ -18,7 +18,7 @@ describe("trainPalette", () => {
 
     expect(palette.fill.hsr).toEqual(hexToRgb("#EDE6D6"));
     expect(palette.fill.sbahn).toEqual(hexToRgb("#5FC08A"));
-    expect(palette.land).toEqual(hexToRgb("#1A1B1D"));
+    expect(palette.land).toEqual(hexToRgb("#23252A"));
   });
 
   it("uses the light category colours for the light theme", () => {

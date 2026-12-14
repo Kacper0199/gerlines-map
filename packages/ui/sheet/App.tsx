@@ -11,8 +11,11 @@ import {
 } from "../src/index.ts";
 import { Actions } from "./sections/actions.tsx";
 import { Atoms } from "./sections/atoms.tsx";
+import { Brand } from "./sections/brand.tsx";
 import { Controls } from "./sections/controls.tsx";
 import { Foundations } from "./sections/foundations.tsx";
+import { Icons } from "./sections/icons.tsx";
+import { Polish } from "./sections/polish.tsx";
 import { Surfaces } from "./sections/surfaces.tsx";
 import { LOCALE_OPTIONS, stringsFor } from "./strings.ts";
 
@@ -71,8 +74,11 @@ export function App() {
           <Header theme={theme} onTheme={setTheme} />
           <main className="flex flex-col gap-8">
             <Foundations theme={theme} strings={strings} />
+            <Brand />
+            <Icons />
             <Actions strings={strings} />
             <Controls strings={strings} onLocale={selectLocale} />
+            <Polish />
             <Atoms strings={strings} />
             <Surfaces strings={strings} />
           </main>

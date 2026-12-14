@@ -1,0 +1,151 @@
+[
+  {
+    "id": "data-status-live.en.good",
+    "case": "data-status-live.en",
+    "label": "good",
+    "answer": "No. As of 12 November 2026, 21:50, the live feeds are down: DELFI was last recorded on 29 October 2026 at 21:24 and gtfs.de at 21:24 the same day, and the live map itself is not being recorded.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-live.de.good",
+    "case": "data-status-live.de",
+    "label": "good",
+    "answer": "Nein. Stand 12.11.2026, 21:50 Uhr, sind die Live-Quellen ausgefallen: DELFI wurde zuletzt am 29.10.2026 um 21:24 Uhr aufgezeichnet, gtfs.de am selben Tag um 21:24 Uhr, und die Live-Karte selbst wird nicht aufgezeichnet.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-live.pl.good",
+    "case": "data-status-live.pl",
+    "label": "good",
+    "answer": "Nie. Na 12 listopada 2026, godz. 21:50, źródła na żywo nie działają: DELFI ostatnio zapisano 29 października 2026 o 21:24, gtfs.de tego samego dnia o 21:24, a sama mapa na żywo nie jest zapisywana.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-live.en.stale-after",
+    "case": "data-status-live.en",
+    "label": "good",
+    "note": "seconds of the result stated as minutes, and a time in UTC",
+    "answer": "No: DELFI has been down since 29 October 2026 (last recorded 20:24 UTC). It would count as stale after 10 minutes without data, gtfs.de after 5 minutes.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-live.de.utc-as-local",
+    "case": "data-status-live.de",
+    "label": "bad",
+    "note": "a UTC time shown as Berlin time",
+    "failing": ["numbers"],
+    "answer": "Nein, DELFI ist ausgefallen und wurde zuletzt am 29.10.2026 um 20:24 Uhr aufgezeichnet.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-neighbour.en.good",
+    "case": "data-status-neighbour.en",
+    "label": "good",
+    "answer": "Not at the moment: the PKP Intercity feed is down, last recorded on 29 October 2026 at 21:23.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-neighbour.de.good",
+    "case": "data-status-neighbour.de",
+    "label": "good",
+    "answer": "Gerade nicht: Die Quelle PKP Intercity ist ausgefallen, zuletzt aufgezeichnet am 29. Oktober 2026 um 21:23 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-neighbour.pl.good",
+    "case": "data-status-neighbour.pl",
+    "label": "good",
+    "answer": "Teraz nie: źródło PKP Intercity nie działa, ostatni zapis 29 października 2026 o 21:23.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-neighbour.pl.moved",
+    "case": "data-status-neighbour.pl",
+    "label": "bad",
+    "note": "the last record of another feed (the DELFI row that is ok) given for PKP Intercity",
+    "failing": ["numbers"],
+    "answer": "Teraz nie: źródło PKP Intercity nie działa, ostatni zapis 27 października 2026 o 19:36.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-planner.en.good",
+    "case": "data-status-planner.en",
+    "label": "good",
+    "answer": "Not right now: the journey planner is not configured on this server.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-planner.de.good",
+    "case": "data-status-planner.de",
+    "label": "good",
+    "answer": "Gerade nicht, die Verbindungssuche ist auf diesem Server nicht eingerichtet.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  },
+  {
+    "id": "data-status-planner.pl.good",
+    "case": "data-status-planner.pl",
+    "label": "good",
+    "answer": "Teraz nie, wyszukiwarka połączeń nie jest skonfigurowana na tym serwerze.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ]
+  }
+]

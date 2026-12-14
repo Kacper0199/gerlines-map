@@ -8,6 +8,7 @@ import {
   ICE_693,
   ICE_6930,
   KOELN_HBF,
+  KOELN_MESSE,
   MUENCHEN_HBF,
   RE1_NOW,
   SEARCH_NOW_MS,
@@ -127,6 +128,18 @@ describe("SearchIndex stations", () => {
     expect(hauptbahnhof.slice(0, 4)).toEqual([KOELN_HBF, stuttgartHbf, MUENCHEN_HBF, BERLIN_HBF]);
   });
 
+  it("orders two stations of the same name and trains by their id, whatever order they come in", () => {
+    const first = "10000000-0000-5000-8000-0000000000a1";
+    const second = "10000000-0000-5000-8000-0000000000a2";
+    const twins = (order: string[]) =>
+      stationIds(
+        order.map((id) => station(id, "Leipzig Hbf", 340)),
+        "Leipzig Hbf",
+      );
+    expect(twins([second, first])).toEqual([first, second]);
+    expect(twins([first, second])).toEqual([first, second]);
+  });
+
   it("puts the busier station first when both match equally", () => {
     const stations = find("köln", { kinds: ["station"] });
     expect(stations.map((result) => result.id)).toEqual([KOELN_HBF, expect.any(String)]);
@@ -167,7 +180,7 @@ describe("SearchIndex exact names and prefixes", () => {
   });
 });
 
-describe("SearchIndex names of the journey pairs (display names, gerlines_wp27 on 2026-11-10)", () => {
+describe("SearchIndex names of the journey pairs (display names, gerlines_test27 on 2026-11-10)", () => {
   const ids = (n: number) => `10000000-0000-5000-8000-${String(n).padStart(12, "0")}`;
   const named = (
     n: number,
@@ -242,6 +255,25 @@ describe("SearchIndex stop ids", () => {
     expect(withIds.stationNameOfStop("ch:1:sloid:10")).toBeNull();
     expect(withIds.stationNameOfStop("pl:unknown:EVANR-5100057")).toBeNull();
     expect(index.stationNameOfStop("de:11000:900003200:2:53")).toBeNull();
+  });
+
+  it("gives the station id of a DELFI stop id, the same for a station's platforms and DHIDs", () => {
+    const withIds = SearchIndex.of({
+      ...testData(),
+      stopIds: [
+        { stopId: "de:11000:900003200:2:53", stationId: BERLIN_HBF },
+        { stopId: "de:11000:900003201", stationId: BERLIN_HBF },
+        { stopId: "ch:1:sloid:10", stationId: "00000000-0000-5000-8000-00000000ffff" },
+      ],
+    });
+    expect(withIds.stationIdOfStop("de:11000:900003200:2:53")).toBe(BERLIN_HBF);
+    expect(withIds.stationIdOfStop("de:11000:900003201")).toBe(BERLIN_HBF);
+    const muenchen = withIds.stationIdOfStop("de:09162:100:22:22");
+    expect(muenchen).not.toBeNull();
+    expect(withIds.stationIdOfStop("de:09162:100_G")).toBe(muenchen);
+    expect(muenchen).not.toBe(BERLIN_HBF);
+    expect(withIds.stationIdOfStop("ch:1:sloid:10")).toBeNull();
+    expect(withIds.stationIdOfStop("pl:unknown:EVANR-5100057")).toBeNull();
   });
 });
 
@@ -342,12 +374,52 @@ describe("SearchIndex trip runs", () => {
       departure: ICE_693.departure,
       arrival: ICE_693.arrival,
       trainNumber: ICE_693.trainNumber,
+      product: null,
     };
     expect(withTrips.runOfTrip("2026-11-07", "3448680724")).toEqual(run);
     expect(withTrips.runOfTrip("2026-11-07", "3448680725")).toEqual(run);
     expect(withTrips.runOfTrip("2026-11-06", "3448680724")).toBeNull();
     expect(withTrips.runOfTrip("2026-11-07", "1")).toBeNull();
     expect(index.runOfTrip("2026-11-07", "3448680724")).toBeNull();
+  });
+
+  it("gives a run the product of its own trip, and the product of a trip key on any day it holds", () => {
+    const product = { name: "ICE", sourceId: "gtfsde-static-fv" };
+    const withTrips = SearchIndex.of({
+      ...testData(),
+      tripRuns: [
+        {
+          serviceDate: "2026-11-06",
+          tripKey: "3448680724",
+          trainId: ICE_693.id,
+          product,
+          firstDepartureS: 39_600,
+        },
+        { serviceDate: "2026-11-07", tripKey: "3448680725", trainId: ICE_693.id, product: null },
+        { serviceDate: "2026-11-07", tripKey: "3448680726", trainId: ICE_693.id, product },
+      ],
+    });
+    expect(withTrips.runOfTrip("2026-11-06", "3448680724")?.product).toEqual(product);
+    expect(withTrips.runOfTrip("2026-11-07", "3448680725")?.product).toBeNull();
+    expect(withTrips.productOfTrip("3448680724")).toEqual({
+      product,
+      trainNumber: "693",
+      firstDepartureS: 39_600,
+    });
+    expect(withTrips.productOfTrip("3448680725")).toBeNull();
+    expect(withTrips.productOfTrip("3448680726")).toBeNull();
+    expect(withTrips.productOfTrip("1")).toBeNull();
+  });
+
+  it("gives the product of a long-distance trip of the version that runs on none of its days", () => {
+    const product = { name: "ICE", sourceId: "gtfsde-static-fv" };
+    const held = { product, trainNumber: "1503", firstDepartureS: 26_760 };
+    const withProducts = SearchIndex.of({
+      ...testData(),
+      tripProducts: [{ tripKey: "3448681418", ...held }],
+    });
+    expect(withProducts.productOfTrip("3448681418")).toEqual(held);
+    expect(withProducts.runOfTrip("2026-11-07", "3448681418")).toBeNull();
   });
 });
 
@@ -361,6 +433,19 @@ describe("SearchIndex trains and lines", () => {
     const trains = ids("693", { kinds: ["train"] });
     expect(trains[0]).toBe(ICE_693.id);
     expect(trains).toContain(ICE_6930.id);
+  });
+
+  it("puts the exact number first even when the longer one departs earlier", () => {
+    const data = testData();
+    const earlier = { ...ICE_6930, departure: "2026-11-07T06:00:00.000Z" };
+    const index = SearchIndex.of({
+      ...data,
+      trains: data.trains.map((train) => (train.id === ICE_6930.id ? earlier : train)),
+    });
+    const trains = index
+      .search("693", { limit: 10, locale: "en", kinds: ["train"] })
+      .map((train) => train.id);
+    expect(trains).toEqual([ICE_693.id, ICE_6930.id]);
   });
 
   it("finds a line and its trains, the running train before one that ran in the morning", () => {
@@ -393,15 +478,179 @@ describe("SearchIndex places", () => {
     expect(find("bavaria", { locale: "pl" })[0]).toMatchObject({ name: "Bawaria" });
   });
 
-  it("puts the city before a village that starts the same way", () => {
+  it("puts the city before a village that starts the same way or is one typo away", () => {
     const places = find("kol", { kinds: ["place"] }).map((result) => result.id);
     expect(places).toEqual(["town:05315000", "town:01056031"]);
     expect(find("koln", { kinds: ["place"] }).map((result) => result.id)).toEqual([
       "town:05315000",
+      "town:01056031",
     ]);
     expect(find("koln", { kinds: ["place"], locale: "de" })[0]).toMatchObject({
       region: "Nordrhein-Westfalen",
     });
+  });
+});
+
+describe("SearchIndex typos", () => {
+  it("finds a name despite a typo, a missing letter or two swapped letters", () => {
+    expect(ids("Muncehn Hbf")[0]).toBe(MUENCHEN_HBF);
+    expect(ids("Berln Hbf")[0]).toBe(BERLIN_HBF);
+    expect(ids("Stralsnud", { kinds: ["station"] })[0]).toBe(STRALSUND_HBF);
+    expect(ids("Bayren")[0]).toBe("land:DE-BY");
+    expect(find("Bawaira", { locale: "pl" })[0]).toMatchObject({ name: "Bawaria" });
+  });
+
+  it("answers every name holding the typed words before a busier name found through a typo", () => {
+    const kolin = "c28d9e0f-5b6a-5c7d-8e9f-0a1b2c3d4e5f";
+    const results = stationIds([station(kolin, "Kolin", 5000)], "Köln");
+    expect(results.indexOf(kolin)).toBe(results.length - 1);
+    expect(results.slice(0, 2)).toEqual([KOELN_HBF, expect.any(String)]);
+  });
+
+  it("hides names two typos away when a name matches as typed, and keeps them when none does", () => {
+    const hamburg = "e40f1a2b-7d8c-5e9f-8a0b-2c3d4e5f6a7b";
+    const homburg = "f51a2b3c-8e9d-5f0a-9b1c-3d4e5f6a7b8c";
+    const marburg = "a62b3c4d-9f0e-5a1b-8c2d-4e5f6a7b8c9d";
+    const stations = [
+      station(hamburg, "Hamburg Hbf", 1957),
+      station(homburg, "Homburg (Saar) Hbf", 256),
+      station(marburg, "Marburg Hbf", 185),
+    ];
+    expect(stationIds(stations, "Hamburg Hbf")).toEqual([hamburg, homburg]);
+    expect(stationIds(stations, "Hmabrug Hbf")[0]).toBe(hamburg);
+    expect(stationIds(stations.slice(2), "Hamburg Hbf")).toEqual([marburg]);
+  });
+
+  it("never reads a train number with a typo", () => {
+    expect(ids("ICE 694")).not.toContain(ICE_693.id);
+    expect(ids("694")).not.toContain(ICE_693.id);
+  });
+
+  it("finds a word and a number later in a name, Gleis 1", () => {
+    const gleis = "b73c4d5e-0a1f-5b2c-9d3e-5f6a7b8c9d0e";
+    expect(stationIds([station(gleis, "Mansfeld Gleis 1", 8)], "Gleis 1")).toEqual([gleis]);
+  });
+
+  it("finds a one-word name typed as two words, Mönchen gladbach and Saar brücken", () => {
+    const data = testData();
+    const town = (id: string, name: string) => ({
+      id,
+      type: "town" as const,
+      names: { en: name, de: name, pl: name },
+      region: null,
+      landCode: null,
+      lon: 7,
+      lat: 50,
+      bbox: null,
+      rank: 2,
+    });
+    const index = SearchIndex.of({
+      ...data,
+      places: [
+        ...data.places,
+        town("town:05116000", "Mönchengladbach"),
+        town("town:10041100", "Saarbrücken"),
+      ],
+    });
+    const first = (query: string) => index.search(query, { limit: 10, locale: "de" })[0]?.id;
+    expect(first("Mönchen gladbach")).toBe("town:05116000");
+    expect(first("Saar brücken")).toBe("town:10041100");
+  });
+
+  it("leaves out a short word that matches nothing, Hfb for Hbf, but not a long one", () => {
+    expect(ids("Köln Hfb")[0]).toBe(KOELN_HBF);
+    expect(find("Atlantis Hbf")).toEqual([]);
+  });
+
+  it("asks again without the title words a query starts with when it finds nothing", () => {
+    expect(ids("Hansestadt Köln Hbf")[0]).toBe(KOELN_HBF);
+    expect(ids("Free and Hanseatic City of Köln Hbf")[0]).toBe(KOELN_HBF);
+    expect(ids("Domstadt Köln Hbf")[0]).toBe(KOELN_HBF);
+    expect(find("Hansestadt")).toEqual([]);
+    expect(find("Hansestadt Atlantis")).toEqual([]);
+  });
+});
+
+describe("SearchIndex long-distance and shared lines", () => {
+  const withLines = (): SearchIndex => {
+    const data = testData();
+    return SearchIndex.of({
+      ...data,
+      lines: [
+        ...data.lines,
+        {
+          id: "db-fernverkehr-ag:11",
+          line: "11",
+          productName: "ICE",
+          category: "hsr",
+          operator: "DB Fernverkehr AG",
+          trainsToday: 22,
+          bbox: [7.1, 47.9, 13.4, 52.6],
+        },
+        {
+          id: "db-regio-ag-nrw:RE1",
+          line: "RE1",
+          productName: "RE",
+          category: "rfast",
+          operator: "DB Regio AG NRW",
+          trainsToday: 40,
+          bbox: [6.1, 50.7, 7.5, 51.6],
+        },
+      ],
+    });
+  };
+  const options = { limit: 10, locale: "en" as const, kinds: ["line" as const] };
+
+  it("finds an ICE line by its bare number, with or without the product", () => {
+    const lines = withLines();
+    expect(lines.search("ICE 11", options)[0]?.id).toBe("db-fernverkehr-ag:11");
+    expect(lines.search("11", options)[0]?.id).toBe("db-fernverkehr-ag:11");
+  });
+
+  it("answers each operator's line of a shared name with its operator, and a typed operator word picks one", () => {
+    const lines = withLines();
+    const both = lines.search("RE1", options);
+    expect(both.map((line) => line.kind === "line" && line.operator).sort()).toEqual([
+      "DB Regio AG NRW",
+      "National Express",
+    ]);
+    expect(lines.search("RE1 NRW", options).map((line) => line.id)).toEqual([
+      "db-regio-ag-nrw:RE1",
+    ]);
+    expect(lines.search("RE1 National", options)[0]?.id).toBe("national-express:RE1");
+  });
+});
+
+describe("SearchIndex places while a name is typed", () => {
+  it("puts the city whose name is almost typed out before its stations", () => {
+    expect(ids("Kö")[0]).toBe("town:05315000");
+    expect(ids("Köl")[0]).toBe("town:05315000");
+    expect(ids("Köln")[0]).toBe("town:05315000");
+  });
+
+  it("keeps a village almost typed out below a station holding the typed word, Messe", () => {
+    const data = testData();
+    const messe = "d39e0f1a-6c7b-5d8e-9f0a-1b2c3d4e5f6a";
+    const index = SearchIndex.of({
+      ...data,
+      stations: [...data.stations, station(messe, "Frankfurt (Main) Messe", 469)],
+      places: [
+        ...data.places,
+        {
+          id: "town:06432012",
+          type: "town",
+          names: { en: "Messel", de: "Messel", pl: "Messel" },
+          region: null,
+          landCode: null,
+          lon: 8.74,
+          lat: 49.94,
+          bbox: null,
+          rank: 0,
+        },
+      ],
+    });
+    const answers = index.search("Messe", { limit: 10, locale: "de" }).map((result) => result.id);
+    expect(answers).toEqual([KOELN_MESSE, messe, "town:06432012"]);
   });
 });
 

@@ -1,0 +1,225 @@
+[
+  {
+    "id": "rv.sub.r.delay.en",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "Your RE7 (train 17420) is running just over an hour late: 62 minutes as of 4:59 pm. It has already passed Hamm (Westf) Hbf and is on its way to Drensteinfurt, due there at 5:09 pm rather than 4:07 pm.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.arr.de",
+    "case": "live-arrival-at-stop.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "Deine S1 ist planmäßig um 17:08 Uhr in Frankfurt-Höchst, also pünktlich kurz nach fünf.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.final.de",
+    "case": "live-final-stop.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "Die S1 kommt um 18:03 Uhr pünktlich an ihrer Endstation Rödermark-Ober-Roden an, also kurz nach sechs.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.hour.pl",
+    "case": "land-worst-hour.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "Najgorzej było dziś w NRW między 7 a 8 rano: punktualnych było tylko 48,9% z 47 obserwowanych przyjazdów. W poprzedniej godzinie, od 6 do 7, wynik wynosił 50%.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.sta.en",
+    "case": "station-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "At Köln Hbf, about three in four arrivals today were on time: 76.2% were less than 6 minutes late. 24 of the 747 scheduled stops were cancelled (3.2%). The average delay was just over six and a half minutes (6.6), and the worst was nearly 2 hours.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.sta.de",
+    "case": "station-today.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "In Köln Hbf waren heute gut drei Viertel der Ankünfte pünktlich, genau 76,2 Prozent. 24 von 747 Halten fielen aus, das sind 3,2 Prozent. Die Verspätung lag im Schnitt bei gut sechseinhalb Minuten, die größte bei knapp zwei Stunden.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.op.en",
+    "case": "station-least-punctual-operator.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "DB Fernverkehr AG was by far the least punctual at Köln Hbf today: just 24.4% of its 45 observed arrivals were on time, fewer than one in four. By comparison, DB Regio AG NRW reached 91.5%.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.nm.en",
+    "case": "network-month.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "Not great: in November 2025 only 52.8% of long-distance arrivals were less than 6 minutes late, barely more than half, and 75.4%, roughly three quarters, were less than 16 minutes late. 4.7% of stops (10,670) were cancelled, and the average delay was 11 minutes.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.sub.r.rm.en",
+    "case": "reliability-month.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set sub",
+    "answer": "In November 2025, IC 41 was by far the most reliable, with 92.8% of arrivals punctual over 55 runs. The ICEs were much weaker: ICE 1001 reached 74.8%, ICE 151 71.4%, ICE 1005 68.4%, ICE 1003 59.3%, ICE 1007 52.2%, ICE 1002 51.5% and ICE 1004 50.4%, while ICE 1006 managed 45.2% and ICE 194 only 33.3%, one in three.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "ld",
+              "number": "41"
+            },
+            {
+              "category": "hsr",
+              "number": "194"
+            },
+            {
+              "category": "hsr",
+              "number": "151"
+            },
+            {
+              "category": "hsr",
+              "number": "1001"
+            },
+            {
+              "category": "hsr",
+              "number": "1002"
+            },
+            {
+              "category": "hsr",
+              "number": "1003"
+            },
+            {
+              "category": "hsr",
+              "number": "1004"
+            },
+            {
+              "category": "hsr",
+              "number": "1005"
+            },
+            {
+              "category": "hsr",
+              "number": "1006"
+            },
+            {
+              "category": "hsr",
+              "number": "1007"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  }
+]

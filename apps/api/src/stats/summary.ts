@@ -1,4 +1,4 @@
-import type { RollupTotals } from "@gerlines/db";
+import type { RollupRow, RollupTotals } from "@gerlines/db";
 import {
   STATS_DELAY_BINS,
   type StatsDay,
@@ -99,9 +99,35 @@ export function summarize(totals: RollupTotals): StatsSummary {
   };
 }
 
-export function daySummary(day: string, totals: RollupTotals): StatsDay {
+const DAYTIME_FIRST_HOUR = 7;
+const DAYTIME_LAST_HOUR = 20;
+/** The quietest daytime hour of a fully recorded day holds far more than this share of its busiest hour's arrivals. */
+const QUIET_HOUR_SHARE = 0.2;
+
+/**
+ * The service days the recording holds only in part, told from the network's observed arrivals by day and hour: in a
+ * whole day no hour of the daytime is nearly empty beside the busiest one.
+ */
+export function partialDays(rows: readonly RollupRow[]): ReadonlySet<string> {
+  const days = new Map<string, number[]>();
+  for (const row of rows) {
+    if (typeof row.key.local_hour !== "number") continue;
+    const day = String(row.key.day);
+    const hours = days.get(day) ?? new Array<number>(24).fill(0);
+    hours[row.key.local_hour] = row.n_observed_arr;
+    days.set(day, hours);
+  }
+  const partial = [...days].filter(([, hours]) => {
+    const quietest = Math.min(...hours.slice(DAYTIME_FIRST_HOUR, DAYTIME_LAST_HOUR + 1));
+    return quietest < QUIET_HOUR_SHARE * Math.max(...hours);
+  });
+  return new Set(partial.map(([day]) => day));
+}
+
+export function daySummary(day: string, totals: RollupTotals, partial = false): StatsDay {
   return {
     day,
+    ...(partial ? { partial: true as const } : {}),
     stops: totals.n_stops,
     cancelled: totals.n_cancelled,
     observedArrivals: totals.n_observed_arr,

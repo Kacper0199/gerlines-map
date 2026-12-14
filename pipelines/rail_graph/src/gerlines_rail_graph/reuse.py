@@ -13,9 +13,14 @@ newest coordinates, so the old pattern's stops cannot serve as the baseline. Suc
 built like a new one, and so is a pattern whose old shape is a straight fallback or did not pass
 the gate, so new OSM data or a reimported MOTIS get another try. When several old shapes share a
 stop key, the one of the same DELFI shape key wins, then the same route key, then the same line
-name, then the gate ranking. Reused links record today's worst stop distance (``worst_m`` in
-``reused_from``) beside the metrics copied from the old link. Only the patterns left over go
-through pfaedle and the gate.
+name, then the gate ranking. When the chosen shape fails the stop check, the other shapes of the
+same stops, then of the same places, that are as close to the pattern as the chosen one (the same
+DELFI shape key, route key and line wherever the chosen one shares them) are tried in that order
+(``alternate`` in ``reused_from``) before the pattern is built again. An alternate passes only with
+every stop within ``max_stop_m``, without the slack of its own gating, so a shape of another route
+between the same stations is never taken for being loosely gated. Reused links record today's
+worst stop distance (``worst_m`` in ``reused_from``) beside the metrics copied from the old link.
+Only the patterns left over go through pfaedle and the gate.
 """
 
 import hashlib
@@ -60,6 +65,10 @@ class Match:
     pattern_id: str
     link: OldLink
     how: str
+    alternates: tuple[tuple[OldLink, str], ...] = ()
+
+    def options(self) -> tuple[tuple[OldLink, str], ...]:
+        return ((self.link, self.how), *self.alternates)
 
 
 def restrict(patterns: Sequence, only: Iterable[str]) -> list:
@@ -124,10 +133,30 @@ def _decider(pattern: NewPattern, best: OldLink, rivals: list[OldLink]) -> str:
     return "rank"
 
 
+def _ranked(pattern: NewPattern, candidates: list[OldLink]) -> list[OldLink]:
+    return sorted(candidates, key=lambda link: (*_closeness(pattern, link), *_preference(link)))
+
+
+def _alternates(
+    pattern: NewPattern, chosen: OldLink, tiers: Iterable[tuple[str, list[OldLink]]]
+) -> tuple[tuple[OldLink, str], ...]:
+    """One link per other shape of the tiers that is as close to the pattern as the chosen link,
+    best ranked first, tier by tier."""
+    near = _closeness(pattern, chosen)
+    seen = {chosen.shape_hash}
+    found: list[tuple[OldLink, str]] = []
+    for how, candidates in tiers:
+        for link in _ranked(pattern, candidates):
+            if link.shape_hash not in seen and _closeness(pattern, link) == near:
+                seen.add(link.shape_hash)
+                found.append((link, how))
+    return tuple(found)
+
+
 def _choose(pattern: NewPattern, candidates: list[OldLink]) -> tuple[OldLink, str | None]:
     """The candidate closest to the pattern by shape key, route key, line, then the gate ranking,
     and what decided when the candidates hold more than one shape (None otherwise)."""
-    best = min(candidates, key=lambda link: (*_closeness(pattern, link), *_preference(link)))
+    best = _ranked(pattern, candidates)[0]
     rivals = [link for link in candidates if link.shape_hash != best.shape_hash]
     if not rivals:
         return best, None
@@ -167,20 +196,22 @@ def match_patterns(
     matches: list[Match] = []
     unmatched: list[str] = []
     for pattern in sorted(patterns, key=lambda p: p.pattern_id):
-        same = by_pattern.get(pattern.pattern_id)
-        if same is not None and same.stops == pattern.stops and same.category == pattern.category:
-            matches.append(Match(pattern.pattern_id, same, "same_pattern"))
-            continue
         stops_key = reuse_key(pattern.category, pattern.stops)
         places_key = reuse_key(pattern.category, pattern.places)
-        for how, index, key in (
-            ("same_stops", by_stops, stops_key),
-            ("same_places", by_places, places_key),
-        ):
-            found = index.get(key)
+        tiers = [
+            ("same_stops", by_stops.get(stops_key, [])),
+            ("same_places", by_places.get(places_key, [])),
+        ]
+        same = by_pattern.get(pattern.pattern_id)
+        if same is not None and same.stops == pattern.stops and same.category == pattern.category:
+            alternates = _alternates(pattern, same, tiers)
+            matches.append(Match(pattern.pattern_id, same, "same_pattern", alternates))
+            continue
+        for index, (how, found) in enumerate(tiers):
             if found:
                 link, decided = _choose(pattern, found)
-                matches.append(Match(pattern.pattern_id, link, how))
+                alternates = _alternates(pattern, link, tiers[index:])
+                matches.append(Match(pattern.pattern_id, link, how, alternates))
                 if decided is not None:
                     tally["collisions"][how] += 1
                     tally["decided_by"][decided] += 1
@@ -222,7 +253,7 @@ SELECT link.feed_version_id, link.trip_pattern_id::text, link.shape_hash, s.qa_s
 STAGE_SQL = """
 CREATE TEMP TABLE reuse_stage (
   trip_pattern_id uuid PRIMARY KEY, source_version integer, source_pattern uuid, how text,
-  worst_m double precision
+  worst_m double precision, alternate integer NOT NULL DEFAULT 0
 ) ON COMMIT DROP
 """
 
@@ -234,7 +265,8 @@ SELECT trip_pattern_id::text,
   FROM (
 SELECT st.trip_pattern_id,
        ST_Distance(sp.geom::geography, ST_Force2D(ST_GeometryN(at_arc, 1))::geography) AS now_m,
-       CASE WHEN jsonb_typeof(link.metrics->'stop_m') = 'array'
+       CASE WHEN %(strict)s THEN 0
+            WHEN jsonb_typeof(link.metrics->'stop_m') = 'array'
                  AND jsonb_array_length(link.metrics->'stop_m') = tp.stop_count
             THEN (link.metrics->'stop_m'->>ps.stop_index)::double precision
             ELSE coalesce((link.metrics->>'max_stop_m')::double precision, 0)
@@ -258,12 +290,6 @@ SELECT st.trip_pattern_id,
  GROUP BY 1
 """
 
-WORST_SQL = """
-UPDATE reuse_stage st SET worst_m = d.worst_m
-  FROM unnest(%s::uuid[], %s::double precision[]) AS d(trip_pattern_id, worst_m)
- WHERE st.trip_pattern_id = d.trip_pattern_id
-"""
-
 INSERT_SQL = """
 INSERT INTO trip_pattern_shape (feed_version_id, trip_pattern_id, shape_hash, group_method,
   candidate_verdicts, metrics, review_flags)
@@ -272,7 +298,9 @@ SELECT %s, st.trip_pattern_id, link.shape_hash, link.group_method, link.candidat
          'feed_version_id', st.source_version,
          'trip_pattern_id', st.source_pattern,
          'how', st.how,
-         'worst_m', round(st.worst_m::numeric, 1))),
+         'worst_m', round(st.worst_m::numeric, 1))
+         || CASE WHEN st.alternate > 0 THEN jsonb_build_object('alternate', st.alternate)
+                 ELSE '{}'::jsonb END),
        link.review_flags
   FROM reuse_stage st
   JOIN trip_pattern_shape link
@@ -280,6 +308,53 @@ SELECT %s, st.trip_pattern_id, link.shape_hash, link.group_method, link.candidat
  WHERE st.trip_pattern_id = ANY(%s::uuid[])
 ON CONFLICT (feed_version_id, trip_pattern_id) DO NOTHING
 """
+
+
+@dataclass(frozen=True, slots=True)
+class Kept:
+    pattern_id: str
+    link: OldLink
+    how: str
+    worst_m: float
+    alternate: int
+
+
+def _within_stop_check(cur, target: int, matches: Sequence[Match], max_stop_m: float) -> list[Kept]:
+    """Each match's first option whose shape still meets every stop, tried option by option in
+    rounds over the patterns not yet placed; patterns with none are left out."""
+    pending = {m.pattern_id: m.options() for m in matches}
+    kept: list[Kept] = []
+    cur.execute("DROP TABLE IF EXISTS pg_temp.reuse_stage")
+    cur.execute(STAGE_SQL)
+    alternate = 0
+    while pending:
+        trial = {
+            pid: options[alternate] for pid, options in pending.items() if alternate < len(options)
+        }
+        if not trial:
+            break
+        cur.execute("TRUNCATE reuse_stage")
+        with cur.copy(
+            "COPY reuse_stage (trip_pattern_id, source_version, source_pattern, how) FROM STDIN"
+        ) as copy:
+            for pid, (link, how) in trial.items():
+                copy.write_row((pid, link.feed_version_id, link.trip_pattern_id, how))
+        cur.execute(
+            DRIFT_SQL,
+            {
+                "target": target,
+                "max_stop_m": max_stop_m,
+                "worse_m": WORSE_STOP_M,
+                "strict": alternate > 0,
+            },
+        )
+        for pid, excess, worst, unplaced in cur.fetchall():
+            if not unplaced and excess is not None and excess <= 0:
+                link, how = trial[pid]
+                kept.append(Kept(pid, link, how, worst, alternate))
+                del pending[pid]
+        alternate += 1
+    return kept
 
 
 def reuse_shapes(
@@ -324,35 +399,27 @@ def reuse_shapes(
         ]
         counts: dict = {}
         matches, unmatched = match_patterns(new, old, counts=counts)
-        cur.execute("DROP TABLE IF EXISTS pg_temp.reuse_stage")
-        cur.execute(STAGE_SQL)
+        kept = _within_stop_check(cur, target, matches, max_stop_m)
+        cur.execute("TRUNCATE reuse_stage")
         with cur.copy(
-            "COPY reuse_stage (trip_pattern_id, source_version, source_pattern, how) FROM STDIN"
+            "COPY reuse_stage (trip_pattern_id, source_version, source_pattern, how, worst_m,"
+            " alternate) FROM STDIN"
         ) as copy:
-            for m in matches:
+            for choice in kept:
                 copy.write_row(
-                    (m.pattern_id, m.link.feed_version_id, m.link.trip_pattern_id, m.how)
+                    (
+                        choice.pattern_id,
+                        choice.link.feed_version_id,
+                        choice.link.trip_pattern_id,
+                        choice.how,
+                        choice.worst_m,
+                        choice.alternate,
+                    )
                 )
-        cur.execute(
-            DRIFT_SQL, {"target": target, "max_stop_m": max_stop_m, "worse_m": WORSE_STOP_M}
-        )
-        drift = {pid: (excess, worst, unplaced) for pid, excess, worst, unplaced in cur.fetchall()}
-        kept = [
-            m
-            for m in matches
-            if m.pattern_id in drift
-            and not drift[m.pattern_id][2]
-            and drift[m.pattern_id][0] is not None
-            and drift[m.pattern_id][0] <= 0
-        ]
-        moved = sorted({m.pattern_id for m in matches} - {m.pattern_id for m in kept})
-        cur.execute(
-            WORST_SQL,
-            ([m.pattern_id for m in kept], [drift[m.pattern_id][1] for m in kept]),
-        )
-        cur.execute(INSERT_SQL, (target, [m.pattern_id for m in kept]))
+        cur.execute(INSERT_SQL, (target, [k.pattern_id for k in kept]))
         inserted = cur.rowcount
-    worst = [drift[m.pattern_id][1] for m in kept]
+        moved = sorted({m.pattern_id for m in matches} - {k.pattern_id for k in kept})
+    worst = [k.worst_m for k in kept]
     by_how: dict[str, int] = {"same_pattern": 0, "same_stops": 0, "same_places": 0}
     for m in kept:
         by_how[m.how] += 1
@@ -372,6 +439,7 @@ def reuse_shapes(
         "reused": by_how,
         "inserted": inserted,
         "stop_moved": len(moved),
+        "reused_alternate": sum(k.alternate > 0 for k in kept),
         "not_reused_quality": counts["not_reused_quality"],
         "collisions": counts["collisions"],
         "decided_by": counts["decided_by"],
@@ -381,3 +449,60 @@ def reuse_shapes(
         "by_category": dict(sorted(by_category.items())),
         "new_pattern_ids": new_ids,
     }
+
+
+UNLINKED_SQL = """
+WITH trips AS (
+  SELECT trip_pattern_id, count(*) AS trips FROM trip WHERE feed_version_id = %(version)s
+   GROUP BY trip_pattern_id
+)
+SELECT r.category_code,
+       count(*) AS patterns,
+       count(*) FILTER (WHERE t.trips IS NULL OR tp.stop_count < 2) AS skipped,
+       count(*) FILTER (WHERE link.trip_pattern_id IS NULL AND t.trips IS NOT NULL
+                          AND tp.stop_count >= 2) AS unlinked,
+       coalesce(sum(t.trips) FILTER (WHERE link.trip_pattern_id IS NULL
+                                       AND tp.stop_count >= 2), 0)::bigint AS unlinked_trips
+  FROM trip_pattern tp
+  JOIN route r ON r.feed_version_id = tp.feed_version_id AND r.route_key = tp.route_key
+  LEFT JOIN trips t ON t.trip_pattern_id = tp.trip_pattern_id
+  LEFT JOIN trip_pattern_shape link
+    ON link.feed_version_id = tp.feed_version_id AND link.trip_pattern_id = tp.trip_pattern_id
+ WHERE tp.feed_version_id = %(version)s
+ GROUP BY 1 ORDER BY 1
+"""
+
+
+class UnknownVersionError(LookupError):
+    pass
+
+
+def unlinked_patterns(conn, version: int) -> dict:
+    """Patterns of a loaded version that the shape build takes (with trips and at least two stops)
+    but that have no shape link, so no client can draw their trains, by category. ``skipped``
+    counts the patterns the build never takes."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT status FROM feed_version WHERE feed_version_id = %s", (version,))
+        status = cur.fetchone()
+        if status is None or status[0] != "loaded":
+            msg = f"feed version {version} is not loaded"
+            raise UnknownVersionError(msg)
+        cur.execute(UNLINKED_SQL, {"version": version})
+        rows = cur.fetchall()
+    if not rows:
+        msg = f"feed version {version} has no trip patterns"
+        raise UnknownVersionError(msg)
+    by_category = {
+        category: {
+            "patterns": patterns,
+            "skipped": skipped,
+            "unlinked": unlinked,
+            "unlinked_trips": trips,
+        }
+        for category, patterns, skipped, unlinked, trips in rows
+    }
+    totals = {
+        key: sum(entry[key] for entry in by_category.values())
+        for key in ("patterns", "skipped", "unlinked", "unlinked_trips")
+    }
+    return {"feed_version": version, **totals, "by_category": by_category}

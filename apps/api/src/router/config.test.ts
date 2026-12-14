@@ -17,6 +17,7 @@ describe("readRouterConfig", () => {
       baseUrl: "http://127.0.0.1:8092",
       datasetTag: "de-DELFI",
       userAgent: "gerlines/1.2.3 (+https://example.org/contact)",
+      journeyOptions: [],
     });
     expect(
       readRouterConfig(
@@ -24,6 +25,21 @@ describe("readRouterConfig", () => {
         "1",
       )?.datasetTag,
     ).toBe("de-test");
+  });
+
+  it("keeps the journey options without timetable data off unless JOURNEY_EXPERIMENTAL_OPTIONS lists them", () => {
+    const base = { ...APP, ROUTER_BASE_URL: "http://127.0.0.1:8092" };
+    expect(readRouterConfig(base, "1")?.journeyOptions).toEqual([]);
+    expect(
+      readRouterConfig({ ...base, JOURNEY_EXPERIMENTAL_OPTIONS: " " }, "1")?.journeyOptions,
+    ).toEqual([]);
+    expect(
+      readRouterConfig({ ...base, JOURNEY_EXPERIMENTAL_OPTIONS: "stepFree, bikes,bikes" }, "1")
+        ?.journeyOptions,
+    ).toEqual(["stepFree", "bikes"]);
+    expect(() =>
+      readRouterConfig({ ...base, JOURNEY_EXPERIMENTAL_OPTIONS: "bikes,wheelchair" }, "1"),
+    ).toThrow(/JOURNEY_EXPERIMENTAL_OPTIONS/);
   });
 
   it.each([

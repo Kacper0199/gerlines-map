@@ -87,7 +87,7 @@ async function drain(
  * The cases run in order on one database, one reader and one store: each builds on the payloads and
  * the follow state of the ones before it (a follow is a sequence by nature). Run the file whole.
  */
-describe.skipIf(!available)("FollowReader against WP-2.3b's writer (F-02, F-03)", () => {
+describe.skipIf(!available)("FollowReader against WP-2.3b's writer", () => {
   const name = `gerlines_test_${randomBytes(6).toString("hex")}`;
   const databaseUrl = withDatabase(serverUrl, name);
   let admin: pg.Client;
@@ -250,7 +250,7 @@ describe.skipIf(!available)("FollowReader against WP-2.3b's writer (F-02, F-03)"
     expect(await drain(reader, T0S + 6)).toEqual([]);
   });
 
-  it("keeps a source active from its sightings while its predictions do not change (F-02)", async () => {
+  it("keeps a source active from its sightings while its predictions do not change", async () => {
     await tail("p1", MOBILITHEK, DELFI, 60, [A, B], [[A, 1, 120]]);
     const rows = (await follow(T0S + 65)).flatMap((c) => c.rows);
     expect(rows.map((r) => [r.instanceId, r.stopIndex])).toEqual([[A, 1]]);
@@ -261,7 +261,7 @@ describe.skipIf(!available)("FollowReader against WP-2.3b's writer (F-02, F-03)"
     expect(store.source(B, DELFI)?.lastSeen).toBe(T0S);
   });
 
-  it("reloads the rebuilt days at the swap: moved and deleted rows, late lines read once (F-03)", async () => {
+  it("reloads the rebuilt days at the swap: moved and deleted rows, late lines read once", async () => {
     const late = await payload("late", DELFI, DELFI, 30, [A], [[A, 0, 90]]);
     await tail("p3", MOBILITHEK, DELFI, 180, [A, B], [[B, 0, 45]]);
     const token = "00000000-0000-4000-8000-0000000000aa";

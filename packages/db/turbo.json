@@ -7,7 +7,19 @@
         "$TURBO_DEFAULT$",
         "!README.md",
         "$TURBO_ROOT$/infra/compose.yaml",
-        "$TURBO_ROOT$/.github/workflows/db.yml"
+        "$TURBO_ROOT$/.github/workflows/ci.yml",
+        "$TURBO_ROOT$/.github/workflows/audit.yml",
+        "$TURBO_ROOT$/.env.example",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/apps/*/package.json",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/services/*/package.json",
+        "$TURBO_ROOT$/apps/api/src/config.ts",
+        "$TURBO_ROOT$/apps/web/vite.config.ts",
+        "$TURBO_ROOT$/apps/web/vite/*.ts",
+        "!$TURBO_ROOT$/apps/web/vite/*.test.ts",
+        "$TURBO_ROOT$/services/live/Dockerfile",
+        "$TURBO_ROOT$/services/live/src/cli.ts"
       ],
       "passThroughEnv": ["TMPDIR"]
     }

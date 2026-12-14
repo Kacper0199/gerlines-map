@@ -13,7 +13,7 @@ and not deployed (below, Production overlay).
 
 A PostgreSQL already installed on the host usually listens on 5432. It is not part of this project and nothing here touches it.
 
-Each image is pinned as `tag@sha256:<index digest>` in `compose.yaml` and in `.github/workflows/db.yml` (the
+Each image is pinned as `tag@sha256:<index digest>` in `compose.yaml` and in `.github/workflows/ci.yml` (the
 digest of the multi-platform index, so the same pin serves arm64 laptops and amd64 runners). To update one,
 change the tag, read the new digest with `docker buildx imagetools inspect <image>:<tag>` (first `Digest:` line),
 and update both files together; `src/infra.test.ts` in `@gerlines/db` checks the pins and that CI uses the same
@@ -93,7 +93,7 @@ has no accounts), the namespaces `live` (frame notices) and `train` (per-train d
 never publish, and allowed origins for the Vite dev server on port 5173. The HMAC token key, HTTP API key and
 admin credentials come from the environment (`CENTRIFUGO_*` in `.env`) and default to `change-me-locally`, which
 is only acceptable because every port is bound to `127.0.0.1`. The production overlay replaces this file with
-`production/centrifugo.json` (connect by token only, admin off) and requires real keys.
+`production/centrifugo.json` (anonymous clients see the `live` namespace only, admin off) and requires real keys.
 
 ## Valkey
 
@@ -119,4 +119,4 @@ the same project name.
 | `production/production.env.example` | every variable the overlay requires |
 
 Check it with `bash scripts/check-deploy.sh` (renders with dummy values, starts no service); steps and what is left
-to the user in [docs/runbooks/deploy.md](../docs/runbooks/deploy.md).
+to the maintainer in [docs/runbooks/deploy.md](../docs/runbooks/deploy.md).

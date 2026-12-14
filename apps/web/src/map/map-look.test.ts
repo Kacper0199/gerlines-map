@@ -3,7 +3,14 @@ import { join } from "node:path";
 import type { StyleSpecification } from "maplibre-gl";
 import { describe, expect, it, vi } from "vitest";
 import { GeoFiles } from "./geo-base.ts";
-import { type LookMap, type LookState, lookStyle, MapLook } from "./map-look.ts";
+import {
+  keepLoadedSources,
+  type LookMap,
+  type LookState,
+  lookStyle,
+  MapLook,
+  RELIEF_FALLBACK_MS,
+} from "./map-look.ts";
 import { nameText } from "./style/layer-kit.ts";
 
 const ORIGIN = "http://host";
@@ -13,6 +20,7 @@ const STATE: LookState = {
   focus: null,
   terrain3d: false,
   buildings: false,
+  quietPlaces: [],
 };
 const laender = JSON.parse(
   readFileSync(join(process.cwd(), "public/geo/laender.geojson"), "utf8"),
@@ -59,6 +67,131 @@ function sourceData(spec: StyleSpecification, id: string): unknown {
 }
 
 describe("MapLook", () => {
+  it("leaves the faint relief out until the map has loaded and the first tracks are in, in either order", () => {
+    const { files } = servedFiles();
+    const fake = fakeMap();
+    const first = lookStyle(STATE, ORIGIN);
+    const look = new MapLook(fake.asLookMap, STATE, ORIGIN, files, first);
+
+    expect(first.sources.hillshade).toBeUndefined();
+    expect(first.layers.some((entry) => entry.type === "hillshade")).toBe(false);
+    expect(fake.map.setStyle).not.toHaveBeenCalled();
+
+    fake.fire("load");
+    expect(fake.map.setStyle).not.toHaveBeenCalled();
+    expect(look.reliefSettled).toBe(false);
+    look.tracksArrived();
+    look.tracksArrived();
+    expect(look.reliefSettled).toBe(true);
+    expect(fake.map.setStyle).toHaveBeenCalledTimes(1);
+
+    const early = fakeMap();
+    new MapLook(early.asLookMap, STATE, ORIGIN, files, first).tracksArrived();
+    expect(early.map.setStyle).not.toHaveBeenCalled();
+    early.fire("load");
+    expect(shades(lastStyle(early))).toBe(true);
+
+    const next = fake.map.setStyle.mock.calls.at(-1)?.[0] as unknown as StyleSpecification;
+    expect(next.sources.hillshade).toBeDefined();
+    expect(next.layers.some((entry) => entry.type === "hillshade")).toBe(true);
+  });
+
+  const lastStyle = (fake: ReturnType<typeof fakeMap>) =>
+    fake.map.setStyle.mock.calls.at(-1)?.[0] as unknown as StyleSpecification;
+  const shades = (spec: StyleSpecification) =>
+    spec.sources.hillshade !== undefined && spec.layers.some((entry) => entry.type === "hillshade");
+
+  it("adds the faint relief anyway a while after the base map first stood still, when the tracks never come", () => {
+    vi.useFakeTimers();
+    try {
+      const { files } = servedFiles();
+      const fake = fakeMap();
+      const look = new MapLook(fake.asLookMap, STATE, ORIGIN, files, lookStyle(STATE, ORIGIN));
+      fake.fire("load");
+      vi.advanceTimersByTime(RELIEF_FALLBACK_MS * 2);
+      expect(fake.map.setStyle).not.toHaveBeenCalled();
+      fake.fire("idle");
+      vi.advanceTimersByTime(RELIEF_FALLBACK_MS - 1);
+      expect(look.reliefSettled).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(look.reliefSettled).toBe(true);
+      expect(shades(lastStyle(fake))).toBe(true);
+
+      const gone = fakeMap();
+      const disposed = new MapLook(gone.asLookMap, STATE, ORIGIN, files, lookStyle(STATE, ORIGIN));
+      gone.fire("load");
+      gone.fire("idle");
+      disposed.dispose();
+      vi.advanceTimersByTime(RELIEF_FALLBACK_MS);
+      expect(gone.map.setStyle).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("holds Terrain's hillshade back to the load too, but keeps its 3D elevation source from the start", () => {
+    const { files } = servedFiles();
+    const fake = fakeMap();
+    const state = { ...STATE, style: "terrain" as const, terrain3d: true };
+    const first = lookStyle(state, ORIGIN);
+    new MapLook(fake.asLookMap, state, ORIGIN, files, first, () => false);
+
+    expect(shades(first)).toBe(false);
+    expect(first.sources["terrain-dem"]).toBeDefined();
+    fake.fire("load");
+    expect(shades(lastStyle(fake))).toBe(true);
+  });
+
+  it("leaves the faint relief out on a low GPU tier, and draws Terrain's", () => {
+    const { files } = servedFiles();
+    const fake = fakeMap();
+    const look = new MapLook(
+      fake.asLookMap,
+      STATE,
+      ORIGIN,
+      files,
+      lookStyle(STATE, ORIGIN),
+      () => false,
+    );
+
+    fake.fire("load");
+    expect(fake.map.setStyle).not.toHaveBeenCalled();
+    expect(look.reliefSettled).toBe(true);
+    look.update({ style: "terrain" });
+    expect(shades(lastStyle(fake))).toBe(true);
+    look.update({ style: "light" });
+    expect(shades(lastStyle(fake))).toBe(false);
+  });
+
+  it("switches styles before the load without the relief and with it after", () => {
+    const { files } = servedFiles();
+    const fake = fakeMap();
+    const look = new MapLook(
+      fake.asLookMap,
+      STATE,
+      ORIGIN,
+      files,
+      lookStyle(STATE, ORIGIN),
+      () => true,
+    );
+
+    look.update({ style: "light" });
+    expect(shades(lastStyle(fake))).toBe(false);
+    fake.fire("load");
+    look.tracksArrived();
+    expect(shades(lastStyle(fake))).toBe(true);
+    look.update({ style: "satellite" });
+    expect(shades(lastStyle(fake))).toBe(false);
+    look.update({ style: "dark" });
+    expect(shades(lastStyle(fake))).toBe(true);
+    look.update({ style: "terrain" });
+    expect(shades(lastStyle(fake))).toBe(true);
+    expect(fake.map.setStyle).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ diff: true }),
+    );
+  });
+
   it("changes the label language without reloading the style", () => {
     const { files } = servedFiles();
     const fake = fakeMap();
@@ -135,5 +268,55 @@ describe("MapLook", () => {
     await loading;
 
     expect(fake.map.setStyle).not.toHaveBeenCalled();
+  });
+});
+
+describe("keepLoadedSources", () => {
+  const RAIL = {
+    type: "geojson",
+    data: "http://host/rail/rail-network.geojson",
+    maxzoom: 11,
+  } as const;
+  const loaded = {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+    maxzoom: 11,
+  };
+  const style = (sources: Record<string, unknown>) =>
+    ({ version: 8, sources, layers: [] }) as unknown as StyleSpecification;
+
+  it("keeps a source loaded from an address the next style names unchanged, so it is not fetched again", () => {
+    const next = keepLoadedSources(
+      style({ rail: loaded, other: { type: "geojson", data: "http://host/b.geojson" } }),
+      style({ rail: { ...RAIL }, other: { type: "geojson", data: "http://host/c.geojson" } }),
+      style({ rail: RAIL, other: { type: "geojson", data: "http://host/b.geojson" } }),
+    );
+    expect(next.sources.rail).toBe(loaded);
+    expect(next.sources.other).toEqual({ type: "geojson", data: "http://host/c.geojson" });
+  });
+
+  it("takes the next source when its options changed or the map does not hold it", () => {
+    const changed = { ...RAIL, maxzoom: 12 };
+    expect(
+      keepLoadedSources(style({ rail: loaded }), style({ rail: changed }), style({ rail: RAIL }))
+        .sources.rail,
+    ).toBe(changed);
+    expect(
+      keepLoadedSources(style({}), style({ rail: RAIL }), style({ rail: RAIL })).sources.rail,
+    ).toBe(RAIL);
+  });
+
+  it("is what the map look applies with, so the map diffs against what it holds", () => {
+    const { files } = servedFiles();
+    const fake = fakeMap();
+    const look = new MapLook(fake.asLookMap, STATE, ORIGIN, files, lookStyle(STATE, ORIGIN));
+    fake.fire("load");
+    look.tracksArrived();
+    const options = fake.map.setStyle.mock.calls.at(-1)?.[1] as unknown as {
+      diff: boolean;
+      transformStyle: unknown;
+    };
+    expect(options.diff).toBe(true);
+    expect(typeof options.transformStyle).toBe("function");
   });
 });

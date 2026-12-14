@@ -1,6 +1,6 @@
 import { useInViewCopy } from "@gerlines/i18n/inview";
 import { cn, IconButton } from "@gerlines/ui";
-import { List } from "lucide-react";
+import { ListIcon } from "@gerlines/ui/icons";
 import { lazy, Suspense } from "react";
 import { PANEL_BUTTON_CLASS } from "../components/shell/panel-button.ts";
 import { usePanelOpen, usePanelStore } from "../state/panel-store.ts";
@@ -16,20 +16,7 @@ export function showInView(): void {
   usePanelStore.getState().open("inview");
 }
 
-let headingForPopover = false;
-
-/** True once, after the list was opened from inside the layers popover: that popover then hands its focus to the list heading. */
-export function takeHeadingForPopover(): boolean {
-  const take = headingForPopover;
-  headingForPopover = false;
-  return take;
-}
-
-export function clearHeadingForPopover(): void {
-  headingForPopover = false;
-}
-
-/** The legend's entry to the list of trains in view: pressed while the list holds the card slot. */
+/** The entry to the list of trains in view beside the count: pressed while the list is the view on top. */
 export function InViewButton({ className }: { className?: string }) {
   const copy = useInViewCopy();
   const open = usePanelOpen("inview");
@@ -46,18 +33,13 @@ export function InViewButton({ className }: { className?: string }) {
           usePanelStore.getState().close("inview");
           return;
         }
-        headingForPopover = true;
         showInView();
       }}
       className={cn(PANEL_BUTTON_CLASS, className)}
     >
-      <List aria-hidden="true" />
+      <ListIcon aria-hidden="true" />
     </IconButton>
   );
-}
-
-export function useInViewOpen(): boolean {
-  return usePanelOpen("inview");
 }
 
 /** The list in the card slot of the shell, loaded on demand. */

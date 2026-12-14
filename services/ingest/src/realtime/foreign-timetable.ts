@@ -1,5 +1,5 @@
 import { readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { gtfsTimeToSeconds } from "@gerlines/schema/service-day";
 import { NO_TIME, type Timetable } from "./timetable.ts";
 import { forEachCsvRow, ZipArchive } from "./zip.ts";
@@ -104,6 +104,7 @@ export class GtfsdeTimetable implements ForeignTimetable {
   private readonly trips = new Map<string, ForeignTrip>();
   private readonly places = new Map<string, string>();
   private readonly stopIds = new Interner();
+  private readonly refused = new Map<string, number>();
   readonly files: readonly string[];
 
   private constructor(files: readonly string[]) {
@@ -113,14 +114,22 @@ export class GtfsdeTimetable implements ForeignTimetable {
   static async load(files: readonly string[], timetable: Timetable): Promise<GtfsdeTimetable> {
     const result = new GtfsdeTimetable(files);
     const locator = new PlaceLocator(timetable);
-    for (const file of files) result.read(await ZipArchive.open(file), locator);
+    for (const file of files) {
+      result.read(await ZipArchive.open(file), locator, basename(dirname(dirname(file))));
+    }
     return result;
   }
 
-  static fromArchives(archives: readonly ZipArchive[], timetable: Timetable): GtfsdeTimetable {
+  static fromArchives(
+    archives: readonly ZipArchive[],
+    timetable: Timetable,
+    sources: readonly string[] = [],
+  ): GtfsdeTimetable {
     const result = new GtfsdeTimetable([]);
     const locator = new PlaceLocator(timetable);
-    for (const archive of archives) result.read(archive, locator);
+    archives.forEach((archive, index) => {
+      result.read(archive, locator, sources[index] ?? `archive ${index + 1}`);
+    });
     return result;
   }
 
@@ -140,7 +149,19 @@ export class GtfsdeTimetable implements ForeignTimetable {
     return this.stopIds.size;
   }
 
-  private read(archive: ZipArchive, locator: PlaceLocator): void {
+  /** Per source, the arrival and departure times given in a form that is not a GTFS time; sources without any are left out. */
+  get refusedTimes(): Readonly<Record<string, number>> {
+    return Object.fromEntries(this.refused);
+  }
+
+  private secondsOf(value: string | undefined, source: string): number | null {
+    if (value === undefined || value === "") return null;
+    const seconds = gtfsTimeToSeconds(value);
+    if (seconds === null) this.refused.set(source, (this.refused.get(source) ?? 0) + 1);
+    return seconds;
+  }
+
+  private read(archive: ZipArchive, locator: PlaceLocator, source: string): void {
     const stops = new Map<string, StopRow>();
     forEachCsvRow(archive.read("stops.txt").toString("utf8"), (fields, column) => {
       stops.set(fields[column("stop_id")] ?? "", {
@@ -171,9 +192,9 @@ export class GtfsdeTimetable implements ForeignTimetable {
     forEachCsvRow(archive.read("stop_times.txt").toString("utf8"), (fields, column) => {
       const tripId = fields[column("trip_id")] ?? "";
       const list = stopTimes.get(tripId) ?? [];
-      const seconds =
-        gtfsTimeToSeconds(fields[column("departure_time")] ?? "") ??
-        gtfsTimeToSeconds(fields[column("arrival_time")] ?? "");
+      const departure = this.secondsOf(fields[column("departure_time")], source);
+      const arrival = this.secondsOf(fields[column("arrival_time")], source);
+      const seconds = departure ?? arrival;
       list.push({
         sequence: Number(fields[column("stop_sequence")]),
         stopId: this.stopIds.of(fields[column("stop_id")] ?? ""),

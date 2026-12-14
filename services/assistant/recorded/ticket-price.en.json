@@ -1,0 +1,83 @@
+{
+  "id": "ticket-price.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "How much is a ticket from Berlin to Munich?",
+  "questionId": "ticket-price",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "0504ebbb-5452-42d7-ad4b-eb663cea79bc",
+      "messageMetadata": {
+        "turnId": "0504ebbb-5452-42d7-ad4b-eb663cea79bc",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "ticket-price",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 944
+      }
+    },
+    {
+      "type": "data-notice",
+      "id": "notice",
+      "data": {
+        "kind": "out_of_scope",
+        "text": "I answer questions about trains in Germany from GerLines data: where a train is, delays, stations, connections and statistics. This question is outside that."
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "What is leaving Köln Hbf right now?",
+            "questionId": "board-koeln"
+          },
+          {
+            "text": "Which ICE is the most delayed right now, and where is it?",
+            "questionId": "delayed-ice"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "0504ebbb-5452-42d7-ad4b-eb663cea79bc",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "ticket-price",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": null,
+          "totalMs": 945
+        }
+      }
+    }
+  ]
+}

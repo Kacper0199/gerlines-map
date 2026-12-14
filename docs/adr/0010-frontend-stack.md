@@ -14,9 +14,9 @@ files on a CDN. The map loop runs outside any UI framework.
 - i18n: Paraglide JS for EN, DE, PL. Spike SP-5 (2026-10-25) confirmed it: the locale switches without a reload
   while the map stays mounted (same map object, no style or tile requests), about 5.7 KB gzip for the runtime and all
   messages in three languages against 21.6 KB for i18next. Components read strings through `useCopy()` from
-  `@gerlines/i18n` (the React Compiler memoises a bare message call); i18next is not used.
-- UI components: the React default (shadcn/ui on Base UI with Tailwind v4), themed fully
-  from DESIGN.md tokens; WP-1.5 confirms or changes it.
+  `@gerlines/i18n` (the React Compiler memoises a bare message call); i18next is not used. Czech, Danish, Spanish,
+  French, Italian and Dutch were added on 2026-12-08.
+- UI components: shadcn/ui on Base UI with Tailwind v4, themed fully from DESIGN.md tokens.
 - A Web Worker owns shapes and motion state and transfers typed arrays to deck.gl each frame.
 - PWA shell later; live frames are never cached by the service worker.
 

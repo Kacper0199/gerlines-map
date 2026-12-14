@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,13 @@ from gerlines_geo_base.geometry import (
     round_coordinates,
     simplify_coverage,
     world_minus,
+)
+from gerlines_geo_base.osm_names import (
+    OSM_NAMES_NOTE,
+    OSM_NAMES_SOURCE,
+    WIKIDATA_NAMES_NOTE,
+    WIKIDATA_NAMES_SOURCE,
+    with_osm_names,
 )
 from gerlines_geo_base.readers import (
     Land,
@@ -176,7 +183,9 @@ def _land_names(laender: Sequence[Land], ne_names: dict[str, Names]) -> list[Nam
         if names is None or names.code != code:
             msg = f"Natural Earth has no admin 1 entry {code} named {land.name_de}"
             raise BuildError(msg)
-        result.append(Names(code, names.name_en, land.name_de, names.name_pl))
+        result.append(
+            with_osm_names(Names(code, names.name_en, land.name_de, names.name_pl, names.more))
+        )
     return result
 
 
@@ -214,6 +223,23 @@ def _provenance_bkg(*extra_sources: str) -> Provenance:
     )
 
 
+def _with_osm_names(provenance: Provenance) -> Provenance:
+    return replace(
+        provenance,
+        note=f"{provenance.note}. {OSM_NAMES_NOTE}",
+        sources=(*provenance.sources, OSM_NAMES_SOURCE),
+    )
+
+
+def _with_land_names(provenance: Provenance) -> Provenance:
+    named = _with_osm_names(provenance)
+    return replace(
+        named,
+        note=f"{named.note}. {WIKIDATA_NAMES_NOTE}",
+        sources=(*named.sources, WIKIDATA_NAMES_SOURCE),
+    )
+
+
 def _provenance_ne(*urls: str) -> Provenance:
     return Provenance(
         attribution=NATURAL_EARTH_ATTRIBUTION,
@@ -232,6 +258,7 @@ def _neighbour_feature(neighbour: Neighbour) -> Json:
             "name_en": country.name_en,
             "name_de": country.name_de,
             "name_pl": country.name_pl,
+            **Names(country.code, "", "", "", country.more).more_properties(),
             "shares_border": neighbour.shares_border,
             "distance_km": round(neighbour.distance / 1000),
         },
@@ -240,7 +267,7 @@ def _neighbour_feature(neighbour: Neighbour) -> Json:
 
 def _countries(data_dir: Path) -> tuple[Names, list[Country]]:
     shapes = read_ne_countries(source_path(NE_COUNTRIES, data_dir))
-    germany = next(s.names for s in shapes if s.names.code == "DE")
+    germany = with_osm_names(next(s.names for s in shapes if s.names.code == "DE"))
     window = shapely.box(-10.0, 40.0, 30.0, 62.0)
     countries = [
         Country(
@@ -249,6 +276,7 @@ def _countries(data_dir: Path) -> tuple[Names, list[Country]]:
             s.names.name_de,
             s.names.name_pl,
             to_projected(shapely.intersection(s.geometry, window)),
+            with_osm_names(s.names).more,
         )
         for s in shapes
         if s.names.code != "DE" and s.geometry.intersects(window)
@@ -291,11 +319,12 @@ def build_all(data_dir: Path, out_dir: Path, report_path: Path) -> dict[str, Any
                             "name_en": germany_names.name_en,
                             "name_de": germany_names.name_de,
                             "name_pl": germany_names.name_pl,
+                            **germany_names.more_properties(),
                         },
                         outward_bbox(outline, NATIONAL.decimals),
                     )
                 ],
-                _provenance_bkg(NE_COUNTRIES.url),
+                _with_osm_names(_provenance_bkg(NE_COUNTRIES.url)),
             )
         ),
         "germany-mask.geojson": encode(
@@ -314,6 +343,7 @@ def build_all(data_dir: Path, out_dir: Path, report_path: Path) -> dict[str, Any
                             "name_en": land_names.name_en,
                             "name_de": land_names.name_de,
                             "name_pl": land_names.name_pl,
+                            **land_names.more_properties(),
                             "label_lon": label.x,
                             "label_lat": label.y,
                             **_fit_bounds(projected, focus_geometry),
@@ -324,12 +354,13 @@ def build_all(data_dir: Path, out_dir: Path, report_path: Path) -> dict[str, Any
                         laender, names, national, focus, focus_projected, labels, strict=True
                     )
                 ],
-                _provenance_bkg(names_source),
+                _with_land_names(_provenance_bkg(names_source)),
             )
         ),
         "neighbours.geojson": encode(
             feature_collection(
-                [_neighbour_feature(n) for n in neighbours], _provenance_ne(NE_COUNTRIES.url)
+                [_neighbour_feature(n) for n in neighbours],
+                _with_osm_names(_provenance_ne(NE_COUNTRIES.url)),
             )
         ),
         "border-crossings.geojson": encode(
@@ -366,12 +397,13 @@ def build_all(data_dir: Path, out_dir: Path, report_path: Path) -> dict[str, Any
                             "name_en": land_names.name_en,
                             "name_de": land_names.name_de,
                             "name_pl": land_names.name_pl,
+                            **land_names.more_properties(),
                             **_fit_bounds(projected, geometry),
                         },
                         outward_bbox(geometry, POINT_DECIMALS),
                     )
                 ],
-                _provenance_bkg(names_source),
+                _with_land_names(_provenance_bkg(names_source)),
             )
         )
 

@@ -1,0 +1,18 @@
+<timetable station="Dortmund Hbf" eva="8000080">
+
+<s id="-6825751764758464702-2611121752-9" eva="8000080">
+    <ar ppth="Paris Nord|Bruxelles Midi|Liège-Guillemins|Aachen Hbf|Köln Hbf|Düsseldorf Hbf|Duisburg Hbf|Essen Hbf" pp="10" ct="2611122331" pt="2611122240" fb="EUR 9471">
+        <m id="-3924310466326634202" t="d" c="24" ts="2611121844" ts-tts="26-11-12 18:44:31.267"/>
+    </ar>
+    <tl t="p" o="3018" c="EUR" n="9471"/>
+</s>
+
+
+<s id="-6825751764758464702-2611121753-8" eva="8000080">
+    <ar cpth="" cs="c" clt="2611121437"/>
+</s>
+
+
+<m id="i1033441" t="i" from="2308151115" to="2708151715" ts="2506281121" ts-tts="26-11-12 14:46:27.539"/>
+
+</timetable>

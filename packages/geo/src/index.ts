@@ -19,9 +19,11 @@ export {
   type ControllerParams,
   type CrossfadeReason,
   DEFAULT_CONTROLLER,
+  type RefineResult,
   type UpdateResult,
 } from "./controller.ts";
 export { HEAD_STRIDE, MotionFleet } from "./fleet.ts";
+export { heightIntegral, meanHeight, meanHeightArrays } from "./height.ts";
 export {
   groundDistance,
   type LonLat,
@@ -78,6 +80,7 @@ export {
   segmentAt,
   segmentIn,
   shapeFromLonLat,
+  trackDirection,
   vertexS,
   vertexX,
   vertexY,

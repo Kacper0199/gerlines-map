@@ -1,4 +1,5 @@
 import type { ForecastStop, TrainDetail, TrainForecast, TrainStop } from "@gerlines/schema";
+import { trainedDelayMinutes, wholeDelayMinutes } from "@gerlines/schema/minutes";
 import type { PredictionTable, Quantiles } from "./table.ts";
 
 const UPPER_QUANTILE = 0.8;
@@ -7,14 +8,11 @@ const TRAIN_NUMBER = /^\d{1,9}$/;
 /** The EVA number of a stop place, or null when the timetable has none. */
 export type EvaOf = (stopPlaceId: string) => number | null;
 
-function wholeMinutes(seconds: number): number {
-  return Math.floor(seconds / 60);
-}
-
 interface Start {
   readonly position: number;
   readonly fromIndex: number;
   readonly fromDelayMinutes: number;
+  readonly trainedFromMinutes: number;
   readonly trainNumber: number;
 }
 
@@ -30,16 +28,17 @@ function startOf(detail: TrainDetail): Start | null {
   return {
     position,
     fromIndex,
-    fromDelayMinutes: wholeMinutes(delaySeconds),
+    fromDelayMinutes: wholeDelayMinutes(delaySeconds),
+    trainedFromMinutes: trainedDelayMinutes(delaySeconds),
     trainNumber: Number(trainNumber),
   };
 }
 
-/** The feed's predicted arrival delay at a stop in whole minutes, or null when it sent none. */
+/** The feed's predicted arrival delay at a stop in whole minutes (D-092), or null when it sent none. */
 function feedDelayMinutes(detail: TrainDetail, stop: TrainStop): number | null {
   if (detail.provenance.kind !== "realtime") return null;
   if (stop.predictedArrival === null || stop.arrivalDelaySeconds === null) return null;
-  return wholeMinutes(stop.arrivalDelaySeconds);
+  return wholeDelayMinutes(stop.arrivalDelaySeconds);
 }
 
 function valuesOf(
@@ -67,7 +66,7 @@ function stopsAheadOf(
   table: PredictionTable,
   evaOf: EvaOf,
 ): ForecastStop[] {
-  const band = table.band(start.fromDelayMinutes);
+  const band = table.band(start.trainedFromMinutes);
   const base = table.meta.variant === "change" ? start.fromDelayMinutes : 0;
   const stops: ForecastStop[] = [];
   let stopsAhead = 0;
@@ -101,10 +100,12 @@ function stopsAheadOf(
 
 /**
  * The forecast for the stops ahead of a running train (WP-7.5, D-065): B1's quantiles from the
- * delay measured at its last passed stop (departure, else arrival, in whole minutes rounded down as
- * IRIS gives them), for each later stop that is not cancelled, has a planned arrival and an EVA
- * number, at a horizon where B1 shipped. Where the realtime feed predicts the stop's arrival, the
- * expected delay is the feed's, rounded down to whole minutes, and the upper bound adds B1's spread
+ * delay measured at its last passed stop (departure, else arrival), for each later stop that is not
+ * cancelled, has a planned arrival and an EVA number, at a horizon where B1 shipped. The minutes sent
+ * are whole minutes truncated toward zero as the card and the scorer count them (D-092), and the change
+ * variant adds its change to that shown start minute (D-145); only the table's band lookup keeps the
+ * minute rounded down that the table was trained on. Where the realtime feed predicts the stop's arrival, the expected delay is
+ * the feed's in whole minutes, and the upper bound adds B1's spread
  * (p80 minus median) to it; elsewhere both are B1's. Null when the train has passed no stop, has no
  * delay there, no numeric train number, a category the table does not know, or no stop qualifies.
  */

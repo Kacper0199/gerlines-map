@@ -9,7 +9,7 @@
     "build": "vite build",
     "build:fixture": "node scripts/build-fixture.mjs",
     "dev": "vite --host 127.0.0.1",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "measure:bundle": "node scripts/measure-bundle.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run --passWithNoTests",

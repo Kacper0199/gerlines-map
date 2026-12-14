@@ -1,3 +1,5 @@
+import { errorName } from "../errors.ts";
+import { monotonicNow } from "../monotonic.ts";
 import { sha256Hex, VehicleSequenceAnswer } from "./formation.ts";
 
 export const VEHICLE_SEQUENCE_URL =
@@ -22,6 +24,7 @@ export interface SequenceClientOptions {
   readonly userAgent: string;
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
+  readonly elapsed?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
   readonly minIntervalMs?: number;
   readonly timeoutMs?: number;
@@ -48,7 +51,7 @@ interface Asked {
 }
 
 function failed(error: unknown): SequenceResult {
-  return { status: "failed", reason: error instanceof Error ? error.name : String(error) };
+  return { status: "failed", reason: errorName(error) };
 }
 
 async function boundedText(response: Response, maxBytes: number): Promise<string | null> {
@@ -96,6 +99,7 @@ export function sequenceUrl(query: SequenceQuery, baseUrl = VEHICLE_SEQUENCE_URL
 export class VehicleSequenceClient {
   private readonly fetch: typeof fetch;
   private readonly now: () => number;
+  private readonly elapsed: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly minIntervalMs: number;
   private readonly timeoutMs: number;
@@ -121,6 +125,7 @@ export class VehicleSequenceClient {
     this.options = options;
     this.fetch = options.fetch ?? globalThis.fetch;
     this.now = options.now ?? Date.now;
+    this.elapsed = options.elapsed ?? monotonicNow;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.minIntervalMs = options.minIntervalMs ?? 1_000;
     this.timeoutMs = options.timeoutMs ?? 8_000;
@@ -134,7 +139,7 @@ export class VehicleSequenceClient {
   }
 
   get blocked(): boolean {
-    return this.now() < this.blockedUntil;
+    return this.elapsed() < this.blockedUntil;
   }
 
   get size(): number {
@@ -144,12 +149,12 @@ export class VehicleSequenceClient {
   /** True while this train and day has an answer, a call in flight or a failure in its backoff. */
   knows(serviceDate: string, trainNumber: string): boolean {
     const known = this.asked.get(`${serviceDate}|${trainNumber}`);
-    return known !== undefined && this.now() < known.retryAt;
+    return known !== undefined && this.elapsed() < known.retryAt;
   }
 
   get(query: SequenceQuery): Promise<SequenceResult> {
-    const at = this.now();
-    this.evict(at);
+    const at = this.elapsed();
+    this.evict(this.now());
     const key = `${query.serviceDate}|${query.trainNumber}`;
     const known = this.asked.get(key);
     if (known && at < known.retryAt) return known.result;
@@ -169,7 +174,11 @@ export class VehicleSequenceClient {
         if (this.asked.get(key) !== entry) return;
         if (value.status === "failed") {
           const backoff = Math.min(this.retryAfterMs * 2 ** failures, this.maxRetryAfterMs);
-          this.asked.set(key, { ...entry, failures: failures + 1, retryAt: this.now() + backoff });
+          this.asked.set(key, {
+            ...entry,
+            failures: failures + 1,
+            retryAt: this.elapsed() + backoff,
+          });
         } else if (value.status === "blocked" || value.status === "busy") {
           this.asked.delete(key);
         }
@@ -210,9 +219,9 @@ export class VehicleSequenceClient {
 
   private async call(query: SequenceQuery): Promise<SequenceResult> {
     if (this.blocked) return BLOCKED;
-    const wait = this.lastCallAt + this.minIntervalMs - this.now();
+    const wait = this.lastCallAt + this.minIntervalMs - this.elapsed();
     if (wait > 0) await this.sleep(wait);
-    this.lastCallAt = this.now();
+    this.lastCallAt = this.elapsed();
     this.callTimes.push(this.lastCallAt);
     this.calls += 1;
     try {
@@ -222,7 +231,7 @@ export class VehicleSequenceClient {
       });
       if (response.status === 403 || response.status === 429) {
         await response.body?.cancel();
-        this.blockedUntil = this.now() + this.blockedForMs;
+        this.blockedUntil = this.elapsed() + this.blockedForMs;
         return BLOCKED;
       }
       if (response.status === 404 || response.status === 204 || !response.ok) {

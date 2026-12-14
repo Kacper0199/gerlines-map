@@ -1,0 +1,609 @@
+{
+  "station": {
+    "id": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+    "name": "Köln Hbf",
+    "eva": 8000207,
+    "stopPlaceIds": ["4eda9b92-2ddf-5610-b59b-ed665a8b2610"]
+  },
+  "provider": "timetable",
+  "direction": "departures",
+  "at": "2026-11-13T16:00:00.000Z",
+  "window": { "from": "2026-11-13T16:00:00.000Z", "to": "2026-11-13T17:00:00.000Z", "minutes": 60 },
+  "total": 65,
+  "unnamedAdded": 0,
+  "rows": [
+    {
+      "key": "8ae78adf-ba9e-50b9-b440-0f3771aa9694:12",
+      "train": {
+        "tripInstanceId": "8ae78adf-ba9e-50b9-b440-0f3771aa9694",
+        "serviceDate": "2026-11-13",
+        "title": "RB48",
+        "productName": "RB",
+        "line": "RB48",
+        "trainNumber": "17351",
+        "category": "reg",
+        "foreign": false,
+        "operator": { "id": "national-express", "name": "National Express" },
+        "lineId": "rb48.national-express"
+      },
+      "stopIndex": 12,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:36:00.000Z",
+      "predictedTime": "2026-11-13T16:00:00.000Z",
+      "timeKind": "happened",
+      "delaySeconds": 1440,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "717d9e6e-f994-5b17-b755-755943be2a8d",
+        "name": "Bonn Lannesdorf Mehlem"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "56c17ac0-2055-5008-8287-0c405dda8394",
+          "name": "Köln West",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "2f87b38b-3f28-5b47-b12a-e4a04b90147c",
+          "name": "Köln Süd",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "9403c41a-f178-5d47-b33e-be1fda88a379",
+          "name": "Hürth Kalscheuren",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a76968ef-11f8-558a-b894-71841af98403",
+          "name": "Brühl",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e78fc498-b87c-5704-b527-1765ecdbdcb7",
+          "name": "Bornheim Sechtem",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "af1b0a9e-9be1-5a08-8b62-380bf250d03c",
+          "name": "Bornheim Roisdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "b7b2833b-3928-50d1-afbd-2da5421fa199",
+          "name": "Bonn Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7aecedfe-904c-5efd-a358-ebe63b53ae1b",
+          "name": "Bonn Gronau UN Campus",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "99c40a4f-3876-5238-b048-f7098cc5f89b",
+          "name": "Bonn Bad Godesberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "717d9e6e-f994-5b17-b755-755943be2a8d",
+          "name": "Bonn Lannesdorf Mehlem",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T13:51:12.963Z"
+    },
+    {
+      "key": "3699012b-7ebe-5335-b9a2-88dd636f1471:19",
+      "train": {
+        "tripInstanceId": "3699012b-7ebe-5335-b9a2-88dd636f1471",
+        "serviceDate": "2026-11-13",
+        "title": "RE7",
+        "productName": "RE",
+        "line": "RE7",
+        "trainNumber": "17423",
+        "category": "rfast",
+        "foreign": false,
+        "operator": { "id": "national-express", "name": "National Express" },
+        "lineId": "re7.national-express"
+      },
+      "stopIndex": 19,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:41:00.000Z",
+      "predictedTime": "2026-11-13T16:03:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 1320,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": { "stopPlaceId": "6ee98dec-9a56-5c37-8a6a-f2999c41b972", "name": "Krefeld Hbf" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "b119ce95-843f-55ce-8319-df973839c291",
+          "name": "Dormagen",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3751f002-1862-537a-bc4b-eb9c8e0c1999",
+          "name": "Neuss Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a0dc9eff-cba5-5893-9500-644fcd511caf",
+          "name": "Meerbusch Osterath",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d696214c-6b64-5b47-a78b-9451631d20f0",
+          "name": "Krefeld Oppum",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6ee98dec-9a56-5c37-8a6a-f2999c41b972",
+          "name": "Krefeld Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T12:41:12.095Z"
+    },
+    {
+      "key": "53a50c2e-5c06-5e8d-a23b-72cfd1142469:7",
+      "train": {
+        "tripInstanceId": "53a50c2e-5c06-5e8d-a23b-72cfd1142469",
+        "serviceDate": "2026-11-13",
+        "title": "S12",
+        "productName": "S",
+        "line": "S12",
+        "trainNumber": "33218",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": { "id": "db-regio-ag-nrw", "name": "DB Regio NRW" },
+        "lineId": "s12.db-regio-ag-nrw"
+      },
+      "stopIndex": 7,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:50:00.000Z",
+      "predictedTime": "2026-11-13T16:00:00.000Z",
+      "timeKind": "happened",
+      "delaySeconds": 600,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": { "stopPlaceId": "316fc452-3124-5889-8a61-cc24940302e7", "name": "Hennef" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "1bf0e9ce-b622-583b-a8b8-7f70e88b550e",
+          "name": "Köln Messe/Deutz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4f147349-06df-572a-9fe9-778a95b4d951",
+          "name": "Köln Kalk Trimbornstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7aa5ff2c-1e1f-5cd1-8b04-705fc08d2945",
+          "name": "Köln Gremberghoven K Airport Businesspark",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "2aaeb46f-49f5-5c7d-96f1-1e3fdc35a0e5",
+          "name": "Köln Gremberghoven Steinstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "72351c89-ff66-538f-a39f-9c8ac27c750c",
+          "name": "Köln Porz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "190097ea-8bde-5067-a949-7bc49682812f",
+          "name": "Köln Wahn",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "cf7b67a6-9670-5de0-b772-6084a7d8cec3",
+          "name": "Troisdorf Spich",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3b387af4-f882-5ad0-ada1-8ab5ec1ca53d",
+          "name": "Troisdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e302b55-5ffe-5653-b9bf-a0b8548ed435",
+          "name": "Siegburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "316fc452-3124-5889-8a61-cc24940302e7",
+          "name": "Hennef",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T15:55:12.107Z"
+    },
+    {
+      "key": "f99d9142-c5a0-5b51-82a4-9db126be0817:19",
+      "train": {
+        "tripInstanceId": "f99d9142-c5a0-5b51-82a4-9db126be0817",
+        "serviceDate": "2026-11-13",
+        "title": "IC 2048",
+        "productName": "IC",
+        "line": "55",
+        "trainNumber": "2048",
+        "category": "ld",
+        "foreign": false,
+        "operator": { "id": "db-fernverkehr-ag", "name": "DB Fernverkehr" },
+        "lineId": "55.db-fernverkehr-ag"
+      },
+      "stopIndex": 19,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:53:00.000Z",
+      "predictedTime": "2026-11-13T16:10:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 1020,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": { "stopPlaceId": "4e542447-68e4-5228-9b4a-a7cc7b9a1072", "name": "Stuttgart Hbf" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "b7b2833b-3928-50d1-afbd-2da5421fa199",
+          "name": "Bonn Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "8543967b-9237-5ac9-a347-0e1ab8c95424",
+          "name": "Koblenz Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "9c3d1307-2106-53ef-b5e7-74bc6ce5f86b",
+          "name": "Mainz Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e16b66f-3fcc-5745-8c9d-590191b59e57",
+          "name": "Mannheim Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6830a53c-4781-5945-a933-9a504c724ac1",
+          "name": "Heidelberg Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6070d62c-7d4c-5892-bbf5-89deeed6856f",
+          "name": "Vaihingen (E)",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4e542447-68e4-5228-9b4a-a7cc7b9a1072",
+          "name": "Stuttgart Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "db-iris",
+      "knownAt": "2026-11-13T15:57:08.531Z"
+    },
+    {
+      "key": "abcb4f72-a4f1-52fb-a663-8a7ba71ebdbc:9",
+      "train": {
+        "tripInstanceId": "abcb4f72-a4f1-52fb-a663-8a7ba71ebdbc",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 201",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "201",
+        "category": "hsr",
+        "foreign": false,
+        "operator": { "id": "db-fernverkehr-ag", "name": "DB Fernverkehr" },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "stopIndex": 9,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:55:00.000Z",
+      "predictedTime": "2026-11-13T16:32:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 2220,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": { "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516", "name": "Basel SBB" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "1327fb01-77c8-54ce-b7f5-97f7957e8725",
+          "name": "Frankfurt (Main) Flughafen Fernbahnhof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e16b66f-3fcc-5745-8c9d-590191b59e57",
+          "name": "Mannheim Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "07a60f1f-6304-5fdb-adcf-6e9f9f9e188a",
+          "name": "Karlsruhe Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "08bf4c40-4f22-544b-ac0f-7bd18a9f7577",
+          "name": "Baden-Baden",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "54f54bea-2056-57a0-a2e2-55ded4262a6f",
+          "name": "Freiburg (Breisgau) Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "9637480e-4e39-5299-a49f-089cb99fd84d",
+          "name": "Basel Bad",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+          "name": "Basel SBB",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "db-iris",
+      "knownAt": "2026-11-13T15:51:08.601Z"
+    },
+    {
+      "key": "c17cc4d3-3a00-52ee-bbbc-ff106b0a4b44:25",
+      "train": {
+        "tripInstanceId": "c17cc4d3-3a00-52ee-bbbc-ff106b0a4b44",
+        "serviceDate": "2026-11-13",
+        "title": "RE6",
+        "productName": "RE",
+        "line": "RE6",
+        "trainNumber": "89724",
+        "category": "rfast",
+        "foreign": false,
+        "operator": { "id": "national-express", "name": "National Express" },
+        "lineId": "re6.national-express"
+      },
+      "stopIndex": 25,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:56:00.000Z",
+      "predictedTime": "2026-11-13T16:00:00.000Z",
+      "timeKind": "happened",
+      "delaySeconds": 240,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "35949952-d345-5b9e-803c-d0e86c345642",
+        "name": "Flughafen Köln/Bonn"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "1bf0e9ce-b622-583b-a8b8-7f70e88b550e",
+          "name": "Köln Messe/Deutz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "35949952-d345-5b9e-803c-d0e86c345642",
+          "name": "Flughafen Köln/Bonn",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T15:59:12.946Z"
+    },
+    {
+      "key": "fcd52570-0d82-506e-87fd-b7380e82afad:7",
+      "train": {
+        "tripInstanceId": "fcd52570-0d82-506e-87fd-b7380e82afad",
+        "serviceDate": "2026-11-13",
+        "title": "S19",
+        "productName": "S",
+        "line": "S19",
+        "trainNumber": "32005",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": { "id": "db-regio-ag-nrw", "name": "DB Regio NRW" },
+        "lineId": "s19.db-regio-ag-nrw"
+      },
+      "stopIndex": 7,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T15:58:00.000Z",
+      "predictedTime": "2026-11-13T16:04:00.000Z",
+      "timeKind": "propagated",
+      "delaySeconds": 360,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": { "stopPlaceId": "6973b67d-987e-52df-bb70-76e78364e73d", "name": "Düren" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "0a1cdfe8-13ee-5d0e-8684-78f7e19f341b",
+          "name": "Köln Hansaring",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "67493ebc-b04a-54da-872b-f39099a151ca",
+          "name": "Köln Ehrenfeld",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "edc34c9b-996b-5372-b027-6fffc0185651",
+          "name": "Köln Müngersdorf Technologiepark",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "ed6297a2-094e-5179-b202-d7aa647717ba",
+          "name": "Köln Lövenich",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "be39fc62-3267-5e72-8728-63c9f1982584",
+          "name": "Köln Weiden West",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "1d5e474f-9ffc-55d9-bb2a-4b9f83d14129",
+          "name": "Frechen Königsdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4f8331a4-6947-5eb7-aeef-b8fa52bb5a43",
+          "name": "Kerpen Horrem",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "1b7294c0-10ee-5af8-a796-ca79666bd15a",
+          "name": "Kerpen Sindorf (S)",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a8151d30-fe33-573f-8b1a-add7f823148d",
+          "name": "Kerpen Buir",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "2189d13d-0668-5e3f-bb68-abd505c384b8",
+          "name": "Merzenich",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6973b67d-987e-52df-bb70-76e78364e73d",
+          "name": "Düren",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T15:49:13.637Z"
+    },
+    {
+      "key": "7cdf35ed-1cb4-54f5-b608-c9b9882120a2:11",
+      "train": {
+        "tripInstanceId": "7cdf35ed-1cb4-54f5-b608-c9b9882120a2",
+        "serviceDate": "2026-11-13",
+        "title": "S19",
+        "productName": "S",
+        "line": "S19",
+        "trainNumber": "32004",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": { "id": "db-regio-ag-nrw", "name": "DB Regio NRW" },
+        "lineId": "s19.db-regio-ag-nrw"
+      },
+      "stopIndex": 11,
+      "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "scheduledTime": "2026-11-13T16:01:00.000Z",
+      "predictedTime": null,
+      "timeKind": "none",
+      "delaySeconds": null,
+      "platform": { "scheduled": null, "actual": null, "changed": null },
+      "state": "cancelled",
+      "cancelledScope": "run",
+      "end": { "stopPlaceId": "3b387af4-f882-5ad0-ada1-8ab5ec1ca53d", "name": "Troisdorf" },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "1bf0e9ce-b622-583b-a8b8-7f70e88b550e",
+          "name": "Köln Messe/Deutz",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "4f147349-06df-572a-9fe9-778a95b4d951",
+          "name": "Köln Kalk Trimbornstr.",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "ae1c30a3-9629-545e-b174-88753c8f9399",
+          "name": "Köln Gremberghoven Frankfurter Str.",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "35949952-d345-5b9e-803c-d0e86c345642",
+          "name": "Flughafen Köln/Bonn",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "190097ea-8bde-5067-a949-7bc49682812f",
+          "name": "Köln Wahn",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "cf7b67a6-9670-5de0-b772-6084a7d8cec3",
+          "name": "Troisdorf Spich",
+          "state": "cancelled"
+        },
+        {
+          "stopPlaceId": "3b387af4-f882-5ad0-ada1-8ab5ec1ca53d",
+          "name": "Troisdorf",
+          "state": "cancelled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T15:30:14.798Z"
+    }
+  ],
+  "nextCursor": "MTc5NDU4NTY2MDAwMHw3Y2RmMzVlZC0xY2I0LTU0ZjUtYjYwOC1jOWI5ODgyMTIwYTI6MTE",
+  "realtime": {
+    "state": "current",
+    "knownAt": "2026-11-13T15:59:12.946Z",
+    "ageSeconds": 47,
+    "rows": 54
+  },
+  "notices": "not_recorded",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "db-iris",
+      "role": "observations",
+      "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+      "attribution": "Deutsche Bahn AG",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "link": "https://developers.deutschebahn.com/db-api-marketplace/apis/product/timetables",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "delfi-gtfs-rt",
+      "role": "observations",
+      "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      "attribution": "DELFI e.V., mirrored by traines.eu",
+      "licence": { "id": "LicenseRef-dcat-ap-de-cc-by-sa", "url": null },
+      "link": "https://mobilithek.info/offers/858688352316981248",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

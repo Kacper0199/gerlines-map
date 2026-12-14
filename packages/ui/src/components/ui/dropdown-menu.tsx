@@ -1,6 +1,6 @@
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import type * as React from "react";
+import { CheckIcon, ChevronRightIcon } from "../../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 
 const ITEM_BASE =
@@ -39,7 +39,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "card-surface popup-fade max-h-(--available-height) min-w-44 overflow-y-auto p-1 outline-none",
+            "popup-surface popup-fade max-h-(--available-height) min-w-44 overflow-y-auto p-1 outline-none",
             className,
           )}
           {...props}

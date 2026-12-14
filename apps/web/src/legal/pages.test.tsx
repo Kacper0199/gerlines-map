@@ -6,9 +6,10 @@ import { fileURLToPath } from "node:url";
 import { PRIVACY_FACTS } from "@gerlines/api/limits";
 import { changeLocale } from "@gerlines/i18n";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { localStorageKey } from "../../../../packages/i18n/src/paraglide/runtime.js";
+import { runAxe } from "../../test/helpers/axe.ts";
+import { boundForPanels } from "../../test/helpers/load.ts";
 import { CREDITS_PATH } from "../credits/path.ts";
 import {
   DEM_TILES_URL,
@@ -23,6 +24,8 @@ import { legalPageOf, withLanguage } from "./path.ts";
 import { ELEVATION_ROWS, IMAGERY_ROWS } from "./providers.ts";
 import { SourcesPage } from "./SourcesPage.tsx";
 import { PUBLISHED_MAP_SOURCES, SOURCES } from "./sources.ts";
+
+boundForPanels();
 
 afterEach(async () => {
   cleanup();
@@ -106,7 +109,7 @@ function expectedTexts(): string[] {
 }
 
 async function noAxeViolations(container: HTMLElement) {
-  const results = await axe.run(container, {
+  const results = await runAxe(container, {
     rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
   });
   expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -170,7 +173,18 @@ describe("SourcesPage", () => {
         .getAttribute("href"),
     ).toBe(CREDITS_PATH);
     expect(text).toContain("Author, licence and file page with every photo");
-    expect(text).toContain("© GeoBasis-DE / BKG (2026), changed");
+    expect(text).toContain("© BKG (2026) dl-de/by-2-0 (Daten verändert)");
+    expect(text).not.toContain("GeoBasis-DE / BKG (2026)");
+    expect(
+      screen
+        .getAllByRole("link", { name: "© BKG (2026)" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(Array(3).fill("https://www.bkg.bund.de"));
+    expect(
+      screen
+        .getAllByRole("link", { name: "dl-de/by-2-0" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(Array(3).fill("https://www.govdata.de/dl-de/by-2-0"));
     expect(text).toContain("DELFI e.V., mirrored by traines.eu");
     expect(text).toContain("VersaTiles, orthophotos of the Land survey offices");
     expect(text).not.toContain("&gt;");
@@ -285,14 +299,14 @@ describe("SourcesPage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Quellen und Lizenzen" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Impressum" })).toBeTruthy();
     const german = document.body.textContent ?? "";
-    expect(german).toContain("© GeoBasis-DE / BKG (2026), geändert");
+    expect(german).toContain("© BKG (2026) dl-de/by-2-0 (Daten verändert)");
     expect(german).toContain("DELFI e.V., gespiegelt von traines.eu");
     expect(german).not.toMatch(/, changed|mirrored by/);
     cleanup();
     await changeLocale("pl", { persist: false });
     render(<SourcesPage />);
     expect(screen.getByRole("heading", { level: 1, name: "Źródła i licencje" })).toBeTruthy();
-    expect(document.body.textContent).toContain("© GeoBasis-DE / BKG (2026), zmienione");
+    expect(document.body.textContent).toContain("© BKG (2026) dl-de/by-2-0 (Daten verändert)");
   });
 });
 
@@ -370,6 +384,8 @@ describe("PrivacyPage", () => {
       `${facts.liveKeysPerMinute} for train lookups on the map`,
       `${facts.statusPerMinute} for the data status`,
       `${facts.photoFilesPerMinute} for vehicle photos`,
+      `${facts.boardsPerMinute} for station boards, lines and the lists`,
+      `${facts.boardNewDaysPerMinute} for a day and ${facts.boardNewMinutesPerMinute} for a minute`,
       `first 64 bits, by its first 48 bits while the counter table is full, and by its first 32 bits`,
       "an IPv4 address then by its first 16",
       `at most ${facts.sequencePerHour} such lookups per hour, an IPv6 address counted by its first 48 bits`,

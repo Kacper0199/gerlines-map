@@ -1,4 +1,37 @@
 export {
+  BOARD_CALL_STATES,
+  BOARD_CANCELLED_SCOPES,
+  BOARD_COVERAGE_REASONS,
+  BOARD_COVERAGE_STATES,
+  BOARD_DISRUPTION_EFFECTS,
+  BOARD_HELD,
+  BOARD_JOURNEY_TYPES,
+  BOARD_LISTS,
+  BOARD_REALTIME_STATES,
+  BOARD_RELATIONS,
+  BOARD_ROW_STATES,
+  BOARD_SOURCE,
+  BOARD_TIME_SOURCES,
+  Board,
+  BoardCall,
+  BoardChangeAnswer,
+  BoardCoverage,
+  type BoardCoverageReason,
+  BoardDisruption,
+  BoardEvaCoverage,
+  type BoardList,
+  BoardPlanSlot,
+  BoardPlatform,
+  BoardRealtime,
+  BoardRelatedTrain,
+  BoardRow,
+  BoardSource,
+  BoardSourceAnswer,
+  BoardTrain,
+  NO_LICENCE,
+  OPENBOARDS_BOARD_SOURCE,
+} from "./board.ts";
+export {
   JOURNEY_CATEGORIES,
   JOURNEY_MAX_CHANGES_MAX,
   JOURNEY_OPERATOR_TERM_MAX,
@@ -20,6 +53,7 @@ export {
   TransitLeg,
   WalkLeg,
 } from "./journeys.ts";
+export { trainedDelayMinutes, wholeDelayMinutes, wholeDelayMinutesOrNull } from "./minutes.ts";
 export type * from "./realtime.ts";
 export {
   SEARCH_KINDS,
@@ -38,6 +72,14 @@ export {
   SearchStation,
   SearchTrain,
 } from "./search.ts";
+export {
+  ANSWER_SOURCE_ROLES,
+  ANSWER_SOURCES_MAX,
+  ANSWER_VERSIONS_LISTED,
+  AnswerSource,
+  AnswerSourceRole,
+  AnswerSources,
+} from "./sources.ts";
 export {
   ATTRIBUTION_ROLES,
   AttributionHolder,

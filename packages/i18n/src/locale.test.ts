@@ -5,8 +5,45 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import pl from "../messages/pl.json";
-import { applyDocumentLanguage, changeLocale, currentLocale, subscribeLocale } from "./locale.ts";
+import {
+  applyDocumentLanguage,
+  changeLocale,
+  currentLocale,
+  LOCALE_NAMES,
+  LOCALE_TAGS,
+  locales,
+  subscribeLocale,
+} from "./locale.ts";
 import { getLocale } from "./paraglide/runtime.js";
+
+describe("the locale list", () => {
+  it("offers English, German, then the rest by their own names in alphabetical order", () => {
+    expect(locales).toEqual(["en", "de", "cs", "da", "es", "fr", "it", "nl", "pl"]);
+    const rest = locales.slice(2).map((locale) => LOCALE_NAMES[locale]);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b, "en")));
+  });
+
+  it("names every language in itself", () => {
+    expect(Object.values(LOCALE_NAMES)).toEqual([
+      "English",
+      "Deutsch",
+      "Čeština",
+      "Dansk",
+      "Español",
+      "Français",
+      "Italiano",
+      "Nederlands",
+      "Polski",
+    ]);
+  });
+
+  it.each(locales)("formats %s with a region tag Intl knows", (locale) => {
+    const tag = LOCALE_TAGS[locale];
+    expect(tag.startsWith(`${locale}-`)).toBe(true);
+    expect(new Intl.NumberFormat(tag).resolvedOptions().locale).toBe(tag);
+    expect(new Intl.DateTimeFormat(tag).resolvedOptions().locale).toBe(tag);
+  });
+});
 
 describe("changeLocale", () => {
   beforeEach(async () => {
@@ -102,6 +139,11 @@ describe("document title and description", () => {
     await changeLocale("de", { persist: false });
     expect(document.title).toBe(de.brand_title);
     expect(description()).toBe(de.brand_description);
+  });
+
+  it.each(locales)("set the document language of %s", async (locale) => {
+    await changeLocale(locale, { persist: false });
+    expect(document.documentElement.lang).toBe(LOCALE_TAGS[locale]);
   });
 
   it("start in index.html with the English texts, so the first paint matches", () => {

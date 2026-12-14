@@ -75,6 +75,7 @@ export function databaseRenderWindow(options: DatabaseRenderOptions): RenderWind
       firstSequence: report.firstSequence,
       lastSequence: report.lastSequence,
       wallSeconds: report.wallSeconds,
+      keys: report.keys,
       ...PLAYBACK_INTERVALS,
     };
   };

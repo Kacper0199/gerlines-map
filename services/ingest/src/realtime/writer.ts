@@ -91,6 +91,7 @@ async function writeStopEvents(
         final_arrival = excluded.final_arrival,
         final_departure = excluded.final_departure,
         final_quality = excluded.final_quality,
+        platform_scheduled = COALESCE(excluded.platform_scheduled, t.platform_scheduled),
         platform_actual = excluded.platform_actual,
         cancelled = excluded.cancelled,
         additional = excluded.additional,

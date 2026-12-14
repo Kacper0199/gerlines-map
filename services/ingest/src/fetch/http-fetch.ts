@@ -1,7 +1,7 @@
 import { createHash, type Hash } from "node:crypto";
 import { once } from "node:events";
 import { createWriteStream, type WriteStream } from "node:fs";
-import type { Clock } from "../clock.ts";
+import { type Clock, startDeadline } from "../clock.ts";
 import type { ClientCertificate } from "./client-certificate.ts";
 import { fetchWithCertificate } from "./https-fetch.ts";
 
@@ -23,7 +23,8 @@ export type BodySink =
 
 export interface FetchRequest {
   readonly url: string;
-  readonly method: "GET" | "HEAD";
+  readonly method: "GET" | "HEAD" | "POST";
+  readonly body?: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly redirect: "follow" | "manual";
   readonly maxBytes: number;
@@ -150,6 +151,8 @@ export function fetchPayload(
     : fetchGlobal(request, clock, signal);
 }
 
+const sent = ({ method, body }: FetchRequest) => ({ method, body: body ?? null });
+
 async function fetchGlobal(
   request: FetchRequest,
   clock: Clock,
@@ -165,8 +168,8 @@ async function fetchGlobal(
   const onOuterAbort = () => abort("aborted");
   if (signal?.aborted) abort("aborted");
   signal?.addEventListener("abort", onOuterAbort, { once: true });
-  const headersTimer = setTimeout(() => abort("timeout"), request.headersTimeoutMs);
-  const totalTimer = setTimeout(() => abort("timeout"), request.totalTimeoutMs);
+  const clearHeadersDeadline = startDeadline(request.headersTimeoutMs, () => abort("timeout"));
+  const clearTotalDeadline = startDeadline(request.totalTimeoutMs, () => abort("timeout"));
   let status: number | undefined;
   let headers: RecordedHeaders | undefined;
   const fail = (reason: FailureReason, message: string): FetchFailure => ({
@@ -180,15 +183,15 @@ async function fetchGlobal(
   });
   try {
     const response = await fetch(request.url, {
-      method: request.method,
+      ...sent(request),
       headers: request.headers,
       redirect: request.redirect,
       signal: controller.signal,
     });
-    clearTimeout(headersTimer);
+    clearHeadersDeadline();
     status = response.status;
     headers = recordHeaders(response.headers);
-    const wantsBody = request.method === "GET" && response.status >= 200 && response.status < 300;
+    const wantsBody = request.method !== "HEAD" && response.status >= 200 && response.status < 300;
     if (!wantsBody || !response.body) {
       await response.body?.cancel().catch(() => undefined);
       return { kind: "response", status, headers, startedAt, durationMs: clock.now() - startedAt };
@@ -221,8 +224,8 @@ async function fetchGlobal(
   } catch (error) {
     return fail(abortReason ?? "network", describeError(error));
   } finally {
-    clearTimeout(headersTimer);
-    clearTimeout(totalTimer);
+    clearHeadersDeadline();
+    clearTotalDeadline();
     signal?.removeEventListener("abort", onOuterAbort);
   }
 }

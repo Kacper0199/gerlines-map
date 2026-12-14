@@ -1,0 +1,3026 @@
+{
+  "lineId": "s1.s-bahn-berlin-gmbh",
+  "name": "S 1",
+  "at": "2026-11-07T13:00:00.000Z",
+  "days": {
+    "from": "2026-11-01",
+    "to": "2026-11-07",
+    "requested": 7,
+    "observed": 2
+  },
+  "minRuns": 20,
+  "hourMinRuns": 8,
+  "lossSeconds": 60,
+  "directions": [
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+        "name": "S Wannsee Bhf (Berlin)"
+      },
+      "to": {
+        "stopPlaceId": "9b502f20-9b0d-504c-992d-a613ca3109db",
+        "name": "S Oranienburg Bhf"
+      },
+      "lengthM": 59036,
+      "sections": [
+        {
+          "index": 0,
+          "from": {
+            "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+            "name": "S Wannsee Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+            "name": "S Nikolassee (Berlin)"
+          },
+          "fromM": 0,
+          "toM": 1493,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 12,
+          "p90ChangeS": 12,
+          "losingShare": 0,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 49.8,
+            "observedKmh": 44.8
+          }
+        },
+        {
+          "index": 1,
+          "from": {
+            "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+            "name": "S Nikolassee (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5251db2b-e6ce-507f-a203-5130ba5debcf",
+            "name": "S Schlachtensee (Berlin)"
+          },
+          "fromM": 1493,
+          "toM": 3244,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 6,
+          "p90ChangeS": 6,
+          "losingShare": 0.024,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 55.3,
+            "observedKmh": 52.5
+          }
+        },
+        {
+          "index": 2,
+          "from": {
+            "stopPlaceId": "5251db2b-e6ce-507f-a203-5130ba5debcf",
+            "name": "S Schlachtensee (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "24f6e044-c7a5-5a9d-afb9-2ad288c236bd",
+            "name": "S Mexikoplatz (Berlin)"
+          },
+          "fromM": 3244,
+          "toM": 4591,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 24,
+          "p90ChangeS": 28,
+          "losingShare": 0.053,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 50.5,
+            "observedKmh": 40.4
+          }
+        },
+        {
+          "index": 3,
+          "from": {
+            "stopPlaceId": "24f6e044-c7a5-5a9d-afb9-2ad288c236bd",
+            "name": "S Mexikoplatz (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "08972573-ea2c-5e0f-95df-24b4bce837eb",
+            "name": "S Zehlendorf (Berlin)"
+          },
+          "fromM": 4591,
+          "toM": 6545,
+          "status": "known",
+          "runs": 36,
+          "medianChangeS": 54,
+          "p90ChangeS": 84,
+          "losingShare": 0.111,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 55.8,
+            "observedKmh": 39.1
+          }
+        },
+        {
+          "index": 4,
+          "from": {
+            "stopPlaceId": "08972573-ea2c-5e0f-95df-24b4bce837eb",
+            "name": "S Zehlendorf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "d55a6e72-ef6b-55ae-94fd-a8e954646b05",
+            "name": "S Sundgauer Str. (Berlin)"
+          },
+          "fromM": 6545,
+          "toM": 7780,
+          "status": "known",
+          "runs": 49,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.041,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 49.4,
+            "observedKmh": 37.1
+          }
+        },
+        {
+          "index": 5,
+          "from": {
+            "stopPlaceId": "d55a6e72-ef6b-55ae-94fd-a8e954646b05",
+            "name": "S Sundgauer Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "9dc7c507-9e36-519c-8f69-80117ec2f9dc",
+            "name": "S Lichterfelde West (Berlin)"
+          },
+          "fromM": 7780,
+          "toM": 9292,
+          "status": "known",
+          "runs": 49,
+          "medianChangeS": 12,
+          "p90ChangeS": 12,
+          "losingShare": 0.061,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 50.4,
+            "observedKmh": 45.4
+          }
+        },
+        {
+          "index": 6,
+          "from": {
+            "stopPlaceId": "9dc7c507-9e36-519c-8f69-80117ec2f9dc",
+            "name": "S Lichterfelde West (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "0dc819fa-8fa4-5fcd-85c9-a08e9496f199",
+            "name": "S Botanischer Garten (Berlin)"
+          },
+          "fromM": 9292,
+          "toM": 10387,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": 36,
+          "p90ChangeS": 36,
+          "losingShare": 0.04,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 46.9,
+            "observedKmh": 32.9
+          }
+        },
+        {
+          "index": 7,
+          "from": {
+            "stopPlaceId": "0dc819fa-8fa4-5fcd-85c9-a08e9496f199",
+            "name": "S Botanischer Garten (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5a42db04-813c-50ef-b800-a5e1c630045c",
+            "name": "S+U Rathaus Steglitz (Berlin)"
+          },
+          "fromM": 10387,
+          "toM": 11728,
+          "status": "known",
+          "runs": 51,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.039,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 50.3,
+            "observedKmh": 40.2
+          }
+        },
+        {
+          "index": 8,
+          "from": {
+            "stopPlaceId": "5a42db04-813c-50ef-b800-a5e1c630045c",
+            "name": "S+U Rathaus Steglitz (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "d8c44a98-0f89-5462-8320-7686dcf99d07",
+            "name": "S Feuerbachstr. (Berlin)"
+          },
+          "fromM": 11728,
+          "toM": 12846,
+          "status": "known",
+          "runs": 51,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.078,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 44.7,
+            "observedKmh": 33.5
+          }
+        },
+        {
+          "index": 9,
+          "from": {
+            "stopPlaceId": "d8c44a98-0f89-5462-8320-7686dcf99d07",
+            "name": "S Feuerbachstr. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "a4da7075-9f77-590a-a704-945dc538bd09",
+            "name": "S Friedenau (Berlin)"
+          },
+          "fromM": 12846,
+          "toM": 13835,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": -18,
+          "p90ChangeS": 42,
+          "losingShare": 0,
+          "medianDelayS": -54,
+          "speed": {
+            "scheduledKmh": 45.6,
+            "observedKmh": 59.3
+          }
+        },
+        {
+          "index": 10,
+          "from": {
+            "stopPlaceId": "a4da7075-9f77-590a-a704-945dc538bd09",
+            "name": "S Friedenau (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "e3acec3f-2631-56a8-b58f-f2484459549c",
+            "name": "S Schöneberg (Berlin)"
+          },
+          "fromM": 13835,
+          "toM": 15053,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": -30,
+          "p90ChangeS": 30,
+          "losingShare": 0,
+          "medianDelayS": -54,
+          "speed": {
+            "scheduledKmh": 48.7,
+            "observedKmh": 73.1
+          }
+        },
+        {
+          "index": 11,
+          "from": {
+            "stopPlaceId": "e3acec3f-2631-56a8-b58f-f2484459549c",
+            "name": "S Schöneberg (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "198daa41-240b-5cd9-871d-ef2c7f2e7b8a",
+            "name": "S Julius-Leber-Brücke (Berlin)"
+          },
+          "fromM": 15053,
+          "toM": 16067,
+          "status": "known",
+          "runs": 51,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 40.6,
+            "observedKmh": 30.4
+          }
+        },
+        {
+          "index": 12,
+          "from": {
+            "stopPlaceId": "198daa41-240b-5cd9-871d-ef2c7f2e7b8a",
+            "name": "S Julius-Leber-Brücke (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "290dcea7-0431-5ad2-9ad3-1f6f5eb2bb1a",
+            "name": "S+U Yorckstr. (Großgörschenstr.) (Berlin)"
+          },
+          "fromM": 16067,
+          "toM": 16866,
+          "status": "known",
+          "runs": 51,
+          "medianChangeS": 48,
+          "p90ChangeS": 48,
+          "losingShare": 0.039,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 40,
+            "observedKmh": 24
+          }
+        },
+        {
+          "index": 13,
+          "from": {
+            "stopPlaceId": "290dcea7-0431-5ad2-9ad3-1f6f5eb2bb1a",
+            "name": "S+U Yorckstr. (Großgörschenstr.) (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "ff575cfb-eb77-5d89-a4b7-379512bbd7ff",
+            "name": "S Anhalter Bahnhof (Berlin)"
+          },
+          "fromM": 16866,
+          "toM": 18455,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": -12,
+          "p90ChangeS": 48,
+          "losingShare": 0,
+          "medianDelayS": -54,
+          "speed": {
+            "scheduledKmh": 43.3,
+            "observedKmh": 47.7
+          }
+        },
+        {
+          "index": 14,
+          "from": {
+            "stopPlaceId": "ff575cfb-eb77-5d89-a4b7-379512bbd7ff",
+            "name": "S Anhalter Bahnhof (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3c149c4f-1244-56c3-bb0f-2006febc264a",
+            "name": "S+U Potsdamer Platz Bhf (Berlin)"
+          },
+          "fromM": 18455,
+          "toM": 19245,
+          "status": "known",
+          "runs": 49,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.02,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 29.6,
+            "observedKmh": 23.7
+          }
+        },
+        {
+          "index": 15,
+          "from": {
+            "stopPlaceId": "3c149c4f-1244-56c3-bb0f-2006febc264a",
+            "name": "S+U Potsdamer Platz Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "01d2c0ff-c4fe-5311-a650-d0d18ed19f9b",
+            "name": "S+U Brandenburger Tor (Berlin)"
+          },
+          "fromM": 19245,
+          "toM": 20214,
+          "status": "known",
+          "runs": 51,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.039,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 36.3,
+            "observedKmh": 29.1
+          }
+        },
+        {
+          "index": 16,
+          "from": {
+            "stopPlaceId": "01d2c0ff-c4fe-5311-a650-d0d18ed19f9b",
+            "name": "S+U Brandenburger Tor (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+            "name": "S+U Friedrichstr. Bhf (Berlin)"
+          },
+          "fromM": 20214,
+          "toM": 20864,
+          "status": "known",
+          "runs": 53,
+          "medianChangeS": 48,
+          "p90ChangeS": 108,
+          "losingShare": 0.132,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 32.5,
+            "observedKmh": 19.5
+          }
+        },
+        {
+          "index": 17,
+          "from": {
+            "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+            "name": "S+U Friedrichstr. Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "76517c3b-ac2c-5a18-9ae5-a9d9d6da2a97",
+            "name": "S Oranienburger Str. (Berlin)"
+          },
+          "fromM": 20864,
+          "toM": 21635,
+          "status": "known",
+          "runs": 53,
+          "medianChangeS": 42,
+          "p90ChangeS": 42,
+          "losingShare": 0.075,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 35.6,
+            "observedKmh": 23.1
+          }
+        },
+        {
+          "index": 18,
+          "from": {
+            "stopPlaceId": "76517c3b-ac2c-5a18-9ae5-a9d9d6da2a97",
+            "name": "S Oranienburger Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3ba4548c-915c-5c4e-9150-79e7ed3ad201",
+            "name": "S Nordbahnhof (Berlin)"
+          },
+          "fromM": 21635,
+          "toM": 22556,
+          "status": "known",
+          "runs": 57,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.035,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 36.8,
+            "observedKmh": 27.6
+          }
+        },
+        {
+          "index": 19,
+          "from": {
+            "stopPlaceId": "3ba4548c-915c-5c4e-9150-79e7ed3ad201",
+            "name": "S Nordbahnhof (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "08da2d3c-711e-5102-b121-447925457360",
+            "name": "S Humboldthain (Berlin)"
+          },
+          "fromM": 22556,
+          "toM": 24136,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": -12,
+          "p90ChangeS": -12,
+          "losingShare": 0.05,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 43.1,
+            "observedKmh": 47.4
+          }
+        },
+        {
+          "index": 20,
+          "from": {
+            "stopPlaceId": "08da2d3c-711e-5102-b121-447925457360",
+            "name": "S Humboldthain (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+            "name": "S+U Gesundbrunnen Bhf (Berlin)"
+          },
+          "fromM": 24136,
+          "toM": 25034,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": -18,
+          "p90ChangeS": 42,
+          "losingShare": 0.025,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 41.4,
+            "observedKmh": 53.9
+          }
+        },
+        {
+          "index": 21,
+          "from": {
+            "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+            "name": "S+U Gesundbrunnen Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "1d017ed8-205e-50c4-8f70-7886e131fd16",
+            "name": "S Bornholmer Str. (Berlin)"
+          },
+          "fromM": 25034,
+          "toM": 26091,
+          "status": "known",
+          "runs": 39,
+          "medianChangeS": -36,
+          "p90ChangeS": 24,
+          "losingShare": 0.051,
+          "medianDelayS": -48,
+          "speed": {
+            "scheduledKmh": 39.6,
+            "observedKmh": 63.4
+          }
+        },
+        {
+          "index": 22,
+          "from": {
+            "stopPlaceId": "1d017ed8-205e-50c4-8f70-7886e131fd16",
+            "name": "S Bornholmer Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "810f35d1-9715-5331-9476-33f9b317a3ca",
+            "name": "S+U Pankow (Berlin)"
+          },
+          "fromM": 26091,
+          "toM": 27728,
+          "status": "known",
+          "runs": 39,
+          "medianChangeS": 12,
+          "p90ChangeS": 24,
+          "losingShare": 0.103,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 54.6,
+            "observedKmh": 49.1
+          }
+        },
+        {
+          "index": 23,
+          "from": {
+            "stopPlaceId": "810f35d1-9715-5331-9476-33f9b317a3ca",
+            "name": "S+U Pankow (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "96f89c35-d413-5167-b200-0ee7a34b2a96",
+            "name": "S Pankow-Heinersdorf (Berlin)"
+          },
+          "fromM": 27728,
+          "toM": 29582,
+          "status": "known",
+          "runs": 37,
+          "medianChangeS": -6,
+          "p90ChangeS": -4,
+          "losingShare": 0.027,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 53,
+            "observedKmh": 55.6
+          }
+        },
+        {
+          "index": 24,
+          "from": {
+            "stopPlaceId": "96f89c35-d413-5167-b200-0ee7a34b2a96",
+            "name": "S Pankow-Heinersdorf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "13c9511c-0907-5b76-9ea0-ac10868ffd8b",
+            "name": "S Blankenburg (Berlin)"
+          },
+          "fromM": 29582,
+          "toM": 31335,
+          "status": "known",
+          "runs": 37,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.027,
+          "medianDelayS": -48,
+          "speed": {
+            "scheduledKmh": 52.6,
+            "observedKmh": 52.6
+          }
+        },
+        {
+          "index": 25,
+          "from": {
+            "stopPlaceId": "13c9511c-0907-5b76-9ea0-ac10868ffd8b",
+            "name": "S Blankenburg (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "bf236061-74f6-590e-b079-bb7eacc76ce6",
+            "name": "S Mühlenbeck-Mönchmühle"
+          },
+          "fromM": 31335,
+          "toM": 40629,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 18,
+          "p90ChangeS": 138,
+          "losingShare": 0.211,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 64.1,
+            "observedKmh": 62
+          }
+        },
+        {
+          "index": 26,
+          "from": {
+            "stopPlaceId": "bf236061-74f6-590e-b079-bb7eacc76ce6",
+            "name": "S Mühlenbeck-Mönchmühle"
+          },
+          "to": {
+            "stopPlaceId": "df31cfe7-219e-5724-a4f6-9e2ae3e36ffe",
+            "name": "S Schönfließ"
+          },
+          "fromM": 40629,
+          "toM": 43907,
+          "status": "known",
+          "runs": 39,
+          "medianChangeS": -12,
+          "p90ChangeS": 108,
+          "losingShare": 0.128,
+          "medianDelayS": 18,
+          "speed": {
+            "scheduledKmh": 61.5,
+            "observedKmh": 65.6
+          }
+        },
+        {
+          "index": 27,
+          "from": {
+            "stopPlaceId": "df31cfe7-219e-5724-a4f6-9e2ae3e36ffe",
+            "name": "S Schönfließ"
+          },
+          "to": {
+            "stopPlaceId": "977e6ab7-54d4-5187-8f2e-748b820968e7",
+            "name": "S Bergfelde"
+          },
+          "fromM": 43907,
+          "toM": 45403,
+          "status": "known",
+          "runs": 37,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 44.9,
+            "observedKmh": 44.9
+          }
+        },
+        {
+          "index": 28,
+          "from": {
+            "stopPlaceId": "977e6ab7-54d4-5187-8f2e-748b820968e7",
+            "name": "S Bergfelde"
+          },
+          "to": {
+            "stopPlaceId": "67ad90e7-79c9-5ae5-b4e6-76b301f3e125",
+            "name": "S Hohen Neuendorf"
+          },
+          "fromM": 45403,
+          "toM": 48958,
+          "status": "known",
+          "runs": 39,
+          "medianChangeS": -12,
+          "p90ChangeS": 48,
+          "losingShare": 0,
+          "medianDelayS": 6,
+          "speed": {
+            "scheduledKmh": 66.7,
+            "observedKmh": 71.1
+          }
+        },
+        {
+          "index": 29,
+          "from": {
+            "stopPlaceId": "67ad90e7-79c9-5ae5-b4e6-76b301f3e125",
+            "name": "S Hohen Neuendorf"
+          },
+          "to": {
+            "stopPlaceId": "cafab63f-2c3a-5d7f-a9b2-e499728afdd2",
+            "name": "S Birkenwerder Bhf"
+          },
+          "fromM": 48958,
+          "toM": 51195,
+          "status": "known",
+          "runs": 47,
+          "medianChangeS": -30,
+          "p90ChangeS": 30,
+          "losingShare": 0.021,
+          "medianDelayS": -30,
+          "speed": {
+            "scheduledKmh": 53.7,
+            "observedKmh": 67.1
+          }
+        },
+        {
+          "index": 30,
+          "from": {
+            "stopPlaceId": "cafab63f-2c3a-5d7f-a9b2-e499728afdd2",
+            "name": "S Birkenwerder Bhf"
+          },
+          "to": {
+            "stopPlaceId": "e50fa0c4-5199-5c6b-b459-f618156067d8",
+            "name": "S Borgsdorf"
+          },
+          "fromM": 51195,
+          "toM": 54304,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.026,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 62.2,
+            "observedKmh": 62.2
+          }
+        },
+        {
+          "index": 31,
+          "from": {
+            "stopPlaceId": "e50fa0c4-5199-5c6b-b459-f618156067d8",
+            "name": "S Borgsdorf"
+          },
+          "to": {
+            "stopPlaceId": "e49118c3-b775-5978-8daa-7acb17cc786a",
+            "name": "S Lehnitz"
+          },
+          "fromM": 54304,
+          "toM": 57292,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 12,
+          "p90ChangeS": 12,
+          "losingShare": 0,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 64,
+            "observedKmh": 59.8
+          }
+        },
+        {
+          "index": 32,
+          "from": {
+            "stopPlaceId": "e49118c3-b775-5978-8daa-7acb17cc786a",
+            "name": "S Lehnitz"
+          },
+          "to": {
+            "stopPlaceId": "9b502f20-9b0d-504c-992d-a613ca3109db",
+            "name": "S Oranienburg Bhf"
+          },
+          "fromM": 57292,
+          "toM": 59036,
+          "status": "known",
+          "runs": 37,
+          "medianChangeS": -24,
+          "p90ChangeS": 36,
+          "losingShare": 0,
+          "medianDelayS": -36,
+          "speed": {
+            "scheduledKmh": 43.6,
+            "observedKmh": 52.3
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 0,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 1,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 1,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        },
+        {
+          "hour": 1,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 4,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        },
+        {
+          "hour": 2,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 4,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "9b502f20-9b0d-504c-992d-a613ca3109db",
+        "name": "S Oranienburg Bhf"
+      },
+      "to": {
+        "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+        "name": "S Wannsee Bhf (Berlin)"
+      },
+      "lengthM": 59047,
+      "sections": [
+        {
+          "index": 0,
+          "from": {
+            "stopPlaceId": "9b502f20-9b0d-504c-992d-a613ca3109db",
+            "name": "S Oranienburg Bhf"
+          },
+          "to": {
+            "stopPlaceId": "e49118c3-b775-5978-8daa-7acb17cc786a",
+            "name": "S Lehnitz"
+          },
+          "fromM": 0,
+          "toM": 1742,
+          "status": "known",
+          "runs": 42,
+          "medianChangeS": -6,
+          "p90ChangeS": 0,
+          "losingShare": 0,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 49.8,
+            "observedKmh": 52.3
+          }
+        },
+        {
+          "index": 1,
+          "from": {
+            "stopPlaceId": "e49118c3-b775-5978-8daa-7acb17cc786a",
+            "name": "S Lehnitz"
+          },
+          "to": {
+            "stopPlaceId": "e50fa0c4-5199-5c6b-b459-f618156067d8",
+            "name": "S Borgsdorf"
+          },
+          "fromM": 1742,
+          "toM": 4729,
+          "status": "known",
+          "runs": 42,
+          "medianChangeS": 6,
+          "p90ChangeS": 6,
+          "losingShare": 0,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 61.8,
+            "observedKmh": 59.7
+          }
+        },
+        {
+          "index": 2,
+          "from": {
+            "stopPlaceId": "e50fa0c4-5199-5c6b-b459-f618156067d8",
+            "name": "S Borgsdorf"
+          },
+          "to": {
+            "stopPlaceId": "cafab63f-2c3a-5d7f-a9b2-e499728afdd2",
+            "name": "S Birkenwerder Bhf"
+          },
+          "fromM": 4729,
+          "toM": 7833,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.024,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 62.1,
+            "observedKmh": 62.1
+          }
+        },
+        {
+          "index": 3,
+          "from": {
+            "stopPlaceId": "cafab63f-2c3a-5d7f-a9b2-e499728afdd2",
+            "name": "S Birkenwerder Bhf"
+          },
+          "to": {
+            "stopPlaceId": "67ad90e7-79c9-5ae5-b4e6-76b301f3e125",
+            "name": "S Hohen Neuendorf"
+          },
+          "fromM": 7833,
+          "toM": 10070,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": 36,
+          "p90ChangeS": 36,
+          "losingShare": 0.02,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 55.9,
+            "observedKmh": 44.7
+          }
+        },
+        {
+          "index": 4,
+          "from": {
+            "stopPlaceId": "67ad90e7-79c9-5ae5-b4e6-76b301f3e125",
+            "name": "S Hohen Neuendorf"
+          },
+          "to": {
+            "stopPlaceId": "977e6ab7-54d4-5187-8f2e-748b820968e7",
+            "name": "S Bergfelde"
+          },
+          "fromM": 10070,
+          "toM": 13631,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": -18,
+          "p90ChangeS": 42,
+          "losingShare": 0,
+          "medianDelayS": -54,
+          "speed": {
+            "scheduledKmh": 64.7,
+            "observedKmh": 71.2
+          }
+        },
+        {
+          "index": 5,
+          "from": {
+            "stopPlaceId": "977e6ab7-54d4-5187-8f2e-748b820968e7",
+            "name": "S Bergfelde"
+          },
+          "to": {
+            "stopPlaceId": "df31cfe7-219e-5724-a4f6-9e2ae3e36ffe",
+            "name": "S Schönfließ"
+          },
+          "fromM": 13631,
+          "toM": 15128,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": -6,
+          "p90ChangeS": -6,
+          "losingShare": 0,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 42.8,
+            "observedKmh": 44.9
+          }
+        },
+        {
+          "index": 6,
+          "from": {
+            "stopPlaceId": "df31cfe7-219e-5724-a4f6-9e2ae3e36ffe",
+            "name": "S Schönfließ"
+          },
+          "to": {
+            "stopPlaceId": "bf236061-74f6-590e-b079-bb7eacc76ce6",
+            "name": "S Mühlenbeck-Mönchmühle"
+          },
+          "fromM": 15128,
+          "toM": 18405,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 42,
+          "p90ChangeS": 102,
+          "losingShare": 0.125,
+          "medianDelayS": -12,
+          "speed": {
+            "scheduledKmh": 59.6,
+            "observedKmh": 49.2
+          }
+        },
+        {
+          "index": 7,
+          "from": {
+            "stopPlaceId": "bf236061-74f6-590e-b079-bb7eacc76ce6",
+            "name": "S Mühlenbeck-Mönchmühle"
+          },
+          "to": {
+            "stopPlaceId": "13c9511c-0907-5b76-9ea0-ac10868ffd8b",
+            "name": "S Blankenburg (Berlin)"
+          },
+          "fromM": 18405,
+          "toM": 27699,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 30,
+          "p90ChangeS": 90,
+          "losingShare": 0.316,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 65.6,
+            "observedKmh": 62
+          }
+        },
+        {
+          "index": 8,
+          "from": {
+            "stopPlaceId": "13c9511c-0907-5b76-9ea0-ac10868ffd8b",
+            "name": "S Blankenburg (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "96f89c35-d413-5167-b200-0ee7a34b2a96",
+            "name": "S Pankow-Heinersdorf (Berlin)"
+          },
+          "fromM": 27699,
+          "toM": 29452,
+          "status": "known",
+          "runs": 40,
+          "medianChangeS": 0,
+          "p90ChangeS": 0,
+          "losingShare": 0.025,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 52.6,
+            "observedKmh": 52.6
+          }
+        },
+        {
+          "index": 9,
+          "from": {
+            "stopPlaceId": "96f89c35-d413-5167-b200-0ee7a34b2a96",
+            "name": "S Pankow-Heinersdorf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "810f35d1-9715-5331-9476-33f9b317a3ca",
+            "name": "S+U Pankow (Berlin)"
+          },
+          "fromM": 29452,
+          "toM": 31303,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": -24,
+          "p90ChangeS": 0,
+          "losingShare": 0.024,
+          "medianDelayS": -36,
+          "speed": {
+            "scheduledKmh": 46.3,
+            "observedKmh": 55.5
+          }
+        },
+        {
+          "index": 10,
+          "from": {
+            "stopPlaceId": "810f35d1-9715-5331-9476-33f9b317a3ca",
+            "name": "S+U Pankow (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "1d017ed8-205e-50c4-8f70-7886e131fd16",
+            "name": "S Bornholmer Str. (Berlin)"
+          },
+          "fromM": 31303,
+          "toM": 32944,
+          "status": "known",
+          "runs": 41,
+          "medianChangeS": 12,
+          "p90ChangeS": 72,
+          "losingShare": 0.122,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 54.7,
+            "observedKmh": 49.2
+          }
+        },
+        {
+          "index": 11,
+          "from": {
+            "stopPlaceId": "1d017ed8-205e-50c4-8f70-7886e131fd16",
+            "name": "S Bornholmer Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+            "name": "S+U Gesundbrunnen Bhf (Berlin)"
+          },
+          "fromM": 32944,
+          "toM": 33969,
+          "status": "known",
+          "runs": 39,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.077,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 41,
+            "observedKmh": 30.8
+          }
+        },
+        {
+          "index": 12,
+          "from": {
+            "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+            "name": "S+U Gesundbrunnen Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "08da2d3c-711e-5102-b121-447925457360",
+            "name": "S Humboldthain (Berlin)"
+          },
+          "fromM": 33969,
+          "toM": 34886,
+          "status": "known",
+          "runs": 42,
+          "medianChangeS": 42,
+          "p90ChangeS": 42,
+          "losingShare": 0.048,
+          "medianDelayS": 0,
+          "speed": {
+            "scheduledKmh": 42.3,
+            "observedKmh": 27.5
+          }
+        },
+        {
+          "index": 13,
+          "from": {
+            "stopPlaceId": "08da2d3c-711e-5102-b121-447925457360",
+            "name": "S Humboldthain (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3ba4548c-915c-5c4e-9150-79e7ed3ad201",
+            "name": "S Nordbahnhof (Berlin)"
+          },
+          "fromM": 34886,
+          "toM": 36479,
+          "status": "known",
+          "runs": 42,
+          "medianChangeS": -18,
+          "p90ChangeS": 42,
+          "losingShare": 0.071,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 41.6,
+            "observedKmh": 47.8
+          }
+        },
+        {
+          "index": 14,
+          "from": {
+            "stopPlaceId": "3ba4548c-915c-5c4e-9150-79e7ed3ad201",
+            "name": "S Nordbahnhof (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "76517c3b-ac2c-5a18-9ae5-a9d9d6da2a97",
+            "name": "S Oranienburger Str. (Berlin)"
+          },
+          "fromM": 36479,
+          "toM": 37390,
+          "status": "known",
+          "runs": 54,
+          "medianChangeS": -30,
+          "p90ChangeS": 30,
+          "losingShare": 0.037,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 36.4,
+            "observedKmh": 54.7
+          }
+        },
+        {
+          "index": 15,
+          "from": {
+            "stopPlaceId": "76517c3b-ac2c-5a18-9ae5-a9d9d6da2a97",
+            "name": "S Oranienburger Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+            "name": "S+U Friedrichstr. Bhf (Berlin)"
+          },
+          "fromM": 37390,
+          "toM": 38159,
+          "status": "known",
+          "runs": 52,
+          "medianChangeS": -18,
+          "p90ChangeS": -18,
+          "losingShare": 0,
+          "medianDelayS": -30,
+          "speed": {
+            "scheduledKmh": 35.5,
+            "observedKmh": 46.1
+          }
+        },
+        {
+          "index": 16,
+          "from": {
+            "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+            "name": "S+U Friedrichstr. Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "01d2c0ff-c4fe-5311-a650-d0d18ed19f9b",
+            "name": "S+U Brandenburger Tor (Berlin)"
+          },
+          "fromM": 38159,
+          "toM": 38808,
+          "status": "known",
+          "runs": 53,
+          "medianChangeS": -12,
+          "p90ChangeS": -12,
+          "losingShare": 0,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 32.5,
+            "observedKmh": 38.9
+          }
+        },
+        {
+          "index": 17,
+          "from": {
+            "stopPlaceId": "01d2c0ff-c4fe-5311-a650-d0d18ed19f9b",
+            "name": "S+U Brandenburger Tor (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3c149c4f-1244-56c3-bb0f-2006febc264a",
+            "name": "S+U Potsdamer Platz Bhf (Berlin)"
+          },
+          "fromM": 38808,
+          "toM": 39791,
+          "status": "known",
+          "runs": 54,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.037,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 39.3,
+            "observedKmh": 29.5
+          }
+        },
+        {
+          "index": 18,
+          "from": {
+            "stopPlaceId": "3c149c4f-1244-56c3-bb0f-2006febc264a",
+            "name": "S+U Potsdamer Platz Bhf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "ff575cfb-eb77-5d89-a4b7-379512bbd7ff",
+            "name": "S Anhalter Bahnhof (Berlin)"
+          },
+          "fromM": 39791,
+          "toM": 40592,
+          "status": "known",
+          "runs": 52,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.077,
+          "medianDelayS": -30,
+          "speed": {
+            "scheduledKmh": 30,
+            "observedKmh": 24
+          }
+        },
+        {
+          "index": 19,
+          "from": {
+            "stopPlaceId": "ff575cfb-eb77-5d89-a4b7-379512bbd7ff",
+            "name": "S Anhalter Bahnhof (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "290dcea7-0431-5ad2-9ad3-1f6f5eb2bb1a",
+            "name": "S+U Yorckstr. (Großgörschenstr.) (Berlin)"
+          },
+          "fromM": 40592,
+          "toM": 42184,
+          "status": "known",
+          "runs": 52,
+          "medianChangeS": -24,
+          "p90ChangeS": 36,
+          "losingShare": 0.096,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 39.8,
+            "observedKmh": 47.8
+          }
+        },
+        {
+          "index": 20,
+          "from": {
+            "stopPlaceId": "290dcea7-0431-5ad2-9ad3-1f6f5eb2bb1a",
+            "name": "S+U Yorckstr. (Großgörschenstr.) (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "198daa41-240b-5cd9-871d-ef2c7f2e7b8a",
+            "name": "S Julius-Leber-Brücke (Berlin)"
+          },
+          "fromM": 42184,
+          "toM": 42981,
+          "status": "known",
+          "runs": 49,
+          "medianChangeS": -12,
+          "p90ChangeS": 10,
+          "losingShare": 0.061,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 39.9,
+            "observedKmh": 47.8
+          }
+        },
+        {
+          "index": 21,
+          "from": {
+            "stopPlaceId": "198daa41-240b-5cd9-871d-ef2c7f2e7b8a",
+            "name": "S Julius-Leber-Brücke (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "e3acec3f-2631-56a8-b58f-f2484459549c",
+            "name": "S Schöneberg (Berlin)"
+          },
+          "fromM": 42981,
+          "toM": 43994,
+          "status": "known",
+          "runs": 50,
+          "medianChangeS": 36,
+          "p90ChangeS": 36,
+          "losingShare": 0.02,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 43.4,
+            "observedKmh": 30.4
+          }
+        },
+        {
+          "index": 22,
+          "from": {
+            "stopPlaceId": "e3acec3f-2631-56a8-b58f-f2484459549c",
+            "name": "S Schöneberg (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "a4da7075-9f77-590a-a704-945dc538bd09",
+            "name": "S Friedenau (Berlin)"
+          },
+          "fromM": 43994,
+          "toM": 45213,
+          "status": "known",
+          "runs": 52,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.038,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 48.8,
+            "observedKmh": 36.6
+          }
+        },
+        {
+          "index": 23,
+          "from": {
+            "stopPlaceId": "a4da7075-9f77-590a-a704-945dc538bd09",
+            "name": "S Friedenau (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "d8c44a98-0f89-5462-8320-7686dcf99d07",
+            "name": "S Feuerbachstr. (Berlin)"
+          },
+          "fromM": 45213,
+          "toM": 46202,
+          "status": "known",
+          "runs": 54,
+          "medianChangeS": 42,
+          "p90ChangeS": 42,
+          "losingShare": 0.056,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 45.6,
+            "observedKmh": 29.7
+          }
+        },
+        {
+          "index": 24,
+          "from": {
+            "stopPlaceId": "d8c44a98-0f89-5462-8320-7686dcf99d07",
+            "name": "S Feuerbachstr. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5a42db04-813c-50ef-b800-a5e1c630045c",
+            "name": "S+U Rathaus Steglitz (Berlin)"
+          },
+          "fromM": 46202,
+          "toM": 47321,
+          "status": "known",
+          "runs": 54,
+          "medianChangeS": 30,
+          "p90ChangeS": 30,
+          "losingShare": 0.019,
+          "medianDelayS": -6,
+          "speed": {
+            "scheduledKmh": 44.8,
+            "observedKmh": 33.6
+          }
+        },
+        {
+          "index": 25,
+          "from": {
+            "stopPlaceId": "5a42db04-813c-50ef-b800-a5e1c630045c",
+            "name": "S+U Rathaus Steglitz (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "0dc819fa-8fa4-5fcd-85c9-a08e9496f199",
+            "name": "S Botanischer Garten (Berlin)"
+          },
+          "fromM": 47321,
+          "toM": 48659,
+          "status": "known",
+          "runs": 55,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.018,
+          "medianDelayS": -30,
+          "speed": {
+            "scheduledKmh": 50.2,
+            "observedKmh": 40.1
+          }
+        },
+        {
+          "index": 26,
+          "from": {
+            "stopPlaceId": "0dc819fa-8fa4-5fcd-85c9-a08e9496f199",
+            "name": "S Botanischer Garten (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "9dc7c507-9e36-519c-8f69-80117ec2f9dc",
+            "name": "S Lichterfelde West (Berlin)"
+          },
+          "fromM": 48659,
+          "toM": 49754,
+          "status": "known",
+          "runs": 54,
+          "medianChangeS": -24,
+          "p90ChangeS": -24,
+          "losingShare": 0,
+          "medianDelayS": -36,
+          "speed": {
+            "scheduledKmh": 46.9,
+            "observedKmh": 65.7
+          }
+        },
+        {
+          "index": 27,
+          "from": {
+            "stopPlaceId": "9dc7c507-9e36-519c-8f69-80117ec2f9dc",
+            "name": "S Lichterfelde West (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "d55a6e72-ef6b-55ae-94fd-a8e954646b05",
+            "name": "S Sundgauer Str. (Berlin)"
+          },
+          "fromM": 49754,
+          "toM": 51267,
+          "status": "known",
+          "runs": 52,
+          "medianChangeS": -42,
+          "p90ChangeS": 14,
+          "losingShare": 0.019,
+          "medianDelayS": -54,
+          "speed": {
+            "scheduledKmh": 53.4,
+            "observedKmh": 90.8
+          }
+        },
+        {
+          "index": 28,
+          "from": {
+            "stopPlaceId": "d55a6e72-ef6b-55ae-94fd-a8e954646b05",
+            "name": "S Sundgauer Str. (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "08972573-ea2c-5e0f-95df-24b4bce837eb",
+            "name": "S Zehlendorf (Berlin)"
+          },
+          "fromM": 51267,
+          "toM": 52502,
+          "status": "known",
+          "runs": 55,
+          "medianChangeS": -6,
+          "p90ChangeS": -6,
+          "losingShare": 0,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 35.3,
+            "observedKmh": 37.1
+          }
+        },
+        {
+          "index": 29,
+          "from": {
+            "stopPlaceId": "08972573-ea2c-5e0f-95df-24b4bce837eb",
+            "name": "S Zehlendorf (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "24f6e044-c7a5-5a9d-afb9-2ad288c236bd",
+            "name": "S Mexikoplatz (Berlin)"
+          },
+          "fromM": 52502,
+          "toM": 54456,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": -6,
+          "p90ChangeS": -6,
+          "losingShare": 0,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 55.8,
+            "observedKmh": 58.6
+          }
+        },
+        {
+          "index": 30,
+          "from": {
+            "stopPlaceId": "24f6e044-c7a5-5a9d-afb9-2ad288c236bd",
+            "name": "S Mexikoplatz (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "5251db2b-e6ce-507f-a203-5130ba5debcf",
+            "name": "S Schlachtensee (Berlin)"
+          },
+          "fromM": 54456,
+          "toM": 55802,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 24,
+          "p90ChangeS": 24,
+          "losingShare": 0.026,
+          "medianDelayS": -24,
+          "speed": {
+            "scheduledKmh": 50.5,
+            "observedKmh": 40.4
+          }
+        },
+        {
+          "index": 31,
+          "from": {
+            "stopPlaceId": "5251db2b-e6ce-507f-a203-5130ba5debcf",
+            "name": "S Schlachtensee (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+            "name": "S Nikolassee (Berlin)"
+          },
+          "fromM": 55802,
+          "toM": 57554,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 36,
+          "p90ChangeS": 114,
+          "losingShare": 0.132,
+          "medianDelayS": -18,
+          "speed": {
+            "scheduledKmh": 43.8,
+            "observedKmh": 35
+          }
+        },
+        {
+          "index": 32,
+          "from": {
+            "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+            "name": "S Nikolassee (Berlin)"
+          },
+          "to": {
+            "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+            "name": "S Wannsee Bhf (Berlin)"
+          },
+          "fromM": 57554,
+          "toM": 59047,
+          "status": "known",
+          "runs": 38,
+          "medianChangeS": 0,
+          "p90ChangeS": 18,
+          "losingShare": 0.105,
+          "medianDelayS": -42,
+          "speed": {
+            "scheduledKmh": 44.8,
+            "observedKmh": 44.8
+          }
+        }
+      ],
+      "hours": [
+        {
+          "hour": 0,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        },
+        {
+          "hour": 1,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 3,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        },
+        {
+          "hour": 2,
+          "sections": [
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 4,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            },
+            {
+              "status": "too_few_runs",
+              "runs": 2,
+              "medianChangeS": null,
+              "p90ChangeS": null,
+              "losingShare": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable (Sollfahrplandaten)",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/",
+      "version": "2026-10-31T14:57:05",
+      "from": "2026-11-07",
+      "to": "2026-11-07"
+    },
+    {
+      "id": "delfi-gtfs-rt",
+      "role": "observations",
+      "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      "attribution": "DELFI e.V., mirrored by traines.eu",
+      "licence": {
+        "id": "LicenseRef-dcat-ap-de-cc-by-sa",
+        "url": null
+      },
+      "link": "https://mobilithek.info/offers/858688352316981248",
+      "version": null,
+      "from": "2026-11-01",
+      "to": "2026-11-07"
+    },
+    {
+      "id": "gtfsde-rt",
+      "role": "observations",
+      "name": "gtfs.de realtime (free, beta)",
+      "attribution": "DELFI e.V. and GTFS.de",
+      "licence": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "link": "https://gtfs.de/",
+      "version": null,
+      "from": "2026-11-01",
+      "to": "2026-11-07"
+    }
+  ]
+}

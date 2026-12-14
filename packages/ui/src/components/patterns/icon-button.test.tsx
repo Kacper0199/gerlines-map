@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { IconButton } from "./icon-button.tsx";
 
 const TIP = { selector: "[data-slot=tooltip-content]" };
@@ -121,6 +121,40 @@ describe("IconButton tooltip", () => {
     await waitFor(() => expect(document.querySelector("[data-slot=tooltip-content]")).toBeNull());
   });
 
+  it("closes when something else is pressed, even while the pointer rests on the tooltip", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <IconButton label="Copy the answer" tooltip>
+          i
+        </IconButton>
+        <button type="button">Open details</button>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Copy the answer" });
+    await user.hover(button);
+    const tip = await screen.findByText("Copy the answer", TIP);
+    await user.unhover(button);
+    await user.hover(tip);
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Open details" }));
+    await waitFor(() => expect(document.querySelector("[data-slot=tooltip-content]")).toBeNull());
+  });
+
+  it("closes when the view under it turns inert", async () => {
+    const user = userEvent.setup();
+    render(
+      <div data-testid="conversation">
+        <IconButton label="Copy the answer" tooltip>
+          i
+        </IconButton>
+      </div>,
+    );
+    await user.hover(screen.getByRole("button", { name: "Copy the answer" }));
+    await screen.findByText("Copy the answer", TIP);
+    act(() => screen.getByTestId("conversation").setAttribute("inert", ""));
+    await waitFor(() => expect(document.querySelector("[data-slot=tooltip-content]")).toBeNull());
+  });
+
   it("closes on Escape pressed anywhere while a hover opened it", async () => {
     const user = userEvent.setup();
     render(
@@ -147,5 +181,29 @@ describe("IconButton tooltip", () => {
     expect(seen).toContain(button);
     await user.hover(button);
     await screen.findByText("Statistics", TIP);
+  });
+
+  it("fades the first tooltip in and shows the next one at once, without a fade, while the group is warm", async () => {
+    const later = performance.now() + 60_000;
+    const clock = vi.spyOn(performance, "now").mockReturnValue(later);
+    const user = userEvent.setup();
+    render(
+      <>
+        <IconButton label="Zoom in" tooltip>
+          i
+        </IconButton>
+        <IconButton label="Zoom out" tooltip>
+          o
+        </IconButton>
+      </>,
+    );
+    await user.hover(screen.getByRole("button", { name: "Zoom in" }));
+    const first = await screen.findByText("Zoom in", TIP);
+    expect(first.hasAttribute("data-warm")).toBe(false);
+    await user.unhover(screen.getByRole("button", { name: "Zoom in" }));
+    await user.hover(screen.getByRole("button", { name: "Zoom out" }));
+    const second = await screen.findByText("Zoom out", TIP);
+    expect(second.hasAttribute("data-warm")).toBe(true);
+    clock.mockRestore();
   });
 });

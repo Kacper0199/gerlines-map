@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "const": false
+    },
+    "tool": {
+      "type": "string",
+      "enum": [
+        "find",
+        "station",
+        "train_status",
+        "stats",
+        "segment_profile",
+        "journeys",
+        "journey_reliability",
+        "data_status",
+        "station_board",
+        "running_trains",
+        "lines",
+        "line_profile",
+        "warnings",
+        "outlook",
+        "disruption_durations"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_input",
+            "unknown_handle",
+            "wrong_handle_kind",
+            "no_journey_stop",
+            "ledger_full",
+            "not_found",
+            "stop_not_found",
+            "router_rejected",
+            "api_rejected_input",
+            "option_unavailable",
+            "rate_limited",
+            "client_busy",
+            "busy",
+            "unavailable",
+            "not_configured",
+            "upstream_error",
+            "timeout",
+            "aborted",
+            "api_unreachable",
+            "response_too_large",
+            "contract_mismatch",
+            "internal_error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+          "x-own-text": true,
+          "x-pattern": "^[^\\p{Cc}\\p{Cf}\\p{Co}\\p{Cs}]*$"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "retryAfterSeconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issues": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9_.]{0,80}$"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 200,
+                "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+                "x-own-text": true,
+                "x-pattern": "^[^\\p{Cc}\\p{Cf}\\p{Co}\\p{Cs}]*$"
+              }
+            },
+            "required": [
+              "path",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "httpStatus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "apiCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^[a-z_]{1,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "retryAfterSeconds",
+        "issues",
+        "httpStatus",
+        "apiCode"
+      ],
+      "additionalProperties": false
+    },
+    "routes": {
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60,
+        "pattern": "^\\/api\\/v1\\/[A-Za-z0-9/{}_.-]+$"
+      }
+    },
+    "fetchedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+  },
+  "required": [
+    "ok",
+    "tool",
+    "error",
+    "routes",
+    "fetchedAt"
+  ],
+  "additionalProperties": false
+}

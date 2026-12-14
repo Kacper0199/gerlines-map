@@ -28,6 +28,20 @@ describe("statistics store", () => {
     expect(useStatsStore.getState().area).toEqual({ kind: "network" });
   });
 
+  it("brings back the station, line or train picked before when its kind is chosen again", () => {
+    const { setArea, setKind } = useStatsStore.getState();
+    setArea({ kind: "station", id: "8000207", name: "Köln Hbf" });
+    setKind("network");
+    setKind("train");
+    expect(useStatsStore.getState().area).toBeNull();
+    setKind("station");
+    expect(useStatsStore.getState().area).toEqual({
+      kind: "station",
+      id: "8000207",
+      name: "Köln Hbf",
+    });
+  });
+
   it("shows Germany again after the panel closed on a Land, so a cleared focus is not brought back", () => {
     const { setArea, setOpen } = useStatsStore.getState();
     setOpen(true);

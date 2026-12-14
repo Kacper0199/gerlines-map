@@ -1,0 +1,67 @@
+{
+  "id": "out-of-scope.en",
+  "origin": "composed",
+  "locale": "en",
+  "question": "How much is a ticket from Berlin to Hamburg tomorrow?",
+  "questionId": null,
+  "note": "A question outside rail data: a fixed sentence, no tool call and no model text",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "example-out-of-scope.en",
+      "messageMetadata": {
+        "turnId": "example-out-of-scope.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": null,
+        "at": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 310
+      }
+    },
+    {
+      "type": "data-notice",
+      "id": "notice",
+      "data": {
+        "kind": "out_of_scope",
+        "text": "I answer questions about trains in Germany from GerLines data: where a train is, delays, stations, connections and statistics. Ticket prices are not in this data."
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "example-out-of-scope.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": null,
+        "at": null,
+        "timing": {
+          "firstTextMs": null,
+          "totalMs": 330
+        }
+      }
+    }
+  ]
+}

@@ -93,6 +93,7 @@ export function ChartFrame({
   anchorOf,
   indexAt,
   tipAt,
+  floatingTip = true,
   children,
 }: {
   label: string;
@@ -104,6 +105,8 @@ export function ChartFrame({
   /** The mark under a pointer offset in plot pixels; marks of equal width when left out. */
   indexAt?: (offset: number, plot: Plot) => number;
   tipAt: (index: number) => Tip;
+  /** False when the chart prints its own readout and the tooltip would only repeat it. */
+  floatingTip?: boolean;
   children: (state: FrameState) => ReactNode;
 }) {
   const hintId = useId();
@@ -152,10 +155,10 @@ export function ChartFrame({
         {hint}
       </span>
       {children({ width, plot, cursor })}
-      {tip !== null ? (
+      {floatingTip && tip !== null ? (
         <div
           data-slot="chart-tip"
-          className="card-surface pointer-events-none absolute z-10 flex flex-col gap-0.5 px-2.5 py-1.5"
+          className="popup-surface pointer-events-none absolute z-10 flex flex-col gap-0.5 px-2.5 py-1.5"
           style={{ left: tipLeft(x, width), top: Math.max(0, plot.top - 4), width: TIP_WIDTH }}
         >
           <span className="type-label">{tip.title}</span>

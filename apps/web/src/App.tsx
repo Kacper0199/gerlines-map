@@ -1,6 +1,7 @@
 import { ThemeProvider } from "@gerlines/ui";
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { SkipLink } from "./a11y/SkipLink.tsx";
+import { AssistantMapPort } from "./assistant/screen/map-port.ts";
 import { MapErrorBoundary } from "./components/MapErrorBoundary.tsx";
 import { LazyMapView } from "./components/map-loader.ts";
 import { ProfileTooltipHost } from "./components/ProfileTooltipHost.tsx";
@@ -10,9 +11,10 @@ import { PhoneShell } from "./components/shell/PhoneShell.tsx";
 import { PHONE_QUERY, useMediaQuery } from "./hooks/use-media-query.ts";
 import { InViewHost } from "./inview/InViewHost.tsx";
 import { JourneyPlannerMap } from "./journeys/JourneyPlanner.tsx";
+import { LinesHost } from "./lines/LinesEntry.tsx";
 import type { TrainMap } from "./map/train-map.ts";
 import { useAppStore } from "./state/store.ts";
-import { storeMapStyle } from "./theme/preference.ts";
+import { followSystemTheme, storeMapStyle } from "./theme/preference.ts";
 
 export function App() {
   const handle = useRef<TrainMap | null>(null);
@@ -20,6 +22,10 @@ export function App() {
   const setMapStyle = useAppStore((state) => state.setMapStyle);
   const markMapInteracted = useAppStore((state) => state.markMapInteracted);
   const phone = useMediaQuery(PHONE_QUERY);
+  useEffect(
+    () => followSystemTheme(window.location.search, window.localStorage, setMapStyle),
+    [setMapStyle],
+  );
   return (
     <ThemeProvider
       theme={theme}
@@ -39,13 +45,24 @@ export function App() {
         <InViewHost handle={handle} />
         <SearchMap handle={handle} />
         <JourneyPlannerMap handle={handle} />
+        <LinesHost handle={handle} />
+        <AssistantMapPort handle={handle} />
         {phone ? (
-          <PhoneShell />
+          <PhoneShell
+            onNorth={() => {
+              markMapInteracted();
+              handle.current?.resetNorth();
+            }}
+          />
         ) : (
           <DesktopShell
             onZoom={(delta) => {
               markMapInteracted();
               handle.current?.zoomBy(delta);
+            }}
+            onNorth={() => {
+              markMapInteracted();
+              handle.current?.resetNorth();
             }}
           />
         )}

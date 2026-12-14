@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_LABEL_MODE,
   isLabelMode,
   LABEL_MIN_ZOOM,
   LABEL_MODES,
@@ -26,6 +27,23 @@ describe("labelOf", () => {
     expect(labelOf("line", trip())).toBe("RE 1");
     expect(labelOf("line", trip({ line: null }))).toBe("4711");
     expect(labelOf("line", trip({ line: null, trainNumber: null }))).toBe("");
+  });
+
+  it("names the train's own product before a line that is a bare number", () => {
+    expect(labelOf("line", trip({ product: "ICE", line: "49" }))).toBe("ICE 49");
+    expect(labelOf("line", trip({ product: "EC", line: "30" }))).toBe("EC 30");
+    expect(labelOf("line", trip({ product: "FLX", line: "FLX10" }))).toBe("FLX10");
+  });
+
+  it("keeps the bare number where the data names no product, never guessing one from the category", () => {
+    expect(labelOf("line", trip({ line: "20" }))).toBe("20");
+    expect(labelOf("line", trip({ product: null, line: "49" }))).toBe("49");
+    expect(labelOf("line", trip({ product: " ", line: "49" }))).toBe("49");
+  });
+
+  it("takes the train number when the line is blank", () => {
+    const blank = trip({ line: " ", foreign: true, trainNumber: 3808 });
+    expect(labelOf("line", blank)).toBe("3808");
   });
 
   it("shows the delay as whole minutes, cut off like the class boundaries, from 3 minutes on", () => {
@@ -56,12 +74,17 @@ describe("label mode preference", () => {
     };
   };
 
-  it("knows off, line and delay and defaults to off", () => {
+  it("knows off, line and delay and shows the line when nothing is stored", () => {
     expect(LABEL_MODES).toEqual(["off", "line", "delay"]);
     expect(isLabelMode("line")).toBe(true);
     expect(isLabelMode("colour")).toBe(false);
-    expect(readLabelMode(storage())).toBe("off");
-    expect(readLabelMode(storage({ "gerlines.labelMode": "nonsense" }))).toBe("off");
+    expect(DEFAULT_LABEL_MODE).toBe("line");
+    expect(readLabelMode(storage())).toBe("line");
+    expect(readLabelMode(storage({ "gerlines.labelMode": "nonsense" }))).toBe("line");
+  });
+
+  it("keeps a stored choice of no labels", () => {
+    expect(readLabelMode(storage({ "gerlines.labelMode": "off" }))).toBe("off");
   });
 
   it("round trips and survives a failing storage", () => {
@@ -76,7 +99,7 @@ describe("label mode preference", () => {
         throw new Error("blocked");
       },
     };
-    expect(readLabelMode(broken)).toBe("off");
+    expect(readLabelMode(broken)).toBe("line");
     expect(() => writeLabelMode("line", broken)).not.toThrow();
   });
 

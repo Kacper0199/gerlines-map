@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 import psycopg
 
-from gerlines_catalog.fleet import line_key
+from gerlines_catalog.fleet import TRAIN_NUMBER, line_key
 from gerlines_catalog.fleet_cells import Catalogue, CellReading, read_cell
 from gerlines_catalog.wikitables import plain, quote, table_rows
 
@@ -72,6 +72,10 @@ DB_REGIONS = frozenset({
     "suedwest", "kurhessenbahn", "erzgebirgsbahn", "suedostbayernbahn", "westfrankenbahn",
     "oberweisbacher",
 })  # fmt: skip
+DB_REGIO_BRANDS = {"suewex": "db-regio-ag-mitte-region-suedwest"}
+"""Feed operators that are a brand of a DB Regio company, which the line lists name instead.
+German Wikipedia, SÜWEX (oldid 272283905): Unter dem Markennamen SÜWEX führt die DB Regio Mitte
+den schnellen Regionalverkehr durch."""
 _ALIASES = [(re.compile(rf"\b{short}\b"), long) for short, long in OPERATOR_ALIASES.items()]
 
 
@@ -163,6 +167,8 @@ Pair = tuple[str, str, str]
 class PairTrips:
     trips: int
     ends: Mapping[tuple[str, str], int]
+    numbers: Mapping[tuple[str, str], frozenset[str]] = field(default_factory=dict)
+    """Train numbers per (first, last) station, as the resolver keys them."""
 
 
 PAIR_ENDS_SQL = """
@@ -181,7 +187,8 @@ WITH active AS (
    WHERE feed_version_id = %(v)s AND service_date = %(d)s AND exception_type = 1
 ),
 trips AS (
-  SELECT r.operator_id, t.category_code, r.short_name, t.trip_pattern_id
+  SELECT r.operator_id, t.category_code, r.short_name, t.trip_pattern_id,
+         t.short_name AS train_number
     FROM trip t
     JOIN active a USING (service_key)
     JOIN route r ON r.feed_version_id = t.feed_version_id AND r.route_key = t.route_key
@@ -199,12 +206,15 @@ ends AS (
      AND ps.trip_pattern_id IN (SELECT DISTINCT trip_pattern_id FROM trips)
    GROUP BY 1
 )
-SELECT t.operator_id, t.category_code, t.short_name, e.first_name, e.last_name, count(*)
+SELECT t.operator_id, t.category_code, t.short_name, e.first_name, e.last_name, count(*),
+       array_agg(DISTINCT t.train_number) FILTER (WHERE t.train_number IS NOT NULL)
   FROM trips t JOIN ends e USING (trip_pattern_id)
  GROUP BY 1, 2, 3, 4, 5
 """
 
 FLEET_LINE_CATEGORIES = ("ld", "reg", "rfast")
+NUMBER_DAYS = 7
+"""Days, from the generation day on, whose train numbers a rule limited to train numbers holds."""
 
 FEED_FILE_SQL = """
 SELECT f.source_id, f.published_on, f.sha256, r.request_url, r.object_key, f.valid_from,
@@ -244,13 +254,52 @@ def feed_file(conn: psycopg.Connection, feed_version: int) -> FeedFile | None:
     return FeedFile.of_row(row) if row else None
 
 
+def resolver_train_number(value: object) -> str | None:
+    """The train number as the resolver keys it: digits without leading zeros, one to six."""
+    text = str(value or "").strip()
+    if not text.isdigit():
+        return None
+    text = text.lstrip("0") or "0"
+    return text if TRAIN_NUMBER.match(text) else None
+
+
 def pair_trips(rows: Iterable[Sequence[object]]) -> dict[Pair, PairTrips]:
-    """Trips and (first, last) stations per (operator, category, line key)."""
+    """Trips, (first, last) stations and their train numbers per (operator, category, line key)."""
     ends: dict[Pair, Counter[tuple[str, str]]] = defaultdict(Counter)
-    for operator_id, category, short_name, first, last, trips in rows:
+    numbers: dict[Pair, dict[tuple[str, str], set[str]]] = defaultdict(lambda: defaultdict(set))
+    for row in rows:
+        operator_id, category, short_name, first, last, trips = row[:6]
         pair = (str(operator_id), str(category), line_key(str(short_name)))
-        ends[pair][(str(first), str(last))] += int(str(trips))
-    return {pair: PairTrips(sum(c.values()), dict(c)) for pair, c in ends.items()}
+        stations = (str(first), str(last))
+        ends[pair][stations] += int(str(trips))
+        found = (resolver_train_number(n) for n in (row[6] if len(row) > 6 else None) or ())
+        numbers[pair][stations].update(n for n in found if n)
+    return {
+        pair: PairTrips(
+            sum(c.values()), dict(c),
+            {k: frozenset(v) for k, v in numbers[pair].items() if v},
+        )
+        for pair, c in ends.items()
+    }  # fmt: skip
+
+
+def with_numbers_of(
+    trips: Mapping[Pair, PairTrips], others: Iterable[Mapping[Pair, PairTrips]]
+) -> dict[Pair, PairTrips]:
+    """``trips`` with the train numbers other service days give the same pairs and end stations,
+    so a rule limited to train numbers also knows the numbers of weekend trains."""
+    merged = {pair: {k: set(v) for k, v in t.numbers.items()} for pair, t in trips.items()}
+    for other in others:
+        for pair, t in other.items():
+            if pair not in merged:
+                continue
+            for stations, found in t.numbers.items():
+                if stations in trips[pair].ends:
+                    merged[pair].setdefault(stations, set()).update(found)
+    return {
+        pair: PairTrips(t.trips, t.ends, {k: frozenset(v) for k, v in merged[pair].items()})
+        for pair, t in trips.items()
+    }
 
 
 def timetable_pairs(
@@ -267,17 +316,18 @@ def _route_words(text: str) -> list[str]:
     return [w for w in fold(text).split() if w not in _ROUTE_NOISE and len(w) > 1]
 
 
+def _on_route(stations: tuple[str, str], words: set[str]) -> bool:
+    ends = [w[0] for w in (_route_words(stations[0]), _route_words(stations[1])) if w]
+    return any(word in words for word in ends)
+
+
 def match_share(trips: PairTrips, route: str) -> float:
     """Share of the pair's trips whose first or last station (its first name word) the route
     names."""
     if not trips.trips:
         return 0.0
     words = set(_route_words(route))
-    hit = 0
-    for (first, last), count in trips.ends.items():
-        ends = [w[0] for w in (_route_words(first), _route_words(last)) if w]
-        if any(word in words for word in ends):
-            hit += count
+    hit = sum(count for stations, count in trips.ends.items() if _on_route(stations, words))
     return hit / trips.trips
 
 
@@ -513,9 +563,9 @@ def _pairs_for(
         by_key[pair[2]].append(pair)
     chosen: list[Pair] = []
     for pairs in by_key.values():
-        names = sorted({p[0] for p in pairs})
+        names = sorted({DB_REGIO_BRANDS.get(p[0], p[0]) for p in pairs})
         operator_id = index.match(row.operator, names, spec.db_defaults)
-        chosen += [p for p in pairs if p[0] == operator_id]
+        chosen += [p for p in pairs if DB_REGIO_BRANDS.get(p[0], p[0]) == operator_id]
     return chosen
 
 
@@ -612,6 +662,7 @@ def build_rules(
             if (chosen := _choose(pair, short, lines, timetable, result)) is not None
         }
         if not accepted:
+            result.rules += _split_rules(pair, lists, timetable, valid, by_pair)
             continue
         families = sorted((_families(c.series, catalogue) for c in accepted.values()), key=len)
         if any(not f <= families[-1] for f in families):
@@ -627,6 +678,65 @@ def build_rules(
         msg = f"rule ids repeat: {repeated}"
         raise ValueError(msg)
     return result
+
+
+def _split_rules(
+    pair: Pair,
+    lists: Mapping[str, Mapping[str, _Candidate]],
+    timetable: Mapping[Pair, PairTrips],
+    valid: tuple[date, date],
+    by_pair: Mapping,
+) -> list[dict[str, object]]:
+    """Rules for a line key that several lines of one operator share (RE 11 of DB Regio Südost
+    runs Magdeburg to Thale and Göttingen to Erfurt), when no row alone reaches the floor but rows
+    of distinct lines together do: one rule per line, limited to the train numbers of the trips
+    whose end stations lie on its route and on no other chosen route; a number that trips of two
+    lines carry (on different days) is in neither rule.
+
+    Rows are taken by share, a row only when it adds trips the earlier rows miss, so two lists
+    describing the same line count once. match_share is the share the chosen rows reach together.
+    """
+    trips = timetable[pair]
+    named = [c for short_lines in lists.values() for c in short_lines.values()
+             if pair[2] in {c.line, c.number} and c.share > 0]  # fmt: skip
+    order = [spec.short for spec in LINE_LISTS]
+    named.sort(key=lambda c: (-c.share, order.index(c.spec.short)))
+    chosen: list[_Candidate] = []
+    share = 0.0
+    for candidate in named:
+        route = " ".join(row.route for c in [*chosen, candidate] for row in c.rows)
+        joined = match_share(trips, route)
+        if joined > share:
+            chosen.append(candidate)
+            share = joined
+    if len(chosen) < 2 or share < MATCH_SHARE_FLOOR:
+        return []
+    words = [set(_route_words(" ".join(row.route for row in c.rows))) for c in chosen]
+    per_line: list[set[str]] = [set() for _ in chosen]
+    for stations, found in trips.numbers.items():
+        hits = [i for i, w in enumerate(words) if _on_route(stations, w)]
+        if len(hits) == 1:
+            per_line[hits[0]] |= found
+    shared = {n for i, a in enumerate(per_line) for b in per_line[i + 1 :] for n in a & b}
+    rules: list[dict[str, object]] = []
+    for index, candidate in enumerate(chosen):
+        numbers = per_line[index] - shared
+        if not numbers:
+            continue
+        rule = _rule(candidate, valid, by_pair)
+        if any(r["rule_id"] == rule["rule_id"] for r in rules):
+            rule["rule_id"] = f"{str(rule['rule_id'])[:60]}-{index + 1}"
+        rule["train_numbers"] = sorted(numbers, key=lambda n: (len(n), n))
+        rule["match_share"] = round(share, 3)
+        rules.append(_reorder(rule))
+    return rules
+
+
+def _reorder(rule: dict[str, object]) -> dict[str, object]:
+    keys = ["rule_id", "scope", "operator_id", "category", "lines", "train_numbers"]
+    return {k: rule[k] for k in keys if k in rule} | {
+        k: v for k, v in rule.items() if k not in keys
+    }
 
 
 def _rule(candidate: _Candidate, valid: tuple[date, date], by_pair: Mapping) -> dict[str, object]:

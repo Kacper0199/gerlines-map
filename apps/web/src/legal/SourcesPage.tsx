@@ -1,5 +1,6 @@
 import type { LegalCopy } from "@gerlines/i18n/legal";
 import { useLegalCopy } from "@gerlines/i18n/legal";
+import { Fragment } from "react";
 import { CREDITS_PATH } from "../credits/path.ts";
 import { External, LegalLayout, LegalSection, LINK, Missing, useLongDate } from "./LegalLayout.tsx";
 import { creditParts, licenceName, NOWRAP_LICENCE_CHARS } from "./licence-names.ts";
@@ -50,8 +51,13 @@ function Credit({ attribution }: { attribution: SourceEntry["attribution"] }) {
   if (attribution === null) return <Missing>{copy.legal.missingCredit}</Missing>;
   if (typeof attribution === "string") return attribution;
   switch (attribution.note) {
-    case "changed":
-      return `${attribution.holder}, ${copy.attribution.licenceChanged}`;
+    case "linked":
+      return attribution.parts.map((part, index) => (
+        <Fragment key={part.text}>
+          {index === 0 ? null : " "}
+          {part.href ? <External href={part.href}>{part.text}</External> : part.text}
+        </Fragment>
+      ));
     case "mirror":
       return copy.legal.creditMirror(attribution.holders, attribution.mirror);
     case "perPhoto":

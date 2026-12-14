@@ -1,0 +1,103 @@
+{
+  "offset": 0,
+  "limit": 6,
+  "total": 6,
+  "result": [
+    {
+      "number": 2218,
+      "name": "Göttingen",
+      "ifopt": "de:03152:33817",
+      "category": 2,
+      "priceCategory": 2,
+      "federalStateCode": "DE-NI",
+      "evaNumbers": [
+        {
+          "number": 8000128,
+          "isMain": true
+        }
+      ]
+    },
+    {
+      "number": 2514,
+      "name": "Hamburg Hbf",
+      "ifopt": "de:02000:10950",
+      "category": 1,
+      "priceCategory": 1,
+      "federalStateCode": "DE-HH",
+      "evaNumbers": [
+        {
+          "number": 8002549,
+          "isMain": true
+        },
+        {
+          "number": 8098549,
+          "isMain": false
+        }
+      ]
+    },
+    {
+      "number": 2722,
+      "name": "Herne",
+      "ifopt": "de:05916:7501",
+      "category": 3,
+      "priceCategory": 3,
+      "federalStateCode": "DE-NW",
+      "evaNumbers": [
+        {
+          "number": 8000164,
+          "isMain": true
+        }
+      ]
+    },
+    {
+      "number": 3124,
+      "name": "Kassel Hbf",
+      "ifopt": "de:06611:200001",
+      "category": 2,
+      "priceCategory": 2,
+      "federalStateCode": "DE-HE",
+      "evaNumbers": [
+        {
+          "number": 8000193,
+          "isMain": true
+        }
+      ]
+    },
+    {
+      "number": 3631,
+      "name": "Leipzig Hbf",
+      "ifopt": "de:14713:8010205",
+      "category": 1,
+      "priceCategory": 1,
+      "federalStateCode": "DE-SN",
+      "evaNumbers": [
+        {
+          "number": 8010205,
+          "isMain": true
+        },
+        {
+          "number": 8089318,
+          "isMain": false
+        },
+        {
+          "number": 8098205,
+          "isMain": false
+        }
+      ]
+    },
+    {
+      "number": 7022,
+      "name": "Zillendorf",
+      "ifopt": "de:09372:3019",
+      "category": 7,
+      "priceCategory": 7,
+      "federalStateCode": "DE-BY",
+      "evaNumbers": [
+        {
+          "number": 8006660,
+          "isMain": true
+        }
+      ]
+    }
+  ]
+}

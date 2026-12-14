@@ -18,6 +18,7 @@ export function createVehicleCopy(locale: Locale) {
     seriesBr: (br: string, count: number) => m.vehicle_series_br({ br, count }, o),
     sourceGerlines: m.vehicle_source_gerlines({}, o),
     sourceSequence: m.vehicle_source_sequence({}, o),
+    ruleCarried: (date: string) => m.vehicle_rule_carried({ date }, o),
   };
 }
 

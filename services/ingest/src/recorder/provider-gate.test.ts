@@ -95,4 +95,36 @@ describe("ProviderGate", () => {
     expect(await subject.run("db-timetables", signal, task)).toEqual({ ran: true });
     expect(calls).toBe(1);
   });
+
+  it("never waits out a pause for longer than the pause itself when the wall clock steps back", async () => {
+    let now = START;
+    const waits: number[] = [];
+    const steppedClock = {
+      now: () => now,
+      sleep: async (ms: number) => {
+        waits.push(ms);
+        now += ms;
+      },
+    };
+    const subject = new ProviderGate({
+      clock: steppedClock,
+      limits: PROVIDER_LIMITS,
+      inFlight: new Semaphore(3),
+    });
+    subject.pause("db-fasta", 60_000);
+    now -= 60 * MINUTE;
+    const signal = new AbortController().signal;
+    expect(await subject.run("db-fasta", signal, async () => undefined)).toEqual({ ran: true });
+    expect(waits.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(60_000);
+    for (const lane of ["hazards", undefined]) {
+      waits.length = 0;
+      subject.pause("opendata.dwd.de", 45_000);
+      now -= 30 * MINUTE;
+      await subject.run("opendata.dwd.de", signal, async () => undefined, lane);
+      expect(
+        waits.reduce((sum, ms) => sum + ms, 0),
+        String(lane),
+      ).toBeLessThanOrEqual(45_000 + 20_000);
+    }
+  });
 });

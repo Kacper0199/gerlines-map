@@ -1,15 +1,28 @@
 import type { TripRecord } from "@gerlines/live-frame";
 import { describe, expect, it, vi } from "vitest";
-import type { CarFrame, CarView } from "../cars/car-instances.ts";
+import { CAR_TRAIN_CAP, type CarFrame, type CarView } from "../cars/car-instances.ts";
 import { modelForTrain, parseCatalog } from "../cars/catalog.ts";
 import { liveryManifest, seriesManifest, testManifest } from "../cars/test-catalog.ts";
 import type { Palette } from "../motion/frame.ts";
 import type { ChainChanges } from "./chain.ts";
 import { bearingOf, latOf, lonOf } from "./geometry.ts";
 import { LiveTrains } from "./live-trains.ts";
+import { glideLimit, REVEAL_MS } from "./shape-detail.ts";
 import { ShapeStore, URGENT_PRIORITY } from "./shape-store.ts";
-import { SHAPE_X0, SHAPE_Y, stop, straightPack, TIME_BASE, trip } from "./test-frames.ts";
+import {
+  BOW_M,
+  bowedPack,
+  packSet,
+  SHAPE_X0,
+  SHAPE_Y,
+  simplifiedSet,
+  stop,
+  straightPack,
+  TIME_BASE,
+  trip,
+} from "./test-frames.ts";
 import { liveKeyOf, liveTrainId } from "./train-ids.ts";
+import { productsOf } from "./train-products.ts";
 import { stopsOf } from "./trip-plan.ts";
 
 const PALETTE: Palette = {
@@ -167,15 +180,20 @@ describe("LiveTrains", () => {
     const { trains } = world({ packs: [7] });
     await settle();
     trains.apply(changes([trip(1, RUN)]), T0 - 30);
+    const lat = latOf(SHAPE_Y);
+    const faults: string[] = [];
     let previous = Number.NEGATIVE_INFINITY;
     for (let t = T0 - 30; t <= T0 + 2500; t += 1 / 20) {
       trains.advance(t);
       const [frame] = trains.buildFrame({ includeIds: false }).groups;
       const lon = frame?.positions[0] as number;
-      expect(lon).toBeGreaterThanOrEqual(previous - 1e-9);
-      expect(frame?.positions[1]).toBeCloseTo(latOf(SHAPE_Y), 9);
+      const at = frame?.positions[1] as number;
+      if (!(lon >= previous - 1e-9)) faults.push(`t ${t - T0}: lon ${lon} after ${previous}`);
+      if (!(Math.abs(at - lat) < 5e-10)) faults.push(`t ${t - T0}: lat ${at} off the line ${lat}`);
+      if (faults.length > 20) break;
       previous = lon;
     }
+    expect(faults).toEqual([]);
     expect(previous).toBeCloseTo(lonOf(SHAPE_X0 + 40_000), 4);
   });
 
@@ -219,6 +237,87 @@ describe("LiveTrains", () => {
     expect(trains.failedCount).toBe(1);
   });
 
+  it("stops waiting for a pack the server turns out not to have and counts the trip as without a shape", async () => {
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async (_epoch, id) => (Number(id) === 7 ? straightPack(7) : null),
+      onLoaded: (id) => trains?.onShapeLoaded(id, T0),
+      onMissing: (id) => trains?.onShapeMissing(id),
+      now: () => 0,
+    });
+    trains = new LiveTrains(store, PALETTE);
+    trains.apply(changes([trip(1, RUN), trip(2, { ...RUN, shapeId: 55 })]), T0);
+    expect(trains.waitingCount).toBe(2);
+    await settle();
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([1, 0, 1]);
+    expect(trains.stats()).toMatchObject({ trips: 1, untracked: 1 });
+  });
+
+  it("draws a trip without a track once a later set holds its shape: absent in set N, present in N+1", async () => {
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async () => null,
+      onLoaded: (id) => trains?.onShapeLoaded(id, T0),
+      onMissing: (id) => trains?.onShapeMissing(id),
+      now: () => 0,
+    });
+    trains = new LiveTrains(store, PALETTE);
+    const first = store.loadSets(3, [async () => packSet([8], [7])]);
+    trains.apply(changes([trip(1, RUN)]), T0);
+    expect(trains.waitingCount).toBe(1);
+    await first;
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([0, 0, 1]);
+    await store.loadSets(3, [async () => packSet([7])]);
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([1, 0, 0]);
+    expect(trains.entry(1)?.shapeId).toBe("3/7");
+    expect(trains.stats()).toMatchObject({ trips: 1, untracked: 0 });
+  });
+
+  it("knows a trip the frames hold without a track, whenever its pack turned out missing, until it is removed", async () => {
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async () => null,
+      onLoaded: () => undefined,
+      onMissing: (id) => trains?.onShapeMissing(id),
+      now: () => 0,
+    });
+    trains = new LiveTrains(store, PALETTE);
+    trains.apply(changes([trip(1, RUN)]), T0);
+    await settle();
+    trains.apply(changes([trip(2, RUN)]), T0 + 1);
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([0, 0, 2]);
+    expect([trains.holds(1), trains.holds(2)]).toEqual([false, false]);
+    expect([trains.knows(1), trains.knows(2)]).toEqual([true, true]);
+    trains.apply(changes([], [1, 2]), T0 + 2);
+    expect([trains.knows(1), trains.knows(2)]).toEqual([false, false]);
+  });
+
+  it("keeps a drawn train on its old shape and counts it as shown when the pack of its new shape turns out missing", async () => {
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async (_epoch, id) => (Number(id) === 7 ? straightPack(7) : null),
+      onLoaded: () => undefined,
+      onMissing: (id) => trains?.onShapeMissing(id),
+      now: () => 0,
+    });
+    trains = new LiveTrains(store, PALETTE);
+    store.request(3, 7);
+    await settle();
+    trains.apply(changes([trip(1, RUN)]), T0);
+    trains.apply(changes([trip(1, { ...RUN, shapeId: 55 })]), T0 + 1);
+    expect(trains.waitingCount).toBe(1);
+    await settle();
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([1, 0, 0]);
+    expect(trains.entry(1)?.shapeId).toBe("3/7");
+    expect(trains.stats()).toMatchObject({ trips: 1, untracked: 0 });
+    trains.apply(changes([trip(1, { ...RUN, shapeId: 55, realtime: true })]), T0 + 2);
+    expect([trains.size, trains.waitingCount, trains.failedCount]).toEqual([1, 0, 0]);
+    expect(trains.stats()).toMatchObject({ trips: 1, untracked: 0 });
+    trains.apply(changes([trip(2, { ...RUN, shapeId: 55 })]), T0 + 3);
+    expect(trains.stats()).toMatchObject({ trips: 1, untracked: 1 });
+    expect(trains.failedCount).toBe(1);
+  });
+
   it("does not draw a trip whose stops the shape cannot place", async () => {
     const { trains } = world({ packs: [7] });
     await settle();
@@ -259,6 +358,28 @@ describe("LiveTrains", () => {
     expect(trains.crossfades.shape).toBe(1);
     const references = (store as unknown as { references: Map<string, number> }).references;
     expect([...references.keys()]).toEqual(["3/8"]);
+  });
+
+  it("lets a train that has not left its origin appear at the next stop when the origin is cancelled", async () => {
+    const { trains } = world({ packs: [7] });
+    await settle();
+    trains.apply(changes([trip(1, RUN)]), T0 - 300);
+    advanceTo(trains, T0 - 300, T0 - 200);
+    const slot = trains.entry(1)?.slot ?? 0;
+    expect(trains.fleet.s[slot]).toBe(0);
+    const cancelledOrigin = { ...stop(T0, T0 + 60), cancelled: true };
+    trains.apply(changes([trip(1, { stops: [cancelledOrigin, ...RUN.stops.slice(1)] })]), T0 - 200);
+    expect(trains.crossfades.start).toBe(1);
+    expect(trains.crossfades.distance).toBe(0);
+    const between: number[] = [];
+    for (let t = T0 - 200; t <= T0 - 150; t += 1 / 30) {
+      trains.advance(t);
+      const s = trains.fleet.s[slot] as number;
+      if ((trains.fleet.alpha[slot] as number) > 0 && s !== 0 && s !== 10_000) between.push(s);
+    }
+    expect(between).toEqual([]);
+    expect(trains.fleet.s[slot]).toBe(10_000);
+    expect(trains.fleet.alpha[slot]).toBe(1);
   });
 
   it("keeps an old shape's train drawn while the pack of its new shape is loading", async () => {
@@ -548,45 +669,57 @@ describe("LiveTrains.buildCars", () => {
     expect([rowAt("2026-11-08"), rowAt("2026-11-09")]).toEqual([0, 2]);
   });
 
-  it.skipIf(Boolean(process.env.CI))(
-    "adds a small fraction of a frame to 1,500 trains in view, a cold choice included (budgets 8 times the measured 0.5 and 5 ms)",
-    async () => {
-      const operators = ["db-fernverkehr-ag", "db-regio-ag-nrw", "db-regio-ag-bayern", "some-bahn"];
-      const trains = await running(
-        Object.fromEntries(
-          Array.from({ length: 1_500 }, (_, i) => [
-            i + 1,
-            {
-              category: i % 2 ? ("hsr" as const) : ("sbahn" as const),
-              series: i % 2 ? "db-412" : "db-423",
-              operator: operators[i % operators.length] as string,
-              line: i % 3 ? "S1" : "S6",
-              units: 1,
-            },
-          ]),
-        ),
-      );
-      const median = (catalog: ReturnType<typeof parseCatalog>, frames: number): number => {
-        const times: number[] = [];
-        for (let i = 0; i < frames; i++) {
-          const started = performance.now();
-          trains.buildCars(catalog, view(), SELECTION);
-          times.push(performance.now() - started);
-        }
-        return [...times].sort((a, b) => a - b)[Math.floor(frames / 2)] as number;
-      };
-      const plain = parseCatalog(seriesManifest());
-      const liveried = parseCatalog(liveryManifest());
-      median(plain, 5);
-      const without = median(plain, 40);
-      const started = performance.now();
-      trains.buildCars(liveried, view(), SELECTION);
-      const cold = performance.now() - started;
-      const warm = median(liveried, 40);
-      expect(warm - without).toBeLessThan(4);
-      expect(cold - without).toBeLessThan(40);
-    },
-  );
+  it("chooses the livery of each of 1,500 trains in view once, then reuses it every frame until the day or the catalogue changes", {
+    timeout: 60_000,
+  }, async () => {
+    const operators = ["db-fernverkehr-ag", "db-regio-ag-nrw", "db-regio-ag-bayern", "some-bahn"];
+    const trains = await running(
+      Object.fromEntries(
+        Array.from({ length: 1_500 }, (_, i) => [
+          i + 1,
+          {
+            category: i % 2 ? ("hsr" as const) : ("sbahn" as const),
+            series: i % 2 ? "db-412" : "db-423",
+            operator: operators[i % operators.length] as string,
+            line: i % 3 ? "S1" : "S6",
+            units: 1,
+          },
+        ]),
+      ),
+    );
+    const liveried = parseCatalog(liveryManifest());
+    let choices = 0;
+    const counting = (): ReturnType<typeof parseCatalog> => ({
+      ...liveried,
+      liveries: {
+        rowFor: (trip, day) => {
+          choices += 1;
+          return liveried.liveries.rowFor(trip, day);
+        },
+      },
+    });
+    const noon = (isoDay: string) => Date.parse(`${isoDay}T12:00:00Z`) / 1000;
+    const choicesOf = (catalog: ReturnType<typeof parseCatalog>, isoDay: string, frames = 1) => {
+      choices = 0;
+      let frame = trains.buildCars(catalog, view(), SELECTION, 0, noon(isoDay));
+      for (let i = 1; i < frames; i += 1) {
+        frame = trains.buildCars(catalog, view(), SELECTION, i / 60, noon(isoDay) + i / 60);
+      }
+      return { choices, frame };
+    };
+    const rowsOf = (frame: ReturnType<LiveTrains["buildCars"]>) =>
+      frame.meshes.flatMap((entry) => [...entry.liveryRows]);
+    const catalog = counting();
+    const cold = choicesOf(catalog, "2026-11-08");
+    expect(cold.frame.trainKeys).toHaveLength(CAR_TRAIN_CAP);
+    expect(cold.choices).toBe(1_500);
+    const warm = choicesOf(catalog, "2026-11-08", 40);
+    expect(warm.choices).toBe(0);
+    expect(rowsOf(warm.frame)).toEqual(rowsOf(cold.frame));
+    expect(choicesOf(catalog, "2026-11-09").choices).toBe(1_500);
+    expect(choicesOf(catalog, "2026-11-09", 40).choices).toBe(0);
+    expect(choicesOf(counting(), "2026-11-09").choices).toBe(1_500);
+  });
 
   it("leaves out hidden categories, trains outside the radius and trains at alpha 0", async () => {
     const trains = await running({ 1: { category: "hsr" }, 2: { category: "sbahn" } });
@@ -959,13 +1092,16 @@ describe("LiveTrains label mode", () => {
     return trains;
   }
 
-  it("sends no labels until a label mode is chosen", async () => {
+  it("sends the line of every train from the start and no labels once they are switched off", async () => {
     const trains = await labelled();
+    expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels).toEqual(["RE 1", "31"]);
+    trains.setLabelMode("off");
     expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels).toBeUndefined();
   });
 
   it("sends the label of every drawn train beside its id and bumps the ids version", async () => {
     const trains = await labelled();
+    trains.setLabelMode("off");
     const version = trains.idsVersion;
     trains.setLabelMode("line");
     expect(trains.idsVersion).toBeGreaterThan(version);
@@ -998,6 +1134,47 @@ describe("LiveTrains label mode", () => {
     expect(trains.idsVersion).toBeGreaterThan(version);
     expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels?.[0]).toBe("+8");
   });
+
+  it("gives a bare long-distance line the product its data names and keeps the rest bare", async () => {
+    const { trains } = world({ packs: [7] });
+    await settle();
+    const longDistance = (key: number, trainNumber: number, line: string) =>
+      trip(key, { ...RUN, category: "ld", line, trainNumber, realtime: true });
+    trains.apply(
+      changes([
+        longDistance(1, 115, "30"),
+        longDistance(2, 2013, "30"),
+        longDistance(3, 1953, "FLX10"),
+      ]),
+      T0 + 100,
+    );
+    advanceTo(trains, T0 + 100, T0 + 102);
+    expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels).toEqual([
+      "30",
+      "30",
+      "FLX10",
+    ]);
+    const version = trains.idsVersion;
+    trains.setProducts(
+      productsOf([
+        { category: "ld", foreign: false, trainNumber: "115", productName: "EC" },
+        { category: "ld", foreign: false, trainNumber: "1953", productName: "FLX" },
+      ]),
+    );
+    expect(trains.idsVersion).toBeGreaterThan(version);
+    expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels).toEqual([
+      "EC 30",
+      "30",
+      "FLX10",
+    ]);
+    trains.apply(changes([longDistance(1, 115, "30")]), T0 + 110);
+    expect(trains.buildFrame({ includeIds: true }).groups[0]?.labels?.[0]).toBe("EC 30");
+    const unchanged = trains.idsVersion;
+    trains.setProducts(
+      productsOf([{ category: "ld", foreign: false, trainNumber: "115", productName: "EC" }]),
+    );
+    expect(trains.idsVersion).toBe(unchanged);
+  });
 });
 
 describe("LiveTrains shape priority", () => {
@@ -1012,5 +1189,411 @@ describe("LiveTrains shape priority", () => {
     await settle();
     expect(store.get("3/42")).toBeDefined();
     expect(store.get("3/41")).toBeUndefined();
+  });
+});
+
+describe("LiveTrains on the simplified shapes of a pack set", () => {
+  const PLACES: Record<number, { x: number; y: number }> = {
+    7: { x: SHAPE_X0, y: SHAPE_Y },
+    8: { x: SHAPE_X0 + 300, y: SHAPE_Y + 900 },
+    9: { x: SHAPE_X0 - 30_000, y: SHAPE_Y - 700 },
+    10: { x: SHAPE_X0, y: SHAPE_Y + 90_000 },
+  };
+  const packOf = (number: number) => bowedPack(number, PLACES[number]);
+
+  async function simplifiedWorld(numbers: number[], wired = true) {
+    const fetched: string[] = [];
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async (_epoch, id) => {
+        fetched.push(String(id));
+        return packOf(Number(id));
+      },
+      onLoaded: () => {},
+      onRefined: (id) => (wired ? trains?.onShapeRefined(id) : undefined),
+      now: () => 0,
+    });
+    trains = new LiveTrains(store, PALETTE);
+    await store.loadSets(3, [async () => simplifiedSet(numbers, packOf)]);
+    await settle();
+    return { store, trains, fetched };
+  }
+
+  it("draws a train on the simplified shape, within its tolerance of the track, and says so", async () => {
+    const { trains, fetched } = await simplifiedWorld([7]);
+    trains.apply(changes([trip(5, RUN)]), T0 + 100);
+    advanceTo(trains, T0 + 100, T0 + 300);
+    const entry = trains.entry(5);
+    expect(entry?.exact).toBe(false);
+    expect(trains.simplifiedTolerance).toBe(5);
+    expect(trains.simplifiedCount).toBe(1);
+    expect(trains.fleet.shapeOf(entry?.slot as number).vertexCount).toBe(4);
+    expect(trains.fleet.y[entry?.slot as number]).toBe(SHAPE_Y);
+    expect(fetched).toEqual([]);
+  });
+
+  it("reads the selected train's full shape at once and lets the train glide onto it, at the same arc length", async () => {
+    const { trains, fetched } = await simplifiedWorld([7]);
+    const twin = await simplifiedWorld([7]);
+    for (const each of [trains, twin.trains]) {
+      each.apply(changes([trip(5, RUN)]), T0 + 100);
+      advanceTo(each, T0 + 100, T0 + 300);
+    }
+    const slot = trains.entry(5)?.slot as number;
+    const before = { x: trains.fleet.x[slot], y: trains.fleet.y[slot], s: trains.fleet.s[slot] };
+    const version = trains.deckVersion;
+    trains.select(5);
+    expect(trains.buildFrame({ includeIds: false }).selected?.legKey).toBe("3/7~");
+    expect(trains.selectedRoute()?.path.length).toBe(8);
+    await settle();
+    expect(fetched).toEqual(["7"]);
+    expect(trains.entry(5)?.exact).toBe(true);
+    expect(trains.simplifiedCount).toBe(0);
+    expect(trains.deckVersion).toBe(version + 1);
+    expect(trains.fleet.settling(slot)).toBe(true);
+    expect(trains.fleet.x[slot]).toBeCloseTo(before.x as number, 6);
+    expect(trains.fleet.y[slot]).toBeCloseTo(before.y as number, 6);
+    expect(trains.fleet.s[slot]).toBe(before.s);
+    expect(trains.buildFrame({ includeIds: false }).selected?.legKey).toBe("3/7");
+    expect(trains.selectedRoute()?.path.length).toBe(82);
+    expect(Array.from(trains.selectedRoute()?.stops?.vertices ?? [])).toEqual([0, 10, 20, 40]);
+    let previous = trains.fleet.y[slot] as number;
+    for (let t = T0 + 300; t <= T0 + 304; t += 1 / 30) {
+      trains.advance(t);
+      twin.trains.advance(t);
+      expect(Math.abs((trains.fleet.y[slot] as number) - previous)).toBeLessThan(0.5);
+      previous = trains.fleet.y[slot] as number;
+    }
+    expect(trains.fleet.settling(slot)).toBe(false);
+    expect(trains.fleet.s[slot]).toBe(twin.trains.fleet.s[twin.trains.entry(5)?.slot as number]);
+    expect((trains.fleet.y[slot] as number) - SHAPE_Y).toBeGreaterThan(0);
+    expect((trains.fleet.y[slot] as number) - SHAPE_Y).toBeLessThanOrEqual(BOW_M);
+  });
+
+  it("asks for the full shapes at a view: trains in it at once, those around it after them, tracks that cross it only on the relief, and drops what no look wants any more", async () => {
+    const { store, trains } = await simplifiedWorld([7, 8, 9, 10]);
+    trains.apply(
+      changes([
+        trip(1, { ...RUN, shapeId: 7 }),
+        trip(2, { ...RUN, shapeId: 8 }),
+        trip(3, { ...RUN, shapeId: 9 }),
+        trip(4, { ...RUN, shapeId: 10 }),
+        trip(6, { ...RUN, shapeId: 8 }),
+      ]),
+      T0 + 100,
+    );
+    advanceTo(trains, T0 + 100, T0 + 300);
+    const x = trains.fleet.x[trains.entry(1)?.slot as number] as number;
+    const view = { minX: x - 200, minY: SHAPE_Y - 200, maxX: x + 200, maxY: SHAPE_Y + 200 };
+    const box = { minX: x - 2_000, minY: SHAPE_Y - 1_000, maxX: x + 2_000, maxY: SHAPE_Y + 1_000 };
+    const refine = vi.spyOn(store, "refine");
+    const withdraw = vi.spyOn(store, "withdraw");
+    expect(trains.refineWithin(view, box, true, 0)).toBe(1);
+    expect(refine.mock.calls).toEqual([["3/7", URGENT_PRIORITY]]);
+    refine.mockClear();
+    expect(trains.refineWithin(view, box, true, 2)).toBe(2);
+    expect(refine.mock.calls).toEqual([
+      ["3/7", URGENT_PRIORITY],
+      ["3/8", 1],
+    ]);
+    refine.mockClear();
+    expect(trains.refineWithin(view, box, true)).toBe(3);
+    expect(refine.mock.calls).toEqual([
+      ["3/7", URGENT_PRIORITY],
+      ["3/8", 1],
+      ["3/9", 2],
+    ]);
+    expect(withdraw).not.toHaveBeenCalled();
+    refine.mockClear();
+    expect(trains.refineWithin(view, box)).toBe(2);
+    expect(withdraw.mock.calls).toEqual([["3/9"]]);
+    await settle();
+    expect(trains.entry(3)?.exact).toBe(true);
+    withdraw.mockClear();
+    trains.refineNothing();
+    expect(withdraw).not.toHaveBeenCalled();
+    await settle();
+    expect([1, 2, 3, 4, 6].map((key) => trains.entry(key)?.exact)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      true,
+    ]);
+    refine.mockClear();
+    expect(trains.refineWithin(view, box, true)).toBe(0);
+    expect(refine).not.toHaveBeenCalled();
+  });
+
+  it("never takes the selected train's pack out of the queue", async () => {
+    const { store, trains } = await simplifiedWorld([7, 8]);
+    trains.apply(
+      changes([trip(1, { ...RUN, shapeId: 7 }), trip(2, { ...RUN, shapeId: 8 })]),
+      T0 + 100,
+    );
+    advanceTo(trains, T0 + 100, T0 + 300);
+    const all = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
+    const withdraw = vi.spyOn(store, "withdraw");
+    trains.refineWithin(all, all);
+    trains.select(2);
+    trains.refineNothing();
+    expect(withdraw.mock.calls).toEqual([["3/7"]]);
+  });
+
+  it("takes the full shape while faded out when it would move the train by more than the view lets it glide", async () => {
+    const { trains } = await simplifiedWorld([7]);
+    trains.apply(changes([trip(5, RUN)]), T0 + 100);
+    advanceTo(trains, T0 + 100, T0 + 300);
+    const slot = trains.entry(5)?.slot as number;
+    const y = trains.fleet.y[slot] as number;
+    expect(y).toBe(SHAPE_Y);
+    trains.setGlideLimit(0.5);
+    trains.select(5);
+    await settle();
+    expect(trains.entry(5)?.exact).toBe(true);
+    expect(trains.fleet.awaitsShape(slot)).toBe(true);
+    expect(trains.fleet.settling(slot)).toBe(false);
+    expect(trains.fleet.shapeOf(slot).vertexCount).toBe(4);
+    expect(trains.buildFrame({ includeIds: false }).selected?.legKey).toBe("3/7+");
+    let hidden = 0;
+    for (let t = T0 + 300; t <= T0 + 301; t += 1 / 60) {
+      trains.advance(t);
+      const alpha = trains.fleet.alpha[slot] as number;
+      if (alpha === 0) hidden++;
+      const onFull = trains.fleet.shapeOf(slot).vertexCount === 41;
+      if (alpha > 0 && !onFull) expect(trains.fleet.y[slot]).toBe(SHAPE_Y);
+      if (alpha > 0 && onFull) expect(trains.fleet.glideDistance(slot)).toBe(0);
+    }
+    expect(hidden).toBeGreaterThan(0);
+    expect(trains.fleet.awaitsShape(slot)).toBe(false);
+    expect(trains.fleet.alpha[slot]).toBe(1);
+    expect((trains.fleet.y[slot] as number) - SHAPE_Y).toBeGreaterThan(0.5);
+    expect(trains.buildFrame({ includeIds: false }).selected?.legKey).toBe("3/7");
+    expect(trains.selectedRoute()?.path.length).toBe(82);
+  });
+
+  it("ends a glide faded out when the view comes closer than the rest of the glide may show", async () => {
+    const { trains } = await simplifiedWorld([7]);
+    trains.apply(changes([trip(5, RUN)]), T0 + 100);
+    advanceTo(trains, T0 + 100, T0 + 300);
+    const slot = trains.entry(5)?.slot as number;
+    const all = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
+    trains.refineWithin(all, all);
+    await settle();
+    trains.advance(T0 + 300.05);
+    expect(trains.fleet.glideDistance(slot)).toBeGreaterThan(0.5);
+    trains.setGlideLimit(0.1);
+    trains.refineWithin(all, all);
+    advanceTo(trains, T0 + 300.05, T0 + 301, 1 / 60);
+    expect(trains.fleet.glideDistance(slot)).toBe(0);
+    expect(trains.fleet.swaps[slot]).toBe(1);
+    expect(trains.fleet.alpha[slot]).toBe(1);
+  });
+
+  describe("a train that comes into a close view on its simplified shape", () => {
+    const ZOOM_19_GLIDE_M = glideLimit(19, 51);
+    const FRAME_MS = 1000 / 60;
+
+    async function deferredWorld() {
+      let deliver: (() => void) | undefined;
+      let trains: LiveTrains | undefined;
+      const store = new ShapeStore({
+        fetchPack: (_epoch, id) =>
+          new Promise<Uint8Array>((resolve) => {
+            deliver = () => resolve(packOf(Number(id)));
+          }),
+        onLoaded: () => {},
+        onRefined: (id) => trains?.onShapeRefined(id),
+        now: () => 0,
+      });
+      trains = new LiveTrains(store, PALETTE);
+      await store.loadSets(3, [async () => simplifiedSet([7, 8], packOf)]);
+      await settle();
+      trains.apply(changes([trip(5, RUN), trip(6, { ...RUN, shapeId: 8 })]), T0 + 100);
+      advanceTo(trains, T0 + 100, T0 + 300);
+      return { trains, deliver: () => deliver?.() };
+    }
+
+    function alphaOf(trains: LiveTrains, key: number): number {
+      const frame = trains.buildFrame({ includeIds: true });
+      for (const group of frame.groups) {
+        const index = group.ids?.indexOf(liveTrainId(key)) ?? -1;
+        if (index >= 0) return group.fillColors[4 * index + 3] as number;
+      }
+      return 0;
+    }
+
+    /** Metres between where the train is drawn and its place on the bowed full shape at the same x. */
+    function offRail(trains: LiveTrains, key: number): number {
+      const slot = trains.entry(key)?.slot as number;
+      const x = trains.fleet.x[slot] as number;
+      const i = (x - SHAPE_X0) / 1000;
+      const lo = Math.floor(i);
+      const bow = (k: number) => BOW_M * Math.abs(Math.sin((Math.PI * k) / 10));
+      const railY = SHAPE_Y + bow(lo) + (bow(lo + 1) - bow(lo)) * (i - lo);
+      return Math.abs((trains.fleet.y[slot] as number) - railY);
+    }
+
+    function viewAround(trains: LiveTrains, key: number) {
+      const slot = trains.entry(key)?.slot as number;
+      const x = trains.fleet.x[slot] as number;
+      const y = trains.fleet.y[slot] as number;
+      return { minX: x - 150, minY: y - 100, maxX: x + 150, maxY: y + 100 };
+    }
+
+    it("is never drawn further off its rail than it may glide while its full shape loads", async () => {
+      const { trains, deliver } = await deferredWorld();
+      const slot = trains.entry(5)?.slot as number;
+      trains.setGlideLimit(ZOOM_19_GLIDE_M);
+      const view = viewAround(trains, 5);
+      expect(offRail(trains, 5)).toBeGreaterThan(3);
+      trains.refineWithin(view, view);
+      let plan = T0 + 300;
+      let shown = 0;
+      for (let wall = 0; wall <= 2_500; wall += FRAME_MS) {
+        if (wall >= 600 && wall < 600 + FRAME_MS) {
+          deliver();
+          await settle();
+        }
+        plan += FRAME_MS / 1000;
+        trains.advance(plan);
+        trains.holdOffRail(view, wall);
+        const alpha = alphaOf(trains, 5);
+        if (alpha > 0) {
+          shown++;
+          expect(offRail(trains, 5)).toBeLessThanOrEqual(ZOOM_19_GLIDE_M + 1e-6);
+        }
+      }
+      expect(trains.entry(5)?.exact).toBe(true);
+      expect(trains.fleet.shapeOf(slot).vertexCount).toBe(41);
+      expect(shown).toBeGreaterThan(0);
+      expect(alphaOf(trains, 5)).toBe(255);
+    });
+
+    it("is shown after 1.5 s when its full shape does not come, and fades in", async () => {
+      const { trains } = await deferredWorld();
+      trains.setGlideLimit(ZOOM_19_GLIDE_M);
+      const view = viewAround(trains, 5);
+      let plan = T0 + 300;
+      const alphas: number[] = [];
+      for (let wall = 0; wall <= 2_200; wall += FRAME_MS) {
+        plan += FRAME_MS / 1000;
+        trains.advance(plan);
+        trains.holdOffRail(view, wall);
+        alphas.push(alphaOf(trains, 5));
+      }
+      const firstShown = alphas.findIndex((alpha) => alpha > 0);
+      expect(firstShown * FRAME_MS).toBeGreaterThanOrEqual(1_500 - FRAME_MS);
+      expect(firstShown * FRAME_MS).toBeLessThanOrEqual(1_500 + 2 * FRAME_MS);
+      expect(alphas[firstShown]).toBeLessThan(255);
+      expect(alphas.at(-1)).toBe(255);
+      expect(trains.entry(5)?.exact).toBe(false);
+    });
+
+    const MAX_STEP = Math.ceil((255 * FRAME_MS) / REVEAL_MS) + 1;
+
+    function largestDrop(alphas: readonly number[]): number {
+      let drop = 0;
+      for (let i = 1; i < alphas.length; i++) {
+        drop = Math.max(drop, (alphas[i - 1] as number) - (alphas[i] as number));
+      }
+      return drop;
+    }
+
+    it("fades out a train the view comes close to, and cuts it only in a frame the view jumped", async () => {
+      const { trains } = await deferredWorld();
+      const view = viewAround(trains, 5);
+      trains.setGlideLimit(Number.POSITIVE_INFINITY);
+      trains.holdOffRail(view, 0);
+      expect(alphaOf(trains, 5)).toBe(255);
+      trains.setGlideLimit(ZOOM_19_GLIDE_M);
+      const alphas = [255];
+      for (let wall = FRAME_MS; wall <= REVEAL_MS + 2 * FRAME_MS; wall += FRAME_MS) {
+        trains.holdOffRail(view, wall);
+        alphas.push(alphaOf(trains, 5));
+      }
+      expect(largestDrop(alphas)).toBeLessThanOrEqual(MAX_STEP);
+      expect(alphas.at(-1)).toBe(0);
+      const jumped = await deferredWorld();
+      jumped.trains.setGlideLimit(Number.POSITIVE_INFINITY);
+      jumped.trains.holdOffRail(view, 0);
+      jumped.trains.setGlideLimit(ZOOM_19_GLIDE_M);
+      jumped.trains.holdOffRail(view, FRAME_MS, true);
+      expect(alphaOf(jumped.trains, 5)).toBe(0);
+    });
+
+    it("lets no train blink out in one frame under a smooth wheel zoom from 14 to 17", async () => {
+      const { trains } = await deferredWorld();
+      const view = viewAround(trains, 5);
+      const alphas: number[] = [];
+      let plan = T0 + 300;
+      for (let frame = 0; frame <= 90; frame++) {
+        const zoom = 14 + (3 * Math.min(frame, 60)) / 60;
+        trains.setGlideLimit(glideLimit(zoom, 51));
+        plan += FRAME_MS / 1000;
+        trains.advance(plan);
+        trains.holdOffRail(view, frame * FRAME_MS);
+        alphas.push(alphaOf(trains, 5));
+      }
+      expect(alphas[0]).toBe(255);
+      expect(largestDrop(alphas)).toBeLessThanOrEqual(MAX_STEP);
+    });
+
+    it("never holds the selected train, and fades it out when it is let go", async () => {
+      const { trains } = await deferredWorld();
+      trains.select(6);
+      const view = viewAround(trains, 6);
+      trains.setGlideLimit(ZOOM_19_GLIDE_M);
+      trains.holdOffRail(view, 0);
+      expect(alphaOf(trains, 6)).toBe(255);
+      trains.select(null);
+      const alphas = [255];
+      for (let wall = FRAME_MS; wall <= REVEAL_MS + 2 * FRAME_MS; wall += FRAME_MS) {
+        trains.holdOffRail(view, wall);
+        alphas.push(alphaOf(trains, 6));
+      }
+      expect(largestDrop(alphas)).toBeLessThanOrEqual(MAX_STEP);
+      expect(alphas.at(-1)).toBe(0);
+    });
+  });
+
+  it("takes the full shape on the next plan of a train when it came without the store's word", async () => {
+    const { store, trains } = await simplifiedWorld([7], false);
+    trains.apply(changes([trip(5, RUN)]), T0 + 100);
+    advanceTo(trains, T0 + 100, T0 + 300);
+    store.refine("3/7");
+    await settle();
+    expect(trains.entry(5)?.exact).toBe(false);
+    trains.apply(changes([trip(5, { ...RUN, delay: 60 })]), T0 + 300);
+    expect(trains.entry(5)?.exact).toBe(true);
+    expect(trains.fleet.shapeOf(trains.entry(5)?.slot as number).vertexCount).toBe(41);
+    expect(trains.crossfades.shape).toBe(0);
+    trains.apply(changes([trip(8, RUN)]), T0 + 300);
+    expect(trains.entry(8)?.exact).toBe(true);
+    const all = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
+    expect(trains.refineWithin(all, all)).toBe(0);
+  });
+
+  it("gives a train its cars only on the full shape and once it rests on it", async () => {
+    const catalog = parseCatalog(testManifest());
+    const { trains } = await simplifiedWorld([7]);
+    trains.apply(changes([trip(1, { ...RUN, category: "hsr" })]), T0 + 700);
+    advanceTo(trains, T0 + 700, T0 + 760);
+    const view: CarView = {
+      zoom: 17,
+      centerX: SHAPE_X0 + 5_000,
+      centerY: SHAPE_Y,
+      radiusM: 20_000,
+      fineRadiusM: 20_000,
+    };
+    const cars = () => [...trains.buildCars(catalog, view, [255, 176, 0]).trainKeys];
+    expect(cars()).toEqual([]);
+    const all = { minX: -1e9, minY: -1e9, maxX: 1e9, maxY: 1e9 };
+    expect(trains.refineWithin(all, all)).toBe(1);
+    await settle();
+    expect(trains.entry(1)?.exact).toBe(true);
+    expect(cars()).toEqual([]);
+    advanceTo(trains, T0 + 760, T0 + 764);
+    expect(cars()).toEqual([1]);
   });
 });

@@ -2,12 +2,13 @@
 import { changeLocale } from "@gerlines/i18n";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { QuickEntries } from "../components/shell/QuickEntries.tsx";
 import { resetPanelStore, usePanelStore } from "../state/panel-store.ts";
 import { resetPlaceStore, usePlaceStore } from "../state/place-store.ts";
 import { initialState, useAppStore } from "../state/store.ts";
 import network from "./fixtures/network-2025-11.json" with { type: "json" };
-import { StatsButton, StatsSlot } from "./StatsEntry.tsx";
+import { StatsSlot } from "./StatsEntry.tsx";
 import { initialStatsState, useStatsStore } from "./store.ts";
 
 vi.mock("./use-laender.ts", () => ({ useLaender: () => [] }));
@@ -15,6 +16,9 @@ vi.mock("./use-laender.ts", () => ({ useLaender: () => [] }));
 beforeEach(async () => {
   await changeLocale("en");
   useAppStore.setState(initialState());
+  useAppStore.setState(({ status }) => ({
+    status: { ...status, dataTimeMs: Date.parse("2026-11-13T15:00:00Z") },
+  }));
   resetPlaceStore();
   resetPanelStore();
   useStatsStore.setState({
@@ -31,10 +35,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("StatsButton", () => {
+describe("the Statistics entry", () => {
   it("opens the statistics and reports its state to assistive technology", async () => {
     const user = userEvent.setup();
-    render(<StatsButton />);
+    render(<QuickEntries />);
     const button = screen.getByRole("button", { name: "Statistics" });
     expect(button.getAttribute("aria-pressed")).toBe("false");
     await user.click(button);
@@ -57,7 +61,7 @@ describe("StatsButton", () => {
       trainsToday: 10,
     });
     const user = userEvent.setup();
-    render(<StatsButton />);
+    render(<QuickEntries />);
     await user.click(screen.getByRole("button", { name: "Statistics" }));
     expect(useAppStore.getState().selectedId).toBeNull();
     expect(usePlaceStore.getState().station).toBeNull();
@@ -69,10 +73,16 @@ describe("StatsButton", () => {
   });
 });
 
+const SLOW_MACHINE = { timeout: 10_000 };
+
 describe("StatsSlot", () => {
+  beforeAll(async () => {
+    await import("./StatsPanel.tsx");
+  }, 60_000);
+
   it("loads the panel on demand", async () => {
     render(<StatsSlot phone={false} />);
-    expect(await screen.findByRole("article", { name: "Statistics" })).toBeTruthy();
-    expect(await screen.findByTestId("punctual6")).toBeTruthy();
-  });
+    expect(await screen.findByRole("article", { name: "Statistics" }, SLOW_MACHINE)).toBeTruthy();
+    expect(await screen.findByTestId("punctual6", {}, SLOW_MACHINE)).toBeTruthy();
+  }, 30_000);
 });

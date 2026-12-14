@@ -119,7 +119,7 @@ function bestOf<T extends StopIdCandidate>(station: T, members: readonly T[], st
  * the answer does not depend on the order of `stations`. Families are not transitive: a place
  * compares the original ids of the places within 1 km of it, so of three places in a row more than
  * 1 km apart at the ends, the first may take the middle one's own id while the middle one takes the
- * last one's (no such triple on gerlines_wp32, 2026-11-09).
+ * last one's (no such triple on gerlines_test32, 2026-11-09).
  */
 export function familyStopIds<T extends StopIdCandidate>(stations: readonly T[]): T[] {
   const chosen = new Map<string, T>();

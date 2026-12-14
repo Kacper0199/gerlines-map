@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?><timetable station='Frankfurt(Main)Hbf'>
+<s id="7677711505024571572-2611112232-11"><tl f="D" t="p" o="K4RB" c="HLB" n="48331"/><ar pt="2611112324" pp="14" l="RB40" fb="RB40" ppth="Gießen|Großen Linden|Lang Göns|Kirch Göns|Butzbach|Ostheim(b Butzbach)|Bad Nauheim|Friedberg(Hess)|Bad Vilbel|Frankfurt(Main)West"/></s>
+</timetable>

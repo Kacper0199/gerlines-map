@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { VehicleResolution } from "./vehicle-identity.ts";
+import { LAYER_CONFIDENCE, VehicleResolution } from "./vehicle-identity.ts";
 import {
+  carriedConfidence,
   type FleetRuleRow,
+  fleetRuleOf,
   lineKey,
   resolveIdentity,
   type SeriesFacts,
@@ -229,8 +231,368 @@ describe("resolveIdentity", () => {
     });
   });
 
-  it("ignores rules outside their validity", () => {
-    expect(resolve({ serviceDate: "2026-12-13" })).toMatchObject({ layer: "L4" });
+  it("ignores a rule before it starts", () => {
+    expect(resolve({ serviceDate: "2025-12-13" })).toMatchObject({ layer: "L4" });
+    expect(resolve({ serviceDate: "2025-12-14" })).toMatchObject({ layer: "L2", confidence: 0.8 });
+  });
+
+  it("answers as before on the day before and on the end date of a rule", () => {
+    for (const serviceDate of ["2026-12-11", "2026-12-12"]) {
+      const result = resolve({ serviceDate });
+      expect(result).toMatchObject({ layer: "L2", confidence: 0.8, ruleId: "ice-line-12" });
+      expect(result).not.toHaveProperty("ruleEnded");
+      expect(resolve({ serviceDate, line: "99" })).toMatchObject({ layer: "L3", confidence: 0.37 });
+    }
+  });
+
+  it("carries a line rule past its end date at a lower certainty, marked with its end date", () => {
+    for (const serviceDate of ["2026-12-13", "2027-06-01"]) {
+      expect(resolve({ serviceDate })).toMatchObject({
+        seriesId: "db-412",
+        layer: "L2",
+        confidence: 0.7,
+        ruleId: "ice-line-12",
+        ruleEnded: "2026-12-12",
+      });
+    }
+    expect(resolve({ serviceDate: "2026-12-13", line: "10" })).toMatchObject({
+      seriesId: "db-412",
+      confidence: 0.4,
+      ruleEnded: "2026-12-12",
+    });
+  });
+
+  it("carries an operator rule past its end date below its in-force certainty, above the generic model", () => {
+    const carried = resolve({ serviceDate: "2026-12-13", line: "99" });
+    expect(carried).toMatchObject({
+      seriesId: "db-412",
+      layer: "L3",
+      confidence: 0.27,
+      ruleEnded: "2026-12-12",
+    });
+    expect(carried?.confidence).toBeGreaterThan(
+      resolve({ operatorId: "x", line: "1" })?.confidence ?? 1,
+    );
+  });
+
+  it("never shows a carried rule as confirmed: at most likely", () => {
+    const strongest = rule({
+      ruleId: "strong",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["77"],
+      seriesIds: ["db-402"],
+    });
+    const result = resolve(
+      { serviceDate: "2026-12-13", line: "77" },
+      { rules: [...RULES, strongest] },
+    );
+    expect(result?.confidence).toBeGreaterThanOrEqual(0.6);
+    expect(result?.confidence).toBeLessThan(0.8);
+  });
+
+  it("caps a carried certainty below the confirmed threshold, whatever the layer gave", () => {
+    const { max } = LAYER_CONFIDENCE.carriedOver;
+    expect(max).toBeLessThan(0.9);
+    expect(carriedConfidence(0.97)).toBe(max);
+    expect(carriedConfidence(1)).toBe(max);
+    expect(carriedConfidence(0.92)).toBe(0.82);
+    expect(carriedConfidence(0.8)).toBe(0.7);
+    expect(carriedConfidence(0.37)).toBe(0.27);
+    expect(carriedConfidence(0.05)).toBe(0);
+  });
+
+  it("keeps a carried rule until a successor starts, also after a gap", () => {
+    const later = rule({
+      ruleId: "ice-line-12-from-march",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["12"],
+      seriesIds: ["db-402"],
+      validFrom: "2027-03-01",
+      validTo: "2027-12-11",
+    });
+    const rules = [...RULES, later];
+    expect(resolve({ serviceDate: "2027-02-28" }, { rules })).toMatchObject({
+      ruleId: "ice-line-12",
+      seriesId: "db-412",
+      confidence: 0.7,
+      ruleEnded: "2026-12-12",
+    });
+    const replaced = resolve({ serviceDate: "2027-03-01" }, { rules });
+    expect(replaced).toMatchObject({
+      ruleId: "ice-line-12-from-march",
+      seriesId: "db-402",
+      confidence: 0.8,
+    });
+    expect(replaced).not.toHaveProperty("ruleEnded");
+  });
+
+  it("prefers an operator rule in force over a carried one for the train's category", () => {
+    const anyCategory = rule({
+      ruleId: "operator-db-fernverkehr-2027",
+      scope: "operator",
+      operatorId: "db-fernverkehr-ag",
+      seriesIds: ["db-402"],
+      fleetCount: 200,
+      fleetTotal: 400,
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+      sourceId: "wikipedia-de-intercity-express-fleet",
+    });
+    const rules = [...RULES, anyCategory];
+    expect(resolve({ serviceDate: "2026-12-12", line: "99" }, { rules })).toMatchObject({
+      ruleId: "operator-db-fernverkehr-hsr",
+    });
+    const result = resolve({ serviceDate: "2026-12-13", line: "99" }, { rules });
+    expect(result).toMatchObject({
+      ruleId: "operator-db-fernverkehr-2027",
+      seriesId: "db-402",
+      layer: "L3",
+      confidence: 0.4,
+    });
+    expect(result).not.toHaveProperty("ruleEnded");
+  });
+
+  it("marks a line answer as carried when it takes its series from a carried operator rule", () => {
+    const line10 = rule({
+      ruleId: "ice-line-10-2027",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["10"],
+      seriesIds: ["db-402", "db-412"],
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+    });
+    const rules = [...RULES.filter((r) => r.ruleId !== "ice-line-10"), line10];
+    const result = resolve({ serviceDate: "2026-12-13", line: "10" }, { rules });
+    expect(result).toMatchObject({
+      ruleId: "ice-line-10-2027",
+      seriesId: "db-412",
+      confidence: 0.4,
+      ruleEnded: "2026-12-12",
+    });
+    const renewed = rule({
+      ruleId: "operator-db-fernverkehr-hsr-2027",
+      scope: "operator",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      seriesIds: ["db-412"],
+      fleetCount: 204,
+      fleetTotal: 408,
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+      sourceId: "wikipedia-de-intercity-express-fleet",
+    });
+    const fresh = resolve(
+      { serviceDate: "2026-12-13", line: "10" },
+      { rules: [...rules, renewed] },
+    );
+    expect(fresh).toMatchObject({ seriesId: "db-412", confidence: 0.5 });
+    expect(fresh).not.toHaveProperty("ruleEnded");
+    const line3 = rule({
+      ruleId: "ice-line-3-2027",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["3"],
+      seriesIds: ["db-401", "db-402"],
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+    });
+    const unrelated = resolve(
+      { serviceDate: "2026-12-13", line: "3" },
+      { rules: [...rules, line3] },
+    );
+    expect(unrelated).toMatchObject({
+      ruleId: "ice-line-3-2027",
+      seriesId: "db-401",
+      confidence: 0.45,
+    });
+    expect(unrelated).not.toHaveProperty("ruleEnded");
+  });
+
+  it("lets a rule of the new year for the same line replace the carried one", () => {
+    const next = rule({
+      ruleId: "ice-line-12-2027",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["12"],
+      seriesIds: ["db-402"],
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+    });
+    const rules = [...RULES, next];
+    expect(resolve({ serviceDate: "2026-12-12" }, { rules })).toMatchObject({
+      seriesId: "db-412",
+      ruleId: "ice-line-12",
+      confidence: 0.8,
+    });
+    const after = resolve({ serviceDate: "2026-12-13" }, { rules });
+    expect(after).toMatchObject({
+      seriesId: "db-402",
+      ruleId: "ice-line-12-2027",
+      confidence: 0.8,
+    });
+    expect(after).not.toHaveProperty("ruleEnded");
+    expect(resolve({ serviceDate: "2026-12-13", line: "3" }, { rules })).toMatchObject({
+      ruleId: "ice-line-3",
+      ruleEnded: "2026-12-12",
+    });
+  });
+
+  it("keeps the newest of several ended rules for one line", () => {
+    const older = rule({
+      ruleId: "ice-line-12-2025",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["12"],
+      seriesIds: ["db-401"],
+      validFrom: "2024-12-15",
+      validTo: "2025-12-13",
+    });
+    expect(resolve({ serviceDate: "2027-01-12" }, { rules: [older, ...RULES] })).toMatchObject({
+      ruleId: "ice-line-12",
+      ruleEnded: "2026-12-12",
+    });
+  });
+
+  it("lets a new operator rule replace the carried operator rule", () => {
+    const next = rule({
+      ruleId: "operator-db-fernverkehr-hsr-2027",
+      scope: "operator",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      seriesIds: ["db-412"],
+      fleetCount: 204,
+      fleetTotal: 408,
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+      sourceId: "wikipedia-de-intercity-express-fleet",
+    });
+    const result = resolve({ serviceDate: "2026-12-13", line: "99" }, { rules: [...RULES, next] });
+    expect(result).toMatchObject({ ruleId: "operator-db-fernverkehr-hsr-2027", confidence: 0.4 });
+    expect(result).not.toHaveProperty("ruleEnded");
+  });
+
+  it("never lets a rule that has not started replace one", () => {
+    const later = rule({
+      ruleId: "ice-line-12-2028",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["12"],
+      seriesIds: ["db-402"],
+      validFrom: "2027-12-12",
+      validTo: "2028-12-09",
+    });
+    expect(resolve({ serviceDate: "2027-01-12" }, { rules: [...RULES, later] })).toMatchObject({
+      ruleId: "ice-line-12",
+      ruleEnded: "2026-12-12",
+    });
+  });
+
+  it("carries route-limited line rules by train number until a new rule with a shared number replaces them", () => {
+    const shared = (
+      ruleId: string,
+      seriesId: string,
+      trainNumbers: string[],
+      validFrom = "2025-12-14",
+      validTo = "2026-12-12",
+    ) =>
+      rule({
+        ruleId,
+        scope: "line",
+        operatorId: "db-regio-ag-nrw",
+        categoryCode: "rfast",
+        lineKeys: ["RE11"],
+        seriesIds: [seriesId],
+        trainNumbers,
+        validFrom,
+        validTo,
+        sourceId: "wikipedia-de-spnv-st",
+      });
+    const old = [
+      shared("st-re11", "db-422", ["80514", "80519"]),
+      shared("th-re11", "db-402", ["16610"]),
+    ];
+    const at = (rules: FleetRuleRow[], serviceDate: string, trainNumber: string) =>
+      resolveIdentity(
+        {
+          ...ICE,
+          serviceDate,
+          operatorId: "db-regio-ag-nrw",
+          category: "rfast",
+          line: "RE 11",
+          trainNumber,
+        },
+        { rules, series: SERIES },
+      );
+    expect(at(old, "2026-12-12", "80519")).toMatchObject({ ruleId: "st-re11", confidence: 0.8 });
+    expect(at(old, "2026-12-13", "80519")).toMatchObject({
+      ruleId: "st-re11",
+      confidence: 0.7,
+      ruleEnded: "2026-12-12",
+    });
+    expect(at(old, "2026-12-13", "16610")).toMatchObject({
+      ruleId: "th-re11",
+      ruleEnded: "2026-12-12",
+    });
+    expect(at(old, "2026-12-13", "99999")).toBeNull();
+    const renewed = [
+      ...old,
+      shared("th-re11-2027", "db-412", ["16610", "16612"], "2026-12-13", "2027-12-11"),
+    ];
+    expect(at(renewed, "2026-12-13", "16610")).toMatchObject({
+      ruleId: "th-re11-2027",
+      confidence: 0.8,
+    });
+    expect(at(renewed, "2026-12-13", "80519")).toMatchObject({
+      ruleId: "st-re11",
+      ruleEnded: "2026-12-12",
+    });
+    const wholeLine = [
+      ...old,
+      rule({
+        ruleId: "re11-2027",
+        scope: "line",
+        operatorId: "db-regio-ag-nrw",
+        categoryCode: "rfast",
+        lineKeys: ["RE11"],
+        seriesIds: ["db-412"],
+        validFrom: "2026-12-13",
+        validTo: "2027-12-11",
+      }),
+    ];
+    expect(at(wholeLine, "2026-12-13", "80519")).toMatchObject({ ruleId: "re11-2027" });
+    expect(at(wholeLine, "2026-12-13", "80519")).not.toHaveProperty("ruleEnded");
+  });
+
+  it("lets a new rule limited to train numbers replace an old rule for the whole line", () => {
+    const limited = rule({
+      ruleId: "ice-line-12-2027",
+      scope: "line",
+      operatorId: "db-fernverkehr-ag",
+      categoryCode: "hsr",
+      lineKeys: ["12"],
+      trainNumbers: ["371"],
+      seriesIds: ["db-402"],
+      validFrom: "2026-12-13",
+      validTo: "2027-12-11",
+    });
+    const rules = [...RULES, limited];
+    expect(resolve({ serviceDate: "2026-12-13", trainNumber: "371" }, { rules })).toMatchObject({
+      ruleId: "ice-line-12-2027",
+    });
+    expect(resolve({ serviceDate: "2026-12-13", trainNumber: "379" }, { rules })).toMatchObject({
+      layer: "L3",
+      ruleId: "operator-db-fernverkehr-hsr",
+    });
   });
 
   it("keeps a line rule of another category out (ICE line 20 is not IC line 20)", () => {
@@ -283,6 +645,83 @@ describe("resolveIdentity", () => {
       sourceId: "bahn-vehicle-sequence",
     };
     expect(resolve({}, { exact })).toMatchObject({ layer: "L2" });
+  });
+
+  it("answers a line key that names two lines by the train numbers each line rule holds", () => {
+    const shared = (ruleId: string, seriesId: string, trainNumbers: string[]) =>
+      rule({
+        ruleId,
+        scope: "line",
+        operatorId: "db-regio-ag-nrw",
+        categoryCode: "rfast",
+        lineKeys: ["RE11"],
+        seriesIds: [seriesId],
+        trainNumbers,
+        sourceId: "wikipedia-de-spnv-st",
+      });
+    const rules = [
+      shared("st-re11", "db-422", ["80514", "80519"]),
+      shared("th-re11", "db-402", ["16610"]),
+      RULES.find((r) => r.ruleId === "generic-sbahn") as FleetRuleRow,
+    ];
+    const at = (trainNumber: string | null) =>
+      resolveIdentity(
+        { ...ICE, operatorId: "db-regio-ag-nrw", category: "rfast", line: "RE 11", trainNumber },
+        { rules, series: SERIES },
+      );
+    expect(at("80519")).toMatchObject({ seriesId: "db-422", layer: "L2", ruleId: "st-re11" });
+    expect(at("16610")).toMatchObject({ seriesId: "db-402", ruleId: "th-re11" });
+    expect(at("99999")).toBeNull();
+    expect(at(null)).toBeNull();
+    const withOperator = [
+      ...rules,
+      rule({
+        ruleId: "operator-nrw-rfast",
+        scope: "operator",
+        operatorId: "db-regio-ag-nrw",
+        categoryCode: "rfast",
+        seriesIds: ["db-412"],
+        fleetCount: 10,
+        fleetTotal: 20,
+        sourceId: "wikipedia-de-spnv-st",
+      }),
+    ];
+    const fallback = resolveIdentity(
+      {
+        ...ICE,
+        operatorId: "db-regio-ag-nrw",
+        category: "rfast",
+        line: "RE11",
+        trainNumber: "99999",
+      },
+      { rules: withOperator, series: SERIES },
+    );
+    expect(fallback).toMatchObject({
+      seriesId: "db-412",
+      layer: "L3",
+      ruleId: "operator-nrw-rfast",
+    });
+  });
+
+  it("reads a fleet rule row without train numbers as a rule for every train of its line", () => {
+    const row = {
+      rule_id: "nrw-s1",
+      scope: "line" as const,
+      operator_id: "db-regio-ag-nrw",
+      category_code: "sbahn",
+      line_keys: ["S1"],
+      series_ids: ["db-422"],
+      model_id: null,
+      model_name: null,
+      units: 2,
+      fleet_count: null,
+      fleet_total: null,
+      valid_from: "2025-12-14",
+      valid_to: "2026-12-12",
+      source_id: "wikipedia-de-s-bahn-rhein-ruhr",
+    };
+    expect(fleetRuleOf(row).trainNumbers).toEqual([]);
+    expect(fleetRuleOf({ ...row, train_numbers: ["1", "2"] }).trainNumbers).toEqual(["1", "2"]);
   });
 
   it("normalises line keys like the catalogue loader", () => {

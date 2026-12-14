@@ -1,0 +1,186 @@
+{
+  "rule": "DB's rule: late by 6 minutes means a delay of 360 seconds or more, late by 16 minutes 960 seconds or more, decided on the seconds; the minute shown is the delay in seconds truncated toward zero (D-085, decided 2026-11-13: -30 s is 0, -90 s is -1, 359 s is 5, 360 s is 6), so a stop shown as +6 is late by 6 and one shown as +5 is not. The late rules do not depend on the rounding.",
+  "source": "pipelines/predict/src/gerlines_predict/scorer/questions.py; a card or any other display reads this file to show the same minutes",
+  "rows": [
+    {
+      "seconds": -3600,
+      "minute_shown": -60,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -121,
+      "minute_shown": -2,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -120,
+      "minute_shown": -2,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -90,
+      "minute_shown": -1,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -89,
+      "minute_shown": -1,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -61,
+      "minute_shown": -1,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -60,
+      "minute_shown": -1,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -59,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -31,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -30,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": -1,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 0,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 1,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 30,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 59,
+      "minute_shown": 0,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 60,
+      "minute_shown": 1,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 299,
+      "minute_shown": 4,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 300,
+      "minute_shown": 5,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 330,
+      "minute_shown": 5,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 359,
+      "minute_shown": 5,
+      "late_6": false,
+      "late_16": false
+    },
+    {
+      "seconds": 360,
+      "minute_shown": 6,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 361,
+      "minute_shown": 6,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 419,
+      "minute_shown": 6,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 420,
+      "minute_shown": 7,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 930,
+      "minute_shown": 15,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 959,
+      "minute_shown": 15,
+      "late_6": true,
+      "late_16": false
+    },
+    {
+      "seconds": 960,
+      "minute_shown": 16,
+      "late_6": true,
+      "late_16": true
+    },
+    {
+      "seconds": 961,
+      "minute_shown": 16,
+      "late_6": true,
+      "late_16": true
+    },
+    {
+      "seconds": 3599,
+      "minute_shown": 59,
+      "late_6": true,
+      "late_16": true
+    },
+    {
+      "seconds": 3600,
+      "minute_shown": 60,
+      "late_6": true,
+      "late_16": true
+    }
+  ]
+}

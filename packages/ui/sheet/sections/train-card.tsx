@@ -1,4 +1,4 @@
-import { LocateFixed, Route, Share2, X } from "lucide-react";
+import { CloseIcon, FollowIcon, RouteIcon, ShareIcon } from "../../src/icons/index.ts";
 import {
   Button,
   CategoryMark,
@@ -72,7 +72,7 @@ export function CategoryLabel({ strings }: { strings: SheetStrings }) {
 export function CloseButton({ strings }: { strings: SheetStrings }) {
   return (
     <IconButton label={strings.close}>
-      <X aria-hidden="true" />
+      <CloseIcon aria-hidden="true" />
     </IconButton>
   );
 }
@@ -124,15 +124,15 @@ export function TrainCardSpecimen({
       <RouteStrip strings={strings} compact={compact} />
       <div className={cn("flex gap-2 px-4", compact ? "mt-3" : "mt-auto")}>
         <Button variant="selection" className="flex-1">
-          <LocateFixed aria-hidden="true" />
+          <FollowIcon aria-hidden="true" />
           {strings.follow}
         </Button>
         <Button variant="secondary" className="flex-1">
-          <Route aria-hidden="true" />
+          <RouteIcon aria-hidden="true" />
           {strings.route}
         </Button>
         <Button variant="secondary" className="flex-1">
-          <Share2 aria-hidden="true" />
+          <ShareIcon aria-hidden="true" />
           {strings.share}
         </Button>
       </div>

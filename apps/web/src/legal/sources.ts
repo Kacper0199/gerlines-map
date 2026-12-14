@@ -1,6 +1,6 @@
 import type { Licence, SourceEntry, SourceGroupId } from "./model.ts";
 
-export const SOURCES_CHECKED = "2026-11-08";
+export const SOURCES_CHECKED = "2026-11-12";
 
 const CC_BY_4: Licence = { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" };
 const CC_BY_SA_4: Licence = {
@@ -10,6 +10,18 @@ const CC_BY_SA_4: Licence = {
 const CC0: Licence = { name: "CC0 1.0", url: "https://creativecommons.org/publicdomain/zero/1.0/" };
 const ODBL: Licence = { name: "ODbL 1.0", url: "https://opendatacommons.org/licenses/odbl/1-0/" };
 const DL_DE_BY: Licence = { name: "DL-DE BY 2.0", url: "https://www.govdata.de/dl-de/by-2-0" };
+const CC_BY_NC_SA_3_DE: Licence = {
+  name: "CC BY-NC-SA 3.0 DE",
+  url: "https://creativecommons.org/licenses/by-nc-sa/3.0/de/",
+};
+const DL_DE_ZERO: Licence = {
+  name: "DL-DE ZERO 2.0",
+  url: "https://www.govdata.de/dl-de/zero-2-0",
+};
+const OFFICIAL_WARNING: Licence = {
+  name: "§ 5 Abs. 2 UrhG",
+  url: "https://www.gesetze-im-internet.de/urhg/__5.html",
+};
 const PUBLIC_DOMAIN_NE: Licence = {
   name: "Public domain",
   url: "https://www.naturalearthdata.com/about/terms-of-use/",
@@ -19,8 +31,15 @@ const PKP_PLK_REUSE: Licence = {
   url: "https://bip.plk-sa.pl/ponowne-wykorzystywanie",
 };
 const OFL: Licence = { name: "SIL OFL 1.1", url: "https://openfontlicense.org/" };
-const BKG_HOLDER = "© GeoBasis-DE / BKG (2026)";
-const BKG_NOTE = { note: "changed", holder: BKG_HOLDER } as const;
+/** BKG's required wording for its open GeoBasis-DE data, as the map credit line shows it. */
+const BKG_NOTE = {
+  note: "linked",
+  parts: [
+    { text: "© BKG (2026)", href: "https://www.bkg.bund.de" },
+    { text: "dl-de/by-2-0", href: "https://www.govdata.de/dl-de/by-2-0" },
+    { text: "(Daten verändert)", href: null },
+  ],
+} as const;
 const OSM_NOTE = "© OpenStreetMap contributors";
 
 /** Sources the trains, delays and statistics on the site are derived from, each keeping its own licence. */
@@ -43,6 +62,7 @@ export const PUBLISHED_MAP_SOURCES: readonly string[] = [
 export const GROUP_ORDER: readonly SourceGroupId[] = [
   "rail",
   "foreign",
+  "conditions",
   "map",
   "history",
   "catalogue",
@@ -252,6 +272,111 @@ export const SOURCES: readonly SourceEntry[] = [
     docNames: ["static timetables only"],
   },
   {
+    id: "dwdWarnings",
+    group: "conditions",
+    provider: "Deutscher Wetterdienst (DWD)",
+    url: "https://opendata.dwd.de/weather/alerts/cap/",
+    licences: [CC_BY_4],
+    attribution: "Deutscher Wetterdienst",
+    status: "planned",
+    docNames: ["DWD CAP warnings for Gemeinde cells, German and English"],
+  },
+  {
+    id: "dwdHeatIndex",
+    group: "conditions",
+    provider: "Deutscher Wetterdienst (DWD)",
+    url: "https://opendata.dwd.de/climate_environment/health/alerts/",
+    licences: [CC_BY_4],
+    attribution: "Deutscher Wetterdienst",
+    status: "planned",
+    docNames: ["DWD thermal hazard index (`gt.json`)"],
+  },
+  {
+    id: "dwdWarnCells",
+    group: "conditions",
+    provider: "Deutscher Wetterdienst (DWD), GeoServer warn cells",
+    url: "https://maps.dwd.de/geoserver/web/",
+    licences: [CC_BY_4, DL_DE_BY, ODBL, CC_BY_NC_SA_3_DE],
+    attribution:
+      "Deutscher Wetterdienst. Cell areas © GeoBasis-DE / BKG 2021 (Daten modifiziert). City parts as DWD credits them: © OpenStreetMap contributors (ODbL), Nürnberg (CC BY-NC-SA 3.0 DE), Geoportal Berlin, Düsseldorf, Saarbrücken, Kaiserslautern, Freiburg, Stuttgart and Dortmund (DL-DE BY 2.0)",
+    status: "planned",
+    docNames: ["DWD warn cells"],
+  },
+  {
+    id: "dwdSites",
+    group: "conditions",
+    provider: "Deutscher Wetterdienst (DWD), Climate Data Center",
+    url: "https://opendata.dwd.de/climate_environment/CDC/",
+    licences: [CC_BY_4],
+    attribution: "Deutscher Wetterdienst",
+    status: "planned",
+    docNames: [
+      "DWD observation site lists",
+      "DWD climate observations, hourly and daily (CDC)",
+      "DWD climate observations, 10 minutes, current day",
+    ],
+  },
+  {
+    id: "dwdForecast",
+    group: "conditions",
+    provider: "Deutscher Wetterdienst (DWD), MOSMIX",
+    url: "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/",
+    licences: [CC_BY_4],
+    attribution: "Deutscher Wetterdienst",
+    status: "used",
+    docNames: ["DWD MOSMIX_L point forecasts"],
+  },
+  {
+    id: "nina",
+    group: "conditions",
+    provider: "Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK), Warn-App NINA",
+    url: "https://warnung.bund.de",
+    licences: [OFFICIAL_WARNING],
+    attribution: "Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)",
+    status: "planned",
+    docNames: ["NINA MoWaS and police warnings (BBK)"],
+  },
+  {
+    id: "strecken-info",
+    group: "conditions",
+    provider: "strecken.info (DB InfraGO)",
+    url: "https://strecken-info.de/",
+    licences: [],
+    attribution: "strecken.info (DB InfraGO)",
+    status: "used",
+    docNames: ["strecken.info (DB InfraGO)"],
+  },
+  {
+    id: "vrr-efa",
+    group: "conditions",
+    provider: "Verkehrsverbund Rhein-Ruhr (VRR)",
+    url: "https://www.vrr.de/",
+    licences: [],
+    attribution: "Verkehrsverbund Rhein-Ruhr (VRR)",
+    status: "planned",
+    docNames: ["VRR EFA Openservice, AddInfo request"],
+  },
+  {
+    id: "lhp",
+    group: "conditions",
+    provider: "Länderübergreifendes Hochwasserportal (LHP)",
+    url: "https://www.hochwasserzentralen.de",
+    licences: [CC_BY_4],
+    attribution: "www.hochwasserzentralen.de",
+    status: "planned",
+    docNames: ["LHP flood situation and flood warnings (Länderübergreifendes Hochwasserportal)"],
+  },
+  {
+    id: "pegelonline",
+    group: "conditions",
+    provider: "Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV), PEGELONLINE",
+    url: "https://www.pegelonline.wsv.de",
+    licences: [DL_DE_ZERO],
+    attribution: "Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV), PEGELONLINE",
+    status: "planned",
+    docNames: ["PEGELONLINE (WSV)"],
+  },
+  {
     id: "openFreeMap",
     group: "map",
     provider: "OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
@@ -346,6 +471,16 @@ export const SOURCES: readonly SourceEntry[] = [
     ],
   },
   {
+    id: "wikidataPlaceNames",
+    group: "map",
+    provider: "Wikidata contributors",
+    url: "https://www.wikidata.org",
+    licences: [CC0],
+    attribution: "Wikidata contributors",
+    status: "used",
+    docNames: ["Wikidata labels and aliases of German towns, Länder and regions"],
+  },
+  {
     id: "osmRail",
     group: "map",
     provider: "OpenStreetMap contributors, Geofabrik",
@@ -364,8 +499,9 @@ export const SOURCES: readonly SourceEntry[] = [
     provider: "piebro (Hugging Face)",
     url: "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
     licences: [CC_BY_4],
-    attribution: null,
-    status: "planned",
+    attribution:
+      "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+    status: "used",
     docNames: ["piebro/deutsche-bahn-data (Hugging Face)"],
   },
   {
@@ -399,6 +535,16 @@ export const SOURCES: readonly SourceEntry[] = [
     attribution: "Deutsche Bahn AG",
     status: "reference",
     docNames: ["DB punctuality figures"],
+  },
+  {
+    id: "openHolidays",
+    group: "history",
+    provider: "OpenHolidays API",
+    url: "https://www.openholidaysapi.org",
+    licences: [ODBL],
+    attribution: "Contains information from OpenHolidays API, available under the ODbL",
+    status: "planned",
+    docNames: ["OpenHolidays API"],
   },
   {
     id: "lineColours",
@@ -515,12 +661,12 @@ export const SOURCES: readonly SourceEntry[] = [
     docNames: [],
   },
   {
-    id: "lucide",
+    id: "phosphor",
     group: "software",
-    provider: "Lucide contributors",
-    url: "https://lucide.dev",
-    licences: [{ name: "ISC", url: "https://lucide.dev/license" }],
-    attribution: "© Lucide contributors",
+    provider: "Phosphor Icons",
+    url: "https://phosphoricons.com",
+    licences: [{ name: "MIT", url: "https://github.com/phosphor-icons/core/blob/main/LICENSE" }],
+    attribution: "© Phosphor Icons",
     status: "used",
     docNames: [],
   },

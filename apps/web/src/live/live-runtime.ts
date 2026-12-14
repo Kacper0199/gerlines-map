@@ -17,6 +17,7 @@ import type { LabelMode } from "../modes/label-mode.ts";
 import type { OperatorGroup } from "../modes/operator-groups.ts";
 import type { CategoryKey } from "../motion/categories.ts";
 import type { Frame, Palette } from "../motion/frame.ts";
+import { MAX_LEAD_MS } from "../motion/frame-schedule.ts";
 import type {
   CarViewInput,
   DataState,
@@ -31,6 +32,7 @@ import type {
 } from "../motion/protocol.ts";
 import { ChainError, ChainFollower } from "./chain.ts";
 import { ContinuityProbe } from "./continuity-probe.ts";
+import { NO_DIM, type TrainDim } from "./frame-writer.ts";
 import { LiveTrains, type SelectedRoute } from "./live-trains.ts";
 import { nearestTrains } from "./nearest-trains.ts";
 import { PackSetLoader } from "./pack-sets.ts";
@@ -39,11 +41,24 @@ import { PlaybackController } from "./playback/controller.ts";
 import { type FrameNotice, PushChannel, type PushSocket } from "./push-channel.ts";
 import { Samples } from "./samples.ts";
 import { ScheduledChanges } from "./schedule.ts";
-import { ShapeStore } from "./shape-store.ts";
+import {
+  DETAIL_EVERY_MS,
+  detailBox,
+  detailZoom,
+  glideLimit,
+  JUMP_LOOK_MIN_MS,
+  type LookedView,
+  viewJumped,
+} from "./shape-detail.ts";
+import { ShapeStore, shapeIdOf } from "./shape-store.ts";
 import { liveKeyOf } from "./train-ids.ts";
+import { loadTrainProducts, ProductsBook } from "./train-products.ts";
 
 export const STALE_AFTER_MS = 180_000;
 const RETRY_AFTER_CHAIN_ERROR_MS = 1_000;
+/** The head is polled on at the usual pace for this many failures, then ever more rarely while the service is down. */
+const FAILURES_AT_FULL_PACE = 4;
+export const MAX_OUTAGE_POLL_MS = 15_000;
 const STATUS_EVERY_MS = 1_000;
 const SELECTION_EVERY_MS = 1_000;
 const STOPS_CHECK_EVERY_MS = 2_000;
@@ -99,6 +114,15 @@ export interface LiveRuntime {
   handle(message: WorkerRequest): void;
 }
 
+/**
+ * A frame is drawn for the instant its tick names when that lies no further than this behind or ahead of the
+ * worker's clock. Ahead: the page's longest lead and a second. Behind: a tick that waited a few frames is still drawn
+ * for its instant, so a worker that runs a little late keeps the trains' steps even; one that waited longer (the
+ * worker decoded a pack set) is drawn for now, since its instant is long past.
+ */
+const SHOWN_BEHIND_MS = 100;
+const SHOWN_AHEAD_MS = MAX_LEAD_MS + 1000;
+
 function packSetCounts(loader: PackSetLoader, store: ShapeStore | undefined) {
   const { sets, shapes, failures, failuresByCode } = loader.stats();
   const longestSliceMs = Math.round((store?.longestSetSliceMs ?? 0) * 10) / 10;
@@ -109,6 +133,9 @@ function packSetCounts(loader: PackSetLoader, store: ShapeStore | undefined) {
 export const HEAD_TIMEOUT_MS = 10_000;
 export const OBJECT_TIMEOUT_MS = 30_000;
 export const PACK_TIMEOUT_MS = 20_000;
+
+/** The share of trains that may still wait for their track when the map counts as loaded. */
+const WAITING_SHARE = 0.02;
 
 function deadline(ms: number): { signal?: AbortSignal } {
   return typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(ms) } : {};
@@ -140,16 +167,24 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   let hidden = false;
   let colourMode: ColourMode = "category";
   let hiddenOperatorGroups: readonly OperatorGroup[] = [];
+  let dim: TrainDim = NO_DIM;
   let labelMode: LabelMode = "off";
+  const productsBook = new ProductsBook();
   let elevationScale = 0;
   const deckSchedule = new DeckSchedule();
   let deckActive = false;
+  let detailCheckedAt = Number.NEGATIVE_INFINITY;
+  let detailCheckedView: LookedView | undefined;
+  let frameView: LookedView | undefined;
+  const offRailShown = { now: 0, sum: 0, frames: 0 };
   let lastHead: Head | undefined;
   let lastAdvanceWall = 0;
   let error: ErrorCode | undefined;
   let selectedKey: number | null = null;
   let timelineRestarting = false;
   let keyframeApplied = false;
+  let framedSeen = false;
+  let tracksSeen = false;
   let chainErrorsWithoutKeyframe = 0;
   let drawnSent: boolean | null = null;
   let timelineEpoch = 0;
@@ -159,11 +194,14 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   let stopsCheckedAt = Number.NEGATIVE_INFINITY;
   let selectionSentAt = Number.NEGATIVE_INFINITY;
   let selectionSent: LiveSelectionInfo | null = null;
+  let selectionEndSent = false;
   let statusSentAt = Number.NEGATIVE_INFINITY;
   let bytesFetched = 0;
   let objectsFetched = 0;
   let followErrors = 0;
   let ticks = 0;
+  let ticksOffClock = 0;
+  let shownAt = Number.NEGATIVE_INFINITY;
   let idsVersionSent = -1;
   let carCatalog: CarCatalog | undefined;
   let carCounts = { trains: 0, instances: 0, layers: 0, slots: 0, slotMoves: 0 };
@@ -176,6 +214,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   const applyLagS = new Samples();
   const cycles: number[] = [];
   let failures = 0;
+  let pollsWithoutFrames = 0;
   let push: PushChannel | undefined;
   let pushSilent = false;
   let noticedSequence = -1;
@@ -185,22 +224,74 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   let headReads = 0;
   let noticeReads = 0;
 
+  /**
+   * The products of the running long-distance trains at the map's instant, for the line badges, only while badges show
+   * lines; `ProductsBook` keeps what is known and times the next read.
+   */
+  function refreshProducts(planMs: number, wall: number): void {
+    if (labelMode !== "line" || !productsBook.due(planMs, wall)) return;
+    productsBook.started(planMs, wall);
+    void loadTrainProducts(
+      (url, init) => environment.fetch(url, init),
+      planMs,
+      deadline(OBJECT_TIMEOUT_MS).signal,
+    )
+      .catch(() => ({
+        products: new Map<string, string>(),
+        ambiguous: new Set<string>(),
+        complete: false,
+      }))
+      .then((read) => {
+        const before = productsBook.products;
+        const known = productsBook.finished(read, environment.now());
+        if (known !== before) trains?.setProducts(known);
+      });
+  }
+
   /** Plan time in Unix seconds: the playback's virtual clock while its trains are on screen, else the live clock. */
   function planTime(wall: number): number | null {
-    return playback.position() ?? clock.now(wall);
+    return playback.position(wall) ?? clock.now(wall);
+  }
+
+  function staleAfterMs(): number {
+    return config?.staleAfterMs ?? STALE_AFTER_MS;
   }
 
   function dataState(wall: number): DataState {
     if (playback.active) return keyframeApplied && !timelineRestarting ? "recorded" : "loading";
     if (error !== undefined) return "error";
     if (lastHead === undefined || !keyframeApplied || timelineRestarting) return "loading";
-    if (wall - lastAdvanceWall > STALE_AFTER_MS) return "stale";
+    if (wall - lastAdvanceWall > staleAfterMs()) return "stale";
     return config?.replay ? "recorded" : "live";
   }
 
-  /** Counts are the trains of a frame once one is drawn, or when none waits for its track (an empty network). */
+  /**
+   * Counts are the trains of a frame once one is drawn, or when none waits for a track still to come (an empty
+   * network, or packs the server does not have).
+   */
   function firstTrainsDrawn(): boolean {
     return (trains?.size ?? 0) > 0 || (trains?.waitingCount ?? 0) === 0;
+  }
+
+  /** Framed once the first trains of the time line are counted; a later wait for a track does not take it back. */
+  function framed(): boolean {
+    if (!keyframeApplied || timelineRestarting) return false;
+    framedSeen ||= firstTrainsDrawn();
+    return framedSeen;
+  }
+
+  /** Ready once almost no train waits for its track; a later wait for single tracks does not take it back. */
+  function tracksReady(): boolean {
+    const waiting = trains?.waitingCount ?? 0;
+    const ready = waiting <= WAITING_SHARE * ((trains?.size ?? 0) + waiting);
+    tracksSeen = framed() && (tracksSeen || ready);
+    return tracksSeen;
+  }
+
+  function frameTime(): { frameTimeMs?: number } {
+    return lastHead === undefined || playback.active
+      ? {}
+      : { frameTimeMs: lastHead.timeBase * 1000 };
   }
 
   function publishStatus(): void {
@@ -220,8 +311,10 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
       ...(stats?.delayCounts ? { delayCounts: stats.delayCounts } : {}),
       ...(stats?.operatorCounts ? { operatorCounts: stats.operatorCounts } : {}),
       error,
-      framed: keyframeApplied && !timelineRestarting && firstTrainsDrawn(),
+      framed: framed(),
+      tracksReady: tracksReady(),
       timelineEpoch,
+      ...frameTime(),
       ...(lastHead !== undefined && !config?.replay ? { frameWallMs: lastAdvanceWall } : {}),
     };
     environment.post({ type: "status", status }, []);
@@ -318,14 +411,15 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     for (const step of steps) schedule.push(step, environment.now());
     applyDue();
     failures = 0;
+    pollsWithoutFrames = 0;
     error = undefined;
     return steps.some((step) => step.reloaded);
   }
 
   /** Applies the frames whose time the display clock has reached (a reload is due at once). */
-  function applyDue(): void {
+  function applyDue(at?: number): void {
     const wall = environment.now();
-    const planNow = planTime(wall);
+    const planNow = planTime(at ?? wall);
     if (planNow === null || !trains) return;
     for (const entry of schedule.due(planNow, wall)) {
       if (entry.changes.reloaded) {
@@ -340,11 +434,20 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   /** The server's time went another way (a replay looped): the trains of the old time line go. */
   function restartTimeline(): void {
     timelineRestarting = true;
+    framedSeen = false;
     timelineEpoch++;
     follower?.reset();
     schedule.reset();
     trains?.clear();
     idsVersionSent = -1;
+  }
+
+  /** A service that is down is asked at the usual pace at first, then half as often each time, down to every 15 s. */
+  function outageDelay(delay: number): number {
+    const doublings = Math.min(pollsWithoutFrames - FAILURES_AT_FULL_PACE, 10);
+    return doublings <= 0
+      ? delay
+      : Math.max(delay, Math.min(delay * 2 ** doublings, MAX_OUTAGE_POLL_MS));
   }
 
   /** The delay before the next poll after a failure (a broken chain is read again at once). */
@@ -423,6 +526,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     polling = true;
     let delay = config?.pollMs ?? 1000;
     let failed = false;
+    pollsWithoutFrames++;
     try {
       await readAndFollow(trigger);
     } catch (failure) {
@@ -432,7 +536,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
       polling = false;
       publishStatus();
       if (!failed) delay = nextDelay(delay);
-      schedulePoll(delay);
+      schedulePoll(outageDelay(delay));
     }
   }
 
@@ -500,11 +604,14 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
   function makeTrains(noFades: boolean): void {
     if (!(shapes && palette)) return;
     trains?.clear();
+    framedSeen = false;
     trains = new LiveTrains(shapes, palette, noFades ? NO_FADES : undefined);
     trains.setTimeScale(config?.timeScale ?? 1);
     trains.setColourMode(colourMode);
     trains.setHiddenOperatorGroups(hiddenOperatorGroups);
     trains.setLabelMode(labelMode);
+    trains.setProducts(productsBook.products);
+    trains.setDim(dim);
     trains.setHiddenCategories(hiddenCategories);
     trains.setElevation(currentElevation());
     trains.select(selectedKey);
@@ -515,6 +622,12 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     environment,
     config: () => config,
     hasTrains: () => (trains?.size ?? 0) > 0,
+    packKnownMissing: (epoch, shapeId) => shapes?.isMissing(shapeIdOf(epoch, shapeId)) === true,
+    livePackEpoch: () => lastHead?.packSets?.epoch ?? null,
+    loadSet: async (epoch, parts) => {
+      if (!shapes) return 0;
+      return (await shapes.loadSets(epoch, parts, { beside: true })).read;
+    },
     enqueue: (steps) => {
       for (const step of steps) schedule.push(step, environment.now());
     },
@@ -567,6 +680,8 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
         return bytes;
       },
       onLoaded: (id) => trains?.onShapeLoaded(id, planTime(environment.now()) ?? 0),
+      onRefined: (id) => trains?.onShapeRefined(id),
+      onMissing: (id) => trains?.onShapeMissing(id),
       now: () => environment.now(),
       held: config.holdPacks === true,
     });
@@ -588,9 +703,12 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     environment.post({ type: "selection-drawn", key, drawn }, []);
   }
 
-  /** A selected train without a frame is kept while its time line loads or its track is awaited. */
+  /**
+   * A selected train without a frame is kept while its time line loads and while the frames hold it, also without a
+   * track (it is reported not drawn): only its removal from the frames ends the selection.
+   */
   function selectionPending(key: number): boolean {
-    return timelineRestarting || !keyframeApplied || trains?.holds(key) === true;
+    return timelineRestarting || !keyframeApplied || trains?.knows(key) === true;
   }
 
   /** Whether the selected train has a frame is known once its time line is loaded. */
@@ -600,10 +718,14 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     }
   }
 
+  /**
+   * The page holds the selection, so the worker keeps the key of a train its frames no longer hold: a seek, a playback
+   * hour or the way back to live may bring the train again, and it is drawn and published once it is.
+   */
   function endSelection(): void {
-    selectedKey = null;
+    if (selectionEndSent) return;
+    selectionEndSent = true;
     selectionSent = null;
-    trains?.select(null);
     environment.post({ type: "live-selection", info: null }, []);
   }
 
@@ -671,6 +793,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
       speedMps: trains?.selectedSpeed() ?? null,
     };
     selectionSent = info;
+    selectionEndSent = false;
     environment.post({ type: "live-selection", info }, []);
   }
 
@@ -689,11 +812,57 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
       deckActive = false;
       return emptyDeck();
     }
-    const box = deckSchedule.due(viewBoxOf(carView.view), live.hiddenVersion, wall);
+    const box = deckSchedule.due(viewBoxOf(carView.view), live.deckVersion, wall);
     if (!box) return undefined;
     const deck = live.deckWindows(box);
     if (deck) deckActive = true;
     return deck;
+  }
+
+  /**
+   * Pack sets hold simplified shapes: from the zoom at which their tolerance would show, the
+   * full shapes of the trains in the view are read at once and those around it after them; a
+   * train glides onto its full shape when that moves it by two pixels or less and takes it
+   * faded out otherwise. On the relief also the shapes of the tracks through the view are read,
+   * from the zoom the line under the trains is drawn at.
+   */
+  function refineShapes(live: LiveTrains, wall: number): void {
+    if (!carView) return;
+    const view = viewBoxOf(carView.view);
+    const looked = { zoom: carView.view.zoom, box: view };
+    const since = wall - detailCheckedAt;
+    const jumpedSince = since >= JUMP_LOOK_MIN_MS && viewJumped(detailCheckedView, looked);
+    if (since < DETAIL_EVERY_MS && !jumpedSince) return;
+    detailCheckedAt = wall;
+    detailCheckedView = looked;
+    const tolerance = live.simplifiedTolerance;
+    const relief = elevationScale > 0;
+    if (tolerance === 0 || carView.view.zoom < detailZoom(tolerance, carView.lat, relief)) {
+      live.refineNothing();
+      return;
+    }
+    live.refineWithin(view, detailBox(view), relief);
+  }
+
+  /**
+   * Every frame: the glide limit of the view as it is now, and trains in it on a simplified shape kept out of sight
+   * while it may draw them off their rail (LiveTrains.holdOffRail), cut at once only in a frame the view jumped from
+   * the last one, counted for the diagnostics.
+   */
+  function holdOffRail(live: LiveTrains, wall: number): void {
+    if (!carView) {
+      frameView = undefined;
+      live.holdOffRail(null, wall);
+    } else {
+      live.setGlideLimit(glideLimit(carView.view.zoom, carView.lat));
+      const view = viewBoxOf(carView.view);
+      const now = { zoom: carView.view.zoom, box: view };
+      live.holdOffRail(view, wall, viewJumped(frameView, now));
+      frameView = now;
+    }
+    offRailShown.now = live.simplifiedVisibleInView;
+    offRailShown.sum += offRailShown.now;
+    offRailShown.frames++;
   }
 
   function buildCars(live: LiveTrains, planNow: number): CarFrame | undefined {
@@ -751,24 +920,52 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     return transfer;
   }
 
-  function handleTick(): void {
+  /**
+   * The instant a tick's frame is drawn for: the one it names, or now when that lies too far from this worker's
+   * clock, and never an earlier one than the frame before was drawn for (ticks that waited behind a busy worker name
+   * instants that have passed).
+   */
+  function instantOf(asked: number, wall: number): number {
+    const believed = asked >= wall - SHOWN_BEHIND_MS && asked <= wall + SHOWN_AHEAD_MS;
+    if (!believed) ticksOffClock++;
+    shownAt = Math.max(shownAt, believed ? asked : wall);
+    return shownAt;
+  }
+
+  /**
+   * Draws the trains as they are at the instant the page will show the frame (`asked`, Unix ms, a few frames ahead
+   * of now), so the time this worker takes and the moment its answer arrives do not show in where a train is drawn.
+   * An instant far from this worker's own clock (another clock, a page that was asleep) is not believed: the frame
+   * then is of now.
+   */
+  function handleTick(asked: number): void {
     ticks++;
     const started = environment.perf();
     const wall = environment.now();
+    const shownBefore = shownAt;
+    const at = instantOf(asked, wall);
     if (playback.engaged) playback.tick();
-    const planNow = planTime(wall);
+    const planNow = planTime(at);
     if (!trains || planNow === null) {
       environment.post(
-        { type: "frame", frame: { groups: [], selected: null }, selectionPath: undefined },
+        {
+          type: "frame",
+          frame: { groups: [], selected: null },
+          selectionPath: undefined,
+          shownAt: asked,
+        },
         [],
       );
       return;
     }
     shapes?.pump();
-    applyDue();
+    applyDue(at);
+    refreshProducts(planNow * 1000, wall);
     if (playback.standing()) trains.fleet.settleFades(planNow);
     trains.advance(planNow);
-    probe?.observe(trains, planNow);
+    refineShapes(trains, wall);
+    holdOffRail(trains, wall);
+    if (at > shownBefore) probe?.observe(trains, planNow);
     trains.setElevation(currentElevation());
     const includeIds = trains.idsVersion !== idsVersionSent;
     const cars = buildCars(trains, planNow);
@@ -781,7 +978,15 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     const selectionStops = stopsToSend(frame, route, wall);
     const transfer = frameTransfer(frame, route, selectionStops, deck, cars);
     environment.post(
-      { type: "frame", frame, selectionPath, selectionHeights, selectionStops, deck },
+      {
+        type: "frame",
+        frame,
+        selectionPath,
+        selectionHeights,
+        selectionStops,
+        deck,
+        shownAt: asked,
+      },
       transfer,
     );
     if (wall - statusSentAt >= STATUS_EVERY_MS) publishStatus();
@@ -800,12 +1005,15 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
       crossfadeSamples: trains?.crossfadeSamples ?? [],
       sequence: follower?.sequence ?? null,
       shapes: shapes?.stats() ?? { loaded: 0, pending: 0, inFlight: 0, missing: 0 },
+      simplifiedTrains: trains?.simplifiedCount ?? 0,
+      simplifiedVisibleInView: { ...offRailShown },
       ...(packSets ? { packSets: packSetCounts(packSets, shapes) } : {}),
       bytesFetched,
       objectsFetched,
       transferredBytes: environment.transferred?.() ?? null,
       followErrors,
       ticks,
+      ticksOffClock,
       tickMs: { p50: tick.p50, p95: tick.p95, max: tick.max },
       followMs: follow,
       applyLagS: applyLagS.summary(),
@@ -843,6 +1051,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
     pathKeySent = undefined;
     selectionSentAt = Number.NEGATIVE_INFINITY;
     selectionSent = null;
+    selectionEndSent = false;
     trains?.select(selectedKey);
   }
 
@@ -874,7 +1083,7 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
           shapes?.resume();
           break;
         case "tick":
-          handleTick();
+          handleTick(message.now);
           break;
         case "select":
           handleSelect(message.id);
@@ -896,6 +1105,10 @@ export function createLiveRuntime(environment: LiveEnvironment): LiveRuntime {
         case "label-mode":
           labelMode = message.mode;
           trains?.setLabelMode(message.mode);
+          break;
+        case "train-dim":
+          dim = { share: message.share, bright: new Set(message.bright) };
+          trains?.setDim(dim);
           break;
         case "operator-groups":
           hiddenOperatorGroups = message.hidden;

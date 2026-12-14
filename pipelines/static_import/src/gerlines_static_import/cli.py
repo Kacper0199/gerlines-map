@@ -6,7 +6,7 @@ import os
 import sys
 import time
 import zipfile
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from gerlines_common import project_paths, user_agent_from_env
@@ -19,6 +19,13 @@ from gerlines_static_import.inventory import rail_route_combinations, write_inve
 from gerlines_static_import.load import LoadOptions, peak_rss_mb, run_load
 from gerlines_static_import.products import run_products
 from gerlines_static_import.recorded import stage_recorded
+from gerlines_static_import.stada import (
+    StadaError,
+    StadaPayload,
+    read_recorded_stada,
+    read_stada_file,
+)
+from gerlines_static_import.station_tiers_db import run_station_tiers
 from gerlines_static_import.validate import (
     ValidatorRun,
     read_summary,
@@ -125,6 +132,25 @@ def build_parser() -> argparse.ArgumentParser:
     products.add_argument("--feed-version", type=int, required=True, help="feed_version_id")
     products.add_argument("--gtfsde", type=Path, help="gtfs.de long-distance static zip")
 
+    tiers = commands.add_parser(
+        "station-tiers",
+        help="stations clustered from the served stop places of one feed version, with a zoom tier",
+    )
+    tiers.add_argument("--feed-version", type=int, required=True, help="feed_version_id")
+    tiers.add_argument(
+        "--stada", type=Path, help="StaDa full list JSON (default: the newest recorded one)"
+    )
+    tiers.add_argument("--recordings", type=Path, help="default: <data>/recordings")
+    tiers.add_argument(
+        "--day",
+        type=date.fromisoformat,
+        help="service day the trains are counted on (default: the feed's first Wednesday)",
+    )
+    tiers.add_argument("--report", type=Path, help="write the report here as well")
+    tiers.add_argument(
+        "--dry-run", action="store_true", help="read only: compute and report, write nothing"
+    )
+
     validate = commands.add_parser("validate", help="run gtfs-validator in Docker")
     validate.add_argument("feed", type=Path)
     validate.add_argument("--out", type=Path, required=True)
@@ -133,6 +159,36 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--threads", type=int, default=4)
     validate.add_argument("--date", help="reference date for time-based rules (YYYY-MM-DD)")
     return parser
+
+
+def _station_tiers(args: argparse.Namespace, data: Path) -> int:
+    recordings = args.recordings or data / "recordings"
+
+    def load_stada(published_on: date) -> StadaPayload:
+        if args.stada:
+            return read_stada_file(args.stada)
+        return read_recorded_stada(recordings, near=published_on)
+
+    try:
+        report = run_station_tiers(
+            args.feed_version,
+            load_stada,
+            database_url(dict(os.environ)),
+            day=args.day,
+            dry_run=args.dry_run,
+        )
+    except StadaError as error:
+        print(f"gerlines-static-import station-tiers: {error}", file=sys.stderr)
+        return 2
+    text = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
+    sys.stdout.write(text)
+    if args.report:
+        args.report.write_text(text)
+    checks = report["checks"]
+    if not checks["passed"]:
+        print(f"gerlines-static-import station-tiers: checks failed: {checks}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def _subset(args: argparse.Namespace, data: Path, started: float) -> int:
@@ -159,7 +215,7 @@ def print_platform_warnings(report: dict[str, object]) -> None:
         print(f"warning: {warning}", file=sys.stderr)
 
 
-def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911
+def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
     args = build_parser().parse_args(argv)
     data: Path = args.data or project_paths().data
     started = time.perf_counter()
@@ -226,6 +282,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911
         report = run_products(args.feed_version, args.gtfsde, database_url(dict(os.environ)))
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 0
+    if args.command == "station-tiers":
+        return _station_tiers(args, data)
     if args.command == "validate":
         completed = run_validator(
             ValidatorRun(

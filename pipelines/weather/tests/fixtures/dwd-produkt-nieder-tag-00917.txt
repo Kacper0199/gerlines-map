@@ -1,0 +1,3 @@
+STATIONS_ID;MESS_DATUM;QN_6;  RS; RSF;SH_TAG;NSH_TAG;eor
+        917;20260104;    3;   0.0;   0;-999;-999;eor
+        917;20260105;    3;   0.9;   4;-999;-999;eor

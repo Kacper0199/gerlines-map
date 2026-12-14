@@ -1,0 +1,50 @@
+[
+  {
+    "id": "233e4d42-48b3-44f9-bcb2-f96625711dc3",
+    "startDate": "2025-10-02",
+    "endDate": "2025-10-02",
+    "type": "School",
+    "name": [
+      {
+        "language": "EN",
+        "text": "Additional holiday"
+      }
+    ],
+    "regionalScope": "Regional",
+    "temporalScope": "FullDay",
+    "nationwide": false,
+    "subdivisions": [
+      {
+        "code": "DE-MV",
+        "shortName": "MV"
+      }
+    ],
+    "groups": [
+      {
+        "code": "DE-MV-ABS",
+        "shortName": "MV-ABS"
+      }
+    ]
+  },
+  {
+    "id": "fae75443-4eb3-4720-9ba2-3dcca3553820",
+    "startDate": "2025-12-22",
+    "endDate": "2026-01-05",
+    "type": "School",
+    "name": [
+      {
+        "language": "EN",
+        "text": "Christmas Holidays"
+      }
+    ],
+    "regionalScope": "Regional",
+    "temporalScope": "FullDay",
+    "nationwide": false,
+    "subdivisions": [
+      {
+        "code": "DE-BY",
+        "shortName": "BY"
+      }
+    ]
+  }
+]

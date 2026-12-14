@@ -235,21 +235,45 @@ describe("SelectedTrain for a train from our frames", () => {
     expect(document.querySelector("header")?.textContent).not.toContain("Now");
   });
 
+  it("cuts the frame's delay to whole minutes as DB counts them: 359 s is +5, 45 s is on time", () => {
+    show({ ...INFO, delaySeconds: 359 });
+    render(<FrameTrainCard phone={false} />);
+    expect(document.querySelector("header")?.textContent).toContain("Now +5");
+    cleanup();
+    show({ ...INFO, delaySeconds: 45 });
+    render(<FrameTrainCard phone={false} />);
+    expect(document.querySelector("header")?.textContent).toContain("On time");
+    expect(document.querySelector("header")?.textContent).not.toContain("Now");
+  });
+
   it("mutes No data for a timetable only train", () => {
     show({ ...INFO, realtime: false, delaySeconds: null });
 
     render(<FrameTrainCard phone={false} />);
 
-    expect(screen.getByText("No data").closest("span.inline-block")?.className).toContain(
-      "text-ink-muted",
-    );
+    const delay = screen.getByText("No data").closest("[data-slot=delay-pill]");
+    expect(delay?.getAttribute("data-class")).toBe("none");
+    expect(delay?.className).toContain("text-ink-muted");
   });
 
-  it("keeps the delay in ink for a realtime train", () => {
+  it("shows the delay of a realtime train as a pill of its class", () => {
     render(<FrameTrainCard phone={false} />);
 
-    const delay = screen.getByText(/^\+?6$/).closest("span.inline-block");
-    expect(delay?.className).not.toContain("text-ink-muted");
+    const delay = screen.getByText(/^\+?6$/).closest("[data-slot=delay-pill]");
+    expect(delay?.getAttribute("data-class")).toBe("major");
+  });
+
+  it("offers Follow and Route for a train the map draws, and no Share without a link", () => {
+    useAppStore.setState({ selectedDrawn: true });
+    render(<FrameTrainCard phone={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Follow" }));
+    expect(useAppStore.getState().following).toBe(true);
+    expect(screen.getByRole("button", { name: "Route" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
+    cleanup();
+    useAppStore.setState({ selectedDrawn: false });
+    render(<FrameTrainCard phone={false} />);
+    expect(screen.queryByRole("button", { name: "Follow" })).toBeNull();
   });
 
   it("shows a timetable only train without a delay claim", () => {
@@ -285,6 +309,46 @@ describe("SelectedTrain for a train from our frames", () => {
 
     expect(screen.getByText("This train is no longer in the data.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Close train card" })).toBeTruthy();
+  });
+
+  it("says the train is not on the map when the frames hold it without a track, and offers to close", () => {
+    show(null, { selectedDrawn: false });
+
+    render(<FrameTrainCard phone={false} />);
+
+    expect(screen.getByText("This train is not on the map right now.")).toBeTruthy();
+    expect(screen.queryByText("Loading trains")).toBeNull();
+    expect(screen.getByRole("button", { name: "Close train card" })).toBeTruthy();
+  });
+
+  it("says a reported train is not on the map and does not claim an estimated position", () => {
+    show(INFO, { selectedDrawn: false });
+
+    render(<FrameTrainCard phone={false} />);
+
+    expect(screen.getByRole("heading", { name: "ICE 379" })).toBeTruthy();
+    const note = screen.getByText("This train is not on the map right now.");
+    expect(note.className).toContain("type-caption");
+    expect(note.className).toContain("text-ink-muted");
+    expect(document.body.textContent).not.toContain("estimated between reports");
+  });
+
+  it("says a train left the data rather than not on the map once its selection ended", () => {
+    show(null, { selectionEnded: true, selectedDrawn: false });
+
+    render(<FrameTrainCard phone={false} />);
+
+    expect(screen.getByText("This train is no longer in the data.")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("not on the map");
+  });
+
+  it("says a train of a playback does not run at the time shown, not that it left the data", () => {
+    show(null, { selectionEnded: true, selectedDrawn: false });
+
+    render(<FrameTrainCard phone={false} playback />);
+
+    expect(screen.getByText("This train does not run at the time shown.")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("no longer in the data");
   });
 
   it("shows loading before the first report arrives", () => {

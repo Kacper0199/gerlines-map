@@ -9,7 +9,15 @@ import { STATUS_TRIGGER_CLASS } from "./trigger-style.ts";
  * The popover with its trigger, loaded on the first press of the plain trigger it replaces. It opens
  * at once with the focus in the popup, and closing it returns the focus to this trigger.
  */
-export default function StatusPopover({ label, healthy }: { label: string; healthy: boolean }) {
+export default function StatusPopover({
+  label,
+  healthy,
+  live = false,
+}: {
+  label: string;
+  healthy: boolean;
+  live?: boolean;
+}) {
   const copy = useCopy();
   const [open, setOpen] = useState(true);
   return (
@@ -19,7 +27,7 @@ export default function StatusPopover({ label, healthy }: { label: string; healt
         aria-label={copy.live.openStatus(label)}
         className={STATUS_TRIGGER_CLASS}
       >
-        <StatusDot state={healthy ? "ok" : "stale"} />
+        <StatusDot state={healthy ? "ok" : "stale"} live={live} />
         <span aria-hidden="true">{label}</span>
       </PopoverTrigger>
       <PopoverContent

@@ -18,7 +18,8 @@ runs a chain with `GUARD_WAIT_S=3600 GUARD_RETRIES=1` under `caffeinate -dims` (
 
 | Step | Reads | Writes |
 | --- | --- | --- |
-| `reuse` | the database: a new version's patterns and earlier versions' links | the new version's `trip_pattern_shape` links to earlier shapes (same pattern, same stop points, or same stop places in order with the same category; refused when a stop now stands over 80 m from its arc and 20 m beyond the old link's gated `max_stop_m`), `reuse.json`, `new-patterns.json`; takes the db-load lock ([rollover runbook](../../docs/runbooks/delfi-rollover.md)) |
+| `reuse` | the database: a new version's patterns and earlier versions' links | the new version's `trip_pattern_shape` links to earlier shapes (same pattern, same stop points, or same stop places in order with the same category; refused when a stop now stands over 80 m from its arc and 20 m beyond the old link's gated `max_stop_m`); then the next shape of the same stops or places that is as close to the pattern (shape key, route key, line) is tried, with every stop within 80 m, `reuse.json`, `new-patterns.json`; takes the db-load lock ([rollover runbook](../../docs/runbooks/delfi-rollover.md)) |
+| `unlinked` | the database: a version's patterns and links | patterns the build takes (with trips, two stops or more) that have no link, and their trips, by category; exit 1 while any is left, 2 for a version not loaded (read only) |
 | `patterns` | the database (`DATABASE_URL`): patterns, stops, trips, calendars of one feed version | `patterns.json`: a representative trip per pattern (first service day in the MOTIS window), train-km per reference week, domestic or cross-border; `rep-trips.txt`; `--only new-patterns.json` keeps the listed patterns |
 | `pfaedle-sidecar` | a finished pfaedle run | `pfaedle/<run>/inputs.json` with the sha256 of its OSM and GTFS inputs |
 | `extract-pfaedle` | pfaedle output (refuses when an input changed); `--alternate` a strict-turn run | `candidates/pfaedle/` (memory-mapped store), `candidates/pfaedle-spliced.json` |
@@ -154,7 +155,7 @@ Mapterhorn's documented bulk access (https://mapterhorn.com/data-access) is a PM
 with the go-pmtiles CLI: the Germany box at z12 is 1.07 GB in about 40 range requests. `finish --dem-archive` reads
 tiles from it first; only tiles outside the box (cross-border ends) are fetched from the tile endpoint, one at a time
 with a pause, which needs `APP_NAME` and `APP_CONTACT` for the User-Agent. Behind a filtering proxy
-responses can arrive cut short and Go may reject the proxy certificate, so run both without one. Elevation: Mapterhorn
+responses can arrive cut short and Go rejects the proxy certificate, so run both without one. Elevation: Mapterhorn
 (https://mapterhorn.com/attribution), German data from the Länder under CC BY 4.0, DL-DE BY 2.0 and DL-DE Zero 2.0.
 
 ## SP-3 shape comparison
@@ -167,6 +168,8 @@ them against OpenStreetMap rail.
 | `delfi` | `shapes.txt` of the DELFI feed | read from the train-only subset of WP-2.1 |
 | `pfaedle` | pfaedle map matching on OSM (`-m rail`) | Docker image pinned by digest, all train trips |
 | `motis` | MOTIS 2 `route_shapes` on the rail-only extract | SP-1's import `rail-d49`, `/api/v6/trip` |
+
+The decision is D-028 in [docs/decisions.md](../../docs/decisions.md).
 
 ## Metrics
 
@@ -230,7 +233,7 @@ Corridor numbers count only stops, samples and legs inside the corridor box plus
 
 ## Rerun
 
-From a checkout root, with the inputs of the main checkout (git-ignored `data/`). The package lives in its own
+From the repository root, with the inputs in the git-ignored `data/`. The package lives in its own
 dependency group, so every command runs with `uv run --group rail-graph` (a plain `uv run` would sync it away).
 
 ```bash
@@ -286,8 +289,7 @@ of trip 3448688644). The overlay page loads MapLibre GL JS 5.24.0 from unpkg wit
 OpenFreeMap positron style; the OSM tracks drawn on top come from the rail-only extract (ODbL), coloured by route
 relation kind.
 
-Each command prints one JSON line (wall time, peak RSS, counts); the verification file quotes those lines, kept in
-`data/rail_graph/logs/`.
+Each command prints one JSON line (wall time, peak RSS, counts); the lines are kept in `data/rail_graph/logs/`.
 
 ## Tests
 
@@ -296,4 +298,4 @@ uv sync --group rail-graph
 uv run --group rail-graph ruff check pipelines/rail_graph && uv run --group rail-graph pytest pipelines/rail_graph
 ```
 
-CI runs them in the path-filtered workflow `.github/workflows/rail-graph.yml`; the main CI job ignores this package.
+CI runs them in the path-gated job `rail-graph` of `.github/workflows/ci.yml`; the `python` job ignores this package.

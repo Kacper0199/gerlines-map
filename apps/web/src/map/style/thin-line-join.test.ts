@@ -11,10 +11,11 @@ const THIN = [
   "boundary_country_z5-",
   "coastline",
   "germany-outline",
-  "highway_motorway_subtle",
+  "waterway_river",
+  "waterway_stream",
   "highway_path",
   "highway_minor",
-  "highway_major_subtle",
+  "highway_major_inner",
   "highway_motorway_inner",
   "railway",
 ];
@@ -50,9 +51,11 @@ describe("the join of thin lines", () => {
 
   it("keeps the casings of roads, which are drawn with butt caps and mitred joins at every zoom", () => {
     const layers = buildStyle({ ...BASE, style: "dark" }).layers as LayerSpecification[];
-    const casing = layers.find((entry) => entry.id === "highway_motorway_casing") as {
-      layout?: Record<string, unknown>;
-    };
-    expect(casing.layout).toMatchObject({ "line-cap": "butt", "line-join": "miter" });
+    for (const id of ["highway_minor_casing", "highway_major_casing", "highway_motorway_casing"]) {
+      const casing = layers.find((entry) => entry.id === id) as {
+        layout?: Record<string, unknown>;
+      };
+      expect(casing.layout, id).toMatchObject({ "line-cap": "butt", "line-join": "miter" });
+    }
   });
 });

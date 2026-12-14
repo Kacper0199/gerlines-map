@@ -1,19 +1,24 @@
+import { madeOnce } from "../made-once.ts";
+
 const ZONE = "Europe/Berlin";
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 
-const parts = new Intl.DateTimeFormat("en-GB", {
-  timeZone: ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+const parts = madeOnce(
+  () =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+);
 
 function fieldsOf(ms: number): Record<string, number> {
   const fields: Record<string, number> = {};
-  for (const part of parts.formatToParts(ms)) {
+  for (const part of parts().formatToParts(ms)) {
     if (part.type !== "literal") fields[part.type] = Number(part.value);
   }
   return fields;

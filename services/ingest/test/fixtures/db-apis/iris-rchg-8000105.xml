@@ -23,14 +23,14 @@
 </s>
 
 
-<s id="7582314568044505717-2610252043-12" eva="8000105">
-    <ar ppth="Amsterdam Centraal|Utrecht Centraal|Arnhem Centraal|Emmerich|Duisburg Hbf|Düsseldorf Hbf|Köln Hbf|Bonn Hbf|Koblenz Hbf|Mainz Hbf|Frankfurt(M) Flughafen Fernbf" cp="8" pp="19" ct="2610260259" pt="2610260217" fb="IC 60403">
-        <m id="-3591111476902816862--3906184837907719259" t="d" c="5" ts="2610252248" ts-tts="26-10-25 22:48:22.538"/>
+<s id="9999000000000000001-2610252321-6" eva="8000105">
+    <ar ppth="Testhausen Bf|Musterstadt West|Platzhalterfeld West|Musterstadt Hbf|Neudorf am Beispiel West|Erfundenau Mitte|Musterstadt Ost|Testhausen Süd|Exempelhafen Bf|Mustertal Ost|Exempelhafen Ost" cp="16" pp="3" ct="2610260546" pt="2610260455" fb="IC 992615">
+        <m id="invented-message-1" t="d" c="5" ts="2610260126" ts-tts="26-10-26 01:26:00.000"/>
     </ar>
-    <dp ppth="Mannheim Hbf|Karlsruhe Hbf|Baden-Baden|Offenburg|Freiburg(Breisgau) Hbf|Basel Bad Bf|Basel SBB|Zürich HB" cp="8" pp="19" ct="2610260317" pt="2610260245" fb="IC 60403">
-        <m id="-3591111476902816862--3906184837907719259" t="d" c="5" ts="2610252248" ts-tts="26-10-25 22:48:22.538"/>
+    <dp ppth="Beispielheim Bf|Erfundenau Hbf|Beispielheim Hbf|Neudorf am Beispiel Hbf|Neudorf am Beispiel Mitte|Testhausen Nord|Beispielstadt Bf|Erfundenau Nord" cp="16" pp="3" ct="2610260604" pt="2610260523" fb="IC 992615">
+        <m id="invented-message-1" t="d" c="5" ts="2610260126" ts-tts="26-10-26 01:26:00.000"/>
     </dp>
-    <tl f="F" t="p" o="NZ" c="IC" n="60403"/>
+    <tl f="F" t="p" o="NZ" c="IC" n="992615"/>
 </s>
 
 
@@ -44,14 +44,14 @@
 </s>
 
 
-<s id="-5851721557238592488-2610252043-12" eva="8000105">
-    <ar ppth="Amsterdam Centraal|Utrecht Centraal|Arnhem Centraal|Emmerich|Duisburg Hbf|Düsseldorf Hbf|Köln Hbf|Bonn Hbf|Koblenz Hbf|Mainz Hbf|Frankfurt(M) Flughafen Fernbf" cp="8" pp="19" ct="2610260259" pt="2610260217" hi="1" wings="7582314568044505717-2610252043" fb="NJ 403">
-        <m id="8747978737684680119-7784004222645903186" t="d" c="5" ts="2610252248" ts-tts="26-10-25 22:48:22.478"/>
+<s id="-9999000000000000002-2610252203-19" eva="8000105">
+    <ar ppth="Testhausen Bf|Musterstadt West|Platzhalterfeld West|Musterstadt Hbf|Neudorf am Beispiel West|Erfundenau Mitte|Musterstadt Ost|Testhausen Süd|Exempelhafen Bf|Mustertal Ost|Exempelhafen Ost" cp="13" pp="3" ct="2610260445" pt="2610260337" hi="1" wings="9999000000000000001-2610252321" fb="NJ 999664">
+        <m id="invented-message-2" t="d" c="5" ts="2610260008" ts-tts="26-10-26 00:08:00.000"/>
     </ar>
-    <dp ppth="Mannheim Hbf|Karlsruhe Hbf|Baden-Baden|Offenburg|Freiburg(Breisgau) Hbf|Basel Bad Bf|Basel SBB|Zürich HB" cp="8" pp="19" ct="2610260317" pt="2610260245" hi="1" wings="7582314568044505717-2610252043" fb="NJ 403">
-        <m id="8747978737684680119-7784004222645903186" t="d" c="5" ts="2610252248" ts-tts="26-10-25 22:48:22.478"/>
+    <dp ppth="Beispielheim Bf|Erfundenau Hbf|Beispielheim Hbf|Neudorf am Beispiel Hbf|Neudorf am Beispiel Mitte|Testhausen Nord|Beispielstadt Bf|Erfundenau Nord" cp="13" pp="3" ct="2610260503" pt="2610260405" hi="1" wings="9999000000000000001-2610252321" fb="NJ 999664">
+        <m id="invented-message-2" t="d" c="5" ts="2610260008" ts-tts="26-10-26 00:08:00.000"/>
     </dp>
-    <tl t="p" o="84" c="NJ" n="403"/>
+    <tl t="p" o="84" c="NJ" n="999664"/>
 </s>
 
 

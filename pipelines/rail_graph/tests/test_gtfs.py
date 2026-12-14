@@ -48,6 +48,57 @@ def test_times_after_midnight_stay_above_24_hours():
     assert gtfs_seconds("25:00:00") == 90000
 
 
+@pytest.mark.parametrize(
+    ("text", "seconds"),
+    [("8:05:00", 29100), ("08:05:00", 29100), ("100:00:00", 360000), ("0:00:59", 59)],
+)
+def test_one_two_and_three_digit_hours_read(text: str, seconds: int):
+    assert gtfs_seconds(text) == seconds
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "08:60:00",
+        "00:00:60",
+        "07:99:99",
+        "",
+        "soon",
+        "8:5:00",
+        "1000:00:00",
+        " 8:05:00",
+        "-1:00:00",
+        "\uff18:05:00",
+        "08:05",
+    ],
+)
+def test_minutes_or_seconds_of_60_and_other_forms_are_refused(text: str):
+    assert gtfs_seconds(text) is None
+
+
+def test_a_trip_with_a_stop_without_a_readable_time_is_left_out(tmp_path: Path):
+    path = tmp_path / "bad.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(
+            "stop_times.txt",
+            "trip_id,stop_id,stop_sequence,arrival_time,departure_time\n"
+            "good,a,1,08:00:00,08:60:00\ngood,b,2,8:10:00,\n"
+            "bad,a,1,08:00:00,08:00:00\nbad,b,2,soon,08:60:00\n",
+        )
+
+    lines: list[str] = []
+    assert read_stop_times(path, {"good", "bad"}, log=lines.append) == {
+        "good": [("a", 28800, 28800), ("b", 29400, 29400)]
+    }
+    assert lines == ["stop_times: 1 trip left out for a stop without a readable time"]
+
+
+def test_a_feed_with_every_time_readable_logs_nothing(feed: Path):
+    lines: list[str] = []
+    read_stop_times(feed, {"t1"}, log=lines.append)
+    assert lines == []
+
+
 def test_shapes_come_sorted_as_lon_lat_and_survive_a_byte_order_mark(feed: Path):
     assert read_shapes(feed, {"s1"}) == {"s1": [(8.0, 50.0), (8.1, 50.1)]}
 

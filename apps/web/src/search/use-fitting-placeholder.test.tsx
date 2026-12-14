@@ -2,7 +2,7 @@
 import { changeLocale } from "@gerlines/i18n";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SearchCard } from "../components/shell/SearchCard.tsx";
+import { HomeView as SearchCard } from "../components/shell/home/HomeView.tsx";
 import { initialState, useAppStore } from "../state/store.ts";
 import { pickFitting } from "./use-fitting-placeholder.ts";
 

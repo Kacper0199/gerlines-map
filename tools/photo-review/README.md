@@ -9,7 +9,7 @@ each series with the author, licence, size and Commons link, and records each de
 
 ```bash
 tools/photo-review/photo-review                  # http://127.0.0.1:8791/
-GERLINES_DATA=/path/to/main/data tools/photo-review/photo-review   # from a worktree
+GERLINES_DATA=/path/to/data tools/photo-review/photo-review   # another data folder
 ```
 
 It needs `data/photos/candidates.json` from `uv run gerlines-catalog photos candidates`. Thumbnails load from

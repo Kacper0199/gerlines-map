@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "from": {
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$",
+      "description": "Origin station handle from find"
+    },
+    "to": {
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$",
+      "description": "Destination station handle from find"
+    },
+    "time": {
+      "description": "Departure time, or latest arrival with arriveBy, ISO 8601 with an offset such as 2026-10-27T07:00:00+01:00; now when left out. Resolve words like tomorrow morning to a time first and repeat it in the answer",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "arriveBy": {
+      "description": "True when time is the latest arrival",
+      "type": "boolean"
+    },
+    "categories": {
+      "description": "Every leg must be one of these categories; every kind of train and the buses that replace trains when left out, never other buses. rfast without reg keeps RE and drops RB",
+      "minItems": 1,
+      "maxItems": 9,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "hsr",
+          "ld",
+          "night",
+          "rfast",
+          "reg",
+          "sbahn",
+          "urban",
+          "bus",
+          "other"
+        ]
+      }
+    },
+    "exclude": {
+      "description": "Long-distance products to leave out: ic (DB IC and EC), flx (Flix)",
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ic",
+          "flx"
+        ]
+      }
+    },
+    "operators": {
+      "description": "Every leg must run with one of these operators; a name matches when a word of the operator starts with it",
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} .&-]{1,39}$"
+      }
+    },
+    "avoidOperators": {
+      "description": "No leg may run with these operators",
+      "maxItems": 5,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} .&-]{1,39}$"
+      }
+    },
+    "maxChanges": {
+      "description": "Most changes; 0 is direct trains only",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "sort": {
+      "description": "earliestArrival by default, latestDeparture with arriveBy. mostReliable ranks by the least punctual train of each journey with at least 5 recorded runs over 30 days and gives every journey its reliability",
+      "type": "string",
+      "enum": [
+        "fastest",
+        "fewestChanges",
+        "earliestArrival",
+        "latestDeparture",
+        "mostReliable"
+      ]
+    },
+    "via": {
+      "description": "One or two stations to pass through, in this order; stays together at most 720 minutes",
+      "minItems": 1,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "maxLength": 5,
+            "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$",
+            "description": "Station handle the journey must pass through"
+          },
+          "stayMinutes": {
+            "description": "Minutes to stay there; 0 (the default) allows staying in the same train",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 720
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "preset": {
+      "description": "all changes nothing; regional leaves out high-speed, long-distance and night trains and coaches; fast keeps journeys that ride a high-speed or long-distance train when there are any. Train categories, not fare rules",
+      "type": "string",
+      "enum": [
+        "all",
+        "regional",
+        "fast"
+      ]
+    },
+    "transferBuffer": {
+      "description": "Minutes added to every change: 0, 5 or 10",
+      "type": "number",
+      "enum": [
+        0,
+        5,
+        10
+      ]
+    },
+    "results": {
+      "description": "Journeys wanted, 3 when left out",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "cursor": {
+      "description": "earlierCursor or laterCursor of an earlier result, with the same other inputs",
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9|]{1,40}$"
+    }
+  },
+  "required": [
+    "from",
+    "to"
+  ],
+  "additionalProperties": false
+}

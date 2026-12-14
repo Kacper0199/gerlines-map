@@ -9,7 +9,7 @@ import { runningAt } from "./running.ts";
 
 /**
  * Read-only checks against a replay database (GERLINES_DETAIL_DATABASE_URL, for example
- * gerlines_wp32b with WP-2.3's replay of 2026-10-27 02:28Z to 02:58Z); skipped without one.
+ * gerlines_test32b with WP-2.3's replay of 2026-10-27 02:28Z to 02:58Z); skipped without one.
  */
 const databaseUrl = process.env.GERLINES_DETAIL_DATABASE_URL;
 const AT = Date.parse(process.env.GERLINES_DETAIL_AT ?? "2026-10-27T03:00:00Z");

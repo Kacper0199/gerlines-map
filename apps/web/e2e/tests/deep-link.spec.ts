@@ -23,6 +23,8 @@ test("a Land from the search takes the focus, Back and Forward restore the entri
   await expect(card).toBeVisible();
 
   const field = page.getByRole("combobox", { name: "Search" });
+  await page.keyboard.press("/");
+  await expect(field).toBeFocused();
   await field.fill("Bayern");
   await page
     .getByRole("option", { name: /Bavaria/ })
@@ -60,4 +62,16 @@ test("a station link that fails keeps its address and offers Try again, a missin
   await page.goto(`/?lang=en&probe=1&replay=0.0001&station=${unknown}`);
   await expect(page.getByRole("heading", { name: "Station not found" })).toBeVisible();
   await expect.poll(() => new URL(page.url()).searchParams.has("station")).toBe(false);
+});
+
+test("what a link names but cannot be read leaves the address, and an unreadable station says it is not found", async ({
+  app,
+  page,
+}) => {
+  await app.open();
+  await page.goto("/?lang=en&probe=1&replay=0.0001&station=x&land=XX&map=99,1,1&at=garbage");
+  await expect(page.getByRole("heading", { name: "Station not found" })).toBeVisible();
+  await expect
+    .poll(() => [...new URL(page.url()).searchParams.keys()].sort().join(","))
+    .toBe("lang,probe,replay");
 });

@@ -1,5 +1,9 @@
 import { z } from "zod";
+import { STATS_MAX_DAYS } from "./constants.ts";
+import { AnswerSources } from "./sources.ts";
 import { TrainCategory } from "./train-detail.ts";
+
+export { STATS_MAX_DAYS } from "./constants.ts";
 
 export const STATS_BASE_PATH = "/api/v1/stats";
 export const STATS_PATHS = {
@@ -10,10 +14,14 @@ export const STATS_PATHS = {
   line: `${STATS_BASE_PATH}/lines/{line}`,
   station: `${STATS_BASE_PATH}/stations/{id}`,
   land: `${STATS_BASE_PATH}/lands/{code}`,
+  rhythm: `${STATS_BASE_PATH}/rhythm`,
+  stations: `${STATS_BASE_PATH}/stations`,
 } as const;
 
-/** Longest period one request may cover, in service days. */
-export const STATS_MAX_DAYS = 366;
+/** Longest period of the rhythm and the station list, which hold a row per day and hour or per station. */
+export const STATS_RHYTHM_MAX_DAYS = 62;
+/** Most stations one list holds, the busiest first. */
+export const STATS_STATIONS_MAX = 50;
 /** The rollups refresh every 30 minutes, level 2 five to nine minutes after level 1 (WP-2.7). */
 export const STATS_MAX_LAG_MINUTES = 40;
 export const STATS_LAG_NOTE =
@@ -138,6 +146,8 @@ export const StatsDelayBin = z.object({
 
 export const StatsDay = z.object({
   day,
+  /** The recording holds only a part of this service day, so its figures are not those of a whole day. */
+  partial: z.literal(true).optional(),
   stops: count,
   cancelled: count,
   observedArrivals: count,
@@ -172,6 +182,18 @@ const envelope = {
   period: StatsPeriod,
   freshness: StatsFreshness,
   generatedAt: instant,
+  /**
+   * Set when the answer was asked for an instant inside its last service day: the stops planned before this whole
+   * Berlin hour are counted, and no later one.
+   */
+  before: z.object({ day, hour: z.int().min(0).max(23) }).optional(),
+  /**
+   * The sources of the stop observations this answer counts, each with its first and last service day in it,
+   * and the timetable versions of their trips. Absent in older answers, and when the block was not read in time:
+   * such an answer is kept 15 s only, and the assistant's client is refused one (503) rather than given figures
+   * without their sources. A stop no source observed is counted in `noData` and names no source of its own.
+   */
+  sources: AnswerSources.optional(),
 };
 
 const breakdown = {
@@ -233,6 +255,40 @@ export const StatsLine = z.object({
   line: label,
   operatorId: label.nullable(),
   groups: z.array(StatsRunGroup),
+});
+
+/** One hour (0 to 23 in Berlin, by the hour of the stop) of one service day, as counts of stops and arrivals. */
+export const StatsRhythmCell = z.object({
+  day,
+  hour: z.int().min(0).max(23),
+  stops: count,
+  cancelled: count,
+  observedArrivals: count,
+  /** Observed arrivals less than 6 and less than 16 minutes late. */
+  under6: count,
+  under16: count,
+});
+
+/**
+ * `GET /api/v1/stats/rhythm`: every hour of every service day in the period for Germany, one Land or one station.
+ * An hour without a stop has no cell. An unknown station answers 404.
+ */
+export const StatsRhythm = z.object({
+  kind: z.literal("rhythm"),
+  ...envelope,
+  land: StatsLandCode.nullable(),
+  station: z.uuid().nullable(),
+  cells: z.array(StatsRhythmCell),
+});
+
+/** `GET /api/v1/stats/stations`: the busiest stations of Germany or one Land in the period, by stops. */
+export const StatsStations = z.object({
+  kind: z.literal("stations"),
+  ...envelope,
+  land: StatsLandCode.nullable(),
+  stations: z
+    .array(z.object({ id: z.uuid(), name: label, summary: StatsSummary }))
+    .max(STATS_STATIONS_MAX),
 });
 
 export const StatsSegmentPlace = z.object({ id: z.uuid(), name: label.nullable() });
@@ -336,6 +392,9 @@ export type StatsStation = z.infer<typeof StatsStation>;
 export type StatsLand = z.infer<typeof StatsLand>;
 export type StatsTrain = z.infer<typeof StatsTrain>;
 export type StatsLine = z.infer<typeof StatsLine>;
+export type StatsRhythmCell = z.infer<typeof StatsRhythmCell>;
+export type StatsRhythm = z.infer<typeof StatsRhythm>;
+export type StatsStations = z.infer<typeof StatsStations>;
 export type StatsLandCode = z.infer<typeof StatsLandCode>;
 export type StatsGainBin = z.infer<typeof StatsGainBin>;
 export type StatsSegmentGroup = z.infer<typeof StatsSegmentGroup>;

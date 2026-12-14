@@ -1,7 +1,7 @@
 export const MAGIC = 0x52464c47;
 export const VERSION_MAJOR = 1;
 /** The newest minor version this package reads and writes (FORMAT.md section 6). */
-export const VERSION_MINOR = 4;
+export const VERSION_MINOR = 5;
 /** Encoders write the lowest minor that holds the content: 1.0 unless an object needs 1.1. */
 export const BASE_MINOR = 0;
 export const HEADER_LENGTH = 40;
@@ -77,6 +77,7 @@ export const SECTION = {
   compactZ: 0x86,
   compactM: 0x87,
   packAbsent: 0x88,
+  packTolerance: 0x89,
 } as const;
 
 export const CATEGORIES = [
@@ -106,6 +107,8 @@ export const STUB_MINOR = 2;
 export const VEHICLE_MINOR = 3;
 /** The minor version of a shape pack with compact vertex columns (FORMAT.md 5.4). */
 export const COMPACT_MINOR = 4;
+/** The minor version of a shape pack that holds simplified shapes (FORMAT.md 5.6). */
+export const SIMPLIFIED_MINOR = 5;
 export const MAX_U8 = 0xff;
 
 export const TRIP_FLAG = { realtime: 1, cancelled: 2, foreign: 4, explicitArc: 8 } as const;
@@ -115,7 +118,7 @@ export const STOP_FLAG = {
   cancelled: 4,
   realtime: 8,
 } as const;
-export const PACK_FLAG = { elevation: 1 } as const;
+export const PACK_FLAG = { elevation: 1, simplified: 2 } as const;
 
 export const DELAY_UNKNOWN = -32768;
 export const NO_STRING = 0xffff;

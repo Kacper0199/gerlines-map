@@ -41,7 +41,7 @@ export class DatabaseFleetSource implements FleetSource {
     );
     const rules = await timed("fleet_rules", () =>
       sql<FleetRuleDbRow>`
-        SELECT rule_id, scope, operator_id, category_code, line_keys, series_ids, model_id,
+        SELECT rule_id, scope, operator_id, category_code, line_keys, train_numbers, series_ids, model_id,
                model_name, units, fleet_count, fleet_total, valid_from::text AS valid_from,
                valid_to::text AS valid_to, source_id
           FROM fleet_rule ORDER BY rule_id`.execute(trx),

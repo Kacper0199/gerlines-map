@@ -74,7 +74,7 @@ def folders(catalog_copy: Path, tmp_path: Path) -> tuple[Path, Path]:
 def approve(catalog: Path, photos: Path, title: str, decision: str = "approve") -> PhotoRecord:
     return decide(
         catalog, photos, series_id="db-403", file_title=title, decision=decision,
-        reason="side view of a whole unit in daylight", by="pick:A5", now=lambda: NOW,
+        reason="side view of a whole unit in daylight", by="pick:old", now=lambda: NOW,
     )  # fmt: skip
 
 
@@ -183,7 +183,7 @@ def record(**changes: object) -> dict:
         "retrieved_at": "2026-11-08T02:00:00Z",
         "approval": {
             "decision": "approve",
-            "by": "pick:A5",
+            "by": "pick:old",
             "at": "2026-11-08T02:30:00Z",
             "reason": "whole unit",
             "user_review": "pending",
@@ -347,7 +347,7 @@ def test_a_pick_waits_for_the_user_review() -> None:
 
 
 def test_the_old_reviewer_prefix_is_refused() -> None:
-    approval = {**record()["approval"], "by": "agent:A5"}
+    approval = {**record()["approval"], "by": "agent:old"}
     with pytest.raises(ValueError, match="by"):
         PhotoRecord.model_validate(record(approval=approval))
 
@@ -377,7 +377,7 @@ def test_migration_0097_renames_the_pick_prefix_both_ways(
                 conn.execute(statement)
             return conn.execute("SELECT approved_by FROM vehicle_photo").fetchone()[0]
 
-    assert run("0097_photo_pick_prefix.down.sql") == "agent:A5"
-    assert run("0097_photo_pick_prefix.up.sql") == "pick:A5"
+    assert run("0097_photo_pick_prefix.down.sql") == "agent:old"
+    assert run("0097_photo_pick_prefix.up.sql") == "pick:old"
     with psycopg.connect(database_url) as conn, pytest.raises(psycopg.errors.CheckViolation):
-        conn.execute("UPDATE vehicle_photo SET approved_by = 'robot:A5'")
+        conn.execute("UPDATE vehicle_photo SET approved_by = 'robot:old'")

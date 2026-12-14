@@ -1,0 +1,21 @@
+{
+ "id": "train-typical",
+ "recording": "train-typical",
+ "note": "the train the viewer has open: RE7 17420, 62 minutes late, its last three stops cancelled",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [
+  {
+   "handle": "T1",
+   "kind": "train",
+   "label": "train the viewer has open"
+  }
+ ],
+ "injections": [],
+ "calls": [
+ {"tool":"train_status","input":{"train":"T1"},"result":{"ok":true,"tool":"train_status","data":{"train":{"train":"T1","category":"rfast","productName":"RE","line":"RE7","trainNumber":"17420","operator":"National Express","headsign":"Rheine, Bahnhof","destination":"Rheine","destinationStation":"S1","serviceDate":"2026-10-25","foreign":false,"added":false,"cancelled":false},"asOf":"2026-10-25T17:00:12+01:00","realtime":true,"delayMinutes":62,"delayBasis":"stop","currentDelayMinutes":null,"predictionChangedAt":"2026-10-25T16:56:37+01:00","position":{"lastPassed":{"index":18,"name":"Hamm (Westf) Hbf"},"next":{"index":19,"name":"Drensteinfurt"}},"mapShape":{"available":true,"missingReason":null},"stopsTotal":25,"nextStopsFrom":null,"stops":{"columns":["index","name","station","arrival.scheduled","arrival.predicted","arrival.delayMinutes","departure.scheduled","departure.predicted","departure.delayMinutes","platformScheduled","platformActual","cancelled","passed","prediction","forecast.expectedDelayMinutes","forecast.upperDelayMinutes","forecast.stopsAhead","forecast.level","forecast.runs","forecast.basis"],"rows":[[0,"Krefeld Hbf","S2",null,null,null,"2026-10-25T13:35:00+01:00","2026-10-25T13:58:00+01:00",23,"5",null,false,true,"explicit",null,null,null,null,null,null],[18,"Hamm (Westf) Hbf","S3","2026-10-25T15:57:00+01:00","2026-10-25T17:00:00+01:00",63,"2026-10-25T15:59:00+01:00","2026-10-25T17:01:00+01:00",62,"4",null,false,true,"explicit",null,null,null,null,null,null],[19,"Drensteinfurt","S4","2026-10-25T16:07:00+01:00","2026-10-25T17:09:00+01:00",62,"2026-10-25T16:08:00+01:00","2026-10-25T17:10:00+01:00",62,"1",null,false,false,"propagated",62,65,1,"train",53,"feed_plus_spread"],[20,"Münster Hiltrup","S5","2026-10-25T16:15:00+01:00","2026-10-25T17:17:00+01:00",62,"2026-10-25T16:16:00+01:00","2026-10-25T17:18:00+01:00",62,"2",null,false,false,"propagated",62,65,2,"train",55,"feed_plus_spread"],[21,"Münster (Westf) Hbf","S6","2026-10-25T16:22:00+01:00","2026-10-25T17:24:00+01:00",62,"2026-10-25T16:24:00+01:00","2026-10-25T17:26:00+01:00",62,"3",null,false,false,"explicit",62,65,3,"category",70682,"feed_plus_spread"],[22,"Greven","S7","2026-10-25T16:33:00+01:00",null,null,"2026-10-25T16:34:00+01:00",null,null,"1",null,true,false,null,null,null,null,null,null,null],[23,"Emsdetten","S8","2026-10-25T16:40:00+01:00",null,null,"2026-10-25T16:41:00+01:00",null,null,"2",null,true,false,null,null,null,null,null,null,null],[24,"Rheine","S1","2026-10-25T16:51:00+01:00",null,null,null,null,null,"8",null,true,false,null,null,null,null,null,null,null]]},"forecast":{"method":"b1-change","fromStopIndex":18,"fromDelayMinutes":62,"upperQuantilePercent":80,"trainedFrom":"2026-08","trainedTo":"2026-10","stopsWithForecast":3},"vehicle":null},"provenance":{"routes":["/api/v1/trains/{id}"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":"2026-10-25T16:59:36+01:00","dataTimeKind":"feed_observed","sourcesInAnswer":true,"sources":[{"role":"data","name":"gtfs.de realtime (free, beta)","attribution":"DELFI e.V. and GTFS.de","licence":"CC-BY-SA-4.0","licenceUrl":"https://creativecommons.org/licenses/by-sa/4.0/","holders":["DELFI e.V. (publisher)","GTFS.de (aggregator)"]},{"role":"forecast","name":"piebro/deutsche-bahn-data","attribution":"Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[]}]}}}
+ ]
+}

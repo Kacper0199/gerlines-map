@@ -1,0 +1,275 @@
+{
+  "id": "show-station.pl",
+  "origin": "recorded",
+  "locale": "pl",
+  "question": "Pokaż mi Berlin Hbf na mapie.",
+  "questionId": "show-station",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "b0c76d2a-3ab8-4761-be81-0562ca1e71cb",
+      "messageMetadata": {
+        "turnId": "b0c76d2a-3ab8-4761-be81-0562ca1e71cb",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "show-station",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": 1015
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Szukam Berlin Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Szukam Berlin Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 10
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "station",
+            "stationId": "da2d8861-8c0b-51b0-99ee-18fc198221b7"
+          }
+        },
+        "label": "Pokaż Berlin Hbf na mapie",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Pokazuję Berlin Hbf "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "na mapie. Wybrałem "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "główny wpis stacji, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "który ma w "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "rozkładzie dziś 1 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "682 pociągów. Stacja "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "o tej samej "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "nazwie, z mniejszym "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "ruchem, obsługuje tylko "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "FLX10 i FLX30."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": 159
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 86,
+            "end": 91,
+            "text": "1 682",
+            "status": "value",
+            "call": 0,
+            "tool": "find",
+            "field": "trainsToday",
+            "path": "data.results.0.trainsToday"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "station",
+            "id": "2ef2363b-d131-56c6-8485-40ba8b3ec761",
+            "label": "Berlin Hbf",
+            "at": {
+              "start": 9,
+              "end": 19,
+              "text": "Berlin Hbf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "timetable",
+            "name": "gtfs.de static GTFS, long distance rail",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Źródła: DELFI national GTFS timetable (CC-BY-4.0), gtfs.de static GTFS, long distance rail (CC-BY-4.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Ile kosztuje bilet z Berlina do Monachium?",
+            "questionId": "ticket-price"
+          },
+          {
+            "text": "Co teraz odjeżdża z Köln Hbf?",
+            "questionId": "board-koeln"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "b0c76d2a-3ab8-4761-be81-0562ca1e71cb",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "show-station",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 6565,
+          "totalMs": 6701
+        }
+      }
+    }
+  ]
+}

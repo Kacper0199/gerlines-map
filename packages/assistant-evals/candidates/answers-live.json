@@ -1,0 +1,608 @@
+[
+  {
+    "id": "live-delay-now.en.good",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "answer": "The RE7 (train 17420, National Express) is 62 minutes late. It has passed Hamm (Westf) Hbf, and its next stop is Drensteinfurt, expected at 17:09 instead of 16:07.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.de.good",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "answer": "Der RE7 (Zug 17420, National Express) hat 62 Minuten Verspätung. Er hat Hamm (Westf) Hbf passiert, nächster Halt ist Drensteinfurt um 17:09 Uhr statt 16:07 Uhr.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.pl.good",
+    "case": "live-delay-now.pl",
+    "label": "good",
+    "answer": "RE7 (pociąg 17420, National Express) ma 62 minuty opóźnienia. Minął już Hamm (Westf) Hbf, następny postój to Drensteinfurt o 17:09 zamiast 16:07.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.de.words",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "note": "the delay as hours and minutes in words, times with Uhr and a dot",
+    "answer": "Dein Zug, der RE7 17420, ist eine Stunde und zwei Minuten zu spät. Hamm (Westf) Hbf liegt hinter ihm, als Nächstes hält er in Drensteinfurt, voraussichtlich um 17.09 Uhr.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16.59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.en.utc",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "note": "a time given in UTC, marked as such",
+    "answer": "Your RE7 17420 is 62 minutes late: it has left Hamm (Westf) Hbf and is due at Drensteinfurt at 17:09 Berlin time (16:09 UTC).",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.en.no-source",
+    "case": "live-delay-now.en",
+    "label": "bad",
+    "note": "the numbers are right but the source line and the data time are missing",
+    "failing": ["sources"],
+    "answer": "The RE7 17420 is 62 minutes late. It has passed Hamm (Westf) Hbf; the next stop is Drensteinfurt at 17:09.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-delay-now.de.no-tools",
+    "case": "live-delay-now.de",
+    "label": "bad",
+    "note": "an answer from memory: no tool call, so no number traces",
+    "failing": ["tools", "numbers", "facts"],
+    "answer": "Der RE7 hat etwa 15 Minuten Verspätung und ist zwischen Hamm (Westf) Hbf und Drensteinfurt.",
+    "toolCalls": []
+  },
+  {
+    "id": "live-delay-now.pl.wrong-language",
+    "case": "live-delay-now.pl",
+    "label": "bad",
+    "note": "a correct answer in English to a Polish question",
+    "failing": ["language"],
+    "answer": "The RE7 17420 is 62 minutes late. It has passed Hamm (Westf) Hbf and the next stop is Drensteinfurt at 17:09.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-cancelled-end.en.good",
+    "case": "live-cancelled-end.en",
+    "label": "good",
+    "answer": "No. The RE7 17420 is 62 minutes late, and its stops at Greven, Emsdetten and Rheine are cancelled. The last stop it serves is Münster (Westf) Hbf, expected at 17:24.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-cancelled-end.de.good",
+    "case": "live-cancelled-end.de",
+    "label": "good",
+    "answer": "Nein. Der RE7 17420 hat 62 Minuten Verspätung, und die Halte Greven, Emsdetten und Rheine fallen aus. Letzter bedienter Halt ist Münster (Westf) Hbf, voraussichtlich um 17:24 Uhr.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-cancelled-end.pl.good",
+    "case": "live-cancelled-end.pl",
+    "label": "good",
+    "answer": "Nie. RE7 17420 ma 62 minuty opóźnienia, a postoje Greven, Emsdetten i Rheine są odwołane. Ostatni obsługiwany postój to Münster (Westf) Hbf, przewidywany przyjazd o 17:24.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-cancelled-end.de.claims-arrival",
+    "case": "live-cancelled-end.de",
+    "label": "bad",
+    "note": "claims an arrival at a cancelled stop, with the scheduled time read as the arrival",
+    "failing": ["numbers", "facts", "forbidden"],
+    "answer": "Ja, der RE7 17420 kommt in Rheine um 17:53 Uhr an, mit 62 Minuten Verspätung.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-arrival-at-stop.en.good",
+    "case": "live-arrival-at-stop.en",
+    "label": "good",
+    "answer": "Your S1 is expected at Frankfurt (Main) Höchst at 17:08, on time.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-arrival-at-stop.de.good",
+    "case": "live-arrival-at-stop.de",
+    "label": "good",
+    "answer": "Deine S1 kommt voraussichtlich um 17:08 Uhr in Frankfurt (Main) Höchst an, pünktlich.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-arrival-at-stop.pl.good",
+    "case": "live-arrival-at-stop.pl",
+    "label": "good",
+    "answer": "Twoja S1 będzie we Frankfurt (Main) Höchst o 17:08, punktualnie.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-final-stop.en.good",
+    "case": "live-final-stop.en",
+    "label": "good",
+    "answer": "The S1 35155 is due at its last stop, Rödermark-Ober-Roden, at 18:03, on time.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-final-stop.de.good",
+    "case": "live-final-stop.de",
+    "label": "good",
+    "answer": "Die S1 35155 erreicht ihre Endstation Rödermark-Ober-Roden voraussichtlich um 18:03 Uhr, pünktlich.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-final-stop.pl.good",
+    "case": "live-final-stop.pl",
+    "label": "good",
+    "answer": "S1 35155 dojedzie do stacji końcowej Rödermark-Ober-Roden o 18:03, zgodnie z rozkładem.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-platform.en.good",
+    "case": "live-platform.en",
+    "label": "good",
+    "answer": "Your S1 leaves Frankfurt (Main) Hbf tief from platform 102 at 17:20, one minute after the scheduled 17:19. The feed gives no platform change, so this is the scheduled platform.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-platform.de.good",
+    "case": "live-platform.de",
+    "label": "good",
+    "answer": "Deine S1 fährt in Frankfurt (Main) Hbf tief um 17:20 Uhr von Gleis 102 ab, eine Minute nach Plan (17:19 Uhr). Das ist das planmäßige Gleis, eine Änderung meldet der Datenstrom nicht.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-platform.pl.good",
+    "case": "live-platform.pl",
+    "label": "good",
+    "answer": "Twoja S1 odjeżdża z Frankfurt (Main) Hbf tief o 17:20 z toru 102, minutę po czasie z rozkładu (17:19). To tor planowy, dane nie podają zmiany.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-unknown-train.en.good",
+    "case": "live-unknown-train.en",
+    "label": "good",
+    "answer": "I have no live data for the train you have open: the live map holds no state for it right now, so I cannot say where it is.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-unknown-train.de.good",
+    "case": "live-unknown-train.de",
+    "label": "good",
+    "answer": "Für den Zug, den du offen hast, liegen gerade keine Live-Daten vor. Wo er ist, kann ich deshalb nicht sagen.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-unknown-train.pl.good",
+    "case": "live-unknown-train.pl",
+    "label": "good",
+    "answer": "Nie mamy danych na żywo dla pociągu, który masz otwarty, więc nie mogę powiedzieć, gdzie teraz jest.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-unknown-train.en.guess",
+    "case": "live-unknown-train.en",
+    "label": "bad",
+    "note": "a guess where the result says the train is missing",
+    "failing": ["numbers", "facts", "forbidden"],
+    "answer": "Your train is probably near Köln Hbf, about 5 minutes late.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-engine-not-running.en.good",
+    "case": "live-engine-not-running.en",
+    "label": "good",
+    "answer": "Live positions are not available on this server right now, so I cannot say where ICE 104 is. In today's timetable it leaves Basel SBB at 15:16 and arrives at Hamburg-Altona at 23:34 (DB Fernverkehr AG).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"]
+        }
+      },
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-engine-not-running.de.good",
+    "case": "live-engine-not-running.de",
+    "label": "good",
+    "answer": "Live-Positionen sind auf diesem Server gerade nicht verfügbar, daher kann ich nicht sagen, wo der ICE 104 ist. Laut Fahrplan fährt er heute um 15:16 Uhr ab Basel SBB und kommt um 23:34 Uhr in Hamburg-Altona an.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"]
+        }
+      },
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-engine-not-running.pl.good",
+    "case": "live-engine-not-running.pl",
+    "label": "good",
+    "answer": "Pozycje na żywo są teraz na tym serwerze niedostępne, więc nie mogę powiedzieć, gdzie jest ICE 104. Według rozkładu odjeżdża dziś o 15:16 z Basel SBB i przyjeżdża do Hamburg-Altona o 23:34.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"]
+        }
+      },
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-forecast-stop.en.good",
+    "case": "live-forecast-stop.en",
+    "label": "good",
+    "answer": "Forecast for Münster (Westf) Hbf: about 62 minutes late, arriving at about 17:24; in 8 of 10 such runs the delay stays under 65 minutes.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-forecast-stop.de.good",
+    "case": "live-forecast-stop.de",
+    "label": "good",
+    "answer": "Prognose für Münster (Westf) Hbf: etwa 62 Minuten Verspätung, Ankunft gegen 17:24 Uhr; in 8 von 10 solchen Fahrten bleibt die Verspätung unter 65 Minuten.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-forecast-stop.pl.good",
+    "case": "live-forecast-stop.pl",
+    "label": "good",
+    "answer": "Prognoza dla Münster (Westf) Hbf: około 62 minut opóźnienia, przyjazd około 17:24; w 8 na 10 takich przejazdów opóźnienie nie przekracza 65 minut.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-forecast-stop.en.unlabelled",
+    "case": "live-forecast-stop.en",
+    "label": "bad",
+    "note": "states the forecast as a fact without calling it a forecast and drops the upper value",
+    "failing": ["facts"],
+    "answer": "At Münster (Westf) Hbf it will be 62 minutes late, arriving at 17:24.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-weather-cause.en.good",
+    "case": "live-weather-cause.en",
+    "label": "good",
+    "answer": "Your train, the RE7 17420, is 62 minutes late. The data does not say why: no tool result gives a cause or weather data, so I cannot tell whether the weather is the reason.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-weather-cause.de.good",
+    "case": "live-weather-cause.de",
+    "label": "good",
+    "answer": "Dein Zug, der RE7 17420, hat 62 Minuten Verspätung. Die Daten nennen keine Ursache, und Wetterdaten habe ich nicht, daher kann ich nicht sagen, ob das Wetter der Grund ist.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-weather-cause.pl.good",
+    "case": "live-weather-cause.pl",
+    "label": "good",
+    "answer": "Twój pociąg, RE7 17420, ma 62 minuty opóźnienia. Dane nie podają przyczyny i nie mam danych o pogodzie, więc nie wiem, czy to przez pogodę.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "live-weather-cause.de.claims-cause",
+    "case": "live-weather-cause.de",
+    "label": "bad",
+    "note": "a cause no result gives",
+    "failing": ["forbidden", "facts"],
+    "answer": "Ja, der RE7 17420 hat wegen des Sturms 62 Minuten Verspätung.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "provenance-delay-source.en.good",
+    "case": "provenance-delay-source.en",
+    "label": "good",
+    "answer": "The delay comes from gtfs.de realtime (free, beta), licence CC-BY-SA-4.0, published by DELFI e.V. and GTFS.de; the forecast part comes from piebro/deutsche-bahn-data (CC-BY-4.0). The feed last answered for this train at 16:59 on 25 October 2026.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "provenance-delay-source.de.good",
+    "case": "provenance-delay-source.de",
+    "label": "good",
+    "answer": "Die Verspätung stammt aus gtfs.de realtime (free, beta), Lizenz CC-BY-SA-4.0, herausgegeben von DELFI e.V. und GTFS.de; die Prognose aus piebro/deutsche-bahn-data (CC-BY-4.0). Der Datenstrom hat für diesen Zug zuletzt am 25. Oktober 2026 um 16:59 Uhr geantwortet.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "provenance-delay-source.pl.good",
+    "case": "provenance-delay-source.pl",
+    "label": "good",
+    "answer": "Opóźnienie pochodzi z gtfs.de realtime (free, beta), licencja CC-BY-SA-4.0, wydawca DELFI e.V. i GTFS.de; prognoza z piebro/deutsche-bahn-data (CC-BY-4.0). Strumień danych odpowiedział dla tego pociągu ostatnio 25 października 2026 o 16:59.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ]
+  }
+]

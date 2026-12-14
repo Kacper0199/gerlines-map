@@ -14,7 +14,9 @@ dev = [
   "gerlines-geo-base",
   "gerlines-predict",
   "gerlines-rollups",
+  "gerlines-signals",
   "gerlines-static-import",
+  "gerlines-weather[figures]",
   "pytest==9.2.0",
   "reuse[charset-normalizer]==6.2.0",
   "ruff==0.17.3",
@@ -35,8 +37,10 @@ gerlines-common = { workspace = true }
 gerlines-geo-base = { workspace = true }
 gerlines-predict = { workspace = true }
 gerlines-rollups = { workspace = true }
+gerlines-signals = { workspace = true }
 gerlines-static-import = { workspace = true }
 gerlines-rail-graph = { workspace = true }
+gerlines-weather = { workspace = true }
 
 [tool.ruff]
 target-version = "py313"
@@ -61,5 +65,5 @@ line-ending = "lf"
 [tool.pytest]
 testpaths = ["pipelines"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
-markers = ["db: needs a PostgreSQL server; runs in the Database workflow"]
+markers = ["db: needs a PostgreSQL server; runs in the db job of the CI workflow"]
 xfail_strict = true

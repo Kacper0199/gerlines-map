@@ -1,0 +1,14 @@
+<timetable station="Frankfurt(M) Flughafen Regionalbf" eva="8070004">
+
+<s id="2805882215028788438-2611111902-11" eva="8070004">
+    <ar cpth="Koblenz Hbf|Boppard Hbf|Oberwesel|Bacharach|Bingen(Rhein) Hbf|Ingelheim|Mainz Hbf|Mainz Römisches Theater|Mainz-Bischofsheim|Rüsselsheim" ct="2611112042" cs="c" clt="2611112027" l="RE2">
+        <m id="-4359110586139242947-4386539548132694304" t="d" c="48" ts="2611111817" ts-tts="26-11-11 18:17:40.132"/>
+        <m id="1042714544659307240-" t="f" c="2000" ts="2611112027" ts-tts="26-11-11 20:27:15.143"/>
+    </ar>
+    <dp cpth="Frankfurt(M) Flughafen Fernbf|Frankfurt-Niederrad|Frankfurt(Main)Hbf" ct="2611112044" cs="c" clt="2611112027" l="RE2">
+        <m id="-4359110586139242947-4386539548132694304" t="d" c="48" ts="2611111817" ts-tts="26-11-11 18:17:40.132"/>
+        <m id="1042714544659307240-" t="f" c="2000" ts="2611112027" ts-tts="26-11-11 20:27:15.143"/>
+    </dp>
+</s>
+
+</timetable>

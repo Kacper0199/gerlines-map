@@ -72,18 +72,31 @@ export class HeadBuffer {
 /** How long the engine may go without a tick before the health check says so. */
 export const ENGINE_STALL_MS = 30_000;
 
+/** What the engine reports with each heartbeat, shown by `/healthz`. */
+export interface EngineHealth {
+  /** Trips out of the frames because their evaluation threw or their record was refused. */
+  readonly tripsLeftOut: number;
+}
+
 /** When the engine last finished a tick, counted from its creation until the first. */
 export class EngineHeartbeat {
   readonly #now: () => number;
   #last: number;
+  #health: EngineHealth | undefined;
 
   constructor(now: () => number = Date.now) {
     this.#now = now;
     this.#last = now();
   }
 
-  beat(): void {
+  beat(health?: EngineHealth): void {
     this.#last = this.#now();
+    if (health) this.#health = health;
+  }
+
+  /** As of the last heartbeat that carried it. */
+  health(): EngineHealth | undefined {
+    return this.#health;
   }
 
   silentMs(): number {
@@ -95,7 +108,7 @@ export interface LiveServing {
   /** The newest head in memory; without it the head is read from the store. */
   readonly head?: Pick<HeadBuffer, "current">;
   /** The engine's ticks; with it the health check fails after `engineStallMs` without one. */
-  readonly engine?: Pick<EngineHeartbeat, "silentMs">;
+  readonly engine?: Pick<EngineHeartbeat, "silentMs"> & Partial<Pick<EngineHeartbeat, "health">>;
   readonly engineStallMs?: number;
 }
 
@@ -156,9 +169,10 @@ export function createLiveApp(store: ObjectSource, serving: LiveServing = {}): H
 
   app.get("/healthz", (c) => {
     const silentMs = engine?.silentMs() ?? 0;
-    if (silentMs <= engineStallMs) return c.json({ ok: true });
+    const health = engine?.health?.() ?? {};
+    if (silentMs <= engineStallMs) return c.json({ ok: true, ...health });
     c.header("Cache-Control", "no-store");
-    return c.json({ ok: false, engineSilentS: Math.floor(silentMs / 1000) }, 503);
+    return c.json({ ok: false, engineSilentS: Math.floor(silentMs / 1000), ...health }, 503);
   });
   app.notFound(() => notFound());
   app.onError((error, c) => {

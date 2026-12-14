@@ -1,0 +1,220 @@
+{
+  "at": "2026-11-13T16:00:00.000Z",
+  "serviceDate": "2026-11-13",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "total": 23,
+  "lines": [
+    {
+      "id": "re1.ostdeutsche-eisenbahn-gmbh",
+      "name": "RE 1",
+      "rawName": "RE1",
+      "productName": "RE",
+      "category": "rfast",
+      "foreign": false,
+      "operators": [
+        { "id": "ostdeutsche-eisenbahn-gmbh", "name": "Ostdeutsche Eisenbahn", "tripsToday": 212 }
+      ],
+      "termini": [
+        { "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474", "name": "Magdeburg Hbf" },
+        { "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d", "name": "Berlin Charlottenburg" }
+      ],
+      "lands": ["DE-BB", "DE-ST", "DE-BE"],
+      "colour": null,
+      "stops": 39,
+      "lengthKm": 137.5,
+      "tripsToday": 212,
+      "firstDeparture": "2026-11-12T23:06:00.000Z",
+      "lastArrival": "2026-11-14T00:00:00.000Z",
+      "bbox": [11.626963, 51.750985, 14.707037, 52.510331]
+    },
+    {
+      "id": "re1.arverio-baden-wuerttemberg-gmbh",
+      "name": "RE 1",
+      "rawName": "RE1",
+      "productName": "RE",
+      "category": "rfast",
+      "foreign": false,
+      "operators": [
+        {
+          "id": "arverio-baden-wuerttemberg-gmbh",
+          "name": "Arverio Baden-Württemberg",
+          "tripsToday": 56
+        }
+      ],
+      "termini": [
+        { "stopPlaceId": "07a60f1f-6304-5fdb-adcf-6e9f9f9e188a", "name": "Karlsruhe Hbf" },
+        { "stopPlaceId": "4e542447-68e4-5228-9b4a-a7cc7b9a1072", "name": "Stuttgart Hbf" }
+      ],
+      "lands": ["DE-BW"],
+      "colour": {
+        "background": "#88c946",
+        "text": "#ffffff",
+        "border": null,
+        "shape": "rectangle",
+        "sourceId": "traewelling-line-colors"
+      },
+      "stops": 18,
+      "lengthKm": 80.7,
+      "tripsToday": 56,
+      "firstDeparture": "2026-11-13T04:32:00.000Z",
+      "lastArrival": "2026-11-14T00:19:00.000Z",
+      "bbox": [8.401036, 48.784729, 10.09604, 49.124924]
+    },
+    {
+      "id": "re1.national-express",
+      "name": "RE 1",
+      "rawName": "RE1",
+      "productName": "RE",
+      "category": "rfast",
+      "foreign": false,
+      "operators": [
+        { "id": "national-express", "name": "National Express", "tripsToday": 55 },
+        { "id": "tri-train-rental-gmbh", "name": "TRI Train Rental", "tripsToday": 0 }
+      ],
+      "termini": [
+        { "stopPlaceId": "04e23464-4a3f-52ef-9512-54ad4812c2e6", "name": "Aachen Hbf" },
+        { "stopPlaceId": "6a153571-a445-5a4e-b93c-5db616528723", "name": "Hamm (Westf) Hbf" }
+      ],
+      "lands": ["DE-NW"],
+      "colour": {
+        "background": "#e20714",
+        "text": "#ffffff",
+        "border": null,
+        "shape": "rectangle-rounded-corner",
+        "sourceId": "traewelling-line-colors"
+      },
+      "stops": 44,
+      "lengthKm": 218.4,
+      "tripsToday": 55,
+      "firstDeparture": "2026-11-13T02:18:00.000Z",
+      "lastArrival": "2026-11-14T03:21:00.000Z",
+      "bbox": [6.070715, 50.7678, 7.809172, 51.678547]
+    },
+    {
+      "id": "re1.db-regio-ag-nordost",
+      "name": "RE 1",
+      "rawName": "RE1",
+      "productName": "RE",
+      "category": "rfast",
+      "foreign": false,
+      "operators": [{ "id": "db-regio-ag-nordost", "name": "DB Regio Nordost", "tripsToday": 53 }],
+      "termini": [
+        { "stopPlaceId": "efa75307-7081-52d9-90a7-49ccda1ff516", "name": "Hamburg Hbf" },
+        { "stopPlaceId": "c775d893-ce0d-569a-897a-d8f618e550c1", "name": "Rostock Hbf" }
+      ],
+      "lands": ["DE-MV", "DE-SH", "DE-HH"],
+      "colour": {
+        "background": "#108449",
+        "text": "#ffffff",
+        "border": null,
+        "shape": "rectangle",
+        "sourceId": "traewelling-line-colors"
+      },
+      "stops": 21,
+      "lengthKm": 210.7,
+      "tripsToday": 53,
+      "firstDeparture": "2026-11-12T23:08:00.000Z",
+      "lastArrival": "2026-11-14T00:16:00.000Z",
+      "bbox": [10.006909, 53.364676, 12.130724, 54.078177]
+    },
+    {
+      "id": "re1.suewex",
+      "name": "RE 1",
+      "rawName": "RE1",
+      "productName": "RE",
+      "category": "rfast",
+      "foreign": false,
+      "operators": [{ "id": "suewex", "name": "SÜWEX", "tripsToday": 45 }],
+      "termini": [
+        { "stopPlaceId": "8543967b-9237-5ac9-a347-0e1ab8c95424", "name": "Koblenz Hbf" },
+        { "stopPlaceId": "0e16b66f-3fcc-5745-8c9d-590191b59e57", "name": "Mannheim Hbf" }
+      ],
+      "lands": ["DE-RP", "DE-SL", "DE-BW"],
+      "colour": {
+        "background": "#be1b40",
+        "text": "#ffffff",
+        "border": null,
+        "shape": "rectangle-rounded-corner",
+        "sourceId": "traewelling-line-colors"
+      },
+      "stops": 62,
+      "lengthKm": 330.2,
+      "tripsToday": 45,
+      "firstDeparture": "2026-11-13T03:44:00.000Z",
+      "lastArrival": "2026-11-14T00:38:00.000Z",
+      "bbox": [6.550048, 49.230719, 8.675442, 50.350929]
+    }
+  ],
+  "nextCursor": "TVlxTW1nS3F0MHw1fHJlMS5zdWV3ZXg",
+  "facets": {
+    "categories": [
+      { "category": "hsr", "lines": 1 },
+      { "category": "rfast", "lines": 11 },
+      { "category": "reg", "lines": 2 },
+      { "category": "sbahn", "lines": 9 }
+    ],
+    "lands": [
+      { "land": "DE-BW", "lines": 5 },
+      { "land": "DE-BY", "lines": 4 },
+      { "land": "DE-HE", "lines": 4 },
+      { "land": "DE-SN", "lines": 4 },
+      { "land": "DE-HH", "lines": 3 },
+      { "land": "DE-MV", "lines": 3 },
+      { "land": "DE-NW", "lines": 3 },
+      { "land": "DE-RP", "lines": 3 },
+      { "land": "DE-BB", "lines": 2 },
+      { "land": "DE-NI", "lines": 2 },
+      { "land": "DE-SH", "lines": 2 },
+      { "land": "DE-SL", "lines": 2 },
+      { "land": "DE-ST", "lines": 2 },
+      { "land": "DE-BE", "lines": 1 },
+      { "land": "DE-HB", "lines": 1 },
+      { "land": "DE-TH", "lines": 1 }
+    ],
+    "operators": [
+      { "id": "db-regio-ag-suedost", "name": "DB Regio Südost", "lines": 4 },
+      { "id": "db-regio-ag-bayern", "name": "DB Regio Bayern", "lines": 2 },
+      { "id": "db-regio-ag-mitte-region-suedwest", "name": "DB Regio Mitte", "lines": 2 },
+      { "id": "db-regio-ag-nordost", "name": "DB Regio Nordost", "lines": 2 },
+      { "id": "arverio-baden-wuerttemberg-gmbh", "name": "Arverio Baden-Württemberg", "lines": 1 },
+      { "id": "cfl", "name": "Société Nationale des Chemins de Fer Luxembourgeois", "lines": 1 },
+      { "id": "db-fernverkehr-ag", "name": "DB Fernverkehr", "lines": 1 },
+      { "id": "db-regio-ag-baden-wuerttemberg", "name": "DB Regio Baden-Württemberg", "lines": 1 },
+      { "id": "db-regio-ag-nord", "name": "DB Regio Nord", "lines": 1 },
+      { "id": "db-regio-ag-nrw", "name": "DB Regio NRW", "lines": 1 },
+      { "id": "kvg-tram", "name": "Kasseler Verkehrs-Gesellschaft", "lines": 1 },
+      { "id": "nahreisezug", "name": "Nahreisezug", "lines": 1 },
+      { "id": "national-express", "name": "National Express", "lines": 1 },
+      { "id": "oesterreichische-bundesbahnen", "name": "Österreichische Bundesbahnen", "lines": 1 },
+      { "id": "ostdeutsche-eisenbahn-gmbh", "name": "Ostdeutsche Eisenbahn", "lines": 1 },
+      { "id": "s-bahn-hamburg", "name": "S-Bahn Hamburg GmbH", "lines": 1 },
+      { "id": "suewex", "name": "SÜWEX", "lines": 1 },
+      { "id": "tri-train-rental-gmbh", "name": "TRI Train Rental", "lines": 1 },
+      { "id": "trilex-express-die-laenderbahn-gmbh-dlb", "name": "Trilex", "lines": 1 }
+    ]
+  },
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "traewelling-line-colors",
+      "role": "names",
+      "name": "Träwelling line-colors, line-colors.csv",
+      "attribution": "Träwelling line-colors contributors",
+      "licence": { "id": "CC0-1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/" },
+      "link": "https://github.com/Traewelling/line-colors/blob/1bb30909dda42e19214ca90470e0c5dc86cbc6ed/line-colors.csv",
+      "version": null,
+      "from": null,
+      "to": null
+    }
+  ]
+}

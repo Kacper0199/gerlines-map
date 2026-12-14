@@ -46,7 +46,7 @@ export function serviceInstant(serviceDate: string, seconds: number): number {
 }
 
 export function gtfsTimeToSeconds(value: string): number | null {
-  const match = /^(\d{1,3}):(\d{2}):(\d{2})$/.exec(value);
+  const match = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(value);
   if (!match) return null;
   return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "examples/**",
+        "$TURBO_ROOT$/packages/assistant-evals/fixtures/frozen/**",
+        "$TURBO_ROOT$/packages/assistant-evals/candidates/references-golden.json"
+      ]
+    }
+  }
+}

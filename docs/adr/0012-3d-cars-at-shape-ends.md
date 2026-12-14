@@ -1,7 +1,8 @@
 # ADR-0012: 3D cars at the ends of a shape: whole-train switch now, track stubs later
 
 ## Status
-Accepted (2026-11-06). Part 1 is built (WP-5.2); part 2 is planned in the shape builder.
+Accepted (2026-11-06). Part 1 is built (WP-5.2). Of part 2 the shape builder computes and stores the track beyond each shape
+end (`shape_stub`, [pipelines/rail_graph](../../pipelines/rail_graph/README.md)); the car layer does not use it yet.
 
 ## Context
 The 3D car layer places every car by its bogie points: each pivot is the shape point at its arc length behind the
@@ -31,12 +32,10 @@ appeared one by one as it left. At Berlin Hbf and Hamburg Hbf 2 to 3 of 7 trains
 - Part 1 needs no change to the pipelines, the packs or the frame format.
 ### Negative
 - Until part 2, a train standing at its first stop is a chevron among cars at close zoom, and it changes to cars
-  only once its whole length has left the start of the shape. How this reads on departure is open to design review.
-  Measured on one recorded hour (data/live/t138/r1 with packs-t116, epoch 4, which has no stubs; 16 keyframes, 44,088
+  only once its whole length has left the start of the shape. Measured on one recorded hour (16 keyframes, 44,088
   drawn trains): 6,818 (15 %) were chevrons only because of this rule, 83 % of them with the front at s = 0 (waiting
   for departure), the rest within one consist length of the start. A 202 m ICE 4 stays a chevron for its whole dwell
-  and about 200 m of running. The reviewer's black ICE and blue RE at Essen Hbf (T148-M-1) are such trains, and the
-  S-Bahn units beside them were on the way. `buildCars` has a test for it (`live-trains.test.ts`).
+  and about 200 m of running. `buildCars` has a test for it (`live-trains.test.ts`).
 - Part 2 adds work to the shape builder: the stub must follow the track the train actually stands on, which at a
   terminus with many platform tracks needs the platform track choice of the stop.
 ### Alternatives considered

@@ -206,14 +206,36 @@ describe("buildCardModel identity", () => {
     expect(notDrawn.notDrawn).toBe(true);
     expect(drawn.notDrawn).toBe(false);
   });
+
+  it("says a running train without a frame key is not on the map, and only then", () => {
+    const keyless = buildCardModel(testDetail({ frameKey: null }), NOW);
+    expect(keyless.position.kind === "between" || keyless.position.kind === "at").toBe(true);
+    expect(keyless.noFrame).toBe(true);
+    expect(keyless.onMap).toBe(false);
+    expect(buildCardModel(testDetail(), NOW).noFrame).toBe(false);
+    expect(buildCardModel(testDetail({ frameKey: null, cancelled: true }), NOW).noFrame).toBe(
+      false,
+    );
+    const provenance = { ...testDetail().provenance, recorded: true };
+    const recorded = buildCardModel(testDetail({ frameKey: null, provenance }), NOW);
+    expect(recorded.noFrame).toBe(false);
+    expect(recorded.onMap).toBe(true);
+  });
 });
 
 describe("buildCardModel delay and realtime", () => {
-  it("rounds the delay to minutes and keeps null as no data", () => {
-    expect(buildCardModel(testDetail({ delaySeconds: 330 }), NOW).delayMinutes).toBe(6);
+  it("cuts the delay to whole minutes toward zero and keeps null as no data", () => {
+    expect(buildCardModel(testDetail({ delaySeconds: 330 }), NOW).delayMinutes).toBe(5);
+    expect(buildCardModel(testDetail({ delaySeconds: 360 }), NOW).delayMinutes).toBe(6);
     expect(buildCardModel(testDetail({ delaySeconds: 0 }), NOW).delayMinutes).toBe(0);
-    expect(buildCardModel(testDetail({ delaySeconds: -90 }), NOW).delayMinutes).toBe(-2);
+    expect(buildCardModel(testDetail({ delaySeconds: -30 }), NOW).delayMinutes).toBe(0);
+    expect(buildCardModel(testDetail({ delaySeconds: -90 }), NOW).delayMinutes).toBe(-1);
     expect(buildCardModel(testDetail({ delaySeconds: null }), NOW).delayMinutes).toBeNull();
+  });
+
+  it("does not call a delay under a minute the delay now", () => {
+    const detail = testDetail({ delaySeconds: 45, delayBasis: "current" });
+    expect(buildCardModel(detail, NOW).delayNow).toBe(false);
   });
 
   it("marks a delay read from the live tick, not from a stop, as the delay now", () => {
@@ -248,6 +270,15 @@ describe("buildCardModel delay and realtime", () => {
     const late = testDetail({ asOf: new Date(observed + STALE_AFTER_MS + 1000).toISOString() });
     expect(buildCardModel(late, NOW).stale).toBe(true);
     expect(buildCardModel(late, NOW).dataTimeMs).toBe(observed);
+  });
+
+  it("reads a recorded detail as of its own instant, never stale by the device clock", () => {
+    const detail = testDetail();
+    const recorded = testDetail({ provenance: { ...detail.provenance, recorded: true } });
+    const model = buildCardModel(recorded, NOW, { fetchAgeMs: 60 * MINUTE, refreshError: null });
+    expect(model.recordedAtMs).toBe(Date.parse(recorded.asOf));
+    expect(model.stale).toBe(false);
+    expect(buildCardModel(detail, NOW).recordedAtMs).toBeNull();
   });
 
   it("calls the data stale when the last successful fetch is older than three minutes", () => {
@@ -356,6 +387,18 @@ describe("buildCardModel position", () => {
     const model = buildCardModel(detail, T0 + 110 * MINUTE);
     expect(model.position.kind).toBe("arrived");
     expect(model.stops.every((stop) => stop.role === "passed")).toBe(true);
+  });
+
+  it("gives the true reason a train is not drawn: arrived, not yet left, no matched track, or not now", () => {
+    const off = { fetchAgeMs: 0, refreshError: null, notDrawn: true };
+    const arrived = testDetail({ progress: { lastPassedIndex: 4, nextIndex: null } });
+    expect(buildCardModel(arrived, T0 + 110 * MINUTE, off).notDrawnReason).toBe("arrived");
+    const waiting = testDetail({ progress: { lastPassedIndex: null, nextIndex: 0 } });
+    expect(buildCardModel(waiting, T0 - 5 * MINUTE, off).notDrawnReason).toBe("not-yet");
+    const trackless = testDetail({ geometry: { available: false, reason: "no_shape" } });
+    expect(buildCardModel(trackless, NOW, off).notDrawnReason).toBe("no-track");
+    expect(buildCardModel(testDetail(), NOW, off).notDrawnReason).toBe("not-now");
+    expect(buildCardModel(testDetail(), NOW).notDrawnReason).toBeNull();
   });
 
   it("skips a cancelled next stop and keeps it in the list", () => {
@@ -475,5 +518,51 @@ describe("buildCardModel badge", () => {
     expect(buildCardModel(testDetail({ category: "other" }), NOW).badge).toBe("train");
     expect(buildCardModel(testDetail(), NOW).badge).toBe("named");
     expect(buildCardModel(testDetail({ foreign: true, category: "bus" }), NOW).badge).toBe("named");
+  });
+});
+
+describe("buildCardModel stage", () => {
+  const vehicle = {
+    seriesId: "db-412",
+    seriesName: "ICE 4",
+    br: "412",
+    variant: null,
+    units: 1,
+    cars: 7,
+    lengthMetres: null,
+    layer: "L2" as const,
+    confidence: 0.8,
+    source: "test",
+  };
+
+  it("draws an identified series as this train's", () => {
+    expect(buildCardModel(testDetail({ vehicle }), NOW).stage).toMatchObject({
+      seriesId: "db-412",
+      category: "hsr",
+      typical: false,
+      units: 1,
+    });
+  });
+
+  it("draws a guessed series, a generic model and an unknown vehicle as a typical one", () => {
+    const guessed = { ...vehicle, layer: "L3" as const, confidence: 0.7 };
+    expect(buildCardModel(testDetail({ vehicle: guessed }), NOW).stage).toMatchObject({
+      seriesId: "db-412",
+      typical: true,
+    });
+    const generic = { ...vehicle, seriesId: "generic-ld", layer: "L4" as const, confidence: 0.3 };
+    expect(
+      buildCardModel(testDetail({ category: "ld", vehicle: generic }), NOW).stage,
+    ).toMatchObject({ seriesId: "generic-ld", category: "ld", typical: true });
+    expect(buildCardModel(testDetail({ category: "reg" }), NOW).stage).toMatchObject({
+      seriesId: null,
+      category: "reg",
+      typical: true,
+    });
+  });
+
+  it("waits for the fleet data and draws no stage for a bus", () => {
+    expect(buildCardModel(testDetail({ vehiclePending: true }), NOW).stage).toBeNull();
+    expect(buildCardModel(testDetail({ category: "bus" }), NOW).stage).toBeNull();
   });
 });

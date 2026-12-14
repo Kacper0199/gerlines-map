@@ -81,6 +81,28 @@ describe("travelPlan", () => {
     ]);
   });
 
+  it("keeps the official warning lists whose history no server keeps, every 15 minutes", () => {
+    const plan = travelPlan([
+      "delfi-mobilithek-rt",
+      "dwd-cap-warnings-de",
+      "dwd-cap-warnings-en",
+      "nina-mowas-map",
+      "nina-police-map",
+      "lhp-flood-gauges",
+      "lhp-flood-alerts",
+      "pegelonline-water-levels",
+      "dwd-heat-index",
+    ]);
+    expect(Object.fromEntries(plan)).toEqual({
+      "delfi-mobilithek-rt": 300_000,
+      "dwd-cap-warnings-de": 900_000,
+      "nina-mowas-map": 900_000,
+      "nina-police-map": 900_000,
+      "lhp-flood-alerts": 900_000,
+      "dwd-heat-index": 21_600_000,
+    });
+  });
+
   it("falls back to the hourly de-incremented mirror copy without Mobilithek", () => {
     const plan = travelPlan(["delfi-gtfs-rt", "delfi-gtfs-rt-deincr", "delfi-gtfs-sa"]);
     expect(Object.fromEntries(plan)).toEqual({
@@ -127,6 +149,7 @@ function config(): RecorderConfig {
     sncbApiKey: null,
     dbCredentials: null,
     dbApis: false,
+    hazards: false,
     mobilithek: NO_MOBILITHEK,
     diskFloorBytes: 1,
     maxInFlight: 2,

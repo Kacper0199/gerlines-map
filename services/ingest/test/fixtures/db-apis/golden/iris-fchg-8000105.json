@@ -83,15 +83,15 @@
       "references": []
     },
     {
-      "id": "7582314568044505717-2610252043-12",
+      "id": "9999000000000000001-2610252321-6",
       "eva": 8000105,
       "tripLabel": null,
       "arrival": {
         "plannedTime": null,
-        "changedTime": "2026-10-26T01:57:00.000Z",
+        "changedTime": "2026-10-26T04:44:00.000Z",
         "delayMinutes": null,
         "plannedPlatform": null,
-        "changedPlatform": "8",
+        "changedPlatform": "16",
         "plannedPath": null,
         "changedPath": null,
         "plannedStatus": null,
@@ -106,12 +106,12 @@
         "distantChange": null,
         "messages": [
           {
-            "id": "-3591111476902816862--3906184837907719259",
+            "id": "invented-message-1",
             "type": "d",
             "code": 5,
             "category": null,
             "priority": null,
-            "timestamp": "2026-10-25T21:48:00.000Z",
+            "timestamp": "2026-10-26T00:26:00.000Z",
             "validFrom": null,
             "validTo": null,
             "deleted": false
@@ -120,10 +120,10 @@
       },
       "departure": {
         "plannedTime": null,
-        "changedTime": "2026-10-26T02:14:00.000Z",
+        "changedTime": "2026-10-26T05:01:00.000Z",
         "delayMinutes": null,
         "plannedPlatform": null,
-        "changedPlatform": "8",
+        "changedPlatform": "16",
         "plannedPath": null,
         "changedPath": null,
         "plannedStatus": null,
@@ -138,12 +138,12 @@
         "distantChange": null,
         "messages": [
           {
-            "id": "-3591111476902816862--3906184837907719259",
+            "id": "invented-message-1",
             "type": "d",
             "code": 5,
             "category": null,
             "priority": null,
-            "timestamp": "2026-10-25T21:48:00.000Z",
+            "timestamp": "2026-10-26T00:26:00.000Z",
             "validFrom": null,
             "validTo": null,
             "deleted": false
@@ -154,15 +154,15 @@
       "references": []
     },
     {
-      "id": "-5851721557238592488-2610252043-12",
+      "id": "-9999000000000000002-2610252203-19",
       "eva": 8000105,
       "tripLabel": null,
       "arrival": {
         "plannedTime": null,
-        "changedTime": "2026-10-26T01:57:00.000Z",
+        "changedTime": "2026-10-26T03:43:00.000Z",
         "delayMinutes": null,
         "plannedPlatform": null,
-        "changedPlatform": "8",
+        "changedPlatform": "13",
         "plannedPath": null,
         "changedPath": null,
         "plannedStatus": null,
@@ -177,12 +177,12 @@
         "distantChange": null,
         "messages": [
           {
-            "id": "8747978737684680119-7784004222645903186",
+            "id": "invented-message-2",
             "type": "d",
             "code": 5,
             "category": null,
             "priority": null,
-            "timestamp": "2026-10-25T21:48:00.000Z",
+            "timestamp": "2026-10-25T23:08:00.000Z",
             "validFrom": null,
             "validTo": null,
             "deleted": false
@@ -191,10 +191,10 @@
       },
       "departure": {
         "plannedTime": null,
-        "changedTime": "2026-10-26T02:14:00.000Z",
+        "changedTime": "2026-10-26T04:00:00.000Z",
         "delayMinutes": null,
         "plannedPlatform": null,
-        "changedPlatform": "8",
+        "changedPlatform": "13",
         "plannedPath": null,
         "changedPath": null,
         "plannedStatus": null,
@@ -209,12 +209,12 @@
         "distantChange": null,
         "messages": [
           {
-            "id": "8747978737684680119-7784004222645903186",
+            "id": "invented-message-2",
             "type": "d",
             "code": 5,
             "category": null,
             "priority": null,
-            "timestamp": "2026-10-25T21:48:00.000Z",
+            "timestamp": "2026-10-25T23:08:00.000Z",
             "validFrom": null,
             "validTo": null,
             "deleted": false

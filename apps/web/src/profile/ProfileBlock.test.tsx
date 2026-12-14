@@ -54,6 +54,17 @@ describe("ProfileBlock", () => {
     expect(useAppStore.getState().profile).toBeNull();
   });
 
+  it("shows all trains where this train has too few runs, says so in one line, and keeps the method behind an info button", async () => {
+    vi.stubGlobal("fetch", async () => ok());
+    mount();
+    await userEvent.click(screen.getByRole("button", { name: "Show segment profile" }));
+    const line = await screen.findByText(/^This train has 3 runs in the period, 5 are needed\./);
+    expect(line.textContent).toContain("Shown: all trains on these sections.");
+    expect(document.querySelectorAll('[data-basis="all"]').length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "About the profile" })).toBeTruthy();
+    expect(screen.queryByText(/^Delay gain is the delay at the end/)).toBeNull();
+  });
+
   it("fetches the profile of the card train and hands its legs to the map", async () => {
     const fetch = vi.fn(async (_url: string) => ok());
     vi.stubGlobal("fetch", fetch);
@@ -65,9 +76,14 @@ describe("ProfileBlock", () => {
     );
     const overlay = useAppStore.getState().profile;
     expect(overlay?.legs).toHaveLength(21);
-    expect(overlay?.quantile).toBe("median");
-    expect(screen.getByText("Delay gain of this train against all trains")).toBeTruthy();
-    expect(screen.getByText(/^Profile of /).textContent).toContain("DB Fernverkehr AG");
+    expect(overlay?.quantile).toBe("shares");
+    expect(screen.queryByText("Delay gain of this train against all trains")).toBeNull();
+    expect(screen.getByText("Shown on the map")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "About the colours on the map" }));
+    expect(await screen.findByText("Delay gain of this train against all trains")).toBeTruthy();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "About the profile" }));
+    expect((await screen.findByText(/^Profile of /)).textContent).toContain("DB Fernverkehr AG");
   });
 
   it("follows the measure the reader picks and takes the legs back when it is switched off", async () => {
@@ -75,8 +91,8 @@ describe("ProfileBlock", () => {
     mount();
     await userEvent.click(screen.getByRole("button", { name: "Show segment profile" }));
     await waitFor(() => expect(useAppStore.getState().profile).not.toBeNull());
-    await userEvent.click(screen.getByRole("button", { name: "80th percentile" }));
-    await waitFor(() => expect(useAppStore.getState().profile?.quantile).toBe("p80"));
+    await userEvent.click(screen.getByRole("button", { name: "Minutes" }));
+    await waitFor(() => expect(useAppStore.getState().profile?.quantile).toBe("minutes"));
     await userEvent.click(screen.getByRole("button", { name: "Hide segment profile" }));
     expect(useAppStore.getState().profile).toBeNull();
   });
@@ -106,7 +122,7 @@ describe("ProfileBlock", () => {
     expect(rows).toHaveLength(21);
     expect(rows[2]?.textContent).toContain("Hamburg Hbf to Hamburg-Harburg");
     expect(rows[2]?.textContent).toContain(
-      "This train: Median 1 min, 8 in 10 under 2 min, 24 runs",
+      "This train: Average +0.5 min, 58% lose a minute, 0% make up more, 24 runs",
     );
     expect(rows[3]?.textContent).toContain("This train: Too few runs: 3, at least 5 are needed");
     expect(rows[10]?.textContent).toContain("This train: No runs in this period");
@@ -143,6 +159,7 @@ describe("ProfileBlock", () => {
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify(renamed), { status: 200 }));
     mount();
     await userEvent.click(screen.getByRole("button", { name: "Show segment profile" }));
+    await userEvent.click(await screen.findByRole("button", { name: "About the profile" }));
     expect(
       await screen.findByText(
         "2 segments of this route are in the data under other station ids, so they show no figures here",
@@ -154,6 +171,7 @@ describe("ProfileBlock", () => {
     vi.stubGlobal("fetch", async () => ok());
     mount();
     await userEvent.click(screen.getByRole("button", { name: "Show segment profile" }));
+    await userEvent.click(await screen.findByRole("button", { name: "About the profile" }));
     await screen.findByText(/^Profile of /);
     expect(screen.queryByText(/under other station ids/)).toBeNull();
   });

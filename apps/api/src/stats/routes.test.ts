@@ -1,11 +1,23 @@
-import { StatsNetwork, StatsStation } from "@gerlines/schema/stats";
+import { addDays } from "@gerlines/schema/service-day";
+import {
+  StatsNetwork,
+  StatsRhythm,
+  StatsStation,
+  StatsStations,
+  StatsTrainSegments,
+} from "@gerlines/schema/stats";
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { openApiDocument } from "../search/openapi.ts";
 import { fixedWindowLimiter } from "../search/rate-limit.ts";
 import { readGate } from "./reads.ts";
-import { registerStatsRoutes, resolveRange, STATS_RATE_LIMIT } from "./routes.ts";
+import {
+  registerStatsRoutes,
+  resolveRange,
+  STATS_LONG_RATE_LIMIT,
+  STATS_RATE_LIMIT,
+} from "./routes.ts";
 import { StatsService } from "./service.ts";
 import { GoldenReader, STATION_A, totals } from "./test-data.ts";
 
@@ -45,6 +57,123 @@ describe("stats routes", () => {
     expect(reader.calls[0]?.filter.categories).toEqual(["hsr", "ld"]);
   });
 
+  it("answers today as of an instant: its own day, and no stop planned from its hour on", async () => {
+    const reader = golden();
+    const response = await appWith(reader).request("/api/v1/stats/today?at=2026-11-06T17:03:00Z");
+    const body = StatsNetwork.parse(await response.json());
+    expect(body.period).toEqual({ from: "2026-11-06", to: "2026-11-06", days: 1 });
+    expect(body.before).toEqual({ day: "2026-11-06", hour: 18 });
+    expect(reader.calls.every((call) => call.filter.before?.hour === 18)).toBe(true);
+  });
+
+  it("cuts a period only when it reaches into the day of the instant", async () => {
+    const reader = golden();
+    const app = appWith(reader);
+    const ask = async (query: string) =>
+      StatsNetwork.parse(await (await app.request(`/api/v1/stats/period?${query}`)).json());
+    const at = "at=2026-11-06T17:03:00Z";
+    expect((await ask(`from=2026-11-01&to=2026-11-05&${at}`)).before).toBeUndefined();
+    expect(reader.calls.every((call) => call.filter.before?.day === "2026-11-06")).toBe(true);
+    expect((await ask(`from=2026-11-01&to=2026-11-06&${at}`)).before?.hour).toBe(18);
+    expect((await ask("from=2026-11-01&to=2026-11-06")).before).toBeUndefined();
+    expect((await app.request("/api/v1/stats/today?at=noon")).status).toBe(400);
+  });
+
+  it("profiles a train on the days that were over at the instant, and names them", async () => {
+    const app = appWith(golden());
+    const ask = async (query: string) =>
+      StatsTrainSegments.parse(
+        await (await app.request(`/api/v1/stats/trains/596/segments?${query}`)).json(),
+      );
+    const days = async (from: string, at: string) =>
+      (await ask(`from=${from}&to=2026-11-06&at=${at}`)).period;
+    const evening = "2026-11-06T17:03:00Z";
+    expect(await days("2026-11-01", evening)).toMatchObject({
+      from: "2026-11-01",
+      to: "2026-11-05",
+    });
+    expect(await days("2026-11-01", "2026-11-06T01:00:00Z")).toMatchObject({ to: "2026-11-04" });
+    const none = await ask(`from=2026-11-06&to=2026-11-06&at=${evening}`);
+    expect(none).toMatchObject({ period: { from: "2026-11-06", to: "2026-11-06" }, segments: [] });
+  });
+
+  it("marks the days of a station the recording holds only in part", async () => {
+    const hours = (day: string, count: (hour: number) => number) =>
+      Array.from({ length: 24 }, (_, hour) => ({
+        key: { day, local_hour: hour },
+        ...totals({ n_observed_arr: count(hour) }),
+      }));
+    const reader = new GoldenReader({
+      "land_category_hour:germany/day,local_hour": [
+        ...hours("2026-11-04", (hour) => (hour > 4 ? 900 : 10)),
+        ...hours("2026-11-05", (hour) => (hour > 21 ? 900 : 10)),
+      ],
+      "station_day/day": ["2026-11-04", "2026-11-05"].map((day) => ({
+        key: { day },
+        ...totals({ n_stops: 3 }),
+      })),
+    });
+    const response = await appWith(reader).request(
+      `/api/v1/stats/stations/${STATION_A}?from=2026-11-04&to=2026-11-05`,
+    );
+    const body = StatsStation.parse(await response.json());
+    expect(body.byDay.map((row) => [row.day, row.partial ?? false])).toEqual([
+      ["2026-11-04", false],
+      ["2026-11-05", true],
+    ]);
+  });
+
+  it("answers each hour of each day of a Land, and a station list without stations it cannot name", async () => {
+    const reader = new GoldenReader({
+      "land_category_hour:DE-BY/day,local_hour": [
+        {
+          key: { day: "2026-11-06", local_hour: 7 },
+          ...totals({
+            n_stops: 12,
+            n_cancelled: 1,
+            n_observed_arr: 8,
+            n_lt_6min_arr: 6,
+            n_lt_16min_arr: 7,
+          }),
+        },
+        { key: { day: "2026-11-06", local_hour: null }, ...totals({ n_stops: 1 }) },
+      ],
+      "station_day:germany/stop_place_id": [
+        {
+          key: { stop_place_id: STATION_A },
+          ...totals({ n_stops: 9, n_observed_arr: 4, n_lt_6min_arr: 3 }),
+        },
+        {
+          key: { stop_place_id: "00000000-0000-4000-8000-000000000000" },
+          ...totals({ n_stops: 20 }),
+        },
+      ],
+    });
+    const app = appWith(reader);
+    const rhythm = await app.request(
+      "/api/v1/stats/rhythm?from=2026-11-06&to=2026-11-06&land=de-by",
+    );
+    expect(rhythm.status).toBe(200);
+    expect(StatsRhythm.parse(await rhythm.json()).cells).toEqual([
+      {
+        day: "2026-11-06",
+        hour: 7,
+        stops: 12,
+        cancelled: 1,
+        observedArrivals: 8,
+        under6: 6,
+        under16: 7,
+      },
+    ]);
+    const list = await app.request("/api/v1/stats/stations?from=2026-11-06&to=2026-11-06");
+    const { stations } = StatsStations.parse(await list.json());
+    expect(stations.map((row) => [row.name, row.summary.punctual6])).toEqual([["Köln Hbf", 0.75]]);
+    expect(
+      (await app.request("/api/v1/stats/rhythm?station=00000000-0000-4000-8000-000000000000"))
+        .status,
+    ).toBe(404);
+  });
+
   it("caches settled periods for an hour and recent ones for a minute", async () => {
     const app = appWith(golden());
     const settled = await app.request("/api/v1/stats/period?from=2026-10-01&to=2026-10-31");
@@ -59,6 +188,10 @@ describe("stats routes", () => {
     ["/api/v1/stats/period?from=2025-01-01&to=2026-11-01", "to"],
     ["/api/v1/stats/period?from=2026-13-01", "from"],
     ["/api/v1/stats/today?category=tram", "category.0"],
+    ["/api/v1/stats/rhythm?from=2026-08-01&to=2026-11-01", "to"],
+    ["/api/v1/stats/stations?from=2026-08-01&to=2026-11-01", "to"],
+    [`/api/v1/stats/rhythm?land=DE-BY&station=${STATION_A}`, "station"],
+    ["/api/v1/stats/rhythm?land=DE-XX", "land"],
     ["/api/v1/stats/stations/not-a-uuid", "id"],
     ["/api/v1/stats/lands/DE-XX", "code"],
     ["/api/v1/stats/trains/ICE%201001", "number"],
@@ -192,6 +325,7 @@ describe("stats routes", () => {
       service: new StatsService(reader, () => now),
       logger,
       now: () => now,
+      elapsed: () => now,
       peerAddress: () => "203.0.113.9",
     });
     errors.length = 0;
@@ -215,14 +349,27 @@ describe("stats routes", () => {
     expect(refused.headers.get("retry-after")).toBe("60");
   });
 
-  it("limits periods over 31 days to ten a minute per client on top of the general limit", async () => {
+  it("reads one uncached long period of a client at a time", async () => {
     const app = appWith(golden());
-    for (let day = 1; day <= 10; day += 1) {
-      const from = `2025-01-${String(day).padStart(2, "0")}`;
+    const long = (from: string) => `/api/v1/stats/period?from=${from}&to=2025-12-31`;
+    const [first, second] = await Promise.all([
+      app.request(long("2025-01-01")),
+      app.request(long("2025-01-02")),
+    ]);
+    expect([first?.status, second?.status]).toEqual([200, 429]);
+    expect(second?.headers.get("retry-after")).not.toBeNull();
+    expect((await app.request(long("2025-01-02"))).status).toBe(200);
+  });
+
+  it("limits periods over 31 days to fifteen a minute per client on top of the general limit", async () => {
+    const app = appWith(golden());
+    for (let day = 0; day < STATS_LONG_RATE_LIMIT; day += 1) {
+      const from = addDays("2025-01-01", day);
       const response = await app.request(`/api/v1/stats/period?from=${from}&to=2025-12-31`);
       expect(response.status).toBe(200);
     }
-    const refused = await app.request("/api/v1/stats/period?from=2025-01-11&to=2025-12-31");
+    const next = addDays("2025-01-01", STATS_LONG_RATE_LIMIT);
+    const refused = await app.request(`/api/v1/stats/period?from=${next}&to=2025-12-31`);
     expect(refused.status).toBe(429);
     const short = await app.request("/api/v1/stats/period?from=2025-12-01&to=2025-12-31");
     expect(short.status).toBe(200);
@@ -234,10 +381,10 @@ describe("stats routes", () => {
       const response = await app.request("/api/v1/stats/period?from=2025-01-01&to=2025-12-31");
       expect(response.status).toBe(200);
     }
-    for (let day = 2; day <= 11; day += 1) {
-      const from = `2025-01-${String(day).padStart(2, "0")}`;
+    for (let day = 1; day <= STATS_LONG_RATE_LIMIT; day += 1) {
+      const from = addDays("2025-01-01", day);
       const response = await app.request(`/api/v1/stats/period?from=${from}&to=2025-12-31`);
-      expect(response.status).toBe(day <= 10 ? 200 : 429);
+      expect(response.status).toBe(day < STATS_LONG_RATE_LIMIT ? 200 : 429);
     }
   });
 
@@ -300,6 +447,7 @@ describe("stats in the app and the OpenAPI document", () => {
       "from",
       "to",
       "category",
+      "at",
     ]);
     expect(Object.keys(period.get.responses)).toEqual(["200", "400", "429", "503"]);
     const pathSchemaOf = (path: string) =>
@@ -316,5 +464,74 @@ describe("stats in the app and the OpenAPI document", () => {
       "^[0-9A-Za-z]{1,12}$",
     );
     expect(pathSchemaOf("/api/v1/stats/lands/{code}")?.enum).toContain("DE-BY");
+  });
+});
+
+describe("Statistics of the live hour kept warm", () => {
+  const warmed = (reads = readGate()) => {
+    const reader = golden();
+    let clock = 0;
+    const app = new Hono();
+    const { warmLive } = registerStatsRoutes(app, {
+      service: new StatsService(reader, () => NOW),
+      reads,
+      logger,
+      now: () => NOW,
+      elapsed: () => clock,
+      peerAddress: () => "203.0.113.9",
+    });
+    const pass = (ms: number) => {
+      clock += ms;
+    };
+    return { reader, app, warmLive, pass };
+  };
+  const opened = ["period", "rhythm", "stations"].map(
+    (route) => `/api/v1/stats/${route}?from=2026-11-08&to=2026-11-08&at=2026-11-07T23:55:00Z`,
+  );
+
+  it("answers what the panel asks first at the live hour from memory", async () => {
+    const { reader, app, warmLive } = warmed();
+    await warmLive();
+    const read = reader.calls.length;
+    expect(read).toBeGreaterThan(0);
+    for (const path of opened) expect((await app.request(path)).status).toBe(200);
+    expect(reader.calls).toHaveLength(read);
+  });
+
+  it("holds the warmed answers until the next warming, then reads again", async () => {
+    const { reader, app, warmLive, pass } = warmed();
+    await warmLive();
+    const read = reader.calls.length;
+    pass(4 * 60_000);
+    await app.request(opened[0] ?? "");
+    expect(reader.calls).toHaveLength(read);
+    pass(2 * 60_000);
+    await app.request(opened[0] ?? "");
+    expect(reader.calls.length).toBeGreaterThan(read);
+  });
+
+  it("keeps the held answers when a warming read fails", async () => {
+    const { reader, app, warmLive } = warmed();
+    await warmLive();
+    const read = reader.calls.length;
+    reader.failWith = new Error("statement timeout");
+    await warmLive();
+    reader.failWith = null;
+    for (const path of opened) expect((await app.request(path)).status).toBe(200);
+    expect(reader.calls).toHaveLength(read);
+  });
+
+  it("does not wait in line for the gate: a full gate skips the warming", async () => {
+    const reads = readGate(1, { waitMs: 4_000 });
+    const { reader, warmLive } = warmed(reads);
+    expect(reads.tryEnter(1)).toBe(true);
+    await warmLive();
+    expect(reader.calls).toHaveLength(0);
+    reads.leave(1);
+  });
+
+  it("does nothing without a database", async () => {
+    const { warmLive } = registerStatsRoutes(new Hono(), { service: undefined, logger });
+    await expect(warmLive()).resolves.toBeUndefined();
   });
 });

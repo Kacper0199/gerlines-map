@@ -6,8 +6,10 @@ import {
   retryDelayMs,
   StaticAttributes,
   selectedMarkerFade,
+  trainTops,
   widenMatrices,
 } from "./car-layers.ts";
+import { shadowMesh } from "./car-shadow.ts";
 import { FleetMerger } from "./fleet.ts";
 
 function instances(mesh: string, lod: number, trainKeys: number[]): MeshInstances {
@@ -92,6 +94,31 @@ describe("retryDelayMs", () => {
   });
 });
 
+const MESH = {
+  attributes: {
+    positions: { value: Float32Array.of(-10, -1.5, 0, 10, 1.5, 4), size: 3 },
+    normals: { value: new Float32Array(6), size: 3 },
+    texCoords: { value: new Float32Array(4), size: 2 },
+  },
+  indices: { value: new Uint32Array(3), size: 1 },
+} as const;
+
+describe("shadowMesh", () => {
+  it("is a rectangle on the ground round the body, dark inside and fading to nothing at its rim", () => {
+    const { attributes, indices } = shadowMesh(MESH);
+    const at = (index: number) => [
+      ...attributes.positions.value.slice(3 * index, 3 * index + 3),
+      attributes.texCoords.value[2 * index],
+    ];
+    expect(at(0)).toEqual([-11.5, -3, 0, 0]);
+    expect(at(5)).toEqual([-9.5, -1, 0, 1]);
+    expect(at(10)).toEqual([9.5, 1, 0, 1]);
+    expect(at(15)).toEqual([11.5, 3, 0, 0]);
+    expect(indices.value).toHaveLength(54);
+    expect(shadowMesh(MESH)).toBe(shadowMesh(MESH));
+  });
+});
+
 describe("widenMatrices (satellite outline)", () => {
   it("stretches only the across axis of each instance and leaves the input alone", () => {
     const matrices = Float32Array.from([
@@ -106,10 +133,11 @@ describe("widenMatrices (satellite outline)", () => {
 
 describe("carLayerList (T-5.2-a: one deck layer for all meshes)", () => {
   const deps = {
-    mesh: () => ({}) as never,
+    mesh: () => MESH,
     palette: {} as never,
     extension: {} as never,
     outlineExtension: {} as never,
+    shadowExtension: {} as never,
     statics: new StaticAttributes(),
   };
   type FleetProps = { fleet: { id: string; start: number; count: number }[] };
@@ -117,20 +145,20 @@ describe("carLayerList (T-5.2-a: one deck layer for all meshes)", () => {
 
   it("holds every mesh in one layer, each with its own slice of the instances", () => {
     const layers = carLayerList(frame([1]), deps);
-    expect(layers.map((layer) => layer.id)).toEqual(["cars-fleet"]);
-    expect(fleetOfLayer(layers[0]).map(({ id, start, count }) => ({ id, start, count }))).toEqual([
+    expect(layers.map((layer) => layer.id)).toEqual(["car-shadow-fleet", "cars-fleet"]);
+    expect(fleetOfLayer(layers[0]).map(({ id }) => id)).toEqual(["a/end@1"]);
+    expect(fleetOfLayer(layers[1]).map(({ id, start, count }) => ({ id, start, count }))).toEqual([
       { id: "a/end@1", start: 0, count: 3 },
       { id: "a/bogie@2", start: 3, count: 2 },
     ]);
   });
 
   it("puts the casings in a layer before the cars, and skips meshes that are not loaded", () => {
-    expect(carLayerList(frame([1]), deps).length).toBe(1);
     expect(carLayerList(frame([1]), deps, true).map((layer) => layer.id)).toEqual([
       "car-outline-fleet",
       "cars-fleet",
     ]);
-    const half = { ...deps, mesh: (key: string) => (key === "a/end" ? ({} as never) : undefined) };
+    const half = { ...deps, mesh: (key: string) => (key === "a/end" ? MESH : undefined) };
     const layers = carLayerList(frame([1]), half, true);
     expect(layers.map((layer) => layer.id)).toEqual(["car-outline-fleet", "cars-fleet"]);
     expect(fleetOfLayer(layers[1]).map((draw) => draw.id)).toEqual(["a/end@1"]);
@@ -154,8 +182,8 @@ describe("carLayerList (T-5.2-a: one deck layer for all meshes)", () => {
 
   it("gives every instance its index in the fleet, as one attribute that is never re-sent", () => {
     type Attrs = { data: { attributes: { getFleetIndex: { value: Float32Array } } } };
-    const a = carLayerList(frame([1]), deps)[0]?.props as Attrs;
-    const b = carLayerList(frame([1]), deps)[0]?.props as Attrs;
+    const a = carLayerList(frame([1]), deps).at(-1)?.props as Attrs;
+    const b = carLayerList(frame([1]), deps).at(-1)?.props as Attrs;
     expect([...a.data.attributes.getFleetIndex.value.slice(0, 5)]).toEqual([0, 1, 2, 3, 4]);
     expect(b.data.attributes.getFleetIndex).toBe(a.data.attributes.getFleetIndex);
   });
@@ -163,10 +191,11 @@ describe("carLayerList (T-5.2-a: one deck layer for all meshes)", () => {
 
 describe("StaticAttributes and unchanged instance attributes (T-5.2-a)", () => {
   const deps = {
-    mesh: () => ({}) as never,
+    mesh: () => MESH,
     palette: {} as never,
     extension: {} as never,
     outlineExtension: {} as never,
+    shadowExtension: {} as never,
     statics: new StaticAttributes(),
   };
   type Attributes = Record<string, { value: ArrayBufferView }>;
@@ -174,9 +203,9 @@ describe("StaticAttributes and unchanged instance attributes (T-5.2-a)", () => {
     (layer as { props: { data: { attributes: Attributes } } }).props.data.attributes;
 
   it("hands deck the same attribute objects while colour, livery, lamps and selection are equal", () => {
-    const a = attributesOf(carLayerList(frame([1]), deps)[0]);
+    const a = attributesOf(carLayerList(frame([1]), deps).at(-1));
     const next = frame([1]);
-    const b = attributesOf(carLayerList(next, deps)[0]);
+    const b = attributesOf(carLayerList(next, deps).at(-1));
     for (const name of ["getColor", "getLiveryRow", "getLamps", "getSelected"]) {
       expect(b[name]).toBe(a[name]);
     }
@@ -184,10 +213,10 @@ describe("StaticAttributes and unchanged instance attributes (T-5.2-a)", () => {
   });
 
   it("hands over a new attribute when one value changed, and only for that attribute", () => {
-    const first = attributesOf(carLayerList(frame([1]), deps)[0]);
+    const first = attributesOf(carLayerList(frame([1]), deps).at(-1));
     const changed = frame([1]);
     (changed.meshes[0]?.lamps as Float32Array)[1] = 2;
-    const second = attributesOf(carLayerList(changed, deps)[0]);
+    const second = attributesOf(carLayerList(changed, deps).at(-1));
     expect(second.getLamps).not.toBe(first.getLamps);
     expect(second.getColor).toBe(first.getColor);
   });
@@ -195,9 +224,9 @@ describe("StaticAttributes and unchanged instance attributes (T-5.2-a)", () => {
   it("forgets the attributes when the layer is no longer drawn", () => {
     const statics = new StaticAttributes();
     const own = { ...deps, statics };
-    const a = attributesOf(carLayerList(frame([1]), own)[0]);
+    const a = attributesOf(carLayerList(frame([1]), own).at(-1));
     carLayerList(frame([1]), { ...own, mesh: () => undefined });
-    const back = attributesOf(carLayerList(frame([1]), own)[0]);
+    const back = attributesOf(carLayerList(frame([1]), own).at(-1));
     expect(back.getColor).not.toBe(a.getColor);
   });
 });
@@ -229,10 +258,11 @@ describe("StaticAttributes with a statics version", () => {
   it("carLayerList passes the fleet's version to every static attribute", () => {
     const statics = new StaticAttributes();
     const parts = {
-      mesh: () => ({}) as never,
+      mesh: () => MESH,
       palette: {} as never,
       extension: {} as never,
       outlineExtension: {} as never,
+      shadowExtension: {} as never,
       statics,
     };
     const first = frame([1]);
@@ -241,12 +271,12 @@ describe("StaticAttributes with a statics version", () => {
     type Attributes = Record<string, unknown>;
     const attributes = (layer: unknown) =>
       (layer as { props: { data: { attributes: Attributes } } }).props.data.attributes;
-    const a = attributes(carLayerList(withFleet, parts)[0]);
+    const a = attributes(carLayerList(withFleet, parts).at(-1));
     const again: CarFrame = {
       ...withFleet,
       fleet: { ...fleet, colors: Uint8Array.from(fleet.colors).fill(9) },
     };
-    const b = attributes(carLayerList(again, parts)[0]);
+    const b = attributes(carLayerList(again, parts).at(-1));
     for (const name of ["getColor", "getLiveryRow", "getLamps", "getSelected"]) {
       expect(b[name], name).toBe(a[name]);
     }
@@ -259,16 +289,79 @@ describe("StaticAttributes with a statics version", () => {
     const b = new FleetMerger().merge(first.meshes);
     expect(a.staticsVersion).toBe(b.staticsVersion);
     const parts = {
-      mesh: () => ({}) as never,
+      mesh: () => MESH,
       palette: {} as never,
       extension: {} as never,
       outlineExtension: {} as never,
+      shadowExtension: {} as never,
       statics,
     };
     const attributes = (layer: unknown) =>
       (layer as { props: { data: { attributes: Record<string, unknown> } } }).props.data.attributes;
-    const one = attributes(carLayerList({ ...first, meshes: [], fleet: a }, parts)[0]);
-    const two = attributes(carLayerList({ ...first, meshes: [], fleet: b }, parts)[0]);
+    const one = attributes(carLayerList({ ...first, meshes: [], fleet: a }, parts).at(-1));
+    const two = attributes(carLayerList({ ...first, meshes: [], fleet: b }, parts).at(-1));
     expect(two.getColor).not.toBe(one.getColor);
+  });
+});
+
+describe("trainTops", () => {
+  function placed(): MeshInstances[] {
+    const front = instances("a", 0, [5, 5, 9]);
+    front.positions.set([7, 51, 1, 7.002, 51, 3, 8, 52, 0]);
+    const back = instances("b", 0, [5]);
+    back.positions.set([7.004, 51, 2]);
+    return [front, back];
+  }
+
+  function carFrame(drawnKeys: number[], blends: number[], fade = 1): CarFrame {
+    return {
+      meshes: placed(),
+      trainKeys: Int32Array.of(5, 9),
+      drawnKeys: Int32Array.from(drawnKeys),
+      blends: Float32Array.from(blends),
+      wanted: [],
+      fade,
+    };
+  }
+
+  it("finds the middle of a drawn train's cars and its highest car, with its blend times the tier's fade", () => {
+    const top = trainTops(carFrame([5], [0.5], 0.8))?.get(5);
+    expect(top?.lon).toBeCloseTo(7.002, 9);
+    expect(top?.lat).toBeCloseTo(51, 9);
+    expect(top?.z).toBe(3);
+    expect(top?.share).toBeCloseTo(0.4, 6);
+  });
+
+  it("leaves out placed trains that are not drawn and trains that have not started to blend", () => {
+    const tops = trainTops(carFrame([5, 9], [1, 0]));
+    expect([...(tops?.keys() ?? [])]).toEqual([5]);
+  });
+
+  it("is null without cars", () => {
+    expect(trainTops(undefined)).toBeNull();
+    expect(trainTops(carFrame([], []))).toBeNull();
+    expect(trainTops(carFrame([5], [1], 0))).toBeNull();
+  });
+
+  it("reads only the instances of the fleet's ranges, not the room between slots", () => {
+    const base = carFrame([5], [1]);
+    const stale = Float64Array.of(7, 51, 1, 30, 30, 900, 7.004, 51, 2);
+    const fleet = {
+      count: 3,
+      ranges: [
+        { mesh: "a", lod: 0, start: 0, count: 1 },
+        { mesh: "b", lod: 0, start: 2, count: 1 },
+      ],
+      positions: stale,
+      matrices: new Float32Array(36),
+      colors: new Uint8Array(12),
+      liveryRows: new Float32Array(3),
+      lamps: new Float32Array(6),
+      selected: new Float32Array(3),
+      trainKeys: Int32Array.of(5, 5, 5),
+    };
+    const top = trainTops({ ...base, meshes: [], fleet })?.get(5);
+    expect(top?.lon).toBeCloseTo(7.002, 9);
+    expect(top?.z).toBe(2);
   });
 });

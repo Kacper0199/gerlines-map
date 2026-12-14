@@ -1,0 +1,61 @@
+{
+  "weather": [
+    {
+      "timestamp": "2025-11-20T12:00:00+00:00",
+      "source_id": 237648,
+      "precipitation": 0.0,
+      "pressure_msl": 1010.7,
+      "sunshine": 23,
+      "temperature": 1.9,
+      "wind_direction": 280,
+      "wind_speed": 16.9,
+      "cloud_cover": 87,
+      "dew_point": -2.7,
+      "relative_humidity": 71,
+      "visibility": 68480,
+      "wind_gust_direction": 260,
+      "wind_gust_speed": 28.8,
+      "condition": "dry",
+      "precipitation_probability": null,
+      "precipitation_probability_6h": null,
+      "solar": 0.276,
+      "icon": "cloudy"
+    },
+    {
+      "timestamp": "2025-11-20T13:00:00+00:00",
+      "source_id": 237648,
+      "precipitation": 0.0,
+      "pressure_msl": 1011.2,
+      "sunshine": 14,
+      "temperature": 0.6,
+      "wind_direction": 270,
+      "wind_speed": 15.5,
+      "cloud_cover": 12,
+      "dew_point": -2.9,
+      "relative_humidity": 77,
+      "visibility": 67350,
+      "wind_gust_direction": 290,
+      "wind_gust_speed": 29.2,
+      "condition": "dry",
+      "precipitation_probability": null,
+      "precipitation_probability_6h": null,
+      "solar": 0.168,
+      "icon": "clear-day"
+    }
+  ],
+  "sources": [
+    {
+      "id": 237648,
+      "dwd_station_id": "05426",
+      "observation_type": "historical",
+      "lat": 49.3758,
+      "lon": 8.1212,
+      "height": 552.5,
+      "station_name": "Weinbiet",
+      "wmo_station_id": "10724",
+      "first_record": "2010-01-01T00:00:00+00:00",
+      "last_record": "2026-11-11T23:00:00+00:00",
+      "distance": 3197
+    }
+  ]
+}

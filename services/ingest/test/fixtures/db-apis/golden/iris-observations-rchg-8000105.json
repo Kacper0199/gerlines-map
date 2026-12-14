@@ -2,80 +2,6 @@
   {
     "kind": "trip",
     "source": "db-iris",
-    "entityId": "-5851721557238592488-2610252043",
-    "observedAt": 1792969200000,
-    "feedTimestamp": null,
-    "updateTimestamp": null,
-    "sourceTripId": "-5851721557238592488-2610252043",
-    "routeId": null,
-    "directionId": null,
-    "startDate": "2026-10-25",
-    "startTime": "20:43:00",
-    "trainNumber": "403",
-    "categoryLabel": "NJ",
-    "longDistance": null,
-    "relationship": "scheduled",
-    "vehicleId": null,
-    "vehicleLabel": null,
-    "delaySeconds": null,
-    "stops": [
-      {
-        "stopSequence": null,
-        "stop": {
-          "kind": "uic",
-          "code": 8000105
-        },
-        "arrival": {
-          "time": 1792979940,
-          "delaySeconds": 2520,
-          "uncertaintySeconds": null
-        },
-        "departure": {
-          "time": 1792981020,
-          "delaySeconds": 1920,
-          "uncertaintySeconds": null
-        },
-        "relationship": "scheduled",
-        "assignedStop": null,
-        "scheduled": {
-          "arrival": 1792977420,
-          "departure": 1792979100
-        },
-        "platform": {
-          "scheduled": "19",
-          "actual": "8"
-        },
-        "messages": [
-          {
-            "id": "8747978737684680119-7784004222645903186",
-            "kind": "d",
-            "code": 5,
-            "category": null,
-            "priority": null,
-            "timestamp": 1792964880,
-            "validFrom": null,
-            "validTo": null
-          }
-        ]
-      }
-    ],
-    "plannedStops": [],
-    "messages": [
-      {
-        "id": "8747978737684680119-7784004222645903186",
-        "kind": "d",
-        "code": 5,
-        "category": null,
-        "priority": null,
-        "timestamp": 1792964880,
-        "validFrom": null,
-        "validTo": null
-      }
-    ]
-  },
-  {
-    "kind": "trip",
-    "source": "db-iris",
     "entityId": "-7776488363957091076-2610252312",
     "observedAt": 1792969200000,
     "feedTimestamp": null,
@@ -296,6 +222,80 @@
   {
     "kind": "trip",
     "source": "db-iris",
+    "entityId": "-9999000000000000002-2610252203",
+    "observedAt": 1792969200000,
+    "feedTimestamp": null,
+    "updateTimestamp": null,
+    "sourceTripId": "-9999000000000000002-2610252203",
+    "routeId": null,
+    "directionId": null,
+    "startDate": "2026-10-25",
+    "startTime": "22:03:00",
+    "trainNumber": "999664",
+    "categoryLabel": "NJ",
+    "longDistance": null,
+    "relationship": "scheduled",
+    "vehicleId": null,
+    "vehicleLabel": null,
+    "delaySeconds": null,
+    "stops": [
+      {
+        "stopSequence": null,
+        "stop": {
+          "kind": "uic",
+          "code": 8000105
+        },
+        "arrival": {
+          "time": 1792986300,
+          "delaySeconds": 4080,
+          "uncertaintySeconds": null
+        },
+        "departure": {
+          "time": 1792987380,
+          "delaySeconds": 3480,
+          "uncertaintySeconds": null
+        },
+        "relationship": "scheduled",
+        "assignedStop": null,
+        "scheduled": {
+          "arrival": 1792982220,
+          "departure": 1792983900
+        },
+        "platform": {
+          "scheduled": "3",
+          "actual": "13"
+        },
+        "messages": [
+          {
+            "id": "invented-message-2",
+            "kind": "d",
+            "code": 5,
+            "category": null,
+            "priority": null,
+            "timestamp": 1792969680,
+            "validFrom": null,
+            "validTo": null
+          }
+        ]
+      }
+    ],
+    "plannedStops": [],
+    "messages": [
+      {
+        "id": "invented-message-2",
+        "kind": "d",
+        "code": 5,
+        "category": null,
+        "priority": null,
+        "timestamp": 1792969680,
+        "validFrom": null,
+        "validTo": null
+      }
+    ]
+  },
+  {
+    "kind": "trip",
+    "source": "db-iris",
     "entityId": "5926473462606976417-2610251926",
     "observedAt": 1792969200000,
     "feedTimestamp": null,
@@ -450,80 +450,6 @@
   {
     "kind": "trip",
     "source": "db-iris",
-    "entityId": "7582314568044505717-2610252043",
-    "observedAt": 1792969200000,
-    "feedTimestamp": null,
-    "updateTimestamp": null,
-    "sourceTripId": "7582314568044505717-2610252043",
-    "routeId": null,
-    "directionId": null,
-    "startDate": "2026-10-25",
-    "startTime": "20:43:00",
-    "trainNumber": "60403",
-    "categoryLabel": "IC",
-    "longDistance": true,
-    "relationship": "scheduled",
-    "vehicleId": null,
-    "vehicleLabel": null,
-    "delaySeconds": null,
-    "stops": [
-      {
-        "stopSequence": null,
-        "stop": {
-          "kind": "uic",
-          "code": 8000105
-        },
-        "arrival": {
-          "time": 1792979940,
-          "delaySeconds": 2520,
-          "uncertaintySeconds": null
-        },
-        "departure": {
-          "time": 1792981020,
-          "delaySeconds": 1920,
-          "uncertaintySeconds": null
-        },
-        "relationship": "scheduled",
-        "assignedStop": null,
-        "scheduled": {
-          "arrival": 1792977420,
-          "departure": 1792979100
-        },
-        "platform": {
-          "scheduled": "19",
-          "actual": "8"
-        },
-        "messages": [
-          {
-            "id": "-3591111476902816862--3906184837907719259",
-            "kind": "d",
-            "code": 5,
-            "category": null,
-            "priority": null,
-            "timestamp": 1792964880,
-            "validFrom": null,
-            "validTo": null
-          }
-        ]
-      }
-    ],
-    "plannedStops": [],
-    "messages": [
-      {
-        "id": "-3591111476902816862--3906184837907719259",
-        "kind": "d",
-        "code": 5,
-        "category": null,
-        "priority": null,
-        "timestamp": 1792964880,
-        "validFrom": null,
-        "validTo": null
-      }
-    ]
-  },
-  {
-    "kind": "trip",
-    "source": "db-iris",
     "entityId": "8573811631662133764-2610252045",
     "observedAt": 1792969200000,
     "feedTimestamp": null,
@@ -568,5 +494,79 @@
     ],
     "plannedStops": [],
     "messages": []
+  },
+  {
+    "kind": "trip",
+    "source": "db-iris",
+    "entityId": "9999000000000000001-2610252321",
+    "observedAt": 1792969200000,
+    "feedTimestamp": null,
+    "updateTimestamp": null,
+    "sourceTripId": "9999000000000000001-2610252321",
+    "routeId": null,
+    "directionId": null,
+    "startDate": "2026-10-25",
+    "startTime": "23:21:00",
+    "trainNumber": "992615",
+    "categoryLabel": "IC",
+    "longDistance": true,
+    "relationship": "scheduled",
+    "vehicleId": null,
+    "vehicleLabel": null,
+    "delaySeconds": null,
+    "stops": [
+      {
+        "stopSequence": null,
+        "stop": {
+          "kind": "uic",
+          "code": 8000105
+        },
+        "arrival": {
+          "time": 1792989960,
+          "delaySeconds": 3060,
+          "uncertaintySeconds": null
+        },
+        "departure": {
+          "time": 1792991040,
+          "delaySeconds": 2460,
+          "uncertaintySeconds": null
+        },
+        "relationship": "scheduled",
+        "assignedStop": null,
+        "scheduled": {
+          "arrival": 1792986900,
+          "departure": 1792988580
+        },
+        "platform": {
+          "scheduled": "3",
+          "actual": "16"
+        },
+        "messages": [
+          {
+            "id": "invented-message-1",
+            "kind": "d",
+            "code": 5,
+            "category": null,
+            "priority": null,
+            "timestamp": 1792974360,
+            "validFrom": null,
+            "validTo": null
+          }
+        ]
+      }
+    ],
+    "plannedStops": [],
+    "messages": [
+      {
+        "id": "invented-message-1",
+        "kind": "d",
+        "code": 5,
+        "category": null,
+        "priority": null,
+        "timestamp": 1792974360,
+        "validFrom": null,
+        "validTo": null
+      }
+    ]
   }
 ]

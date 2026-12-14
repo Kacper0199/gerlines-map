@@ -1,7 +1,7 @@
 import { create, type StoreApi, type UseBoundStore } from "zustand";
 
 /** The panels that take the card slot of the shell; one holds it at a time. */
-export type PanelId = "stats" | "journeys" | "inview";
+export type PanelId = "stats" | "journeys" | "inview" | "lines" | "line";
 
 export interface PanelState {
   /** The panel in the slot, null while the slot is empty or a train or station card holds it. */

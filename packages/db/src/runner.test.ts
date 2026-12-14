@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { checksum, type Migration, MigrationError } from "./migrations.ts";
-import { applyMigration, migrationTable } from "./runner.ts";
+import { createServer, type Server, type Socket } from "node:net";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { checksum, defaultMigrationsDir, type Migration, MigrationError } from "./migrations.ts";
+import { applyMigration, checkMigrations, migrateUp, migrationTable } from "./runner.ts";
 
 function migration(up: string, down: string, inTransaction = true): Migration {
   return {
@@ -90,5 +92,59 @@ describe("applyMigration without a transaction", () => {
       /migration 7 probe \(up\) failed at statement 2 of 2 without a transaction: relation does not exist; statements 1 to 1 stay applied/,
     );
     expect(client.queries).toEqual(["CREATE TABLE a", "CREATE INDEX CONCURRENTLY"]);
+  });
+});
+
+describe("a database that accepts connections and never answers", () => {
+  const sockets: Socket[] = [];
+  let silent: Server;
+  let databaseUrl: string;
+
+  beforeAll(async () => {
+    silent = createServer((socket) => sockets.push(socket));
+    await new Promise<void>((resolve) => silent.listen(0, "127.0.0.1", resolve));
+    const { port } = silent.address() as { port: number };
+    databaseUrl = `postgres://u:p@127.0.0.1:${port}/gerlines_never_answers`;
+  });
+
+  afterAll(async () => {
+    for (const socket of sockets) socket.destroy();
+    await new Promise((resolve) => silent.close(resolve));
+  });
+
+  it("fails the check within its timeout", async () => {
+    const started = Date.now();
+    await expect(checkMigrations({ databaseUrl, timeoutMs: 300 })).rejects.toThrow(/timeout/i);
+    expect(Date.now() - started).toBeLessThan(3_000);
+  });
+
+  it("fails a migrate run with a connect timeout within that timeout", async () => {
+    const started = Date.now();
+    await expect(migrateUp({ databaseUrl, connectTimeoutMs: 300 })).rejects.toThrow(/timeout/i);
+    expect(Date.now() - started).toBeLessThan(3_000);
+  });
+});
+
+describe("checkMigrations before it connects", () => {
+  it.each(["options", "OPTIONS"])(
+    "refuses a database URL that sets %s, which would replace its read-only setting",
+    async (key) => {
+      await expect(
+        checkMigrations({
+          databaseUrl: `postgres://u:p@127.0.0.1:1/gerlines_unused?${key}=-c%20default_transaction_read_only%3Doff`,
+        }),
+      ).rejects.toThrow(
+        "the check refuses a database URL that sets options: they would replace its read-only setting",
+      );
+    },
+  );
+
+  it("fails on a migrations folder it cannot read", async () => {
+    await expect(
+      checkMigrations({
+        databaseUrl: "postgres://u:p@127.0.0.1:1/gerlines_unused",
+        migrationsDir: join(defaultMigrationsDir, "missing"),
+      }),
+    ).rejects.toThrow(/ENOENT/);
   });
 });

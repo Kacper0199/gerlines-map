@@ -30,7 +30,7 @@ port.on("message", (command: WorkerCommand) => {
   if (command.type === "head") {
     posted = true;
     head.set(command.bytes);
-  } else if (command.type === "beat") engine.beat();
+  } else if (command.type === "beat") engine.beat(command.health);
   else close();
 });
 

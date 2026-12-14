@@ -10,7 +10,7 @@ export {
   ERROR_CODES,
   type ErrorCode,
 } from "./copy.ts";
-export { type CountPart, type Formatters, formattersFor } from "./format.ts";
+export { type CountPart, type Formatters, formattersFor, timetableClock } from "./format.ts";
 export {
   applyDocumentLanguage,
   baseLocale,

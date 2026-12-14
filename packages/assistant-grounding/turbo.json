@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/assistant-evals/fixtures/frozen/**",
+        "$TURBO_ROOT$/packages/assistant-tools/test/fixtures/**",
+        "$TURBO_ROOT$/apps/api/test/fixtures/search-corpus.json.gz"
+      ]
+    }
+  }
+}

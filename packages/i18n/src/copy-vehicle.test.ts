@@ -25,6 +25,17 @@ describe("vehicle copy", () => {
     expect(vehicleCopyFor("de").seriesBr("483 und 484", 2)).toBe("Baureihen 483 und 484");
   });
 
+  it("says a fleet rule is carried over from the timetable that ended, in every language", () => {
+    const locales = ["en", "de", "cs", "da", "es", "fr", "it", "nl", "pl"] as const;
+    const lines = locales.map((locale) => vehicleCopyFor(locale).ruleCarried("12 Dec 2026"));
+    expect(lines[0]).toBe("From the timetable that ended 12 Dec 2026, not yet confirmed");
+    expect(vehicleCopyFor("de").ruleCarried("12. Dezember 2026")).toBe(
+      "Aus dem Fahrplan bis 12. Dezember 2026, noch nicht bestätigt",
+    );
+    for (const line of lines) expect(line).toContain("12 Dec 2026");
+    expect(new Set(lines).size).toBe(locales.length);
+  });
+
   it("starts the Polish series with a capital and names DB so it is not read as a PKP series", () => {
     expect(vehicleCopyFor("pl").seriesBr("422", 1)).toBe("Seria DB 422");
     expect(vehicleCopyFor("pl").seriesBr("483 i 484", 2)).toBe("Serie DB 483 i 484");

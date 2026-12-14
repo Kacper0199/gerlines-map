@@ -17,6 +17,7 @@ import {
   type ShapeRecord,
   shapePackToObject,
 } from "@gerlines/live-frame";
+import { type SimplifyLimits, simplifyShape } from "./simplify.ts";
 
 /** Brotli quality of pack sets: 6.11 MB in 16.6 s against 6.09 MB in 29 s at 11. */
 export const SET_BROTLI_QUALITY = 10;
@@ -33,6 +34,8 @@ export interface SetJob {
   /** The shape numbers of base `id - 1` when it is published, else null (no increment). */
   readonly previous: readonly number[] | null;
   readonly partVertices: number;
+  /** The limits the set's shapes are simplified to (FORMAT.md 5.6); null or absent for full shapes. */
+  readonly simplify?: SimplifyLimits | null;
 }
 
 export interface SetResult {
@@ -43,6 +46,9 @@ export interface SetResult {
   readonly absent: number;
   /** Single packs that failed to decode, by number (treated as absent and logged). */
   readonly corrupt: number[];
+  /** Vertices in the base parts, and the vertices of the same shapes in their single packs. */
+  readonly vertices: number;
+  readonly fullVertices: number;
   readonly plainBytes: number;
   readonly brBytes: number;
   readonly incrementBrBytes: number;
@@ -118,13 +124,20 @@ export function setPaths(root: string, epoch: number, id: number) {
 
 const COPIES = ["", ".br", ".gz"] as const;
 
+interface CachedShape {
+  readonly shape: ShapeRecord;
+  /** The vertices of the shape's single pack. */
+  readonly fullVertices: number;
+}
+
 /**
- * Decoded single packs by number: shapes are immutable within an epoch, so a build reads only the
- * shapes the last one did not use, and the cache keeps only those of the last build.
+ * Decoded single packs by number, simplified to the job's limits: shapes are immutable within an
+ * epoch, so a build reads and simplifies only the shapes the last one did not use, and the cache
+ * keeps only those of the last build. Other limits or another epoch start it again.
  */
 export class ShapeCache {
-  #epoch = -1;
-  #shapes = new Map<number, ShapeRecord>();
+  #key = "";
+  #shapes = new Map<number, CachedShape>();
 
   get size(): number {
     return this.#shapes.size;
@@ -132,30 +145,50 @@ export class ShapeCache {
 
   /** The shapes of `wanted` with a readable pack, the numbers without one, and the corrupt ones. */
   take(job: SetJob, files: SetFiles) {
-    if (job.epoch !== this.#epoch) {
-      this.#epoch = job.epoch;
+    const limits = job.simplify ?? null;
+    const key = JSON.stringify([job.epoch, limits]);
+    if (key !== this.#key) {
+      this.#key = key;
       this.#shapes = new Map();
     }
-    const kept = new Map<number, ShapeRecord>();
+    const kept = new Map<number, CachedShape>();
     const absent: number[] = [];
     const corrupt: number[] = [];
     for (const number of job.wanted) {
-      const shape = this.#shapes.get(number) ?? readShape(job, number, files, corrupt);
-      if (shape) kept.set(number, shape);
+      const held = this.#shapes.get(number) ?? readShape(job, number, files, corrupt, limits);
+      if (held) kept.set(number, held);
       else absent.push(number);
     }
     this.#shapes = kept;
-    return { shapes: [...kept.values()], absent: absent.sort((a, b) => a - b), corrupt };
+    let fullVertices = 0;
+    for (const held of kept.values()) fullVertices += held.fullVertices;
+    return {
+      shapes: Array.from(kept.values(), (held) => held.shape),
+      fullVertices,
+      absent: absent.sort((a, b) => a - b),
+      corrupt,
+    };
   }
 }
 
-function readShape(job: SetJob, number: number, files: SetFiles, corrupt: number[]) {
+function readShape(
+  job: SetJob,
+  number: number,
+  files: SetFiles,
+  corrupt: number[],
+  limits: SimplifyLimits | null,
+): CachedShape | null {
   const bytes = files.read(join(job.root, "s", String(job.epoch), `${number}.bin`));
   if (!bytes) return null;
   try {
     const pack = shapePackToObject(decodeShapePack(bytes));
     const shape = pack.shapes[0];
-    if (pack.shapes.length === 1 && shape?.number === number) return shape;
+    if (pack.shapes.length === 1 && shape?.number === number) {
+      return {
+        shape: limits ? simplifyShape(shape, limits) : shape,
+        fullVertices: shape.x.length,
+      };
+    }
   } catch (error) {
     if (!(error instanceof FrameDecodeError)) throw error;
   }
@@ -163,17 +196,57 @@ function readShape(job: SetJob, number: number, files: SetFiles, corrupt: number
   return null;
 }
 
-function writeCopies(files: SetFiles, path: string, bytes: Uint8Array): number {
+/** The brotli and gzip copies a set part is published with (FORMAT.md 7). */
+export function compressedCopies(bytes: Uint8Array): { br: Uint8Array; gz: Uint8Array } {
   const br = brotliCompressSync(bytes, {
     params: {
       [constants.BROTLI_PARAM_QUALITY]: SET_BROTLI_QUALITY,
       [constants.BROTLI_PARAM_SIZE_HINT]: bytes.length,
     },
   });
+  return { br, gz: gzipSync(bytes, { level: 9 }) };
+}
+
+function writeCopies(files: SetFiles, path: string, bytes: Uint8Array): number {
+  const { br, gz } = compressedCopies(bytes);
   files.write(`${path}.br`, br);
-  files.write(`${path}.gz`, gzipSync(bytes, { level: 9 }));
+  files.write(`${path}.gz`, gz);
   files.write(path, bytes);
   return br.length;
+}
+
+/**
+ * The packs of a set as bytes: the parts of the base (part 0 with the shape numbers without a
+ * pack) and, when the job names a previous set, the increment. Shapes come from the gated single
+ * packs below `job.root`, simplified to the job's limits.
+ */
+export function encodeSet(job: SetJob, cache: ShapeCache, files: SetFiles = diskFiles) {
+  const { shapes, fullVertices, absent, corrupt } = cache.take(job, files);
+  const limits = job.simplify ?? null;
+  const pack = (records: readonly ShapeRecord[], withAbsent: boolean) =>
+    encodeShapePack({
+      kind: "shapePack",
+      timetableVersion: job.timetableVersion,
+      shapeEpoch: job.epoch,
+      shapes: records,
+      coding: "compact",
+      ...(withAbsent ? { absent } : {}),
+      ...(limits && records.some((shape) => shape.simplified)
+        ? { tolerance: { distance: limits.tolerance, height: limits.heightTolerance } }
+        : {}),
+    });
+  const previous = job.previous ? new Set(job.previous) : null;
+  const added = previous ? shapes.filter((shape) => !previous.has(shape.number ?? -1)) : [];
+  return {
+    parts: partsOf(shapes, job.partVertices).map((part, index) => pack(part, index === 0)),
+    increment: previous ? pack(added, true) : null,
+    added: added.length,
+    numbers: shapes.map((shape) => shape.number as number).sort((a, b) => a - b),
+    absent: absent.length,
+    corrupt,
+    vertices: shapes.reduce((sum, shape) => sum + shape.x.length, 0),
+    fullVertices,
+  };
 }
 
 /**
@@ -188,22 +261,12 @@ export function buildSetFiles(job: SetJob, cache: ShapeCache, files: SetFiles = 
   files.remove(paths.staging);
   for (const copy of COPIES) files.remove(`${paths.increment}${copy}`);
   const started = performance.now();
-  const { shapes, absent, corrupt } = cache.take(job, files);
-  const pack = (records: readonly ShapeRecord[], withAbsent: boolean) =>
-    encodeShapePack({
-      kind: "shapePack",
-      timetableVersion: job.timetableVersion,
-      shapeEpoch: job.epoch,
-      shapes: records,
-      coding: "compact",
-      ...(withAbsent ? { absent } : {}),
-    });
-  const previous = job.previous ? new Set(job.previous) : null;
-  const added = previous ? shapes.filter((shape) => !previous.has(shape.number ?? -1)) : [];
-  const parts = partsOf(shapes, job.partVertices).map((part, index) => pack(part, index === 0));
-  const increment = previous ? pack(added, true) : null;
+  const { parts, increment, added, numbers, absent, corrupt, vertices, fullVertices } = encodeSet(
+    job,
+    cache,
+    files,
+  );
   const encodeMs = performance.now() - started;
-  const numbers = shapes.map((shape) => shape.number as number).sort((a, b) => a - b);
   const staged = join(paths.staging, "b");
   let brBytes = 0;
   parts.forEach((bytes, index) => {
@@ -225,9 +288,11 @@ export function buildSetFiles(job: SetJob, cache: ShapeCache, files: SetFiles = 
     id: job.id,
     numbers,
     parts: parts.length,
-    increment: increment ? added.length : 0,
-    absent: absent.length,
+    increment: increment ? added : 0,
+    absent,
     corrupt,
+    vertices,
+    fullVertices,
     plainBytes: parts.reduce((sum, bytes) => sum + bytes.length, 0),
     brBytes,
     incrementBrBytes,
@@ -247,8 +312,14 @@ export function readBase(root: string, epoch: number, id: number, files: SetFile
   return { id, parts, shapes: new Set(JSON.parse(new TextDecoder().decode(numbers)) as number[]) };
 }
 
-/** Removes sets below `belowId` of `epoch`, every other epoch's sets and stale staging. */
-export function pruneSets(root: string, epoch: number, belowId: number, building: number): number {
+/** Removes sets below `belowId` of `epoch`, stale staging and, unless they are kept, every other epoch's sets. */
+export function pruneSets(
+  root: string,
+  epoch: number,
+  belowId: number,
+  building: number,
+  keepOtherEpochs = false,
+): number {
   const all = join(root, "sets");
   let removed = 0;
   const drop = (path: string) => {
@@ -256,7 +327,8 @@ export function pruneSets(root: string, epoch: number, belowId: number, building
     removed++;
   };
   const list = (path: string) => (existsSync(path) ? readdirSync(path) : []);
-  for (const name of list(all)) if (name !== String(epoch)) drop(join(all, name));
+  const others = keepOtherEpochs ? [] : list(all).filter((name) => name !== String(epoch));
+  for (const name of others) drop(join(all, name));
   const sets = join(all, String(epoch));
   for (const part of ["b", "i"]) {
     for (const name of list(join(sets, part))) {

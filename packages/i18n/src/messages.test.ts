@@ -1,9 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import de from "../messages/de.json";
-import en from "../messages/en.json";
-import pl from "../messages/pl.json";
+import sameAsEnglish from "../same-as-english.json";
 import { CATEGORY_KEYS, ERROR_CODES } from "./copy.ts";
-import { locales } from "./locale.ts";
+import { type Locale, locales } from "./locale.ts";
 import * as compiled from "./paraglide/messages.js";
 
 interface Variant {
@@ -15,41 +14,20 @@ interface Variant {
 type Entry = string | readonly Variant[];
 type Catalog = Readonly<Record<string, Entry | undefined>>;
 
-const catalogs: Readonly<Record<(typeof locales)[number], Catalog>> = { en, de, pl };
+function readCatalog(locale: Locale): Catalog {
+  return JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8"));
+}
 
-const SAME_AS_ENGLISH_ALLOWED = new Set([
-  "brand_name",
-  "map_zoom_group",
-  "live_live",
-  "delay_minutes",
-  "journeys_duration_m",
-  "category_ld_legend",
-  "category_rfast_legend",
-  "category_reg_legend",
-  "category_sbahn_legend",
-  "category_sbahn_badge",
-  "colour_key_hsr",
-  "colour_key_ld",
-  "colour_key_rfast",
-  "colour_key_reg",
-  "colour_key_sbahn",
-  "card_badge_bus",
-  "attribution_open_free_map",
-  "attribution_open_map_tiles",
-  "search_train_route",
-  "attribution_natural_earth",
-  "attribution_delfi",
-  "attribution_gtfs_de",
-  "attribution_db_stada",
-  "legal_imprint_link",
-  "legal_imprint_title",
-  "legal_imprint_name",
-  "legal_column_status",
-  "legal_privacy_hosting_title",
-  "profile_measure_median",
-  "inview_km",
-  "inview_m",
-]);
+const catalogs = Object.fromEntries(
+  locales.map((locale) => [locale, readCatalog(locale)]),
+) as Record<Locale, Catalog>;
+const en = catalogs.en;
+const translated = locales.filter((locale) => locale !== "en");
+
+function sameAsEnglishAllowed(locale: Locale): Set<string> {
+  const lists = sameAsEnglish as Readonly<Record<string, readonly string[] | undefined>>;
+  return new Set([...(lists["*"] ?? []), ...(lists[locale] ?? [])]);
+}
 
 function entries(catalog: Catalog): [string, Entry][] {
   return Object.entries(catalog).filter(
@@ -92,7 +70,7 @@ describe("message catalogs", () => {
     expect(functions.sort()).toEqual(Object.keys(base).sort());
   });
 
-  it.each(["de", "pl"] as const)("%s has exactly the keys of English", (locale) => {
+  it.each(translated)("%s has exactly the keys of English", (locale) => {
     expect(
       entries(catalogs[locale])
         .map(([key]) => key)
@@ -100,7 +78,7 @@ describe("message catalogs", () => {
     ).toEqual(Object.keys(base).sort());
   });
 
-  it.each(["de", "pl"] as const)("%s uses the same placeholders as English", (locale) => {
+  it.each(translated)("%s uses the same placeholders as English", (locale) => {
     const mismatches = entries(catalogs[locale])
       .filter(([key, entry]) => {
         const source = base[key];
@@ -110,13 +88,14 @@ describe("message catalogs", () => {
     expect(mismatches).toEqual([]);
   });
 
-  it.each(["de", "pl"] as const)("%s translates every message that is not a name", (locale) => {
+  it.each(translated)("%s translates every message that is not a name", (locale) => {
+    const allowed = sameAsEnglishAllowed(locale);
     const untranslated = entries(catalogs[locale])
       .filter(([key, entry]) => {
         const source = base[key];
         return (
           source !== undefined &&
-          !SAME_AS_ENGLISH_ALLOWED.has(key) &&
+          !allowed.has(key) &&
           leaves(entry).join("|") === leaves(source).join("|")
         );
       })
@@ -124,19 +103,27 @@ describe("message catalogs", () => {
     expect(untranslated).toEqual([]);
   });
 
-  it("gives plural messages the categories of each language", () => {
-    const required: Record<(typeof locales)[number], string[]> = {
-      en: ["one", "other"],
-      de: ["one", "other"],
-      pl: ["few", "many", "one", "other"],
-    };
-    for (const locale of locales) {
+  it.each(locales)(
+    "gives the plural messages of %s exactly the categories of the language",
+    (locale) => {
+      const required = [...new Intl.PluralRules(locale).resolvedOptions().pluralCategories].sort();
       const plurals = entries(catalogs[locale]).filter(([, entry]) => typeof entry !== "string");
       expect(plurals.length).toBeGreaterThan(0);
-      for (const [, entry] of plurals) {
-        expect(pluralCategories(entry).sort()).toEqual(required[locale]);
-      }
-    }
+      const wrong = plurals
+        .filter(
+          ([, entry]) => [...new Set(pluralCategories(entry))].sort().join() !== required.join(),
+        )
+        .map(([key]) => key);
+      expect(wrong).toEqual([]);
+    },
+  );
+
+  it("keeps the plural categories of English, German and Polish as written before", () => {
+    const required = (locale: string) =>
+      [...new Intl.PluralRules(locale).resolvedOptions().pluralCategories].sort();
+    expect(required("en")).toEqual(["one", "other"]);
+    expect(required("de")).toEqual(["one", "other"]);
+    expect(required("pl")).toEqual(["few", "many", "one", "other"]);
   });
 
   it("words every error code and every category in every language", () => {
@@ -152,14 +139,19 @@ describe("message catalogs", () => {
     }
   });
 
-  it("keeps the German and Polish special characters intact", () => {
-    const german = entries(de)
+  it.each([
+    ["de", /[äöüß]/],
+    ["pl", /[ąćęłńóśźż]/],
+    ["cs", /[čďěňřšťůž]/],
+    ["da", /[æøå]/],
+    ["es", /[ñáéíóú]/],
+    ["fr", /[àâçéèêëîôûœ]/],
+    ["it", /[àèéìòù]/],
+  ] as const)("keeps the special characters of %s intact", (locale, letters) => {
+    const text = entries(catalogs[locale])
       .flatMap(([, entry]) => leaves(entry))
       .join("");
-    const polish = entries(pl)
-      .flatMap(([, entry]) => leaves(entry))
-      .join("");
-    expect(german).toMatch(/[äöüß]/);
-    expect(polish).toMatch(/[ąćęłńóśźż]/);
+    expect(text).toMatch(letters);
+    expect(text).not.toContain("\ufffd");
   });
 });

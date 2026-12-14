@@ -1,14 +1,23 @@
 import type { Layer } from "@deck.gl/core";
 import { describe, expect, it } from "vitest";
 import type { FrameGroup, SelectedFrame } from "../motion/frame.ts";
+import { SCREEN_SIZED, TRACK_ALIGNED } from "./mark-shape.ts";
 import { TRAIN_ANCHOR_LAYER_ID } from "./style/build-style.ts";
 import {
+  AHEAD_MARK_PX,
   buildTrainLayers,
   chevronOpacity,
   chevronPixels,
   dotOpacity,
   dotRadiusPixels,
+  drawnAlpha,
+  drawnIds,
   GHOST_OPACITY,
+  LIGHT_RING_CHEVRON_EXTRA_PX,
+  LIGHT_RING_PX,
+  NOSE_AHEAD_M,
+  ringColors,
+  ringSizes,
 } from "./train-layers.ts";
 
 function group(count: number, hollow = false): FrameGroup {
@@ -112,22 +121,75 @@ describe("buildTrainLayers", () => {
     expect((ahead.props as { getColor?: number[] }).getColor).toEqual([255, 176, 0, 255]);
   });
 
-  it("fades the selected chevron marker by the car fade and hides it once the cars are opaque", () => {
+  it("keeps the selected train's mark when its cars are drawn: smaller and on the track ahead of the nose", () => {
     const marker = (carFade: number) => {
       const layer = buildTrainLayers({
         groups: [group(3), group(1, true)],
         selected: SELECTED,
         route: ROUTE,
-        zoom: 15,
+        zoom: 18,
         theme: "dark",
         iconAtlas: undefined,
         carFade,
       }).find((entry) => entry.id === "selected-chevron") as Layer;
-      return layer.props as { opacity: number; visible: boolean };
+      const props = layer.props as unknown as {
+        opacity: number;
+        visible: boolean;
+        sizeScale: number;
+        data: { position: [number, number, number] }[];
+        parameters?: Record<string, unknown>;
+      };
+      return {
+        opacity: props.opacity,
+        visible: props.visible,
+        sizeScale: props.sizeScale,
+        parameters: props.parameters,
+        position: props.data[0]?.position as [number, number, number],
+      };
     };
-    expect(marker(0)).toMatchObject({ opacity: 1, visible: true });
-    expect(marker(0.25)).toMatchObject({ opacity: 0.75, visible: true });
-    expect(marker(1)).toMatchObject({ opacity: 0, visible: false });
+    const chevron = marker(0);
+    expect(chevron).toMatchObject({ opacity: 1, visible: true });
+    expect(chevron.position).toEqual([SELECTED.lon, SELECTED.lat, SELECTED.z]);
+
+    const floating = marker(1);
+    expect(floating).toMatchObject({ opacity: 1, visible: true });
+    expect(floating.sizeScale).toBe(AHEAD_MARK_PX);
+    expect(floating.sizeScale).toBeLessThan(chevron.sizeScale);
+    expect(floating.position[2]).toBe(SELECTED.z);
+    const east = (floating.position[0] - SELECTED.lon) * 111_195 * Math.cos((50.1 * Math.PI) / 180);
+    const north = (floating.position[1] - SELECTED.lat) * 111_195;
+    expect(Math.hypot(east, north)).toBeGreaterThan(NOSE_AHEAD_M);
+    expect(Math.hypot(east, north)).toBeLessThan(NOSE_AHEAD_M + 12);
+    expect(Math.atan2(east, north)).toBeCloseTo(
+      Math.atan2(0.5 * Math.cos((50.1 * Math.PI) / 180), 0.1),
+      1,
+    );
+    expect(floating.parameters).toEqual({ depthCompare: "always", depthWriteEnabled: false });
+
+    const between = marker(0.5);
+    expect(between.sizeScale).toBeLessThan(chevron.sizeScale);
+    expect(between.sizeScale).toBeGreaterThan(floating.sizeScale);
+  });
+
+  it("draws the train's own track under its route and the extras over it", () => {
+    const tagged = (id: string) => ({ id, props: {} }) as unknown as Layer;
+    const ids = buildTrainLayers({
+      groups: [group(1)],
+      selected: SELECTED,
+      route: ROUTE,
+      zoom: 17,
+      theme: "dark",
+      iconAtlas: undefined,
+      routeUnder: [tagged("own-track-bed")],
+      routeExtras: [tagged("profile-legs")],
+    }).map((layer) => layer.id);
+    expect(ids.slice(0, 5)).toEqual([
+      "own-track-bed",
+      "selected-route-casing",
+      "selected-route-past",
+      "selected-route-ahead",
+      "profile-legs",
+    ]);
   });
 
   it("adds nothing for a selection when no train is selected", () => {
@@ -190,6 +252,97 @@ describe("buildTrainLayers", () => {
   });
 });
 
+describe("the light ring around train marks", () => {
+  type Attributes = Record<string, { value: Uint8Array }>;
+  const coloured = (count: number, hollow = false): FrameGroup => {
+    const base = group(count, hollow);
+    for (let at = 0; at < count; at++) {
+      base.fillColors.set([31, 94, 176, 200], 4 * at);
+      base.lineColors.set([237, 235, 229, 200], 4 * at);
+    }
+    return base;
+  };
+  const layersAt = (theme: "light" | "dark", zoom: number, groups: FrameGroup[]) =>
+    buildTrainLayers({
+      groups,
+      selected: null,
+      route: undefined,
+      zoom,
+      theme,
+      iconAtlas: undefined,
+    });
+  const layerOf = (layers: Layer[], id: string) => layers.find((layer) => layer.id === id) as Layer;
+  const attributesOf = (layer: Layer) =>
+    (layer.props as { data: { attributes: Attributes } }).data.attributes;
+  const lineWidthOf = (layer: Layer) =>
+    (layer.props as unknown as { getLineWidth: number }).getLineWidth;
+
+  it("rings every dot on the light map in white 1.5 px, keeping each train's alpha", () => {
+    const dots = layerOf(layersAt("light", 6, [coloured(2)]), "trains-dots");
+    const line = attributesOf(dots).getLineColor?.value as Uint8Array;
+
+    expect(lineWidthOf(dots)).toBe(LIGHT_RING_PX);
+    expect(Array.from(line.slice(0, 8))).toEqual([255, 255, 255, 200, 255, 255, 255, 200]);
+    expect(attributesOf(dots).getFillColor?.value[0]).toBe(31);
+  });
+
+  it("keeps the thin land-coloured separation on the dark map and hands the frame's arrays over", () => {
+    const normal = coloured(2);
+    const dots = layerOf(layersAt("dark", 6, [normal]), "trains-dots");
+
+    expect(lineWidthOf(dots)).toBe(0.8);
+    expect(attributesOf(dots).getLineColor?.value).toBe(normal.lineColors);
+  });
+
+  it("fills a hollow night dot white on the light map and keeps its coloured ring", () => {
+    const night = coloured(1, true);
+    const dots = layerOf(layersAt("light", 6, [night]), "trains-dots-night");
+
+    expect(Array.from(attributesOf(dots).getFillColor?.value ?? [])).toEqual([255, 255, 255, 200]);
+    expect(attributesOf(dots).getLineColor?.value).toBe(night.lineColors);
+  });
+
+  it("puts a larger white chevron under each chevron on the light map only, never pickable", () => {
+    const light = layersAt("light", 12, [coloured(2), coloured(1, true)]);
+    const ids = light.map((layer) => layer.id);
+    const ring = light.find((layer) => layer.id === "trains-chevrons-ring") as Layer;
+
+    expect(ids.indexOf("trains-chevrons-ring")).toBeLessThan(ids.indexOf("trains-chevrons"));
+    expect(ids.indexOf("trains-chevrons-night-ring")).toBeLessThan(
+      ids.indexOf("trains-chevrons-night"),
+    );
+    expect(ring.props.pickable).toBe(false);
+    const scale = (ring.props as unknown as { sizeScale: number }).sizeScale;
+    expect(scale).toBeCloseTo(chevronPixels(12));
+    expect((attributesOf(ring).getSize?.value[0] as number) * scale).toBeCloseTo(
+      scale + LIGHT_RING_CHEVRON_EXTRA_PX,
+    );
+    expect(Array.from(attributesOf(ring).getColor?.value.slice(0, 4) ?? [])).toEqual([
+      255, 255, 255, 200,
+    ]);
+    expect(layersAt("dark", 12, [coloured(2)]).some((layer) => layer.id.endsWith("-ring"))).toBe(
+      false,
+    );
+  });
+
+  it("keeps the chevron ring the same width for a large and a small train", () => {
+    const sizes = Float32Array.from([1.5, 1, 0.8]);
+    const scale = chevronPixels(13);
+    const ring = ringSizes(sizes, scale);
+
+    sizes.forEach((size, at) => {
+      expect(((ring[at] as number) - size) * scale).toBeCloseTo(LIGHT_RING_CHEVRON_EXTRA_PX);
+    });
+    expect(ringSizes(sizes, scale)).toBe(ring);
+    expect(ringSizes(sizes, chevronPixels(15))).not.toBe(ring);
+  });
+
+  it("recolours a frame once, however often the layers are built from it", () => {
+    const frame = coloured(3);
+    expect(ringColors(frame.lineColors)).toBe(ringColors(frame.lineColors));
+  });
+});
+
 describe("the selection over the relief", () => {
   const drawn = (terrain: boolean) =>
     buildTrainLayers({
@@ -222,10 +375,15 @@ describe("the selection over the relief", () => {
     }
   });
 
-  it("leaves the depth state alone on a flat map and on the other trains", () => {
-    expect(drawn(false).every((layer) => !("depthCompare" in parametersOf(layer)))).toBe(true);
+  it("leaves the depth state alone on a flat map and on the other trains' chevrons", () => {
+    const tested = (layer: Layer) => !/^(trains-dots|selected-dot|selected-halo)/.test(layer.id);
+    expect(
+      drawn(false)
+        .filter(tested)
+        .every((layer) => !("depthCompare" in parametersOf(layer))),
+    ).toBe(true);
     const others = drawn(true).filter(
-      (layer) => layer.id.startsWith("trains-") && !layer.id.endsWith("-ghost"),
+      (layer) => layer.id.startsWith("trains-chevrons") && !layer.id.endsWith("-ghost"),
     );
     expect(others.length).toBeGreaterThan(0);
     expect(others.every((layer) => !("depthCompare" in parametersOf(layer)))).toBe(true);
@@ -351,14 +509,14 @@ describe("trains hidden by the relief or a building", () => {
     const chevrons = buildTrainLayers({ ...input, terrain: true }).filter(
       (layer) => layer.id.startsWith("trains-chevrons") && !layer.id.endsWith("-ghost"),
     );
-    expect(chevrons).toHaveLength(2);
+    expect(chevrons).toHaveLength(4);
     for (const layer of chevrons) {
       expect(parametersOf(layer)).toEqual({ depthWriteEnabled: false });
     }
     const flat = buildTrainLayers({ ...input, terrain: false }).filter((layer) =>
       layer.id.startsWith("trains-chevrons"),
     );
-    expect(flat).toHaveLength(2);
+    expect(flat).toHaveLength(4);
     for (const layer of flat) expect(parametersOf(layer)).toEqual({});
   });
 
@@ -374,5 +532,182 @@ describe("trains hidden by the relief or a building", () => {
     expect(
       buildTrainLayers({ ...input, terrain: false }).some((layer) => layer.id.endsWith("-ghost")),
     ).toBe(false);
+  });
+});
+
+describe("train marks at every bearing and tilt", () => {
+  type Views = { terrain?: boolean; pitched?: boolean };
+  const views: Views[] = [
+    {},
+    { pitched: true },
+    { terrain: true },
+    { terrain: true, pitched: true },
+  ];
+  const turned = (): FrameGroup => {
+    const base = group(3);
+    base.iconAngles.set([-10, -95, -217]);
+    return base;
+  };
+  const layersOf = (
+    zoom: number,
+    view: Views,
+    theme: "light" | "dark" = "dark",
+    groups = [turned()],
+  ) =>
+    buildTrainLayers({
+      groups,
+      selected: SELECTED,
+      route: ROUTE,
+      zoom,
+      theme,
+      iconAtlas: undefined,
+      ...view,
+    });
+  const propsOf = (layer: Layer) =>
+    layer.props as unknown as {
+      billboard?: boolean;
+      extensions?: unknown;
+      parameters?: Record<string, unknown>;
+      data: { attributes?: Record<string, { value: unknown }> };
+      getTrackAngle?: (item: unknown) => number;
+      getAngle?: unknown;
+    };
+
+  it("draws every dot facing the screen at a bounded size, over everything and out of the depth buffer", () => {
+    for (const view of views) {
+      const dots = layersOf(8, view).filter(
+        (layer) => layer.id.startsWith("trains-dots") || /^selected-(dot|halo)$/.test(layer.id),
+      );
+      expect(dots.map((layer) => layer.id).sort()).toEqual([
+        "selected-dot",
+        "selected-halo",
+        "trains-dots",
+      ]);
+      for (const layer of dots) {
+        expect(propsOf(layer).billboard, layer.id).toBe(true);
+        expect(propsOf(layer).extensions, layer.id).toBe(SCREEN_SIZED);
+        expect(propsOf(layer).parameters, layer.id).toEqual({
+          depthCompare: "always",
+          depthWriteEnabled: false,
+        });
+      }
+    }
+  });
+
+  it("turns every chevron by the track's direction on screen, never by a fixed angle", () => {
+    for (const view of views) {
+      const frame = turned();
+      const chevrons = layersOf(12, view, "light", [frame]).filter((layer) =>
+        layer.id.startsWith("trains-chevrons"),
+      );
+      expect(chevrons.length).toBe(view.terrain ? 3 : 2);
+      for (const layer of chevrons) {
+        const props = propsOf(layer);
+        expect(props.extensions, layer.id).toBe(TRACK_ALIGNED);
+        expect(props.billboard, layer.id).not.toBe(false);
+        expect(props.data.attributes?.getTrackAngle?.value, layer.id).toBe(frame.iconAngles);
+        expect(props.data.attributes?.getAngle, layer.id).toBeUndefined();
+      }
+    }
+  });
+
+  it("turns the selected train's chevron and its ring the same way", () => {
+    for (const id of ["selected-chevron", "selected-chevron-ring"]) {
+      const props = propsOf(layersOf(12, {}).find((layer) => layer.id === id) as Layer);
+      expect(props.extensions, id).toBe(TRACK_ALIGNED);
+      expect(props.getTrackAngle?.(Array.isArray(props.data) ? props.data[0] : undefined), id).toBe(
+        -SELECTED.bearing,
+      );
+      expect(typeof props.getAngle, id).not.toBe("function");
+    }
+  });
+});
+
+describe("a selected train whose route is not known", () => {
+  const layers = (zoom: number) =>
+    buildTrainLayers({
+      groups: [group(2)],
+      selected: SELECTED,
+      route: undefined,
+      zoom,
+      theme: "dark",
+      iconAtlas: undefined,
+    });
+  const shown = (zoom: number) =>
+    layers(zoom)
+      .filter((layer) => (layer.props as { visible?: boolean }).visible !== false)
+      .map((layer) => layer.id);
+
+  it("keeps its selection mark at every zoom and draws no route", () => {
+    expect(shown(6)).toEqual(expect.arrayContaining(["selected-halo", "selected-dot"]));
+    expect(shown(13)).toEqual(
+      expect.arrayContaining(["selected-chevron-ring", "selected-chevron"]),
+    );
+    expect(shown(13).some((id) => id.startsWith("selected-route"))).toBe(false);
+  });
+});
+
+describe("the trains a pickable layer draws", () => {
+  it("come with the layer, so a list that arrives later cannot rename what a click met", () => {
+    const first = ["live:1", "live:2", "live:3"];
+    const build = (ids: readonly string[], zoom: number) =>
+      buildTrainLayers({
+        groups: [group(3), group(1, true)],
+        ids: [ids, ["live:9"]],
+        selected: null,
+        route: undefined,
+        zoom,
+        theme: "dark",
+        iconAtlas: undefined,
+      });
+    const drawn = build(first, 12);
+    const later = build(["live:7", "live:1", "live:2"], 12);
+    const of = (layers: Layer[], id: string) => drawnIds(layers.find((layer) => layer.id === id));
+    expect(of(drawn, "trains-chevrons")).toBe(first);
+    expect(of(drawn, "trains-chevrons-night")).toEqual(["live:9"]);
+    expect(of(later, "trains-chevrons")?.[1]).toBe("live:1");
+    expect(of(build(first, 6), "trains-dots")).toBe(first);
+    expect(of(build(first, 6), "trains-dots-night")).toEqual(["live:9"]);
+  });
+
+  it("are unknown for a layer built without them", () => {
+    const layers = buildTrainLayers({
+      groups: [group(3)],
+      selected: null,
+      route: undefined,
+      zoom: 12,
+      theme: "dark",
+      iconAtlas: undefined,
+    });
+    expect(drawnIds(layers.find((layer) => layer.id === "trains-chevrons"))).toBeUndefined();
+    expect(drawnIds(null)).toBeUndefined();
+  });
+});
+
+describe("the opacity a pickable layer draws a train with", () => {
+  it("is read from the layer's own colours, so a train drawn at opacity 0 is not picked", () => {
+    const day = group(3);
+    day.fillColors.set([1, 2, 3, 255, 1, 2, 3, 0, 1, 2, 3, 128]);
+    const night = group(1, true);
+    night.lineColors.set([9, 9, 9, 0]);
+    night.fillColors.set([9, 9, 9, 0]);
+    for (const zoom of [6, 12]) {
+      const layers = buildTrainLayers({
+        groups: [day, night],
+        ids: [["live:1", "live:2", "live:3"], ["live:9"]],
+        selected: null,
+        route: undefined,
+        zoom,
+        theme: "dark",
+        iconAtlas: undefined,
+      });
+      const kind = zoom < 8 ? "dots" : "chevrons";
+      const of = (id: string) => layers.find((layer) => layer.id === id);
+      expect(drawnAlpha(of(`trains-${kind}`), 0)).toBe(255);
+      expect(drawnAlpha(of(`trains-${kind}`), 1)).toBe(0);
+      expect(drawnAlpha(of(`trains-${kind}`), 2)).toBe(128);
+      expect(drawnAlpha(of(`trains-${kind}-night`), 0)).toBe(0);
+    }
+    expect(drawnAlpha(null, 0)).toBeUndefined();
   });
 });

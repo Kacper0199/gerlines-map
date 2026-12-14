@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Recomputes the IRIS long-distance station cover (D-041 item 1) over one full weekday, with no IRIS call:
 # the DELFI universe of that local day (00:00 to 24:00 Europe/Berlin, trips of the day before still running
-# included), the greedy cover of hsr, ld and night runs at a 60-minute gap, then the first 50 cover stations
-# against IRIS_LONG_DISTANCE_COVER in services/ingest/src/db-apis/stations.ts.
+# included), the greedy cover of hsr, ld and night runs at a 60-minute gap, then the first 98 cover stations
+# against IRIS_LONG_DISTANCE_COVER in services/ingest/src/db-apis/stations.ts (WP-12.1a: the cover takes
+# positions 1 to 98 without the border points IRIS does not serve, plus one station for each Land under two).
 # Usage: iris-cover-weekday.sh <YYYY-MM-DD, Monday to Friday> <delfi-gtfs.zip> [eva-mirror.zip] [out-dir]
-# Needs uv. Heavy job (reads the whole DELFI feed): run it alone, as the project rules say for heavy jobs.
+# Needs uv. Heavy job (reads the whole DELFI feed): run it alone.
 # Writes only under out-dir (default <main checkout>/data/iris-cover/<day>).
 set -euo pipefail
 
@@ -42,4 +43,4 @@ cd "$repo"
 "${py[@]}" "$here/iris_station_cover.py" "$out" --max-gap-min 60 --limit 120 \
   | tee "$out/iris-station-cover-gap60.txt"
 uv run --no-project python -I "$here/iris_cover_compare.py" "$out/iris-station-cover-gap60.txt" \
-  "$repo/services/ingest/src/db-apis/stations.ts" --first 50 | tee "$out/compare.txt"
+  "$repo/services/ingest/src/db-apis/stations.ts" --first 98 | tee "$out/compare.txt"

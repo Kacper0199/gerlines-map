@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SearchService } from "./service.ts";
-import { SEARCH_NOW_MS, testData } from "./test-data.ts";
+import { KOELN_HBF, SEARCH_NOW_MS, testData } from "./test-data.ts";
 
 afterEach(() => vi.useRealTimers());
 
@@ -18,6 +18,7 @@ describe("SearchService", () => {
       timetable: { load },
       places: async () => places,
       now: () => now,
+      elapsed: () => now,
       logger: { error: (line) => errors.push(line) },
       loadTimeoutMs: 1_000,
       retryMs: 5_000,
@@ -99,6 +100,7 @@ describe("SearchService", () => {
       timetable: { load, version: async () => version },
       places: async () => places,
       now: () => now,
+      elapsed: () => now,
     });
     await service.ready();
     version = "2";
@@ -125,6 +127,7 @@ describe("SearchService", () => {
       timetable: { load },
       places: async () => places,
       now: () => now,
+      elapsed: () => now,
       logger: { error: () => undefined },
     });
     await service.ready();
@@ -136,6 +139,43 @@ describe("SearchService", () => {
     expect(service.current()).toBeNull();
   });
 
+  it("answers through the aliases of the loaded version, and without them when they fail", async () => {
+    const { places, ...timetable } = testData();
+    const aliases = vi
+      .fn()
+      .mockResolvedValueOnce({
+        aliases: [{ name: "Kolonia", language: "pl", placeId: "town:05315000" }],
+        regions: [],
+        stationPlaces: [{ stationId: KOELN_HBF, placeIds: ["town:05315000"], tier: 1 }],
+      })
+      .mockRejectedValueOnce(new Error('relation "place_alias" does not exist'));
+    const errors: string[] = [];
+    const make = () =>
+      new SearchService({
+        timetable: { load: async () => timetable, aliases },
+        places: async () => places,
+        now: () => SEARCH_NOW_MS,
+        logger: { error: (line) => errors.push(line) },
+      });
+    const withAliases = make();
+    await withAliases.ready();
+    expect(aliases).toHaveBeenCalledWith("1", expect.any(AbortSignal));
+    const found = withAliases.current()?.search("Kolonia", { limit: 5, locale: "pl" }) ?? [];
+    expect(found.map((result) => [result.id, "foundAs" in result && result.foundAs])).toEqual([
+      ["town:05315000", "Kolonia"],
+      [KOELN_HBF, "Kolonia"],
+    ]);
+    const without = make();
+    await without.ready();
+    expect(without.current()?.search("Kolonia", { limit: 5, locale: "pl" })).toEqual([]);
+    expect(without.current()?.search("Köln Hbf", { limit: 1, locale: "pl" })[0]?.id).toBe(
+      KOELN_HBF,
+    );
+    expect(errors).toEqual([
+      'search aliases of version 1 failed: Error: relation "place_alias" does not exist: answering without aliases',
+    ]);
+  });
+
   it("keeps answering from the old index while the new day's index is built between pauses", async () => {
     let now = SEARCH_NOW_MS;
     const { places, ...timetable } = testData();
@@ -145,6 +185,7 @@ describe("SearchService", () => {
       timetable: { load: async (serviceDate) => ({ ...timetable, serviceDate }) },
       places: async () => places,
       now: () => now,
+      elapsed: () => now,
       sliceSize: 2,
       pause: () =>
         hold ? new Promise<void>((resolve) => waiting.push(resolve)) : Promise.resolve(),

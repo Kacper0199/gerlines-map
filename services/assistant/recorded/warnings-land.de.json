@@ -1,0 +1,334 @@
+{
+  "id": "warnings-land.de",
+  "origin": "recorded",
+  "locale": "de",
+  "question": "Gibt es gerade Wetterwarnungen in Schleswig-Holstein?",
+  "questionId": "warnings-land",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "da7c7e87-876a-4d70-b4bb-0eee949cd0e0",
+      "messageMetadata": {
+        "turnId": "da7c7e87-876a-4d70-b4bb-0eee949cd0e0",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "warnings-land",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": 855
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Lese die Warnungen für DE-SH",
+        "tool": "warnings",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Lese die Warnungen für DE-SH",
+        "tool": "warnings",
+        "call": 0,
+        "ms": 117
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-2"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Ja, in Schleswig-Holstein "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "gelten gerade 4 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Warnungen vor Sturmböen "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "(Stufe: moderate). Es "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "sind amtliche Warnungen "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "des Deutschen Wetterdienstes. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Sie gelten alle "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "bis 13. November"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "um 18:00 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Uhr. Die früheste "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Warnung gilt "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "seit 12. November "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "um 21:55 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Uhr. Eine Warnung "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "allein sagt noch "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "nichts über "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Verspätungen einzelner Züge "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "aus."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-2"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": 854
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 40,
+            "end": 41,
+            "text": "4",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "total",
+            "path": "data.total"
+          },
+          {
+            "start": 162,
+            "end": 174,
+            "text": "13. November",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validTo",
+            "path": "data.warnings.0.validTo"
+          },
+          {
+            "start": 178,
+            "end": 183,
+            "text": "18:00",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validTo",
+            "path": "data.warnings.0.validTo"
+          },
+          {
+            "start": 220,
+            "end": 232,
+            "text": "12. November",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validFrom",
+            "path": "data.warnings.0.validFrom"
+          },
+          {
+            "start": 236,
+            "end": 241,
+            "text": "21:55",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validFrom",
+            "path": "data.warnings.0.validFrom"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "observations",
+            "name": "DWD CAP warnings for municipality cells",
+            "attribution": "Quelle: Deutscher Wetterdienst",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "NINA MoWaS warnings of the BBK",
+            "attribution": "Quelle: Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)",
+            "licence": "LicenseRef-amtliche-Warnmeldung-UrhG-5-2",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "Länderübergreifendes Hochwasserportal, flood warnings",
+            "attribution": "Datenquelle: www.hochwasserzentralen.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Quellen: DWD CAP warnings for municipality cells (CC-BY-4.0), NINA MoWaS warnings of the BBK (LicenseRef-amtliche-Warnmeldung-UrhG-5-2), Länderübergreifendes Hochwasserportal, flood warnings (CC-BY-4.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Gilt am Rostock Hbf gerade eine Wetterwarnung?",
+            "questionId": "warnings-station"
+          },
+          {
+            "text": "Wie pünktlich werden die Züge morgen sein, und wie gut ist diese Vorhersage?",
+            "questionId": "outlook-tomorrow"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "da7c7e87-876a-4d70-b4bb-0eee949cd0e0",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "warnings-land",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 5008,
+          "totalMs": 5848
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "journey": {
+      "description": "A journey handle (J1): every train of it",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "trains": {
+      "description": "Trains to check: each a T handle, or a category and a number as text",
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "train": {
+                "type": "string",
+                "maxLength": 5,
+                "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$",
+                "description": "A T handle of a train run"
+              }
+            },
+            "required": [
+              "train"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "enum": [
+                  "hsr",
+                  "ld",
+                  "night",
+                  "rfast",
+                  "reg",
+                  "sbahn",
+                  "urban",
+                  "bus",
+                  "other"
+                ]
+              },
+              "number": {
+                "type": "string",
+                "pattern": "^[0-9A-Za-z]{1,12}$",
+                "description": "Train number such as 705"
+              },
+              "operator": {
+                "description": "Operator name, when several operators run this number",
+                "type": "string",
+                "x-pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} .,&()'+-]{0,79}$"
+              }
+            },
+            "required": [
+              "category",
+              "number"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

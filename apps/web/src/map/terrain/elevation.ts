@@ -10,6 +10,18 @@ export interface Elevation {
 
 export const FLAT: Elevation = { scale: 0, liftM: 0 };
 
+/**
+ * Metres of track a train's height on the relief is a mean over (`meanHeight` of the motion kernel),
+ * about the length of a train. The baked height is read from the terrain model at every vertex, so
+ * between two vertices it is a straight line whose grade changes at once (2.8 % at the 95th
+ * percentile of the vertices of a replayed evening, several hundred percent where the model steps
+ * at a cutting or a portal), which a running train showed as a jolt. Over 200 m the mean lies
+ * 0.5 m from the baked height at the 95th percentile and 1.1 m at the 99th, under the 1 m the
+ * terrain may stand above a car before it counts as covered. Trains, cars, the selected route and
+ * the bridge decks all take it, so they stay on one line.
+ */
+export const TRACK_HEIGHT_WINDOW_M = 200;
+
 /** Screen pixels a marker or route line is raised above the relief, so a coarser terrain mesh does not cover it. */
 export const TRAIN_LIFT_PX = 3;
 /** Lift of the cars, ground metres: the mesh under a car is as fine as the DEM, so it only avoids fighting depth. */

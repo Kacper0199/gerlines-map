@@ -40,6 +40,11 @@ export function parseDatabaseUrl(value: string): URL {
   if (url.protocol !== "postgres:" && url.protocol !== "postgresql:") {
     throw new Error(`database URL must use postgres:// or postgresql://, got ${url.protocol}//`);
   }
+  if (url.pathname.includes("@")) {
+    throw new Error(
+      "database URL has an @ after its host: write a / or @ in a user name or password as %2F or %40",
+    );
+  }
   if (url.pathname.length <= 1) {
     throw new Error("database URL must name a database");
   }

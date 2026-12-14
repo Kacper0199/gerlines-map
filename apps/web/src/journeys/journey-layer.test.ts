@@ -13,7 +13,11 @@ describe("journeyFeatures", () => {
     if (!leg) throw new Error("no leg");
     const { features } = journeyFeatures(ice, "dark");
     const line = features.find((feature) => feature.geometry.type === "LineString");
-    expect(line?.properties).toEqual({ kind: "transit", colour: categoryColor("dark", "hsr") });
+    expect(line?.properties).toEqual({
+      kind: "transit",
+      colour: categoryColor("dark", "hsr"),
+      leg: 0,
+    });
     const coordinates = line?.geometry.coordinates as [number, number][];
     expect(coordinates).toHaveLength(leg.geometry?.points ?? 0);
     expect(coordinates.length).toBeGreaterThan(2);
@@ -60,6 +64,7 @@ describe("journeyFeatures", () => {
     expect(features.find((feature) => feature.properties.kind === "walk")?.properties).toEqual({
       kind: "walk",
       colour: colorValue("ink-muted", "dark"),
+      leg: 1,
     });
   });
 

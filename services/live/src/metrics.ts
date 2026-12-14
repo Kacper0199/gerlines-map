@@ -47,10 +47,6 @@ export function durationSummary(): DurationSummary[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function resetDurations(): void {
-  durations.clear();
-}
-
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }

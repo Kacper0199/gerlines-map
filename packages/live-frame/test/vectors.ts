@@ -35,6 +35,7 @@ import {
   KEYFRAME_VEHICLE,
   PACK,
   PACK_NUMBERED,
+  PACK_SIMPLIFIED,
   PACK_STUBS,
 } from "./fixtures.ts";
 import type { Decoder } from "./golden.ts";
@@ -199,6 +200,14 @@ export function goldenVectors(): Vector[] {
       bytes: encodeShapePack(PACK_COMPACT),
     },
     {
+      name: "shape-pack-simplified",
+      description:
+        "shape-pack-compact with its first shape marked as simplified (version 1.5, flag bit 1 of section 0x75 and section 0x89 with the limits 500 cm on the ground and 200 cm in height). A 1.4 decoder reads the same shapes.",
+      decoder: "shapePack",
+      expected: PACK_SIMPLIFIED,
+      bytes: encodeShapePack(PACK_SIMPLIFIED),
+    },
+    {
       name: "keyframe-future-minor",
       description:
         "keyframe-basic written as version 1.3 with a 48-byte header and two unknown non-critical sections: a 1.0 decoder reads the same trips.",
@@ -303,6 +312,14 @@ export function goldenVectors(): Vector[] {
       decoder: "shapePack",
       error: "corrupt",
       bytes: invalidCompactArc(),
+    },
+    {
+      name: "invalid-pack-simplified",
+      description:
+        "shape-pack-simplified without section 0x89: a shape is marked as simplified and the pack names no limits.",
+      decoder: "shapePack",
+      error: "corrupt",
+      bytes: rebuilt(encodeShapePack(PACK_SIMPLIFIED), { [SECTION.packTolerance]: null }),
     },
     {
       name: "invalid-major",

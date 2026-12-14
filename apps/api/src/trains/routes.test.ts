@@ -86,6 +86,7 @@ function harness(
   const lines: string[] = [];
   const app = createApp({
     now,
+    elapsed: now,
     predictions,
     trains: reader ?? undefined,
     logger: { error: (line) => void lines.push(line) },
@@ -273,7 +274,10 @@ describe("GET /api/v1/trains/{id}", () => {
     const response = await app.request(trainDetailPath(ICE.tripInstanceId));
     const elapsed = performance.now() - started;
     expect(response.status).toBe(200);
-    expect(TrainDetail.parse(await response.json()).vehicle).toBeNull();
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const served = TrainDetail.parse(await response.json());
+    expect(served.vehicle).toBeNull();
+    expect(served.vehiclePending).toBe(true);
     expect(elapsed).toBeGreaterThanOrEqual(IDENTITY_DEADLINE_MS - 5);
     expect(elapsed).toBeLessThan(1_000);
     expect(lines).toEqual([`vehicle identity took longer than ${IDENTITY_DEADLINE_MS} ms`]);

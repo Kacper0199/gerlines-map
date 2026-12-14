@@ -2,7 +2,7 @@
   "fixture": {
     "name": "night",
     "note": "Night train running",
-    "database": "gerlines_wp23",
+    "database": "gerlines_test23",
     "asOf": "2026-10-26T21:15:00.000Z",
     "selection": "trip_instance 88ed4a3a-a970-5a15-9446-720da4798e02, source gtfsde-rt",
     "replay": {
@@ -39,7 +39,7 @@
       "detail.productName is null: the static feed names long distance routes by line number only"
     ],
     "rebuildable": false,
-    "rebuildNote": "gerlines_wp23 was reset after the build: on 2026-10-29 it held 188 rt_payload rows from 2026-10-27T02:28Z to 02:57Z and none at or before asOf, so this instant cannot be rebuilt"
+    "rebuildNote": "gerlines_test23 was reset after the build: on 2026-10-29 it held 188 rt_payload rows from 2026-10-27T02:28Z to 02:57Z and none at or before asOf, so this instant cannot be rebuilt"
   },
   "detail": {
     "tripInstanceId": "88ed4a3a-a970-5a15-9446-720da4798e02",

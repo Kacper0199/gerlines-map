@@ -1,3 +1,5 @@
+import gzip
+import json
 from datetime import UTC, date, datetime, timedelta
 
 import polars as pl
@@ -92,6 +94,52 @@ def trip_row(key: str, number: str, category: str, stops: int) -> dict:
     }
 
 
+AS_OF = datetime(2026, 9, 7, 8, 0, tzinfo=UTC)
+
+
+def example_rows(count: int, **columns) -> pl.DataFrame:
+    """``count`` valid scorer examples on one day; keyword arguments replace columns (a list or a
+    scalar)."""
+    from gerlines_predict.scorer import examples  # noqa: PLC0415
+
+    base = {
+        "service_date": AS_OF.date(),
+        "trip_id": [f"t{i % 7}" for i in range(count)],
+        "stop_index": list(range(count)),
+        "category": "reg",
+        "as_of": AS_OF,
+        "scheduled_arrival": [AS_OF + timedelta(minutes=10 + i % 50) for i in range(count)],
+        "feed_delay_s": 120,
+        "feed_known_at": AS_OF - timedelta(seconds=30),
+        "final_delay_s": 150,
+        "final_arrival": [AS_OF + timedelta(minutes=12 + i % 50) for i in range(count)],
+        "cancelled": False,
+        "cancelled_known_at": None,
+        "eva": 8000105,
+        "train_number": "4711",
+        "ahead": [1 + i % 12 for i in range(count)],
+        "current_delay_s": 90,
+        "current_known_at": AS_OF - timedelta(minutes=1),
+        "source": "delfi-gtfs-rt",
+        "land": None,
+    }
+    base.update(columns)
+    data = {
+        name: value if isinstance(value, list) else [value] * count for name, value in base.items()
+    }
+    return examples.conform(pl.DataFrame(data, schema_overrides=examples.COLUMNS)).collect()
+
+
+@pytest.fixture
+def examples_of():
+    return example_rows
+
+
+@pytest.fixture
+def as_of() -> datetime:
+    return AS_OF
+
+
 @pytest.fixture
 def day_frames() -> tuple[pl.DataFrame, pl.DataFrame]:
     stops = [
@@ -111,3 +159,66 @@ def day_frames() -> tuple[pl.DataFrame, pl.DataFrame]:
         trip_row("bus", "9001", "bus", 2),
     ]
     return pl.DataFrame(stops, schema=STOP_SCHEMA), pl.DataFrame(trips, schema=TRIP_SCHEMA)
+
+
+def packed_key(key: tuple, level: str) -> int:
+    from gerlines_predict.quantiles import EVA_BASE, FIELDS, LEVELS, RAIL_CATEGORIES  # noqa: PLC0415
+
+    category, number, eva, band, horizon = key
+    values = {
+        "category": RAIL_CATEGORIES.index(category),
+        "train_number": number,
+        "eva": eva - EVA_BASE,
+        "band": band,
+        "horizon": horizon,
+    }
+    return sum(values[f] * 2 ** FIELDS[f][0] for f in LEVELS[level])
+
+
+def write_table(path, rows: dict[str, list[tuple]], shipped=(1, 2, 3), trained_to="2026-08"):
+    """A served B1 table (format 2) with the given rows, as ``gerlines-predict table`` writes."""
+    from gerlines_predict.quantiles import EVA_BASE, FIELDS, LEVELS, RAIL_CATEGORIES  # noqa: PLC0415
+    from gerlines_predict.table import (  # noqa: PLC0415
+        BAND_UPPER_MINUTES,
+        HORIZON_UPPER_STOPS,
+        SOURCE,
+    )
+
+    document = {
+        "format": 2,
+        "meta": {
+            "method": "b1-change",
+            "variant": "change",
+            "trainedFrom": "2026-06",
+            "trainedTo": trained_to,
+            "minRuns": 20,
+            "maxAhead": 30,
+            "shippedAhead": list(shipped),
+            "bandUpperMinutes": list(BAND_UPPER_MINUTES),
+            "horizonUpperStops": list(HORIZON_UPPER_STOPS),
+            "key": {
+                "categories": list(RAIL_CATEGORIES),
+                "evaBase": EVA_BASE,
+                "fields": {f: list(p) for f, p in FIELDS.items()},
+                "levels": {k: list(v) for k, v in LEVELS.items()},
+            },
+            "source": SOURCE,
+        },
+    }
+    for level in ("train", "stop", "category"):
+        entries = sorted(
+            (packed_key(key, level), runs, median, p80) for key, runs, median, p80 in rows[level]
+        )
+        document[level] = {
+            "key": [float(e[0]) for e in entries],
+            "runs": [e[1] for e in entries],
+            "median": [e[2] for e in entries],
+            "p80": [e[3] for e in entries],
+        }
+    path.write_bytes(gzip.compress(json.dumps(document).encode(), mtime=0))
+    return path
+
+
+@pytest.fixture
+def table_writer():
+    return write_table

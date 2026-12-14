@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Journey, TrainReliability, TransitLeg } from "@gerlines/schema/journeys";
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "./fixtures.ts";
@@ -23,6 +24,23 @@ const COPY = {
 };
 
 const [ice, metronom] = FIXTURES.bremenHamburg.journeys as [Journey, Journey];
+
+/** The ICE of the planner's Berlin to München answer with the product the API now names (line 29, train 001103). */
+const ice1103: Journey = {
+  ...ice,
+  legs: ice.legs.map((leg) =>
+    leg.kind === "transit"
+      ? { ...leg, line: "29", tripNumber: "001103", product: "ICE", operator: "DB Fernverkehr AG" }
+      : leg,
+  ),
+};
+
+const MINUTE_RULE = JSON.parse(
+  readFileSync(
+    new URL("../../../../pipelines/predict/tests/fixtures/minute-rule.json", import.meta.url),
+    "utf8",
+  ),
+) as { readonly rows: readonly { readonly seconds: number; readonly minute_shown: number }[] };
 
 function entriesOf(trains: readonly TrainReliability[]): Map<string, ReliabilityEntry> {
   return new Map(
@@ -52,6 +70,45 @@ describe("legName", () => {
       title: "RE4",
       detail: "Train 82012",
     });
+  });
+
+  it("names a long-distance train by product and number with its line under it, as the train card does", () => {
+    const ice = transitLegs(ice1103)[0] as TransitLeg;
+    expect(legName(ice, COPY, "High speed")).toEqual({ title: "ICE 1103", detail: "Line 29" });
+    expect(
+      legName(
+        { line: "IC", tripNumber: "002012", product: "IC", category: "ld" },
+        COPY,
+        "Long distance",
+      ),
+    ).toEqual({ title: "IC 2012", detail: null });
+    expect(
+      legName(
+        { line: "FLX10", tripNumber: "1234", product: "FLX", category: "ld" },
+        COPY,
+        "Long distance",
+      ),
+    ).toEqual({ title: "FLX 1234", detail: "Line FLX10" });
+    expect(legName({ ...ice, tripNumber: null }, COPY, "High speed")).toEqual({
+      title: "Line 29",
+      detail: null,
+    });
+  });
+
+  it("keeps a regional train's line as its title when the leg names a product", () => {
+    expect(
+      legName(
+        { line: "RE4", tripNumber: "82012", product: "RE", category: "rfast" },
+        COPY,
+        "Regional",
+      ),
+    ).toEqual({ title: "RE4", detail: "Train 82012" });
+  });
+
+  it("keeps resolving reliability by the padded number when the leg names a product", () => {
+    expect(reliabilityKeyOf(transitLegs(ice1103)[0] as TransitLeg)).toBe(
+      "hsr~001103~DB Fernverkehr AG",
+    );
   });
 
   it("never shows a bare number and falls back to the category", () => {
@@ -85,6 +142,17 @@ describe("numbers and times", () => {
     expect(delayMinutes("2026-11-10T06:22:00Z", "2026-11-10T06:22:00Z")).toBeNull();
     expect(delayMinutes(null, "2026-11-10T06:22:00Z")).toBeNull();
   });
+
+  it.each(MINUTE_RULE.rows)(
+    "counts a leg $seconds s late as the minute rule shows it, $minute_shown min",
+    ({ seconds, minute_shown }) => {
+      const scheduled = Date.parse("2026-11-10T06:22:00Z");
+      const time = new Date(scheduled + seconds * 1000).toISOString();
+      expect(delayMinutes(time, new Date(scheduled).toISOString())).toBe(
+        minute_shown === 0 ? null : minute_shown,
+      );
+    },
+  );
 });
 
 describe("journeyReliability", () => {
@@ -200,14 +268,14 @@ describe("detailItems", () => {
   };
 
   it("shows a one train journey with both ends", () => {
-    expect(detailItems(ice.legs)).toEqual([{ kind: "transit", leg: first, from: true, to: true }]);
+    expect(detailItems(ice.legs)).toEqual([{ kind: "transit", leg: first, index: 0 }]);
   });
 
   it("joins the arrival and the next departure into one change, a walk between included", () => {
     expect(detailItems([first, second])).toEqual([
-      { kind: "transit", leg: first, from: true, to: false },
+      { kind: "transit", leg: first, index: 0 },
       { kind: "change", arrive: first, depart: second, walk: null },
-      { kind: "transit", leg: second, from: false, to: true },
+      { kind: "transit", leg: second, index: 1 },
     ]);
     expect(detailItems([first, walk, second])[1]).toEqual({
       kind: "change",

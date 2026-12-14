@@ -1,0 +1,13 @@
+{
+  "about": "Top three answers to alias queries over test/fixtures/search-corpus.json.gz with test/fixtures/search-aliases.json.gz, locale pl (WP-13.5): a station reached through an alias gets the main-station bonus, so the Hauptbahnhof leads its town's stations as when the town is typed.",
+  "pins": [
+    {
+      "q": "Monachium",
+      "top": ["place:München", "station:München Hbf", "station:München Hbf (U, Tram)"]
+    },
+    {
+      "q": "Drezno",
+      "top": ["place:Dresden", "station:Dresden Hbf", "station:Dresden Neustadt"]
+    }
+  ]
+}

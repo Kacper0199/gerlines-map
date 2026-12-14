@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { clearTripCache } from "../hooks/use-frame-trip.ts";
 import { liveKeyOf } from "../live/train-ids.ts";
+import type { FollowView } from "../map/follow-controller.ts";
 import type { LandCode, MapStyleKind } from "../map/style/map-styles.ts";
 import { isLandCode, themeForStyle } from "../map/style/map-styles.ts";
 import type { GpuTier } from "../map/terrain/gpu-tier.ts";
@@ -12,6 +13,12 @@ import type { DataStatus, LiveSelectionInfo, SelectionStops } from "../motion/pr
 import type { ProfileHover, ProfileOverlay, Quantile } from "../profile/model.ts";
 import type { ProfileView } from "../profile/use-profile.ts";
 import type { ThemeName } from "../theme/tokens.ts";
+
+export interface FollowStartState {
+  readonly view?: FollowView;
+  /** Follow starts by itself, without a dive. */
+  readonly auto?: boolean;
+}
 
 export interface AppState {
   readonly theme: ThemeName;
@@ -27,9 +34,26 @@ export interface AppState {
   readonly selectedId: string | null;
   readonly liveSelection: LiveSelectionInfo | null;
   readonly selectionEnded: boolean;
+  /** The selected train a link named and the API does not know; the address lets go of it, the card stays. */
+  readonly missingTrain: string | null;
   readonly following: boolean;
+  /** The view Follow shows the train in while it is on, and the one it starts in while it is off. */
+  readonly followView: FollowView;
+  /** The view the reader chose by hand and Follow starts in: `followView` goes back to it when Follow ends. */
+  readonly followViewChoice: FollowView;
+  /** Follow started without a press of its button: by a turn of the view, or because the map stayed with the train. */
+  readonly followAuto: boolean;
+  /**
+   * The view of a Follow the reader started and the map ended because the train was no longer drawn (a seek to an
+   * hour without it): Follow starts in it again when the train is drawn again. Null once the reader took the map.
+   */
+  readonly followResume: FollowView | null;
+  /** The map stays with a selected train the reader zoomed in on (the user's switch). */
+  readonly autoFollow: boolean;
   /** Whether the map draws the selected train: null until the worker says. */
   readonly selectedDrawn: boolean | null;
+  /** The selected train is known by its trip only: its detail names no key of the frames, so the map cannot draw it. */
+  readonly selectedKeyless: boolean;
   readonly routeRequests: number;
   /** Where each stop of the selected train lies on its drawn route, as fractional vertex indices; null until the route arrives. */
   readonly routeStops: SelectionStops | null;
@@ -56,9 +80,26 @@ export interface AppState {
   setSelectionTilt(on: boolean): void;
   setFocusLand(code: LandCode | null): void;
   select(id: string | null): void;
+  /**
+   * The selected train under another name on a new clock (its trip instance, or its key there): Follow, its view and a
+   * route asked for stay; what the map reported of the old name goes. Null ends the selection as `select` does.
+   */
+  carry(id: string | null): void;
   setLiveSelection(info: LiveSelectionInfo | null): void;
-  setFollowing(following: boolean): void;
+  /** The API does not know the selected train a link named: the address lets go of it. */
+  markTrainMissing(id: string): void;
+  /** The detail of that train arrived after all: the address names it again. */
+  markTrainFound(id: string): void;
+  /** Starts or ends Follow; `start` names the view of a Follow that does not begin in the reader's own choice. */
+  setFollowing(following: boolean, start?: FollowStartState): void;
+  /** Shows the followed train in another view; `chosen` says the reader picked it, so Follow starts in it from now on. */
+  setFollowView(view: FollowView, chosen: boolean): void;
+  setAutoFollow(on: boolean): void;
   setSelectedDrawn(drawn: boolean, key: number): void;
+  /** The reader moved the map: a Follow that waits for its train to be drawn again is given up. */
+  dropFollowResume(): void;
+  /** The detail of the selected trip `id` names no key of the frames. */
+  setSelectedKeyless(id: string): void;
   requestRoute(): void;
   setRouteStops(stops: SelectionStops | null): void;
   setProfile(profile: ProfileOverlay | null): void;
@@ -83,11 +124,16 @@ type StateFields = Omit<
   | "setTerrain3d"
   | "setBuildings"
   | "setSelectionTilt"
+  | "carry"
   | "setFocusLand"
   | "select"
   | "setLiveSelection"
   | "setFollowing"
+  | "setFollowView"
+  | "setAutoFollow"
   | "setSelectedDrawn"
+  | "dropFollowResume"
+  | "setSelectedKeyless"
   | "requestRoute"
   | "setRouteStops"
   | "setProfile"
@@ -103,6 +149,8 @@ type StateFields = Omit<
   | "setColourMode"
   | "setLabelMode"
   | "markMapInteracted"
+  | "markTrainMissing"
+  | "markTrainFound"
 >;
 
 const LOADING: DataStatus = {
@@ -128,14 +176,21 @@ export function initialState(): StateFields {
     selectedId: null,
     liveSelection: null,
     selectionEnded: false,
+    missingTrain: null,
     following: false,
+    followView: "behind",
+    followViewChoice: "behind",
+    followAuto: false,
+    followResume: null,
+    autoFollow: true,
     selectedDrawn: null,
+    selectedKeyless: false,
     routeRequests: 0,
     routeStops: null,
     profile: null,
     profileHover: null,
     profileOn: false,
-    profileQuantile: "median",
+    profileQuantile: "shares",
     profileView: { state: "idle" },
     profileRetries: 0,
     status: LOADING,
@@ -168,22 +223,50 @@ export const useAppStore = create<AppState>()((set, get) => ({
       set({ focusLand });
     }
   },
-  select: (id) =>
+  select: (id) => {
+    if (id !== null && id === get().selectedId && !get().selectionEnded) return;
     set({
       selectedId: id,
       liveSelection: null,
       selectionEnded: false,
+      missingTrain: null,
       following: false,
+      followView: get().followViewChoice,
+      followAuto: false,
+      followResume: null,
       selectedDrawn: null,
+      selectedKeyless: false,
       routeRequests: 0,
       routeStops: null,
       profile: null,
       profileHover: null,
       profileOn: false,
-      profileQuantile: "median",
+      profileQuantile: "shares",
       profileView: { state: "idle" },
       profileRetries: 0,
-    }),
+    });
+  },
+  carry: (id) => {
+    if (id === null) {
+      get().select(null);
+      return;
+    }
+    if (id === get().selectedId) return;
+    set({
+      selectedId: id,
+      liveSelection: null,
+      selectionEnded: false,
+      missingTrain: null,
+      selectedDrawn: null,
+      selectedKeyless: false,
+    });
+  },
+  markTrainMissing: (id) => {
+    if (get().selectedId === id) set({ missingTrain: id });
+  },
+  markTrainFound: (id) => {
+    if (get().missingTrain === id) set({ missingTrain: null });
+  },
   setLiveSelection: (info) => {
     if (get().selectedId === null) {
       return;
@@ -194,17 +277,59 @@ export const useAppStore = create<AppState>()((set, get) => ({
         : { liveSelection: null, selectionEnded: true },
     );
   },
-  setFollowing: (following) => {
+  setFollowing: (following, start = {}) => {
     if (get().selectedId === null || get().following === following) {
       return;
     }
-    set({ following });
+    const choice = get().followViewChoice;
+    set(
+      following
+        ? {
+            following,
+            followView: start.view ?? choice,
+            followAuto: start.auto ?? false,
+            followResume: null,
+          }
+        : { following, followView: choice, followAuto: false, followResume: null },
+    );
+  },
+  setFollowView: (followView, chosen) => {
+    if (chosen) set({ followView, followViewChoice: followView, followAuto: false });
+    else if (get().following) set({ followView });
+  },
+  setAutoFollow: (autoFollow) => set({ autoFollow }),
+  setSelectedKeyless: (id) => {
+    if (get().selectedId === id && !get().selectedKeyless) set({ selectedKeyless: true });
   },
   setSelectedDrawn: (selectedDrawn, key) => {
     if (liveKeyOf(get().selectedId) !== key) {
       return;
     }
-    set(selectedDrawn ? { selectedDrawn } : { selectedDrawn, following: false });
+    const { following, followAuto, followView, followResume, followViewChoice } = get();
+    if (selectedDrawn) {
+      set(
+        followResume === null
+          ? { selectedDrawn }
+          : {
+              selectedDrawn,
+              following: true,
+              followView: followResume,
+              followAuto: false,
+              followResume: null,
+            },
+      );
+      return;
+    }
+    set({
+      selectedDrawn,
+      following: false,
+      followView: followViewChoice,
+      followAuto: false,
+      followResume: following && !followAuto ? followView : followResume,
+    });
+  },
+  dropFollowResume: () => {
+    if (get().followResume !== null) set({ followResume: null });
   },
   requestRoute: () => {
     if (get().selectedId !== null) {

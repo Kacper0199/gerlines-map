@@ -22,6 +22,83 @@ export interface RenderedWindow {
   readonly wallSeconds: number;
   readonly deltaInterval: number;
   readonly keyframeInterval: number;
+  /** The trip instance behind every frame key of the render (`render`'s report). */
+  readonly keys?: readonly (readonly [key: number, tripInstanceId: string])[];
+}
+
+/** The frame keys of one revision, both ways. */
+export interface WindowKeys {
+  tripOf(key: number): string | null;
+  keyOf(tripInstanceId: string): number | null;
+}
+
+/** `w/<start>/<revision>/keys.json`: the frame keys of the render and the trip instance each stands for. */
+interface KeysFile {
+  readonly format: 1;
+  readonly keys: readonly (readonly [number, string])[];
+}
+
+const KEYS_FILE = "keys.json";
+/** Revisions whose keys are held in memory at once (a window holds some 4,000 keys). */
+const KEYS_HELD = 8;
+
+function windowKeys(file: KeysFile): WindowKeys {
+  const trips = new Map<number, string>();
+  const keys = new Map<string, number>();
+  for (const [key, id] of file.keys) {
+    trips.set(key, id);
+    keys.set(id, key);
+  }
+  return {
+    tripOf: (key) => trips.get(key) ?? null,
+    keyOf: (id) => keys.get(id.toLowerCase()) ?? null,
+  };
+}
+
+/**
+ * The keys of one revision's file; null when it has none or cannot be read. A revision never changes, so a missing or
+ * broken file stays so and its null is held like any answer.
+ */
+async function readKeys(path: string): Promise<WindowKeys | null> {
+  try {
+    const file = keysFileOf(JSON.parse(await readFile(path, "utf8")));
+    return file ? windowKeys(file) : null;
+  } catch {
+    return null;
+  }
+}
+
+function keysFileOf(value: unknown): KeysFile | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { format, keys } = value as { format?: unknown; keys?: unknown };
+  if (format !== 1 || !Array.isArray(keys)) return null;
+  const valid = keys.every(
+    (entry) =>
+      Array.isArray(entry) &&
+      entry.length === 2 &&
+      Number.isInteger(entry[0]) &&
+      typeof entry[1] === "string",
+  );
+  return valid ? { format, keys: keys as KeysFile["keys"] } : null;
+}
+
+function keysTextOf(window: RenderedWindow): string | null {
+  return window.keys ? JSON.stringify({ format: 1, keys: window.keys } satisfies KeysFile) : null;
+}
+
+/** A render's revision: a hash over its objects, heads and keys (a render without keys hashes as before keys were kept). */
+function revisionOf(
+  shapeEpoch: number,
+  heads: readonly HeadEntry[],
+  digests: readonly string[],
+  keysText: string | null,
+): string {
+  const keys =
+    keysText === null ? {} : { keys: createHash("sha256").update(keysText).digest("hex") };
+  return createHash("sha256")
+    .update(JSON.stringify({ shapeEpoch, heads, digests, ...keys }))
+    .digest("hex")
+    .slice(0, 12);
 }
 
 /** `w/<start>/<revision>/index.json`, and its copy `w/<start>/index.json` renamed in last: the commit point. */
@@ -42,6 +119,18 @@ export interface PlaybackIndex {
   readonly storedBytes: number;
   readonly renderedAt: string;
   readonly renderSeconds: number;
+  /** The shapes of the window's frames as one pack set under the revision (`s/<part>.bin`), when it is built. */
+  readonly shapeSet?: WindowShapeSet;
+}
+
+/** The pack set of a window: every shape its frames name, in `parts` packs as a live base set has them (FORMAT.md 4.2). */
+export interface WindowShapeSet {
+  readonly parts: number;
+  readonly shapes: number;
+  /** Shape numbers the frames name that have no pack (part 0 lists them). */
+  readonly absent: number;
+  /** Stored bytes of the parts, brotli and gzip. */
+  readonly bytes: number;
 }
 
 /** The first head of each state; a render writes one head per tick, mostly of an unchanged state. */
@@ -74,7 +163,7 @@ export function headForInstant(heads: readonly HeadEntry[], at: number, end: num
   };
 }
 
-const OBJECT = /^[kd]\/[1-9]\d{0,9}\.bin(?:\.br|\.gz)?$/;
+const OBJECT = /^(?:[kd]\/[1-9]\d{0,9}|s\/(?:0|[1-9]\d?))\.bin(?:\.br|\.gz)?$/;
 const REVISION = /^[0-9a-f]{12}$/;
 const KINDS = ["k", "d"] as const;
 const SCRATCH = /^\d+-(\d+)-\d+(?:\..+)?$/;
@@ -134,6 +223,7 @@ export class PlaybackCache {
   readonly root: string;
   readonly #wallClock: () => number;
   readonly #indexes = new Map<string, { readonly stamp: string; readonly index: PlaybackIndex }>();
+  readonly #keys = new Map<string, Promise<WindowKeys | null>>();
 
   constructor(root: string, options: PlaybackCacheOptions = {}) {
     this.root = root;
@@ -232,6 +322,29 @@ export class PlaybackCache {
     return indexes;
   }
 
+  /**
+   * The frame keys of one revision, null when its render kept none (rendered before keys were kept). A revision's
+   * files never change, so its keys are read once and the last few are held.
+   */
+  keys(start: number, revision: string): Promise<WindowKeys | null> {
+    if (!REVISION.test(revision)) return Promise.resolve(null);
+    const id = `${start}/${revision}`;
+    const held = this.#keys.get(id);
+    if (held) {
+      this.#keys.delete(id);
+      this.#keys.set(id, held);
+      return held;
+    }
+    const loading = readKeys(join(this.#windowDir(start), revision, KEYS_FILE));
+    this.#keys.set(id, loading);
+    while (this.#keys.size > KEYS_HELD) {
+      const oldest = this.#keys.keys().next().value;
+      if (oldest === undefined) break;
+      this.#keys.delete(oldest);
+    }
+    return loading;
+  }
+
   /** Bytes of one revision's object by its relative path (`k/<seq>.bin` with `.br`, `.gz` or nothing). */
   reader(start: number, revision: string): { read(relative: string): Promise<Buffer | null> } {
     const dir = join(this.#windowDir(start), revision);
@@ -272,10 +385,8 @@ export class PlaybackCache {
     }
     await rm(join(dir, "head"), { force: true });
     const heads = compactHeads(window.heads);
-    const revision = createHash("sha256")
-      .update(JSON.stringify({ shapeEpoch: window.shapeEpoch, heads, digests }))
-      .digest("hex")
-      .slice(0, 12);
+    const keysText = keysTextOf(window);
+    const revision = revisionOf(window.shapeEpoch, heads, digests, keysText);
     const index: PlaybackIndex = {
       format: 1,
       start: window.start,
@@ -305,6 +416,7 @@ export class PlaybackCache {
       await rm(dir, { recursive: true, force: true });
     } else {
       await rm(revisionDir, { recursive: true, force: true });
+      if (keysText !== null) await writeFile(join(dir, KEYS_FILE), keysText);
       await writeFile(join(dir, "index.json"), text);
       await rename(dir, revisionDir);
     }
@@ -314,9 +426,70 @@ export class PlaybackCache {
     return index;
   }
 
+  /** The frame objects of a revision by kind, as relative paths (`k/10.bin`), in sequence order. */
+  async frames(start: number, revision: string): Promise<string[]> {
+    const dir = join(this.#windowDir(start), revision);
+    const found: string[] = [];
+    for (const kind of KINDS) {
+      const sequences = (await names(join(dir, kind)))
+        .filter((name) => name.endsWith(".bin.gz"))
+        .map((name) => Number.parseInt(name, 10))
+        .sort((a, b) => a - b);
+      for (const sequence of sequences) found.push(`${kind}/${sequence}.bin`);
+    }
+    return found;
+  }
+
+  /**
+   * Puts the pack set of a window's current revision in place (`s/<part>.bin.br` and `.gz`, moved
+   * in whole) and names it in both copies of the index, the window's own last: the commit point.
+   * Null when the window is gone or has another revision by now. The parts are immutable under
+   * the revision, so a set that is there is kept.
+   */
+  async attachShapeSet(
+    start: number,
+    revision: string,
+    files: ReadonlyMap<string, Uint8Array>,
+    set: Omit<WindowShapeSet, "bytes">,
+  ): Promise<PlaybackIndex | null> {
+    const current = await this.index(start);
+    if (!current || current.revision !== revision) return null;
+    if (current.shapeSet) return current;
+    const revisionDir = join(this.#windowDir(start), revision);
+    scratchCounter++;
+    const staged = join(revisionDir, `s.tmp-${process.pid}-${scratchCounter}`);
+    await rm(staged, { recursive: true, force: true });
+    await mkdir(staged, { recursive: true });
+    let bytes = 0;
+    for (const [name, content] of files) {
+      await writeFile(join(staged, name), content);
+      bytes += content.length;
+    }
+    await rm(join(revisionDir, "s"), { recursive: true, force: true });
+    await rename(staged, join(revisionDir, "s"));
+    const index: PlaybackIndex = {
+      ...current,
+      storedBytes: current.storedBytes + bytes,
+      shapeSet: { ...set, bytes },
+    };
+    const text = JSON.stringify(index);
+    for (const target of [
+      join(revisionDir, "index.json"),
+      join(this.#windowDir(start), "index.json"),
+    ]) {
+      const pointer = `${target}.${process.pid}.tmp`;
+      await writeFile(pointer, text);
+      await rename(pointer, target);
+    }
+    return index;
+  }
+
   async remove(start: number): Promise<void> {
     for (const key of [...this.#indexes.keys()]) {
       if (key === String(start) || key.startsWith(`${start}/`)) this.#indexes.delete(key);
+    }
+    for (const key of [...this.#keys.keys()]) {
+      if (key.startsWith(`${start}/`)) this.#keys.delete(key);
     }
     await rm(this.#windowDir(start), { recursive: true, force: true });
   }

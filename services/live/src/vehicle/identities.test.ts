@@ -224,6 +224,46 @@ describe("VehicleIdentities", () => {
     expect(identities.of(regional)).toEqual({ series: null, operator: "abellio", units: null });
   });
 
+  it("keeps a line rule's series past its end date until a rule of the new year replaces it", async () => {
+    const days = ["2026-12-12", "2026-12-13"];
+    const at = Date.parse("2026-12-13T10:00:00Z") / 1000;
+    const onDay = (serviceDate: string, instanceId: string) =>
+      run({ serviceDate, instanceId, trainNumber: 587 });
+    const carriedSource = new FakeSource();
+    const carried = new VehicleIdentities(carriedSource);
+    const first = carried.refresh(at, days);
+    carriedSource.answer();
+    await first;
+    carried.apply();
+    expect(carried.of(onDay("2026-12-12", "a")).series).toBe("db-412");
+    expect(carried.of(onDay("2026-12-13", "b")).series).toBe("db-412");
+    expect(
+      carried.of(run({ serviceDate: "2026-12-13", instanceId: "c", line: "99" })).series,
+    ).toBeNull();
+    const renewedSource = new FakeSource();
+    const renewed = new VehicleIdentities(renewedSource);
+    const second = renewed.refresh(at, days);
+    renewedSource.answer({
+      rules: [
+        ...RULES,
+        rule({
+          ruleId: "ice-line-12-2027",
+          scope: "line",
+          operatorId: "db-fernverkehr-ag",
+          categoryCode: "hsr",
+          lineKeys: ["12"],
+          seriesIds: ["db-403"],
+          validFrom: "2026-12-13",
+          validTo: "2027-12-11",
+        }),
+      ],
+    });
+    await second;
+    renewed.apply();
+    expect(renewed.of(onDay("2026-12-12", "a")).series).toBe("db-412");
+    expect(renewed.of(onDay("2026-12-13", "b")).series).toBe("db-403");
+  });
+
   it("loads again only after its refresh interval, one load at a time, and keeps the old catalogue on a failure", async () => {
     const errors: unknown[] = [];
     const source = new FakeSource();

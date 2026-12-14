@@ -1,7 +1,7 @@
 import type { StopTimeObservation, TripObservation } from "@gerlines/schema";
 import { serviceInstant } from "@gerlines/schema/service-day";
 import { describe, expect, it } from "vitest";
-import { predictStops, SourceFold } from "./fold.ts";
+import { type PlannedTracks, predictStops, SourceFold } from "./fold.ts";
 import { IRIS_SOURCE } from "./iris.ts";
 import { type MatchedTrip, Matcher } from "./matcher.ts";
 import { emptyBatch } from "./rows.ts";
@@ -435,7 +435,7 @@ describe("SourceFold platform changes where the feed codes are stop numbers", ()
   const SPARE = "00000000-0000-5000-8000-0000000000a2";
 
   /** Stop A carries the DHID and the two stop point codes under test; B and C have plain tracks. */
-  function districtTable(dhid: string | null, planned: string, spare: string): Timetable {
+  function districtTable(dhid: string | null, planned: string | null, spare: string): Timetable {
     const base = timetable().data;
     return new Timetable({
       ...base,
@@ -464,9 +464,14 @@ describe("SourceFold platform changes where the feed codes are stop numbers", ()
   }
 
   /** Folds observations of stop A in turn on one fold of the given source. */
-  function foldAll(table: Timetable, source: string, stops: StopTimeObservation[]) {
+  function foldAll(
+    table: Timetable,
+    source: string,
+    stops: StopTimeObservation[],
+    trackOf: PlannedTracks["trackOf"] = () => null,
+  ) {
     const matcher = new Matcher(table);
-    const fold = new SourceFold(source, table);
+    const fold = new SourceFold(source, table, { trackOf });
     return stops.map((first, turn) => {
       const seconds = 42000 + 60 * turn;
       const obs = observation({ observedAt: serviceInstant(DATE, seconds), stops: [first] });
@@ -477,6 +482,8 @@ describe("SourceFold platform changes where the feed codes are stop numbers", ()
       return {
         changes: batch.events.filter((event) => event.eventType === "PlatformChanged"),
         actual: batch.stopEvents.find((row) => row.stopIndex === 0)?.platformActual,
+        scheduled: batch.stopEvents.find((row) => row.stopIndex === 0)?.platformScheduled,
+        forecasts: batch.forecasts.length,
       };
     });
   }
@@ -531,13 +538,49 @@ describe("SourceFold platform changes where the feed codes are stop numbers", ()
     },
   );
 
-  it("reports an IRIS change at Köln once its plan arrives, keeping the raw planned code", () => {
+  it("takes the planned track of IRIS at Köln once it arrives and compares the change with it", () => {
     const table = districtTable(KOELN, "85", "86");
     const [before, after] = foldAll(table, IRIS_SOURCE, [named(null, "5"), named("4", "5")]);
     expect(before?.changes).toHaveLength(0);
+    expect(before?.scheduled).toBe("85");
     expect(after?.actual).toBe("5");
+    expect(after?.scheduled).toBe("4");
     expect(after?.changes.map((event) => [event.stopIndex, event.sourceId, event.payload])).toEqual(
-      [[0, IRIS_SOURCE, { serviceDate: DATE, scheduled: "85", actual: "5" }]],
+      [[0, IRIS_SOURCE, { serviceDate: DATE, scheduled: "4", actual: "5" }]],
     );
+  });
+
+  it.each([
+    ["no track in the timetable", STUTTGART, null, "7", "7", null],
+    ["no track, a labelled one served", STUTTGART, null, "Gl. 7", "7", null],
+    ["no track, another one served", STUTTGART, null, "9", "7", "9"],
+    ["a stop number, another one served", KOELN, "85", "86", "4", null],
+    ["a stop number, a track served", KOELN, "85", "5", "4", "5"],
+    ["a track in the timetable, which stays", STUTTGART, "3", "9", "3", "9"],
+  ] as const)(
+    "a DELFI row with %s is read with the track IRIS plans",
+    (_name, dhid, planned, served, scheduled, actual) => {
+      const irisTrack = dhid === KOELN ? "4" : "7";
+      const [result] = foldAll(
+        districtTable(dhid, planned, served),
+        "delfi-gtfs-rt",
+        [assigned],
+        (_instance, call) => (call.placeId === PLACES[0] ? irisTrack : null),
+      );
+      expect(result?.scheduled).toBe(scheduled);
+      expect(result?.actual).toBe(actual);
+    },
+  );
+
+  it("writes the row again, without a forecast, when IRIS names its plan after the first update", () => {
+    const known = serviceInstant(DATE, 42060);
+    const results = foldAll(
+      districtTable(STUTTGART, null, "7"),
+      "delfi-gtfs-rt",
+      [stop(0, 6000), stop(0, 6000), stop(0, 6000)],
+      (_instance, call, at) => (call.placeId === PLACES[0] && at >= known ? "7" : null),
+    );
+    expect(results.map((result) => result.scheduled)).toEqual([null, "7", undefined]);
+    expect(results.map((result) => result.forecasts > 0)).toEqual([true, false, false]);
   });
 });

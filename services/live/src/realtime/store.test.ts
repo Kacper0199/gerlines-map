@@ -30,7 +30,7 @@ function row(
   };
 }
 
-describe("RealtimeStore sightings (F-02)", () => {
+describe("RealtimeStore sightings", () => {
   it("keeps a source active while it reports unchanged predictions", () => {
     const store = new RealtimeStore();
     store.apply([row(A, "delfi-gtfs-rt", 0, 100)]);
@@ -68,7 +68,7 @@ describe("RealtimeStore sightings (F-02)", () => {
   });
 });
 
-describe("RealtimeStore reload after a rebuild (F-03)", () => {
+describe("RealtimeStore reload after a rebuild", () => {
   it("replaces one source's rows of held instances, deleted rows included", () => {
     const store = new RealtimeStore();
     store.apply([

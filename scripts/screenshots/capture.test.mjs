@@ -1,109 +1,84 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { afterEach, describe, it } from "node:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { FILES } from "./publish.mjs";
+import { pickTrain } from "./shots.mjs";
 
-const source = readFileSync(new URL("./capture.js", import.meta.url), "utf8")
-  .split("\n")
-  .filter((line) => !line.startsWith("// biome-ignore"))
-  .join("\n");
-const capture = new Function(`return (${source});`)();
+const ROOT = new URL("../../", import.meta.url);
+const IMAGES = new URL("docs/images/", ROOT);
+const MEGABYTE = 1024 * 1024;
 
-const BASE = { baseUrl: "http://127.0.0.1:5191", outDir: "/out", prefix: "docs", settleMs: 0 };
+const read = (name) => readFileSync(new URL(name, IMAGES));
 
-function fakeWindow(showTrain) {
-  const map = { jumpTo: () => undefined, areTilesLoaded: () => true, once: () => undefined };
-  const noop = () => undefined;
-  return {
-    gerlinesMap: map,
-    gerlines: { mapStyle: noop, terrain3d: noop, focusLand: noop },
-    ...(showTrain ? { gerlinesCheck: { showTrain } } : {}),
-  };
+/** The chunk names of a WebP file, in order. */
+function chunksOf(file) {
+  assert.equal(file.toString("latin1", 0, 4), "RIFF");
+  assert.equal(file.toString("latin1", 8, 12), "WEBP");
+  const names = [];
+  for (let at = 12; at + 8 <= file.length; ) {
+    names.push(file.toString("latin1", at, at + 4));
+    const size = file.readUInt32LE(at + 4);
+    at += 8 + size + (size % 2);
+  }
+  return names;
 }
 
-function fakePage(window) {
-  const shots = [];
-  const tab = {
-    on: () => undefined,
-    goto: async () => undefined,
-    waitForTimeout: async () => undefined,
-    waitForFunction: async () => undefined,
-    evaluate: async (fn, argument) => {
-      globalThis.window = window;
-      return fn(argument);
-    },
-    screenshot: async ({ path }) => void shots.push(path),
-  };
-  const browser = {
-    newContext: async () => ({ newPage: async () => tab, close: async () => undefined }),
-  };
-  return { page: { context: () => ({ browser: () => browser }) }, shots };
-}
+describe("docs/images", () => {
+  it("holds exactly the pictures the scripts make", () => {
+    assert.equal(new Set(FILES).size, FILES.length);
+    assert.deepEqual(readdirSync(IMAGES).sort(), [...FILES].sort());
+  });
 
-function noteOf(results, id) {
-  return results.find((result) => result.id === id)?.note;
-}
+  it("keeps no metadata in any picture", () => {
+    for (const name of FILES) {
+      const extra = chunksOf(read(name)).filter((chunk) =>
+        ["EXIF", "XMP ", "ICCP"].includes(chunk),
+      );
+      assert.deepEqual(extra, [], name);
+    }
+  });
 
-afterEach(() => {
-  delete globalThis.window;
+  it("stays small enough for a README", () => {
+    const sizes = FILES.map((name) => read(name).length);
+    assert.ok(Math.max(...sizes) <= 8 * MEGABYTE);
+    assert.ok(sizes.reduce((sum, size) => sum + size, 0) <= 45 * MEGABYTE);
+  });
+
+  it("is described and licensed file by file", () => {
+    const guide = readFileSync(new URL("docs/screenshots.md", ROOT), "utf8");
+    const licences = readFileSync(new URL("REUSE.toml", ROOT), "utf8");
+    for (const name of FILES) {
+      assert.ok(guide.includes(`\`${name}\``), `${name} is missing in docs/screenshots.md`);
+      assert.ok(licences.includes(`"docs/images/${name}"`), `${name} is missing in REUSE.toml`);
+    }
+  });
 });
 
-describe("capture.js train selection", () => {
-  globalThis.fetch = () => {
-    throw new Error("the capture script must not call any API");
-  };
+describe("pickTrain", () => {
+  const at = "2026-11-13T16:00:00Z";
+  const train = (title, minutes, more = {}) => ({
+    train: { title, tripInstanceId: `trip-${title}`, foreign: false },
+    delaySeconds: 0,
+    next: { arrival: new Date(Date.parse(at) + minutes * 60_000).toISOString() },
+    ...more,
+  });
+  const stageWith = (...trains) => ({ running: async () => trains, api: async () => ({ at }) });
 
-  it("takes every shot without a train key and says why no train is selected", async () => {
-    const { page, shots } = fakePage(fakeWindow(null));
-    const results = await capture(page, { ...BASE, shots: "all", trainKey: null });
-
-    assert.equal(shots.length, 15);
-    assert.match(noteOf(results, "09-selected-ice-desktop"), /^no train selected: set TRAIN_KEY/);
-    assert.match(noteOf(results, "10-selected-ice-phone-de"), /^no train selected: set TRAIN_KEY/);
-    assert.equal(noteOf(results, "11-overview-phone-dark"), "");
+  it("takes the wanted train before any other", async () => {
+    const stage = stageWith(train("ICE 1", 20), train("ICE 2", 20));
+    assert.equal(await pickTrain(stage, { wanted: ["ICE 9", "ICE 2"] }), "trip-ICE 2");
   });
 
-  it("selects the train of the key through the dev check hook", async () => {
-    const calls = [];
-    const showTrain = async (key, view) => {
-      calls.push([key, view]);
-      return { found: true, key, lon: 8.66219, lat: 50.10703, zoom: view.zoom, cars: "chevron" };
-    };
-    const { page } = fakePage(fakeWindow(showTrain));
-    const results = await capture(page, { ...BASE, shots: "09", trainKey: 25279342 });
-
-    assert.deepEqual(calls, [[25279342, { zoom: 11, pitch: 0, bearing: 0 }]]);
-    assert.equal(
-      noteOf(results, "09-selected-ice-desktop"),
-      "train 25279342 selected at 8.6622, 50.1070",
+  it("leaves out trains about to stop and trains without realtime", async () => {
+    const stage = stageWith(
+      train("ICE 1", 2),
+      train("ICE 2", 20, { delaySeconds: null }),
+      train("ICE 3", 20),
     );
+    assert.equal(await pickTrain(stage, {}), "trip-ICE 3");
   });
 
-  it("carries on when the train is not in the frames or the hook fails", async () => {
-    const missing = async (key) => ({ found: false, key });
-    const failing = async () => {
-      throw new RangeError("not a trip key");
-    };
-    const first = fakePage(fakeWindow(missing));
-    const notFound = await capture(first.page, { ...BASE, shots: "09,10,11", trainKey: 7 });
-    const second = fakePage(fakeWindow(failing));
-    const failed = await capture(second.page, { ...BASE, shots: "09,10,11", trainKey: 7 });
-
-    assert.equal(first.shots.length, 3);
-    assert.equal(
-      noteOf(notFound, "10-selected-ice-phone-de"),
-      "no train selected: train 7 is not in the frames",
-    );
-    assert.equal(second.shots.length, 3);
-    assert.equal(
-      noteOf(failed, "09-selected-ice-desktop"),
-      "no train selected: RangeError: not a trip key",
-    );
-  });
-
-  it("says that the hook exists only in the dev server", async () => {
-    const { page } = fakePage(fakeWindow(null));
-    const results = await capture(page, { ...BASE, shots: "09", trainKey: 7 });
-
-    assert.match(noteOf(results, "09-selected-ice-desktop"), /only in the dev server/);
+  it("says so when no train fits", async () => {
+    await assert.rejects(pickTrain(stageWith(train("ICE 1", 2)), {}), /no running train fits/);
   });
 });

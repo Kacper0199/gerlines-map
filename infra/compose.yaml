@@ -4,6 +4,7 @@ services:
   db:
     image: timescale/timescaledb-ha:pg18.6-ts2.31.0@sha256:ad8b5095c9e9f19b3c97794133f1dd80f09da9566a5687f79b6208324b98a388
     restart: unless-stopped
+    init: true
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-gerlines}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-locally}
@@ -52,9 +53,9 @@ services:
     mem_limit: 2g
     stop_grace_period: 60s
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      test: ["CMD-SHELL", "exec pg_isready -q -t 2 -h 127.0.0.1 -p 5432 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
-      timeout: 5s
+      timeout: 10s
       retries: 12
       start_period: 30s
 
@@ -175,6 +176,10 @@ services:
       DB_CLIENT_ID: ${DB_CLIENT_ID:-}
       DB_API_KEY: ${DB_API_KEY:-}
       RECORDER_DB_APIS: ${RECORDER_DB_APIS:-0}
+      RECORDER_HAZARDS: ${RECORDER_HAZARDS:-1}
+      RECORDER_WORKS: ${RECORDER_WORKS:-0}
+      RECORDER_SOURCES_OFF: ${RECORDER_SOURCES_OFF:-}
+      RECORDER_IRIS_CATCH_UP: ${RECORDER_IRIS_CATCH_UP:-1}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       POSTGRES_USER: ${POSTGRES_USER:-gerlines}

@@ -180,16 +180,3 @@ export function forEachCsvRow(
     onRow(line.includes('"') ? splitQuotedLine(line) : line.split(","), column);
   }
 }
-
-/** Parses a small CSV file into rows keyed by header. */
-export function parseCsv(text: string): Record<string, string>[] {
-  const rows: Record<string, string>[] = [];
-  let names: string[] | undefined;
-  forEachCsvRow(text, (fields, column) => {
-    names ??= splitQuotedLine(text.replace(/^﻿/, "").split(/\r?\n/)[0] ?? "").map((name) =>
-      name.trim(),
-    );
-    rows.push(Object.fromEntries(names.map((name) => [name, fields[column(name)] ?? ""])));
-  });
-  return rows;
-}

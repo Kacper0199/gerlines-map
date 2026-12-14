@@ -1,0 +1,15 @@
+{
+ "id": "find-nothing",
+ "recording": "find-nothing",
+ "note": "a name nothing matches",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"Qwxzyk"},"result":{"ok":true,"tool":"find","data":{"query":"Qwxzyk","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":false,"results":[]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

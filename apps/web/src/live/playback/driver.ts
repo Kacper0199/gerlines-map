@@ -2,7 +2,13 @@ import { catchUp, type Head } from "@gerlines/live-frame";
 import { type ChainChanges, ChainError, ChainFollower, type ObjectReader } from "../chain.ts";
 import { PlaybackClock } from "./clock.ts";
 import { SeekDip } from "./dip.ts";
-import { headAt, parseWindowIndex, type WindowIndex, windowStartOf } from "./window-index.ts";
+import {
+  headAt,
+  parseWindowIndex,
+  parseWindowList,
+  type WindowIndex,
+  windowStartOf,
+} from "./window-index.ts";
 
 export type PlaybackErrorCode =
   | "not_rendered"
@@ -28,6 +34,8 @@ export interface PlaybackState {
   readonly speed: number;
   readonly windowStart: number | null;
   readonly windowEnd: number | null;
+  /** The revision of the window played, which names the trips behind its frame keys. */
+  readonly windowRevision?: string | null;
   readonly error: PlaybackErrorCode | null;
   readonly notice: PlaybackErrorCode | null;
 }
@@ -40,6 +48,17 @@ export interface PlaybackHost {
   object(start: number, revision: string, path: string): Promise<Uint8Array | null>;
   /** Whether the pack of a shape in the epoch is published. */
   packExists(epoch: number, shapeId: string | number): Promise<boolean>;
+  /** The shape store already knows the shape has no pack (a pack set names it absent, or its fetch found none). */
+  packKnownMissing(epoch: number, shapeId: string | number): boolean;
+  /** The shape epoch of the pack sets the last live head named (FORMAT.md 4.2), null when it named none. */
+  livePackEpoch(): number | null;
+  /**
+   * Reads the pack set of a window that has one, each time the window is opened (shapes of an
+   * hour visited before may have left the store): the shapes of its frames then come in a few
+   * requests, and the single packs its trains ask for wait behind it. Resolves with whether the
+   * set is there, known once its first part is read; false for a window without one.
+   */
+  loadShapes?(index: WindowIndex): Promise<boolean>;
 }
 
 export interface PlaybackSink {
@@ -64,6 +83,8 @@ export interface PlaybackOptions {
 interface LoadedWindow {
   readonly index: WindowIndex;
   readonly follower: ChainFollower;
+  /** Whether the window's own pack set is there, undefined when the host reads none. */
+  readonly shapes: Promise<boolean> | undefined;
   verified: boolean;
   /** No frame has been queued yet (or the follower was reset): the first follow stops at the instant. */
   fresh: boolean;
@@ -87,6 +108,8 @@ const OFFLINE_RETRY_MS = 5_000;
 const MISSING_RECHECK_MS = 15_000;
 const PUBLISH_EVERY_MS = 200;
 const MAX_WARM = 40;
+/** Shapes probed at most before an hour is refused: one in eight of an hour's shapes may have no pack. */
+const PACK_SAMPLES = 3;
 
 const HTTP_CODES: Readonly<Record<string, PlaybackErrorCode>> = {
   TOO_OLD: "too_old",
@@ -117,6 +140,9 @@ export class PlaybackDriver {
   private readonly warm = new Map<string, Promise<Uint8Array | null>>();
   private current: LoadedWindow | undefined;
   private next: WindowIndex | undefined;
+  /** The start of the newest hour `windows` listed when it was last read, null when it could not be read. */
+  private newest: { readonly start: number | null; readonly at: number } | undefined;
+  private nextShapes: Promise<boolean> | undefined;
   private busy = false;
   private seekTarget: number | null = null;
   private seekToken = 0;
@@ -152,6 +178,11 @@ export class PlaybackDriver {
 
   get position(): number {
     return this.clock.now(this.host.now());
+  }
+
+  /** The virtual time at the wall time `wallMs`: where the clock stands at the instant a frame is shown. */
+  positionAt(wallMs: number): number {
+    return this.clock.now(wallMs);
   }
 
   /** True once Back to live has swapped the sources and the live trains have faded in. */
@@ -312,6 +343,7 @@ export class PlaybackDriver {
       speed: this.clock.speed,
       windowStart: index?.start ?? null,
       windowEnd: index?.end ?? null,
+      windowRevision: index?.revision ?? null,
       error: this.error,
       notice: this.notice,
     };
@@ -482,11 +514,13 @@ export class PlaybackDriver {
     const loaded: LoadedWindow = {
       index: found,
       follower: new ChainFollower(this.readerFor(found)),
+      shapes: this.host.loadShapes?.(found),
       verified: false,
       fresh: true,
     };
     this.current = loaded;
     this.next = undefined;
+    this.nextShapes = undefined;
     this.clock.setLimit(found.end);
     this.clock.seek(wall, pending.target);
     this.clockOwned = true;
@@ -523,9 +557,8 @@ export class PlaybackDriver {
     if (win.verified) return true;
     const first = steps.find((step) => step.reloaded);
     if (!first) return true;
-    const sample = first.changed[0];
     const mismatch = first.shapeEpoch !== win.index.shapeEpoch;
-    if (mismatch || (sample && !(await this.host.packExists(first.shapeEpoch, sample.shapeId)))) {
+    if (mismatch || !(await this.epochServed(win, first))) {
       win.follower.reset();
       this.awaitingFirstFrame = false;
       this.dip.release(this.host.now());
@@ -536,20 +569,67 @@ export class PlaybackDriver {
     return true;
   }
 
+  /**
+   * Whether the packs of the frames' shape epoch are published: the last live head names pack sets of that epoch, the
+   * window's own pack set is there (its first part was read; a set the index names but the server lacks does not count), or
+   * one of up to three shapes of the keyframe that the store does not know to be missing has a pack. A past hour
+   * names many shapes the live pack sets do not, so one shape without a pack must not refuse the hour; when the
+   * store knows every shape of the keyframe to be missing, the epoch alone decides.
+   */
+  private async epochServed(win: LoadedWindow, first: ChainChanges): Promise<boolean> {
+    const epoch = first.shapeEpoch;
+    if (this.host.livePackEpoch() === epoch || first.changed.length === 0) return true;
+    if (win.shapes && (await win.shapes)) return true;
+    const probed = new Set<string | number>();
+    for (const trip of first.changed) {
+      if (probed.size >= PACK_SAMPLES) break;
+      if (probed.has(trip.shapeId) || this.host.packKnownMissing(epoch, trip.shapeId)) continue;
+      probed.add(trip.shapeId);
+      if (await this.host.packExists(epoch, trip.shapeId)) return true;
+    }
+    return false;
+  }
+
   private async prepareNext(win: LoadedWindow, position: number): Promise<void> {
     if (this.next || (this.error !== null && this.error !== "offline") || this.current !== win)
       return;
     const lead = Math.max(NEXT_LEAD_S, NEXT_LEAD_WALL_S * this.clock.speed);
     if (win.index.end - position > lead) return;
+    const newest = await this.newestListed();
+    if (this.next || this.current !== win) return;
+    if (newest !== null && win.index.end > newest) {
+      this.clock.setLimit(win.index.end);
+      return;
+    }
     const found = await this.windowAt(win.index.end);
     if (typeof found === "string") {
       this.clock.setLimit(win.index.end);
       return;
     }
     this.next = found;
+    this.nextShapes = this.host.loadShapes?.(found);
     this.clock.setLimit(Number.POSITIVE_INFINITY);
     const head = headAt(found, found.start + this.lookaheadS());
     if (head) this.warmFor(found, new ChainFollower(async () => null), head);
+  }
+
+  /**
+   * The newest hour the server lists as ready, read again after a while: an hour after it is not settled yet, so the
+   * next hour is not asked for until the list holds it. Null when the list cannot be read, and the hour is asked for.
+   */
+  private async newestListed(): Promise<number | null> {
+    const now = this.host.now();
+    if (this.newest && now - this.newest.at < MISSING_RECHECK_MS) return this.newest.start;
+    let start: number | null = null;
+    try {
+      const reply = await this.host.json("windows");
+      const list = reply.status === 200 ? parseWindowList(reply.body) : null;
+      start = list?.windows.at(-1)?.start ?? null;
+    } catch {
+      start = null;
+    }
+    this.newest = { start, at: now };
+    return start;
   }
 
   private async crossSeam(win: LoadedWindow, position: number): Promise<void> {
@@ -559,11 +639,13 @@ export class PlaybackDriver {
     const loaded: LoadedWindow = {
       index,
       follower: new ChainFollower(this.readerFor(index)),
+      shapes: this.nextShapes,
       verified: false,
       fresh: true,
     };
     this.current = loaded;
     this.next = undefined;
+    this.nextShapes = undefined;
     this.clock.setLimit(index.end);
     await this.follow(loaded, Math.max(position, index.start));
   }

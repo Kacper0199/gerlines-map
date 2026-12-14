@@ -23,6 +23,7 @@ class Country:
     name_de: str
     name_pl: str
     geometry: BaseGeometry
+    more: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

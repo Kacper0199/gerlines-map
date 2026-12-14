@@ -3,6 +3,22 @@ import { createShape, type Shape, vertexX, vertexY } from "../src/shape.ts";
 
 export const PROPERTY_SEED = 20261024;
 
+/**
+ * The run count of a heavy property: `full` by default, `quick` when GEO_PROPERTY_RUNS is `quick` (CI on push). The
+ * seed stays the same, so the quick runs are the first runs of the full set.
+ */
+export function propertyRuns(
+  counts: { readonly full: number; readonly quick: number },
+  env: { readonly GEO_PROPERTY_RUNS?: string } = process.env,
+): number {
+  const tier = env.GEO_PROPERTY_RUNS;
+  if (counts.quick >= counts.full)
+    throw new Error("the quick run count must be smaller than the full one");
+  if (tier === undefined || tier === "" || tier === "full") return counts.full;
+  if (tier === "quick") return counts.quick;
+  throw new Error(`GEO_PROPERTY_RUNS is ${tier}: it takes full or quick`);
+}
+
 export const FRANKFURT_MERCATOR = { x: 964_000, y: 6_465_000 };
 
 export interface PolylineSpec {

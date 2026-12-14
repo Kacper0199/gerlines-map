@@ -1,0 +1,1986 @@
+{
+  "WeatherDelay": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "available": {
+        "type": "boolean"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "artefact_missing",
+              "artefact_invalid",
+              "registry_mismatch"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "model": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "association",
+              "error_table",
+              "outlook",
+              "base_rate",
+              "transfer",
+              "duration"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "may_be_shown",
+              "collecting",
+              "not_shown"
+            ]
+          },
+          "sentence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "de": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "pl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "en",
+                  "de",
+                  "pl"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "type": "object",
+            "properties": {
+              "document": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*(\\/[a-z0-9][a-z0-9._-]*)*$"
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "document",
+              "section"
+            ],
+            "additionalProperties": false
+          },
+          "window": {
+            "type": "object",
+            "properties": {
+              "firstDay": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "lastDay": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "firstDay",
+              "lastDay"
+            ],
+            "additionalProperties": false
+          },
+          "inputs": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "licence": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                },
+                "attribution": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "link": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "licence",
+                "attribution",
+                "link"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "gates": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,64}$"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "not_enough_data",
+                    "not_run"
+                  ]
+                },
+                "rule": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5000
+                }
+              },
+              "required": [
+                "id",
+                "result",
+                "rule"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "shows": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}\\.[a-z_]+\\.[a-z0-9_]+\\.\\d{1,2}$"
+            }
+          },
+          "artefact": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]*(\\/[a-z0-9][a-z0-9._-]*)*$"
+                  },
+                  "format": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+                  },
+                  "formatVersion": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "evidence": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9][a-z0-9._-]*(\\/[a-z0-9][a-z0-9._-]*)*$"
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "file",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "path",
+                  "format",
+                  "formatVersion",
+                  "sha256",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "kind",
+          "title",
+          "state",
+          "sentence",
+          "labels",
+          "method",
+          "window",
+          "inputs",
+          "gates",
+          "shows",
+          "artefact"
+        ],
+        "additionalProperties": false
+      },
+      "method": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "const": "late6"
+              },
+              "outcomeSeconds": {
+                "type": "number",
+                "const": 360
+              },
+              "unit": {
+                "type": "string",
+                "const": "more late arrivals per 100 arrivals"
+              },
+              "strata": {
+                "type": "string",
+                "enum": [
+                  "half-month",
+                  "month"
+                ]
+              },
+              "replicates": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "blockDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "placeboShiftDays": {
+                "type": "number",
+                "const": 28
+              },
+              "withoutTimetableChange": {
+                "type": "boolean"
+              },
+              "germanyOnly": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "outcome",
+              "outcomeSeconds",
+              "unit",
+              "strata",
+              "replicates",
+              "seed",
+              "blockDays",
+              "placeboShiftDays",
+              "withoutTimetableChange",
+              "germanyOnly"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "window": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "firstDay": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "lastDay": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "daysLeftOut": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              }
+            },
+            "required": [
+              "firstDay",
+              "lastDay",
+              "days",
+              "daysLeftOut"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rows": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "planned": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "observed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "planned",
+              "observed",
+              "cancelled"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "stations": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "stations": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "evaNumbers": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "perLand": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "stations",
+              "evaNumbers",
+              "perLand"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "statements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}\\.[a-z_]+\\.[a-z0-9_]+\\.\\d{1,2}$"
+            },
+            "scope": {
+              "type": "string",
+              "const": "DE"
+            },
+            "group": {
+              "type": "string",
+              "enum": [
+                "long_distance",
+                "regional",
+                "sbahn"
+              ]
+            },
+            "variable": {
+              "type": "string",
+              "enum": [
+                "temperature",
+                "gust",
+                "precipitation",
+                "snow",
+                "gust_24h",
+                "snow_next"
+              ]
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "°C",
+                "m/s",
+                "mm",
+                "cm"
+              ]
+            },
+            "bin": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "index",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "reference": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "index",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "string",
+              "const": "late6"
+            },
+            "difference": {
+              "type": "object",
+              "properties": {
+                "estimate": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "estimate",
+                "low",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "blocks": {
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "low",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "paired": {
+              "type": "object",
+              "properties": {
+                "estimate": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "blockLow": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "blockHigh": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "estimate",
+                "low",
+                "high",
+                "blockLow",
+                "blockHigh"
+              ],
+              "additionalProperties": false
+            },
+            "holmP": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "planned": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "effectiveDays": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "spells": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "episodes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "effectiveEpisodes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "planned",
+                "observed",
+                "days",
+                "effectiveDays",
+                "spells",
+                "episodes",
+                "effectiveEpisodes"
+              ],
+              "additionalProperties": false
+            },
+            "referenceCounts": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "observed",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "sentence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "window": {
+              "type": "object",
+              "properties": {
+                "firstDay": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "lastDay": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "firstDay",
+                "lastDay",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "mark": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "id",
+            "scope",
+            "group",
+            "variable",
+            "unit",
+            "bin",
+            "reference",
+            "outcome",
+            "difference",
+            "blocks",
+            "paired",
+            "holmP",
+            "counts",
+            "referenceCounts",
+            "sentence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "notShown": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "maxItems": 33,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}\\.[a-z_]+\\.[a-z0-9_]+\\.\\d{1,2}$"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "const": "DE"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "long_distance",
+                        "regional",
+                        "sbahn"
+                      ]
+                    },
+                    "variable": {
+                      "type": "string",
+                      "enum": [
+                        "temperature",
+                        "gust",
+                        "precipitation",
+                        "snow",
+                        "gust_24h",
+                        "snow_next"
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "°C",
+                        "m/s",
+                        "mm",
+                        "cm"
+                      ]
+                    },
+                    "bin": {
+                      "type": "object",
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "index",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reference": {
+                      "type": "object",
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "index",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gatesFailed": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "minimum_sample",
+                          "effective_days",
+                          "effective_episodes",
+                          "newey_west",
+                          "blocks",
+                          "holm",
+                          "placebo_newey_west",
+                          "placebo_blocks",
+                          "robustness"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "scope",
+                    "group",
+                    "variable",
+                    "unit",
+                    "bin",
+                    "reference",
+                    "gatesFailed"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "exploratory": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "laender",
+                    "late16",
+                    "late6_or_cancelled",
+                    "cancelled",
+                    "median",
+                    "bins_outside_the_primary_set",
+                    "gust_24h",
+                    "snow_next"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "primary",
+              "exploratory"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "sources": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "licence": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "attribution": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "display": {
+              "type": "string",
+              "enum": [
+                "show",
+                "facts_link"
+              ]
+            },
+            "newestKnownAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "licence",
+            "attribution",
+            "link",
+            "display",
+            "newestKnownAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "artefact": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "format": {
+                "type": "string",
+                "const": "gerlines-weather-delay"
+              },
+              "formatVersion": {
+                "type": "number",
+                "const": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "inputs": {
+                "minItems": 3,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "enum": [
+                        "curves/curves.csv",
+                        "curves/run.json",
+                        "curves-second-year/curves.csv",
+                        "curves-second-year/run.json",
+                        "plan/plan.json"
+                      ]
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "bytes",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "format",
+              "formatVersion",
+              "sha256",
+              "inputs"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "available",
+      "reason",
+      "model",
+      "method",
+      "window",
+      "rows",
+      "stations",
+      "statements",
+      "notShown",
+      "sources",
+      "artefact"
+    ],
+    "additionalProperties": false
+  },
+  "TrackRecord": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "const": "collecting"
+      },
+      "producers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "may_be_shown",
+                "collecting",
+                "not_shown"
+              ]
+            },
+            "gates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]{1,64}$"
+                  },
+                  "result": {
+                    "type": "string",
+                    "enum": [
+                      "passed",
+                      "failed",
+                      "not_enough_data",
+                      "not_run"
+                    ]
+                  },
+                  "rule": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5000
+                  }
+                },
+                "required": [
+                  "id",
+                  "result",
+                  "rule"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "sentence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 5000
+            },
+            "sources": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "licence": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "url": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uri"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "attribution": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "link": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "display": {
+                    "type": "string",
+                    "enum": [
+                      "show",
+                      "facts_link"
+                    ]
+                  },
+                  "newestKnownAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "licence",
+                  "attribution",
+                  "link",
+                  "display",
+                  "newestKnownAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "state",
+            "gates",
+            "sentence",
+            "sources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "state",
+      "producers"
+    ],
+    "additionalProperties": false
+  },
+  "WeatherDelayFile": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "format": {
+        "type": "string",
+        "const": "gerlines-weather-delay"
+      },
+      "formatVersion": {
+        "type": "number",
+        "const": 1
+      },
+      "model": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "const": "weather-delay"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "label": {
+        "type": "string",
+        "const": "An association in past data, not a forecast and not a cause."
+      },
+      "method": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "const": "late6"
+          },
+          "outcomeSeconds": {
+            "type": "number",
+            "const": 360
+          },
+          "unit": {
+            "type": "string",
+            "const": "more late arrivals per 100 arrivals"
+          },
+          "strata": {
+            "type": "string",
+            "enum": [
+              "half-month",
+              "month"
+            ]
+          },
+          "replicates": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "blockDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "placeboShiftDays": {
+            "type": "number",
+            "const": 28
+          },
+          "withoutTimetableChange": {
+            "type": "boolean"
+          },
+          "germanyOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "outcome",
+          "outcomeSeconds",
+          "unit",
+          "strata",
+          "replicates",
+          "seed",
+          "blockDays",
+          "placeboShiftDays",
+          "withoutTimetableChange",
+          "germanyOnly"
+        ],
+        "additionalProperties": false
+      },
+      "window": {
+        "type": "object",
+        "properties": {
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "daysLeftOut": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          }
+        },
+        "required": [
+          "firstDay",
+          "lastDay",
+          "days",
+          "daysLeftOut"
+        ],
+        "additionalProperties": false
+      },
+      "rows": {
+        "type": "object",
+        "properties": {
+          "planned": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "observed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cancelled": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "planned",
+          "observed",
+          "cancelled"
+        ],
+        "additionalProperties": false
+      },
+      "stations": {
+        "type": "object",
+        "properties": {
+          "stations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "evaNumbers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "perLand": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "stations",
+          "evaNumbers",
+          "perLand"
+        ],
+        "additionalProperties": false
+      },
+      "statements": {
+        "maxItems": 33,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}\\.[a-z_]+\\.[a-z0-9_]+\\.\\d{1,2}$"
+            },
+            "scope": {
+              "type": "string",
+              "const": "DE"
+            },
+            "group": {
+              "type": "string",
+              "enum": [
+                "long_distance",
+                "regional",
+                "sbahn"
+              ]
+            },
+            "variable": {
+              "type": "string",
+              "enum": [
+                "temperature",
+                "gust",
+                "precipitation",
+                "snow",
+                "gust_24h",
+                "snow_next"
+              ]
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "°C",
+                "m/s",
+                "mm",
+                "cm"
+              ]
+            },
+            "bin": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "index",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "reference": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "index",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "string",
+              "const": "late6"
+            },
+            "difference": {
+              "type": "object",
+              "properties": {
+                "estimate": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "estimate",
+                "low",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "blocks": {
+              "type": "object",
+              "properties": {
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "low",
+                "high"
+              ],
+              "additionalProperties": false
+            },
+            "paired": {
+              "type": "object",
+              "properties": {
+                "estimate": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "low": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "blockLow": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                },
+                "blockHigh": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "estimate",
+                "low",
+                "high",
+                "blockLow",
+                "blockHigh"
+              ],
+              "additionalProperties": false
+            },
+            "holmP": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "counts": {
+              "type": "object",
+              "properties": {
+                "planned": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "effectiveDays": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "spells": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "episodes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "effectiveEpisodes": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "planned",
+                "observed",
+                "days",
+                "effectiveDays",
+                "spells",
+                "episodes",
+                "effectiveEpisodes"
+              ],
+              "additionalProperties": false
+            },
+            "referenceCounts": {
+              "type": "object",
+              "properties": {
+                "observed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "observed",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "sentence": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "window": {
+              "type": "object",
+              "properties": {
+                "firstDay": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "lastDay": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "firstDay",
+                "lastDay",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "mark": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "id",
+            "scope",
+            "group",
+            "variable",
+            "unit",
+            "bin",
+            "reference",
+            "outcome",
+            "difference",
+            "blocks",
+            "paired",
+            "holmP",
+            "counts",
+            "referenceCounts",
+            "sentence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "notShown": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "maxItems": 33,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}\\.[a-z_]+\\.[a-z0-9_]+\\.\\d{1,2}$"
+                },
+                "scope": {
+                  "type": "string",
+                  "const": "DE"
+                },
+                "group": {
+                  "type": "string",
+                  "enum": [
+                    "long_distance",
+                    "regional",
+                    "sbahn"
+                  ]
+                },
+                "variable": {
+                  "type": "string",
+                  "enum": [
+                    "temperature",
+                    "gust",
+                    "precipitation",
+                    "snow",
+                    "gust_24h",
+                    "snow_next"
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "°C",
+                    "m/s",
+                    "mm",
+                    "cm"
+                  ]
+                },
+                "bin": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "reference": {
+                  "type": "object",
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "required": [
+                    "index",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                },
+                "gatesFailed": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "minimum_sample",
+                      "effective_days",
+                      "effective_episodes",
+                      "newey_west",
+                      "blocks",
+                      "holm",
+                      "placebo_newey_west",
+                      "placebo_blocks",
+                      "robustness"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "scope",
+                "group",
+                "variable",
+                "unit",
+                "bin",
+                "reference",
+                "gatesFailed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exploratory": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "laender",
+                "late16",
+                "late6_or_cancelled",
+                "cancelled",
+                "median",
+                "bins_outside_the_primary_set",
+                "gust_24h",
+                "snow_next"
+              ]
+            }
+          }
+        },
+        "required": [
+          "primary",
+          "exploratory"
+        ],
+        "additionalProperties": false
+      },
+      "inputs": {
+        "minItems": 3,
+        "maxItems": 3,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "enum": [
+                "curves/curves.csv",
+                "curves/run.json",
+                "curves-second-year/curves.csv",
+                "curves-second-year/run.json",
+                "plan/plan.json"
+              ]
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "file",
+            "bytes",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "format",
+      "formatVersion",
+      "model",
+      "label",
+      "method",
+      "window",
+      "rows",
+      "stations",
+      "statements",
+      "notShown",
+      "inputs"
+    ],
+    "additionalProperties": false
+  }
+}

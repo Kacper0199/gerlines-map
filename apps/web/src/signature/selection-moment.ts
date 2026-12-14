@@ -12,6 +12,8 @@ export interface MomentFrame extends SelectedPlace {
 export interface MomentCamera {
   go(selected: SelectedPlace): Flight;
   release(): void;
+  /** The tilt was switched off while the selection goes on. */
+  flatten(): void;
 }
 
 /**
@@ -68,7 +70,7 @@ export class SelectionMoment {
   }
 
   tiltSwitched(on: boolean): void {
-    if (!on) this.camera.release();
+    if (!on) this.camera.flatten();
   }
 
   /** The route ahead as far as the draw has come; the whole of it when no draw runs. */

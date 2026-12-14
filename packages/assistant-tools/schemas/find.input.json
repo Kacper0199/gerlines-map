@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "What to look for, as the user wrote it: a station (Köln Hbf), a train (ICE 705, 35146), a line (RE1, S8) or a place (Bayern, Monachium). Typos and missing umlauts are tolerated"
+    },
+    "kinds": {
+      "description": "Only these kinds of result; all kinds when left out",
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "station",
+          "train",
+          "line",
+          "place"
+        ]
+      }
+    },
+    "limit": {
+      "description": "Most results, 5 when left out",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "language": {
+      "description": "Language of place names: en, de or pl; en when left out",
+      "type": "string",
+      "enum": [
+        "en",
+        "de",
+        "pl"
+      ]
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "additionalProperties": false
+}

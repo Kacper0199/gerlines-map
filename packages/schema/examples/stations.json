@@ -1,0 +1,225 @@
+{
+  "at": "2026-11-13T05:30:00.000Z",
+  "serviceDate": "2026-11-13",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "total": 7035,
+  "stations": [
+    {
+      "id": "2ef2363b-d131-56c6-8485-40ba8b3ec761",
+      "name": "Berlin Hbf",
+      "eva": 8011160,
+      "lon": 13.368549,
+      "lat": 52.526875,
+      "land": "DE-BE",
+      "tier": 1,
+      "trains": 1703,
+      "longDistance": 247
+    },
+    {
+      "id": "4e542447-68e4-5228-9b4a-a7cc7b9a1072",
+      "name": "Stuttgart Hbf",
+      "eva": 8000096,
+      "lon": 9.183172,
+      "lat": 48.784729,
+      "land": "DE-BW",
+      "tier": 1,
+      "trains": 1736,
+      "longDistance": 243
+    },
+    {
+      "id": "30a23232-6791-5f12-b051-9eeb831b14e8",
+      "name": "Frankfurt (Main) Hbf",
+      "eva": 8000105,
+      "lon": 8.662828,
+      "lat": 50.106682,
+      "land": "DE-HE",
+      "tier": 1,
+      "trains": 1978,
+      "longDistance": 237
+    },
+    {
+      "id": "26559582-1223-5d5a-b767-5568fde47742",
+      "name": "Hannover Hbf",
+      "eva": 8000152,
+      "lon": 9.741021,
+      "lat": 52.376761,
+      "land": "DE-NI",
+      "tier": 1,
+      "trains": 918,
+      "longDistance": 228
+    },
+    {
+      "id": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+      "name": "Köln Hbf",
+      "eva": 8000207,
+      "lon": 6.958729,
+      "lat": 50.94303,
+      "land": "DE-NW",
+      "tier": 1,
+      "trains": 1178,
+      "longDistance": 223
+    },
+    {
+      "id": "3349710b-e1ee-5c92-847b-6760904e5135",
+      "name": "München Hbf",
+      "eva": 8000261,
+      "lon": 11.559602,
+      "lat": 48.140291,
+      "land": "DE-BY",
+      "tier": 1,
+      "trains": 2100,
+      "longDistance": 213
+    },
+    {
+      "id": "efa75307-7081-52d9-90a7-49ccda1ff516",
+      "name": "Hamburg Hbf",
+      "eva": 8002549,
+      "lon": 10.006909,
+      "lat": 53.552736,
+      "land": "DE-HH",
+      "tier": 1,
+      "trains": 1796,
+      "longDistance": 186
+    },
+    {
+      "id": "1327fb01-77c8-54ce-b7f5-97f7957e8725",
+      "name": "Frankfurt (Main) Flughafen Fernbahnhof",
+      "eva": 8070003,
+      "lon": 8.570185,
+      "lat": 50.053167,
+      "land": "DE-HE",
+      "tier": 1,
+      "trains": 464,
+      "longDistance": 182
+    },
+    {
+      "id": "0e16b66f-3fcc-5745-8c9d-590191b59e57",
+      "name": "Mannheim Hbf",
+      "eva": 8000244,
+      "lon": 8.469936,
+      "lat": 49.479747,
+      "land": "DE-BW",
+      "tier": 1,
+      "trains": 663,
+      "longDistance": 173
+    },
+    {
+      "id": "9c1d726f-8513-505b-b4d1-227fce007512",
+      "name": "Berlin Südkreuz",
+      "eva": 8011113,
+      "lon": 13.365552,
+      "lat": 52.475502,
+      "land": "DE-BE",
+      "tier": 1,
+      "trains": 1709,
+      "longDistance": 165
+    },
+    {
+      "id": "9d066905-d067-5108-a24e-2039da044015",
+      "name": "Düsseldorf Hbf",
+      "eva": 8000085,
+      "lon": 6.792997,
+      "lat": 51.220254,
+      "land": "DE-NW",
+      "tier": 1,
+      "trains": 1147,
+      "longDistance": 149
+    },
+    {
+      "id": "f37ffebe-f972-549b-9f61-f0eec8846c16",
+      "name": "Dortmund Hbf",
+      "eva": 8000080,
+      "lon": 7.459475,
+      "lat": 51.517198,
+      "land": "DE-NW",
+      "tier": 1,
+      "trains": 1044,
+      "longDistance": 145
+    }
+  ],
+  "nextCursor": "SkV1Wk5oWGZjdHwxMnxmMzdmZmViZS1mOTcyLTU0OWItOWY2MS1mMGVlYzg4NDZjMTY",
+  "facets": {
+    "lands": [
+      {
+        "land": "DE-BW",
+        "stations": 1092
+      },
+      {
+        "land": "DE-BY",
+        "stations": 981
+      },
+      {
+        "land": "DE-NW",
+        "stations": 695
+      },
+      {
+        "land": "DE-SN",
+        "stations": 494
+      },
+      {
+        "land": "DE-HE",
+        "stations": 486
+      },
+      {
+        "land": "DE-RP",
+        "stations": 421
+      },
+      {
+        "land": "DE-NI",
+        "stations": 385
+      },
+      {
+        "land": "DE-BB",
+        "stations": 324
+      },
+      {
+        "land": "DE-TH",
+        "stations": 276
+      },
+      {
+        "land": "DE-ST",
+        "stations": 252
+      },
+      {
+        "land": "DE-MV",
+        "stations": 232
+      },
+      {
+        "land": "DE-SH",
+        "stations": 170
+      },
+      {
+        "land": "DE-BE",
+        "stations": 132
+      },
+      {
+        "land": "DE-SL",
+        "stations": 73
+      },
+      {
+        "land": "DE-HH",
+        "stations": 61
+      },
+      {
+        "land": "DE-HB",
+        "stations": 21
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

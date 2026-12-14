@@ -45,13 +45,13 @@ describe.each(["dark", "light"] as ThemeName[])("%s theme contrast", (theme) => 
 
 describe("DESIGN.md computed contrast claims", () => {
   it("matches the dark ink, muted and amber figures", () => {
-    expect(tokenContrast("ink", "surface", "dark")).toBeCloseTo(15.5, 0);
-    expect(tokenContrast("ink-muted", "surface", "dark")).toBeCloseTo(6.6, 0);
-    expect(tokenContrast("primary", "surface", "dark")).toBeCloseTo(9.7, 0);
+    expect(tokenContrast("ink", "surface", "dark")).toBeCloseTo(16.3, 1);
+    expect(tokenContrast("ink-muted", "surface", "dark")).toBeCloseTo(6.9, 1);
+    expect(tokenContrast("primary", "surface", "dark")).toBeCloseTo(10.2, 1);
   });
 
   it("matches the light ink and selection text figures", () => {
-    expect(tokenContrast("ink", "surface", "light")).toBeCloseTo(16.7, 0);
-    expect(tokenContrast("primary-text", "surface", "light")).toBeCloseTo(4.7, 0);
+    expect(tokenContrast("ink", "surface", "light")).toBeCloseTo(17.4, 1);
+    expect(tokenContrast("primary-text", "surface", "light")).toBeCloseTo(4.9, 1);
   });
 });

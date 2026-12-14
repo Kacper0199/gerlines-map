@@ -1,0 +1,45 @@
+{
+  "sender": "Deutscher Wetterdienst - Medizin-Meteorologie",
+  "forecast_day": "2026-11-12",
+  "last_update": "2026-11-12T07:30:00",
+  "next_update": "2026-11-13T07:30:00",
+  "content": [
+    {
+      "city": "Wernigerode",
+      "forecast": {
+        "dayafter_to_21MEZ": "gering",
+        "tomorrow_15MEZ": "keine",
+        "dayafter_to_03MEZ": "gering",
+        "today_03MEZ": "gering",
+        "tomorrow_21MEZ": "gering",
+        "tomorrow_09MEZ": "gering",
+        "today_15MEZ": "keine",
+        "after_threedays_03MEZ": "gering",
+        "today_21MEZ": "gering",
+        "dayafter_to_15MEZ": "keine",
+        "tomorrow_03MEZ": "gering",
+        "today_09MEZ": "keine",
+        "dayafter_to_09MEZ": "gering"
+      }
+    },
+    {
+      "forecast": {
+        "today_09MEZ": "keine",
+        "tomorrow_03MEZ": "keine",
+        "today_21MEZ": "keine",
+        "dayafter_to_15MEZ": "keine",
+        "dayafter_to_09MEZ": "keine",
+        "dayafter_to_03MEZ": "keine",
+        "tomorrow_15MEZ": "keine",
+        "dayafter_to_21MEZ": "gering",
+        "after_threedays_03MEZ": "gering",
+        "today_15MEZ": "keine",
+        "tomorrow_09MEZ": "keine",
+        "today_03MEZ": "gering",
+        "tomorrow_21MEZ": "keine"
+      },
+      "city": "Norderney"
+    }
+  ],
+  "name": "Thermischer Gefahrenindex"
+}

@@ -109,6 +109,126 @@ describe("app store", () => {
     expect(useAppStore.getState().following).toBe(false);
   });
 
+  it("knows a selected train that has no place in the frames, until another one is selected", () => {
+    const store = useAppStore.getState();
+    store.setSelectedKeyless("a-trip");
+    expect(useAppStore.getState().selectedKeyless).toBe(false);
+    store.select("a-trip");
+    store.setSelectedKeyless("another-trip");
+    expect(useAppStore.getState().selectedKeyless).toBe(false);
+    store.setSelectedKeyless("a-trip");
+    expect(useAppStore.getState().selectedKeyless).toBe(true);
+    store.select("live:5");
+    expect(useAppStore.getState().selectedKeyless).toBe(false);
+    store.select("a-trip");
+    store.setSelectedKeyless("a-trip");
+    store.carry("live:9");
+    expect(useAppStore.getState().selectedKeyless).toBe(false);
+  });
+
+  it("takes up a Follow whose train was carried to another clock and is drawn again there", () => {
+    const store = useAppStore.getState();
+    store.select("live:5");
+    store.setSelectedDrawn(true, 5);
+    store.setFollowing(true);
+    store.carry("live:9");
+    store.setSelectedDrawn(false, 9);
+    expect(useAppStore.getState()).toMatchObject({ following: false, followResume: "behind" });
+    store.carry("live:12");
+    store.setSelectedDrawn(true, 12);
+    expect(useAppStore.getState()).toMatchObject({ following: true, followView: "behind" });
+  });
+
+  it("keeps Follow, its view and the card when the train that is selected is selected again", () => {
+    const store = useAppStore.getState();
+    store.select("live:5");
+    store.setFollowing(true, { view: "around" });
+    store.requestRoute();
+    const before = useAppStore.getState();
+    store.select("live:5");
+    expect(useAppStore.getState()).toBe(before);
+    expect(useAppStore.getState()).toMatchObject({
+      following: true,
+      followView: "around",
+      routeRequests: 1,
+    });
+  });
+
+  it("starts Follow in the view the reader chose, and keeps that choice when no Follow is on", () => {
+    const store = useAppStore.getState();
+    expect(useAppStore.getState().followView).toBe("behind");
+    store.setFollowView("around", true);
+    expect(useAppStore.getState()).toMatchObject({
+      followView: "around",
+      followViewChoice: "around",
+    });
+    store.select("live:5");
+    store.setFollowing(true);
+    expect(useAppStore.getState()).toMatchObject({ following: true, followView: "around" });
+  });
+
+  it("carries the same train to another name for it, keeping Follow, its view and the route asked for", () => {
+    const store = useAppStore.getState();
+    store.select("live:5");
+    store.setSelectedDrawn(true, 5);
+    store.setFollowing(true, { view: "behind" });
+    store.requestRoute();
+    store.carry("6f1c2a7e-6c3b-5d55-9a43-2f6b8e0c1d11");
+    expect(useAppStore.getState()).toMatchObject({
+      selectedId: "6f1c2a7e-6c3b-5d55-9a43-2f6b8e0c1d11",
+      following: true,
+      followView: "behind",
+      routeRequests: 1,
+      selectedDrawn: null,
+      liveSelection: null,
+    });
+    useAppStore.getState().carry(null);
+    expect(useAppStore.getState()).toMatchObject({ selectedId: null, following: false });
+  });
+
+  it("shows a Follow that started by itself in its own view and goes back to the choice after it", () => {
+    const store = useAppStore.getState();
+    store.setFollowView("around", true);
+    store.select("live:5");
+    store.setFollowing(true, { view: "north", auto: true });
+    expect(useAppStore.getState()).toMatchObject({
+      followView: "north",
+      followViewChoice: "around",
+      followAuto: true,
+    });
+    store.setFollowing(false);
+    expect(useAppStore.getState()).toMatchObject({ followView: "around", followAuto: false });
+    store.setFollowing(true, { view: "north", auto: true });
+    store.select("live:6");
+    expect(useAppStore.getState()).toMatchObject({
+      following: false,
+      followView: "around",
+      followAuto: false,
+    });
+  });
+
+  it("keeps the switch that lets the map stay with a selected train, on at first", () => {
+    expect(useAppStore.getState().autoFollow).toBe(true);
+    useAppStore.getState().setAutoFollow(false);
+    expect(useAppStore.getState().autoFollow).toBe(false);
+  });
+
+  it("takes a view the map changed by itself only while Follow is on, and never as the choice", () => {
+    const store = useAppStore.getState();
+    store.setFollowView("north", false);
+    expect(useAppStore.getState().followView).toBe("behind");
+    store.select("live:5");
+    store.setFollowing(true);
+    store.setFollowView("north", false);
+    expect(useAppStore.getState()).toMatchObject({
+      followView: "north",
+      followViewChoice: "behind",
+    });
+    store.setFollowView("around", true);
+    expect(useAppStore.getState().followAuto).toBe(false);
+    expect(useAppStore.getState().followViewChoice).toBe("around");
+  });
+
   it("knows whether the map draws the selected train and stops following one it does not", () => {
     const store = useAppStore.getState();
     store.setSelectedDrawn(true, 5);
@@ -123,6 +243,48 @@ describe("app store", () => {
 
     store.select("live:6");
     expect(useAppStore.getState().selectedDrawn).toBeNull();
+  });
+
+  it("takes Follow up again in the reader's view when the train it lost is drawn again", () => {
+    const store = useAppStore.getState();
+    store.select("live:5");
+    store.setSelectedDrawn(true, 5);
+    store.setFollowing(true);
+    store.setFollowView("around", true);
+    store.setSelectedDrawn(false, 5);
+    expect(useAppStore.getState()).toMatchObject({ following: false, followResume: "around" });
+    store.setSelectedDrawn(false, 5);
+    expect(useAppStore.getState().followResume).toBe("around");
+    store.setSelectedDrawn(true, 5);
+    expect(useAppStore.getState()).toMatchObject({
+      following: true,
+      followView: "around",
+      followAuto: false,
+      followResume: null,
+    });
+  });
+
+  it("does not take up a Follow that started by itself, nor one of another train or after the map was moved", () => {
+    const store = useAppStore.getState();
+    store.select("live:5");
+    store.setSelectedDrawn(true, 5);
+    store.setFollowing(true, { view: "north", auto: true });
+    store.setSelectedDrawn(false, 5);
+    expect(useAppStore.getState().followResume).toBeNull();
+    store.setSelectedDrawn(true, 5);
+    expect(useAppStore.getState().following).toBe(false);
+
+    store.setFollowing(true);
+    store.setSelectedDrawn(false, 5);
+    expect(useAppStore.getState().followResume).toBe("behind");
+    store.dropFollowResume();
+    store.setSelectedDrawn(true, 5);
+    expect(useAppStore.getState().following).toBe(false);
+
+    store.setFollowing(true);
+    store.setSelectedDrawn(false, 5);
+    store.select("live:6");
+    expect(useAppStore.getState().followResume).toBeNull();
   });
 
   it("ignores a drawn report of a train that is no longer the selected one", () => {
@@ -159,7 +321,7 @@ describe("app store", () => {
 
   it("keeps the profile, its hover and the stop positions of the selected train only", () => {
     const store = useAppStore.getState();
-    const overlay = { legs: [], quantile: "median" } as const;
+    const overlay = { legs: [], quantile: "minutes" } as const;
     store.setProfile(overlay);
     store.setRouteStops(stopsOf(0, 5));
     expect(useAppStore.getState()).toMatchObject({ profile: null, routeStops: null });
@@ -192,12 +354,12 @@ describe("app store", () => {
 
     store.select("live:5");
     store.setProfileOn(true);
-    store.setProfileQuantile("p80");
+    store.setProfileQuantile("minutes");
     store.setProfileView({ state: "loading" });
     store.retryProfile();
     expect(useAppStore.getState()).toMatchObject({
       profileOn: true,
-      profileQuantile: "p80",
+      profileQuantile: "minutes",
       profileView: { state: "loading" },
       profileRetries: 1,
     });
@@ -208,7 +370,7 @@ describe("app store", () => {
     store.select("live:6");
     expect(useAppStore.getState()).toMatchObject({
       profileOn: false,
-      profileQuantile: "median",
+      profileQuantile: "shares",
       profileView: { state: "idle" },
       profileRetries: 0,
     });
@@ -350,5 +512,22 @@ describe("app store", () => {
     useAppStore.getState().setColourMode("category");
 
     expect(useAppStore.getState().hiddenOperatorGroups).toEqual(["db"]);
+  });
+});
+
+describe("a linked train the API did not know", () => {
+  const TRIP = "6f1c2a7e-6c3b-5d55-9a43-2f6b8e0c1d13";
+  beforeEach(() => useAppStore.setState(initialState()));
+
+  it("is known again once its detail arrives, and when its frame key carries it", () => {
+    const store = useAppStore.getState();
+    store.select(TRIP);
+    store.markTrainMissing(TRIP);
+    expect(useAppStore.getState().missingTrain).toBe(TRIP);
+    useAppStore.getState().markTrainFound(TRIP);
+    expect(useAppStore.getState().missingTrain).toBeNull();
+    useAppStore.getState().markTrainMissing(TRIP);
+    useAppStore.getState().carry("live:42");
+    expect(useAppStore.getState().missingTrain).toBeNull();
   });
 });

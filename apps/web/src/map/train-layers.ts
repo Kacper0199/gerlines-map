@@ -3,7 +3,9 @@ import { IconLayer, PathLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { type FrameGroup, POSITION_STRIDE, type SelectedFrame } from "../motion/frame.ts";
 import { colorValue, hexToRgb, type ThemeName } from "../theme/tokens.ts";
 import { CHEVRON_ICONS } from "./chevron-atlas.ts";
+import { SCREEN_SIZED, TRACK_ALIGNED } from "./mark-shape.ts";
 import type { SplitRoute } from "./route-split.ts";
+import { pointAhead } from "./selection-ground.ts";
 import { TRAIN_ANCHOR_LAYER_ID } from "./style/build-style.ts";
 import type { DeckPath } from "./terrain/bridge-deck.ts";
 
@@ -11,15 +13,69 @@ const CROSSFADE_FROM_ZOOM = 9.5;
 const CROSSFADE_SPAN = 1;
 const SEPARATION_STROKE_PX = 0.8;
 const HOLLOW_STROKE_PX = 2;
+/**
+ * On the light map every train mark sits in a white ring (decision B14): over the mint woods and cyan water of L1
+ * the RE blue and the delay colours fall to 2.4 to 2.9:1, against white they keep 3.9:1 or more.
+ */
+export const LIGHT_RING_PX = 1.5;
+export const LIGHT_RING_RGB: readonly [number, number, number] = [255, 255, 255];
+/**
+ * A white chevron this many pixels larger than the train's own, under it, whatever the train's size: the chevron's
+ * edges lie 10.7 to 12.4 of its 64 atlas units from the anchor, so 8 px more size gives a ring of about 1.4 to 1.6 px.
+ */
+export const LIGHT_RING_CHEVRON_EXTRA_PX = 8;
+const ringCopies = new WeakMap<Uint8Array, Uint8Array>();
+
+/** The ring colour with each train's own alpha, so a fading or foreign train fades with its ring. */
+export function ringColors(source: Uint8Array): Uint8Array {
+  const held = ringCopies.get(source);
+  if (held) {
+    return held;
+  }
+  const ring = new Uint8Array(source.length);
+  for (let at = 0; at < source.length; at += 4) {
+    ring[at] = LIGHT_RING_RGB[0];
+    ring[at + 1] = LIGHT_RING_RGB[1];
+    ring[at + 2] = LIGHT_RING_RGB[2];
+    ring[at + 3] = source[at + 3] as number;
+  }
+  ringCopies.set(source, ring);
+  return ring;
+}
+
+const ringSizeCopies = new WeakMap<Float32Array, { scale: number; sizes: Float32Array }>();
+
+/**
+ * Sizes of the white chevrons for a chevron scale: each train's own size plus the ring's extra pixels, so the ring is
+ * the same width whatever the train's size (the sizes multiply the scale).
+ */
+export function ringSizes(sizes: Float32Array, scale: number): Float32Array {
+  const held = ringSizeCopies.get(sizes);
+  if (held && held.scale === scale) {
+    return held.sizes;
+  }
+  const extra = LIGHT_RING_CHEVRON_EXTRA_PX / scale;
+  const ring = sizes.map((size) => size + extra);
+  ringSizeCopies.set(sizes, { scale, sizes: ring });
+  return ring;
+}
 
 export interface TrainLayerInput {
   readonly groups: readonly FrameGroup[];
+  /**
+   * The ids of the trains of each group, as last sent for it. Each pickable layer keeps the list it was built with,
+   * so a click is read against the trains that layer draws, not against a list that arrived after it.
+   */
+  readonly ids?: readonly (readonly string[] | undefined)[];
   readonly selected: SelectedFrame | null;
   readonly route: SplitRoute | undefined;
   readonly zoom: number;
   readonly theme: ThemeName;
   readonly iconAtlas: HTMLCanvasElement | undefined;
-  /** How far the selected train's chevron marker gives way to its cars (0 when it is not drawn as cars). */
+  /**
+   * How far the selected train is drawn as cars (0 when it is not): its mark then leaves the place of the cars for
+   * the track ahead of the nose.
+   */
   readonly carFade?: number;
   /** 3D terrain is on: the selection is drawn over the relief, never hidden by a ridge or a coarse mesh. */
   readonly terrain?: boolean;
@@ -33,6 +89,10 @@ export interface TrainLayerInput {
    * triples. The same array is passed again while the stretches do not change, so nothing rebuilds.
    */
   readonly deck?: readonly DeckPath[];
+  /** The share of their opacity the dots show at while the first frame fades in; 1 when left out. */
+  readonly fade?: number;
+  /** Layers drawn under the selected route, such as the followed train's own track. */
+  readonly routeUnder?: readonly Layer[];
   /** Layers drawn over the selected route and under the trains, such as the segment profile. */
   readonly routeExtras?: readonly Layer[];
 }
@@ -99,9 +159,39 @@ function rgba(hex: string, alpha = 255): [number, number, number, number] {
   return [r, g, b, alpha];
 }
 
-function binary(group: FrameGroup, extra: Record<string, unknown>): Record<string, unknown> {
+/** The ids of the trains a pickable layer draws, in the order it draws them, as its data holds them. */
+export function drawnIds(layer: { readonly props?: unknown } | null | undefined): Ids {
+  return ((layer?.props as { data?: { ids?: Ids } } | undefined)?.data?.ids ?? undefined) as Ids;
+}
+
+type Ids = readonly string[] | undefined;
+
+/**
+ * The opacity (0 to 255) a pickable train layer draws its `index`th train with, from the colours it was built with:
+ * a train drawn at 0 is still in the picking buffer, so a pick on it must not count. Undefined for another layer.
+ */
+export function drawnAlpha(
+  layer: { readonly id?: string; readonly props?: unknown } | null | undefined,
+  index: number,
+): number | undefined {
+  if (!/^trains-(dots|chevrons)(-night)?$/.test(layer?.id ?? "")) return undefined;
+  const attributes = (
+    layer?.props as
+      | { data?: { attributes?: Record<string, { value?: ArrayLike<number> } | undefined> } }
+      | undefined
+  )?.data?.attributes;
+  const colours = attributes?.getFillColor?.value ?? attributes?.getColor?.value;
+  return colours === undefined || index < 0 ? undefined : colours[4 * index + 3];
+}
+
+function binary(
+  group: FrameGroup,
+  extra: Record<string, unknown>,
+  ids?: Ids,
+): Record<string, unknown> {
   return {
     length: group.count,
+    ...(ids ? { ids } : {}),
     attributes: {
       getPosition: { value: group.positions, size: POSITION_STRIDE },
       ...extra,
@@ -109,20 +199,38 @@ function binary(group: FrameGroup, extra: Record<string, unknown>): Record<strin
   };
 }
 
-function dotLayer(group: FrameGroup, zoom: number): Layer {
-  const opacity = dotOpacity(zoom);
+/**
+ * A dot is the train colour in a thin land-coloured separation stroke, a night train a hollow ring in its colour.
+ * On the light map the dot's stroke becomes the white ring and the hollow ring is filled white.
+ *
+ * A dot faces the screen at a bounded size and neither reads nor writes depth. Lying on the ground it was squeezed
+ * under a pixel by a tilt and flickered with every step of a train; written into the depth buffer it cut into the
+ * chevrons beside it, and tested against the relief it came and went as the mesh changed its detail.
+ */
+function dotLayer(group: FrameGroup, zoom: number, ringed: boolean, fade: number, ids: Ids): Layer {
+  const opacity = dotOpacity(zoom) * fade;
+  const fill = ringed && group.hollow ? ringColors(group.fillColors) : group.fillColors;
+  const line = ringed && !group.hollow ? ringColors(group.lineColors) : group.lineColors;
+  const width = group.hollow ? HOLLOW_STROKE_PX : ringed ? LIGHT_RING_PX : SEPARATION_STROKE_PX;
   return new ScatterplotLayer({
     id: group.hollow ? "trains-dots-night" : "trains-dots",
-    data: binary(group, {
-      getRadius: { value: group.sizes, size: 1 },
-      getFillColor: { value: group.fillColors, size: 4, normalized: true },
-      getLineColor: { value: group.lineColors, size: 4, normalized: true },
-    }) as never,
+    data: binary(
+      group,
+      {
+        getRadius: { value: group.sizes, size: 1 },
+        getFillColor: { value: fill, size: 4, normalized: true },
+        getLineColor: { value: line, size: 4, normalized: true },
+      },
+      ids,
+    ) as never,
     radiusUnits: "pixels",
     radiusScale: dotRadiusPixels(zoom),
     stroked: true,
     lineWidthUnits: "pixels",
-    getLineWidth: group.hollow ? HOLLOW_STROKE_PX : SEPARATION_STROKE_PX,
+    getLineWidth: width,
+    billboard: true,
+    extensions: SCREEN_SIZED,
+    parameters: OVER_RELIEF,
     opacity,
     visible: opacity > 0 && group.count > 0,
     pickable: true,
@@ -130,16 +238,20 @@ function dotLayer(group: FrameGroup, zoom: number): Layer {
   });
 }
 
-function chevronData(group: FrameGroup): never {
-  return binary(group, {
-    getAngle: { value: group.iconAngles, size: 1 },
-    getSize: { value: group.sizes, size: 1 },
-    getColor: {
-      value: group.hollow ? group.lineColors : group.fillColors,
-      size: 4,
-      normalized: true,
+function chevronData(group: FrameGroup, ids: Ids): never {
+  return binary(
+    group,
+    {
+      getTrackAngle: { value: group.iconAngles, size: 1 },
+      getSize: { value: group.sizes, size: 1 },
+      getColor: {
+        value: group.hollow ? group.lineColors : group.fillColors,
+        size: 4,
+        normalized: true,
+      },
     },
-  }) as never;
+    ids,
+  ) as never;
 }
 
 interface ChevronOptions {
@@ -165,10 +277,42 @@ function chevronLayer(
     getIcon: (group.hollow ? "chevron-hollow" : "chevron") as never,
     sizeUnits: "pixels",
     sizeScale: chevronPixels(zoom),
+    extensions: TRACK_ALIGNED,
     opacity,
     visible: opacity > 0 && group.count > 0,
     pickable: !ghost,
     ...(parameters ? { parameters } : {}),
+    beforeId: TRAIN_ANCHOR_LAYER_ID,
+  });
+}
+
+/** The white chevron under each train's chevron on the light map; it has the train's alpha and is not pickable. */
+function chevronRingLayer(
+  group: FrameGroup,
+  zoom: number,
+  atlas: HTMLCanvasElement | undefined,
+  terrain: boolean,
+): Layer {
+  const opacity = chevronOpacity(zoom);
+  const colors = group.hollow ? group.lineColors : group.fillColors;
+  const scale = chevronPixels(zoom);
+  return new IconLayer({
+    id: group.hollow ? "trains-chevrons-night-ring" : "trains-chevrons-ring",
+    data: binary(group, {
+      getTrackAngle: { value: group.iconAngles, size: 1 },
+      getSize: { value: ringSizes(group.sizes, scale), size: 1 },
+      getColor: { value: ringColors(colors), size: 4, normalized: true },
+    }) as never,
+    iconAtlas: atlas as never,
+    iconMapping: CHEVRON_ICONS,
+    getIcon: "chevron" as never,
+    sizeUnits: "pixels",
+    sizeScale: scale,
+    extensions: TRACK_ALIGNED,
+    opacity,
+    visible: opacity > 0 && group.count > 0,
+    pickable: false,
+    ...(terrain ? { parameters: NO_DEPTH_WRITE } : {}),
     beforeId: TRAIN_ANCHOR_LAYER_ID,
   });
 }
@@ -229,6 +373,37 @@ function deckLayers(data: readonly DeckPath[], zoom: number, theme: ThemeName): 
   ];
 }
 
+/** The size of the selected train's mark while its cars are drawn. */
+export const AHEAD_MARK_PX = 26;
+/**
+ * From the place a train is drawn at, its head, to clear of its nose, also from a camera behind the train that looks
+ * down over a roof of about 4.3 m at the steepest tilt.
+ */
+export const NOSE_AHEAD_M = 8;
+const EARTH_CIRCUMFERENCE_M = 40_075_016.686;
+
+/**
+ * Where the selected train's mark is drawn and how large. A train drawn as its chevron carries the mark on itself.
+ * Once its cars are drawn the mark would cover them and used to fade away, which left a selected train without any
+ * sign of the selection; now it lies on the track ahead, half its own length clear of the nose, where the route
+ * ahead begins, so nothing in the selection colour lies on, under or behind the train.
+ */
+function selectedMark(
+  selected: SelectedFrame,
+  route: SplitRoute | undefined,
+  zoom: number,
+  carFade: number,
+): { position: [number, number, number]; pixels: number } {
+  const chevron = chevronPixels(zoom) * 1.3;
+  if (carFade <= 0) return { position: [selected.lon, selected.lat, selected.z], pixels: chevron };
+  const pixels = chevron + (AHEAD_MARK_PX - chevron) * carFade;
+  const metresPerPixel =
+    (EARTH_CIRCUMFERENCE_M * Math.cos((selected.lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+  const ahead = (NOSE_AHEAD_M + (pixels / 2) * metresPerPixel) * carFade;
+  const at = pointAhead(route?.ahead, ahead, selected);
+  return { position: [at.lon, at.lat, selected.z], pixels };
+}
+
 /**
  * The marker of the selected train has no `beforeId`, so it draws on top of the map's own layers,
  * place labels included: a label never hides the one train the user chose. Every other train layer
@@ -236,35 +411,40 @@ function deckLayers(data: readonly DeckPath[], zoom: number, theme: ThemeName): 
  */
 function selectedMarkers(
   selected: SelectedFrame,
+  route: SplitRoute | undefined,
   zoom: number,
   theme: ThemeName,
   atlas: HTMLCanvasElement | undefined,
   carFade: number,
   depthFree: boolean,
 ): Layer[] {
-  const overRelief = depthFree ? { parameters: OVER_RELIEF } : {};
+  const mark = selectedMark(selected, route, zoom, carFade);
+  const overRelief = depthFree || carFade > 0 ? { parameters: OVER_RELIEF } : {};
+  const facing = { billboard: true, extensions: SCREEN_SIZED, parameters: OVER_RELIEF };
   const ring = rgba(colorValue("on-primary", theme));
   const amber = rgba(colorValue("primary", theme));
   const datum = [{ position: [selected.lon, selected.lat, selected.z], angle: -selected.bearing }];
+  const markDatum = [{ position: mark.position, angle: -selected.bearing }];
   const dotVisible = dotOpacity(zoom) > 0;
   const chevronVisible = chevronOpacity(zoom) > 0;
   const marker = (id: string, color: [number, number, number, number], pixels: number) =>
     new IconLayer({
       id,
-      data: datum,
+      data: markDatum,
       iconAtlas: atlas as never,
       iconMapping: CHEVRON_ICONS,
       getIcon: "chevron" as never,
       getPosition: (d: (typeof datum)[number]) => d.position as [number, number, number],
-      getAngle: (d: (typeof datum)[number]) => d.angle,
+      getTrackAngle: (d: (typeof datum)[number]) => d.angle,
       getColor: color,
       sizeUnits: "pixels",
       sizeScale: pixels,
-      opacity: 1 - carFade,
-      visible: chevronVisible && carFade < 1,
+      extensions: TRACK_ALIGNED,
+      visible: chevronVisible,
+      updateTriggers: { getPosition: mark.position, getTrackAngle: selected.bearing },
       ...overRelief,
     });
-  const chevron = chevronPixels(zoom) * 1.3;
+  const chevron = mark.pixels;
   return [
     new ScatterplotLayer({
       id: "selected-halo",
@@ -281,7 +461,7 @@ function selectedMarkers(
         [13, 17],
       ]),
       visible: dotVisible,
-      ...overRelief,
+      ...facing,
     }),
     new ScatterplotLayer({
       id: "selected-dot",
@@ -298,7 +478,7 @@ function selectedMarkers(
         [11, 7],
       ]),
       visible: dotVisible,
-      ...overRelief,
+      ...facing,
     }),
     marker("selected-chevron-ring", ring, chevron + 6),
     marker("selected-chevron", amber, chevron),
@@ -313,14 +493,19 @@ export function buildTrainLayers(input: TrainLayerInput): Layer[] {
     layers.push(...deckLayers(input.deck, zoom, theme));
   }
   if (selected && route) {
+    if (input.routeUnder) layers.push(...input.routeUnder);
     layers.push(...routeLayers(route, theme, depthFree));
     if (input.routeExtras) layers.push(...input.routeExtras);
   }
-  for (const group of groups) {
-    layers.push(dotLayer(group, zoom));
+  const ringed = theme === "light";
+  for (const [at, group] of groups.entries()) {
+    layers.push(dotLayer(group, zoom, ringed, input.fade ?? 1, input.ids?.[at]));
   }
-  const data = groups.map(chevronData);
+  const data = groups.map((group, at) => chevronData(group, input.ids?.[at]));
   groups.forEach((group, i) => {
+    if (ringed) {
+      layers.push(chevronRingLayer(group, zoom, iconAtlas, depthFree));
+    }
     layers.push(chevronLayer(group, data[i] as never, zoom, iconAtlas, { terrain: depthFree }));
   });
   if (terrain) {
@@ -329,7 +514,7 @@ export function buildTrainLayers(input: TrainLayerInput): Layer[] {
     });
   }
   if (selected) {
-    layers.push(...selectedMarkers(selected, zoom, theme, iconAtlas, carFade, depthFree));
+    layers.push(...selectedMarkers(selected, route, zoom, theme, iconAtlas, carFade, depthFree));
   }
   return layers;
 }

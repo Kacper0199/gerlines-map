@@ -1,0 +1,1518 @@
+{
+  "station": {
+    "id": "2ef2363b-d131-56c6-8485-40ba8b3ec761",
+    "name": "Berlin Hbf",
+    "eva": 8011160,
+    "stopPlaceIds": ["2ef2363b-d131-56c6-8485-40ba8b3ec761", "da2d8861-8c0b-51b0-99ee-18fc198221b7"]
+  },
+  "provider": "timetable",
+  "direction": "departures",
+  "at": "2026-11-13T05:30:00.000Z",
+  "window": {
+    "from": "2026-11-13T05:30:00.000Z",
+    "to": "2026-11-13T06:30:00.000Z",
+    "minutes": 60
+  },
+  "total": 75,
+  "unnamedAdded": 0,
+  "rows": [
+    {
+      "key": "282f930a-235c-5eae-940c-b1b274483fd2:16",
+      "train": {
+        "tripInstanceId": "282f930a-235c-5eae-940c-b1b274483fd2",
+        "serviceDate": "2026-11-13",
+        "title": "S7",
+        "productName": "S",
+        "line": "S7",
+        "trainNumber": "7518",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s7.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 16,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:17:12.000Z",
+      "predictedTime": "2026-11-13T05:34:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 1008,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+        "name": "Potsdam Hbf"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "edb5b716-447e-59c4-a9ba-32f5ab4fbd86",
+          "name": "Berlin Grunewald",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+          "name": "Berlin Nikolassee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+          "name": "Berlin Wannsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "090d4074-17f0-5574-878b-a285bc2c96b7",
+          "name": "Potsdam Griebnitzsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "96ac1251-1533-51cf-adb4-26dc91878c63",
+          "name": "Potsdam-Babelsberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+          "name": "Potsdam Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "bde9c561-bb14-518f-aa01-3c3429e85dd7:17",
+      "train": {
+        "tripInstanceId": "bde9c561-bb14-518f-aa01-3c3429e85dd7",
+        "serviceDate": "2026-11-13",
+        "title": "RE3",
+        "productName": "RE",
+        "line": "RE3",
+        "trainNumber": "3342",
+        "category": "rfast",
+        "foreign": false,
+        "operator": {
+          "id": "db-regio-ag-nordost",
+          "name": "DB Regio Nordost"
+        },
+        "lineId": "re3.db-regio-ag-nordost"
+      },
+      "stopIndex": 17,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:23:00.000Z",
+      "predictedTime": "2026-11-13T05:32:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 540,
+      "platform": {
+        "scheduled": "6",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "ac710d72-cc77-5f54-95f3-b7db014113f1",
+        "name": "Schwedt"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+          "name": "Berlin Gesundbrunnen",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "8dbc898d-63a6-5992-95f6-96d715ac0e79",
+          "name": "Bernau (b Berlin)",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "69a60eaf-5aeb-5a35-b271-50966d8385f6",
+          "name": "Eberswalde Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "32b4a596-354c-5802-8a35-74eb2a20cab9",
+          "name": "Britz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "189b96ed-e33a-5c89-9d1f-5a68bdea2422",
+          "name": "Chorin",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "efcd34b3-1813-5e69-93f5-dcbd4c9e8b22",
+          "name": "Angermünde",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "016977d0-de4d-5944-a77b-0148c5d70808",
+          "name": "Pinnow (UM)",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "335dbaeb-022b-5eeb-bd6f-2ac2a0c6829f",
+          "name": "Schwedt Mitte",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "ac710d72-cc77-5f54-95f3-b7db014113f1",
+          "name": "Schwedt",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "gtfsde-rt",
+      "knownAt": "2026-11-13T05:26:35.110Z"
+    },
+    {
+      "key": "5c19b5ca-5c19-5dc3-a069-0d476f38a853:16",
+      "train": {
+        "tripInstanceId": "5c19b5ca-5c19-5dc3-a069-0d476f38a853",
+        "serviceDate": "2026-11-13",
+        "title": "S5",
+        "productName": "S",
+        "line": "S5",
+        "trainNumber": "5524",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s5.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 16,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:24:42.000Z",
+      "predictedTime": "2026-11-13T05:34:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 558,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+        "name": "Berlin Westkreuz"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "9501dad0-c9c2-5c40-a2ef-04dae422cacc:16",
+      "train": {
+        "tripInstanceId": "9501dad0-c9c2-5c40-a2ef-04dae422cacc",
+        "serviceDate": "2026-11-13",
+        "title": "S7",
+        "productName": "S",
+        "line": "S7",
+        "trainNumber": "7052",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s7.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 16,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:27:12.000Z",
+      "predictedTime": "2026-11-13T05:38:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 648,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+        "name": "Potsdam Hbf"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "edb5b716-447e-59c4-a9ba-32f5ab4fbd86",
+          "name": "Berlin Grunewald",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+          "name": "Berlin Nikolassee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+          "name": "Berlin Wannsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "090d4074-17f0-5574-878b-a285bc2c96b7",
+          "name": "Potsdam Griebnitzsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "96ac1251-1533-51cf-adb4-26dc91878c63",
+          "name": "Potsdam-Babelsberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+          "name": "Potsdam Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "23324bbb-a1c4-578a-8533-23065c285de1:17",
+      "train": {
+        "tripInstanceId": "23324bbb-a1c4-578a-8533-23065c285de1",
+        "serviceDate": "2026-11-13",
+        "title": "S9",
+        "productName": "S",
+        "line": "S9",
+        "trainNumber": "9340",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s9.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 17,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:29:42.000Z",
+      "predictedTime": "2026-11-13T05:31:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 78,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "81dc9c90-7c13-5daf-974f-95d21e3c550b",
+        "name": "Berlin Spandau"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "5d9aedfe-6a5a-5f0b-a8ef-9019b3a1561f",
+          "name": "Berlin Messe Süd",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "bb686f06-2446-5f61-b9d3-b2c92a578ef9",
+          "name": "Berlin Heerstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "ba676a40-2258-5ead-b607-badb553382bb",
+          "name": "Berlin Olympiastadion",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d4d72abb-fac9-5711-817a-ed35a8b66fbd",
+          "name": "Berlin Pichelsberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "2d1f4a9b-9603-577f-994f-b7e784360622",
+          "name": "Berlin Stresow",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "81dc9c90-7c13-5daf-974f-95d21e3c550b",
+          "name": "Berlin Spandau",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "529bd6dd-8154-5f9b-8229-1a1aa1743434:6",
+      "train": {
+        "tripInstanceId": "529bd6dd-8154-5f9b-8229-1a1aa1743434",
+        "serviceDate": "2026-11-13",
+        "title": "S5",
+        "productName": "S",
+        "line": "S5",
+        "trainNumber": "5527",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s5.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 6,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:31:12.000Z",
+      "predictedTime": "2026-11-13T05:31:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": -12,
+      "platform": {
+        "scheduled": "15",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "151fffd4-eb7b-5ca9-bdde-ada9246229b3",
+        "name": "Hoppegarten"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+          "name": "Berlin Friedrichstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4c37cf6a-5107-5b41-bbd4-a2a159fb2701",
+          "name": "Berlin Hackescher Markt",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f4556d3d-867a-5527-bb00-165aa31821ec",
+          "name": "Berlin Alexanderplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "92966e41-c848-597c-a197-cea99da527be",
+          "name": "Berlin Jannowitzbrücke",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6d5cc090-8b83-5100-8837-e5ab91776363",
+          "name": "Berlin Warschauer Str.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e568d236-6460-5852-ab4d-6942006d55ec",
+          "name": "Berlin Nöldnerplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "56bec4a0-db5f-5d0c-aa8e-4a4e9f4c189c",
+          "name": "Berlin Lichtenberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d3a798c9-6022-5821-be17-92961ee64511",
+          "name": "Berlin Friedrichsfelde Ost",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1266427-6f67-5988-a3c7-4d00144742a6",
+          "name": "Berlin Biesdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "247da9dd-3d77-56cc-aaff-281553e49dd8",
+          "name": "Berlin Wuhletal",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "19665a3a-f089-5f29-bf92-049c2125cd68",
+          "name": "Berlin Kaulsdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "8410c89c-9499-5480-af40-620ec9cef0f0",
+          "name": "Berlin Mahlsdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "c7af90d6-fa7c-597c-9470-d7966c7339b3",
+          "name": "Birkenstein",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "151fffd4-eb7b-5ca9-bdde-ada9246229b3",
+          "name": "Hoppegarten",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:07:14.091Z"
+    },
+    {
+      "key": "48474865-181d-512f-b886-2cd6366feb34:17",
+      "train": {
+        "tripInstanceId": "48474865-181d-512f-b886-2cd6366feb34",
+        "serviceDate": "2026-11-13",
+        "title": "S3",
+        "productName": "S",
+        "line": "S3",
+        "trainNumber": "3722",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s3.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 17,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:32:12.000Z",
+      "predictedTime": null,
+      "timeKind": "none",
+      "delaySeconds": null,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "d12a7133-3315-5d9e-b99f-0ccaa00ffb97:5",
+      "train": {
+        "tripInstanceId": "d12a7133-3315-5d9e-b99f-0ccaa00ffb97",
+        "serviceDate": "2026-11-13",
+        "title": "S3",
+        "productName": "S",
+        "line": "S3",
+        "trainNumber": "3729",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s3.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 5,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:33:42.000Z",
+      "predictedTime": "2026-11-13T05:33:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": -42,
+      "platform": {
+        "scheduled": "15",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+        "name": "Erkner Bhf"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+          "name": "Berlin Friedrichstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4c37cf6a-5107-5b41-bbd4-a2a159fb2701",
+          "name": "Berlin Hackescher Markt",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f4556d3d-867a-5527-bb00-165aa31821ec",
+          "name": "Berlin Alexanderplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "92966e41-c848-597c-a197-cea99da527be",
+          "name": "Berlin Jannowitzbrücke",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6d5cc090-8b83-5100-8837-e5ab91776363",
+          "name": "Berlin Warschauer Str.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e76c03a0-c5e5-590c-aa48-46932048e628",
+          "name": "Berlin Rummelsburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "97485622-14d8-57d5-9932-3cd205dbfde2",
+          "name": "Berlin Betriebsbahnhof Rummelsburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0f17b84c-83a8-5ea2-809a-bae2159a562f",
+          "name": "Berlin Karlshorst",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "2ba2bc18-103a-5a80-b400-d5a706225d73",
+          "name": "Berlin Wuhlheide",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "67625bec-b985-5f88-a0bb-17ffc0264366",
+          "name": "Berlin Köpenick",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3572ef67-0080-5b98-a782-9f31ee93a307",
+          "name": "Berlin Hirschgarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f9ebf7e3-34de-5713-a1a6-ad07d7bc390d",
+          "name": "Berlin Friedrichshagen",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4fc91f23-8236-5539-a413-674306444185",
+          "name": "Berlin Rahnsdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e7451db5-15a2-5f3f-87bf-0b479b410de3",
+          "name": "Berlin Wilhelmshagen",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:14:13.574Z"
+    },
+    {
+      "key": "5dd90391-ce58-5398-89b1-a2fc30e8592d:23",
+      "train": {
+        "tripInstanceId": "5dd90391-ce58-5398-89b1-a2fc30e8592d",
+        "serviceDate": "2026-11-13",
+        "title": "S5",
+        "productName": "S",
+        "line": "S5",
+        "trainNumber": "5036",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s5.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 23,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:34:42.000Z",
+      "predictedTime": "2026-11-13T05:36:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 78,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+        "name": "Berlin Westkreuz"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "ab7d3fdb-c4bd-5802-bd01-4598cb426a92:1",
+      "train": {
+        "tripInstanceId": "ab7d3fdb-c4bd-5802-bd01-4598cb426a92",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 872",
+        "productName": "ICE",
+        "line": "27",
+        "trainNumber": "872",
+        "category": "ld",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "27.db-fernverkehr-ag"
+      },
+      "stopIndex": 1,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:35:00.000Z",
+      "predictedTime": "2026-11-13T05:35:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 0,
+      "platform": {
+        "scheduled": "6",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+        "name": "Hamburg-Altona"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "81dc9c90-7c13-5daf-974f-95d21e3c550b",
+          "name": "Berlin Spandau",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "efa75307-7081-52d9-90a7-49ccda1ff516",
+          "name": "Hamburg Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d9306f74-e0a3-5894-8011-7e5d8304ca7a",
+          "name": "Hamburg Dammtor",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+          "name": "Hamburg-Altona",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "db-iris",
+      "knownAt": "2026-11-13T05:24:07.117Z"
+    },
+    {
+      "key": "d7c8040e-9186-5b67-ab35-a5a8a743d11a:1",
+      "train": {
+        "tripInstanceId": "d7c8040e-9186-5b67-ab35-a5a8a743d11a",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 1003",
+        "productName": "ICE",
+        "line": "29",
+        "trainNumber": "1003",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "29.db-fernverkehr-ag"
+      },
+      "stopIndex": 1,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:36:00.000Z",
+      "predictedTime": "2026-11-13T05:36:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 0,
+      "platform": {
+        "scheduled": "4",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "3349710b-e1ee-5c92-847b-6760904e5135",
+        "name": "München Hbf"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "9c1d726f-8513-505b-b4d1-227fce007512",
+          "name": "Berlin Südkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a2cb23e1-80d7-558b-a5bc-8ea6ea66be7a",
+          "name": "Halle (Saale) Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e71a632c-2240-5a61-8369-ff68d9477659",
+          "name": "Erfurt Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "1684b6ee-ad5a-54f7-8f66-a97c3f525ec2",
+          "name": "Nürnberg Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e4d14a14-960b-5611-a5f5-e0b4d02d6dd0",
+          "name": "Ingolstadt Hbf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3349710b-e1ee-5c92-847b-6760904e5135",
+          "name": "München Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "db-iris",
+      "knownAt": "2026-11-13T05:18:07.377Z"
+    },
+    {
+      "key": "853e6b54-7e70-56a8-952f-1f2ceabdaa45:12",
+      "train": {
+        "tripInstanceId": "853e6b54-7e70-56a8-952f-1f2ceabdaa45",
+        "serviceDate": "2026-11-13",
+        "title": "S9",
+        "productName": "S",
+        "line": "S9",
+        "trainNumber": "9343",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s9.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 12,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:36:12.000Z",
+      "predictedTime": "2026-11-13T05:36:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": -12,
+      "platform": {
+        "scheduled": "15",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "3c7b003f-6a80-5f90-b501-2e297dd4d398",
+        "name": "Flughafen BER"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+          "name": "Berlin Friedrichstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4c37cf6a-5107-5b41-bbd4-a2a159fb2701",
+          "name": "Berlin Hackescher Markt",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f4556d3d-867a-5527-bb00-165aa31821ec",
+          "name": "Berlin Alexanderplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "92966e41-c848-597c-a197-cea99da527be",
+          "name": "Berlin Jannowitzbrücke",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6d5cc090-8b83-5100-8837-e5ab91776363",
+          "name": "Berlin Warschauer Str.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d1602fe8-0a1f-50be-8c8e-7a5190f459b9",
+          "name": "Berlin Treptower Park",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e7489958-dd52-5093-a458-511ab6e92cdc",
+          "name": "Berlin Plänterwald",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d408d91-94e1-5ffa-b618-b9055da16624",
+          "name": "Berlin Baumschulenweg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "ee1037a3-d34d-5cd0-bca6-bca170fab798",
+          "name": "Berlin Schöneweide",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "83c1a413-7506-59bd-b2da-7d8286352847",
+          "name": "Berlin Johannisthal",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "645ebbfd-8322-5e43-a41a-b5dbf8e38c59",
+          "name": "Berlin Adlershof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e79733a9-ccad-500f-a99a-ba983476289a",
+          "name": "Berlin Altglienicke",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f8f7c4b9-ef2a-505d-ba11-52ef70600821",
+          "name": "Berlin Grünbergallee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "9300763e-9674-5a27-9379-1728d3b5f4d0",
+          "name": "Schönefeld (bei Berlin)",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "c89a0a7b-2ad3-5a8c-b658-0b307ab128ea",
+          "name": "Waßmannsdorf",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3c7b003f-6a80-5f90-b501-2e297dd4d398",
+          "name": "Flughafen BER",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T04:55:13.285Z"
+    },
+    {
+      "key": "004a9c67-93f0-5b9d-ba03-3046f195371e:0",
+      "train": {
+        "tripInstanceId": "004a9c67-93f0-5b9d-ba03-3046f195371e",
+        "serviceDate": "2026-11-13",
+        "title": "FEX 21827",
+        "productName": "FEX",
+        "line": null,
+        "trainNumber": "21827",
+        "category": "rfast",
+        "foreign": false,
+        "operator": {
+          "id": "db-regio-ag-nordost",
+          "name": "DB Regio Nordost"
+        },
+        "lineId": "fex.db-regio-ag-nordost"
+      },
+      "stopIndex": 0,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:37:00.000Z",
+      "predictedTime": "2026-11-13T05:37:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 0,
+      "platform": {
+        "scheduled": "1",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "3c7b003f-6a80-5f90-b501-2e297dd4d398",
+        "name": "Flughafen BER"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "3c149c4f-1244-56c3-bb0f-2006febc264a",
+          "name": "Berlin Potsdamer Platz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "9c1d726f-8513-505b-b4d1-227fce007512",
+          "name": "Berlin Südkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3c7b003f-6a80-5f90-b501-2e297dd4d398",
+          "name": "Flughafen BER",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T03:41:14.286Z"
+    },
+    {
+      "key": "55048753-10e8-5d9d-9d0a-8b6f6bf161f8:16",
+      "train": {
+        "tripInstanceId": "55048753-10e8-5d9d-9d0a-8b6f6bf161f8",
+        "serviceDate": "2026-11-13",
+        "title": "S7",
+        "productName": "S",
+        "line": "S7",
+        "trainNumber": "7520",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s7.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 16,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:37:12.000Z",
+      "predictedTime": "2026-11-13T05:40:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": 168,
+      "platform": {
+        "scheduled": "16",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+        "name": "Potsdam Hbf"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "7fbdf2e7-19b2-5406-a1ea-b7d7f9d714a1",
+          "name": "Berlin Bellevue",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "0e20f3b9-8c61-5074-a11d-59315b205435",
+          "name": "Berlin Tiergarten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "52549bdd-b916-5b60-aae8-b5c71f8a446c",
+          "name": "Berlin Zoologischer Garten",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "7d2aa6af-85d8-5765-90a8-672ddff49885",
+          "name": "Berlin Savignyplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a1802f56-a9d4-50b4-8339-29f1c1ccb093",
+          "name": "Berlin Westkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "edb5b716-447e-59c4-a9ba-32f5ab4fbd86",
+          "name": "Berlin Grunewald",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "3d59de65-ae55-575b-9e58-5efb7f40cc22",
+          "name": "Berlin Nikolassee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+          "name": "Berlin Wannsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "090d4074-17f0-5574-878b-a285bc2c96b7",
+          "name": "Potsdam Griebnitzsee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "96ac1251-1533-51cf-adb4-26dc91878c63",
+          "name": "Potsdam-Babelsberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+          "name": "Potsdam Hbf",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:20:13.458Z"
+    },
+    {
+      "key": "9530f2ed-2490-505c-b26e-465e0edeab1e:0",
+      "train": {
+        "tripInstanceId": "9530f2ed-2490-505c-b26e-465e0edeab1e",
+        "serviceDate": "2026-11-13",
+        "title": "S15",
+        "productName": "S",
+        "line": "S15",
+        "trainNumber": "15028",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s15.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 0,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:37:12.000Z",
+      "predictedTime": "2026-11-13T05:37:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": -12,
+      "platform": {
+        "scheduled": null,
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+        "name": "Berlin Gesundbrunnen"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "ed501d9c-ff8a-5b3c-8243-606f581caf81",
+          "name": "Berlin Wedding",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "61d0e4f4-5650-5835-98d1-3fa5318550a0",
+          "name": "Berlin Gesundbrunnen",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T05:27:12.229Z"
+    },
+    {
+      "key": "fbd76b79-986a-5cd9-84c4-848e0b75df03:12",
+      "train": {
+        "tripInstanceId": "fbd76b79-986a-5cd9-84c4-848e0b75df03",
+        "serviceDate": "2026-11-13",
+        "title": "S7",
+        "productName": "S",
+        "line": "S7",
+        "trainNumber": "7055",
+        "category": "sbahn",
+        "foreign": false,
+        "operator": {
+          "id": "s-bahn-berlin-gmbh",
+          "name": "S-Bahn Berlin GmbH"
+        },
+        "lineId": "s7.s-bahn-berlin-gmbh"
+      },
+      "stopIndex": 12,
+      "stopPlaceId": "da2d8861-8c0b-51b0-99ee-18fc198221b7",
+      "scheduledTime": "2026-11-13T05:38:42.000Z",
+      "predictedTime": "2026-11-13T05:38:00.000Z",
+      "timeKind": "predicted",
+      "delaySeconds": -42,
+      "platform": {
+        "scheduled": "15",
+        "actual": null,
+        "changed": null
+      },
+      "state": "scheduled",
+      "cancelledScope": null,
+      "end": {
+        "stopPlaceId": "35cbd34d-7389-5792-bf6c-1579acf55b78",
+        "name": "Ahrensfelde (Berlin)"
+      },
+      "plannedEnd": null,
+      "via": [
+        {
+          "stopPlaceId": "5f29a407-a463-5360-a416-7d889c72852d",
+          "name": "Berlin Friedrichstr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "4c37cf6a-5107-5b41-bbd4-a2a159fb2701",
+          "name": "Berlin Hackescher Markt",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f4556d3d-867a-5527-bb00-165aa31821ec",
+          "name": "Berlin Alexanderplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "92966e41-c848-597c-a197-cea99da527be",
+          "name": "Berlin Jannowitzbrücke",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6d5cc090-8b83-5100-8837-e5ab91776363",
+          "name": "Berlin Warschauer Str.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "e568d236-6460-5852-ab4d-6942006d55ec",
+          "name": "Berlin Nöldnerplatz",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "56bec4a0-db5f-5d0c-aa8e-4a4e9f4c189c",
+          "name": "Berlin Lichtenberg",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "d3a798c9-6022-5821-be17-92961ee64511",
+          "name": "Berlin Friedrichsfelde Ost",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "552199d3-bc5b-5182-9d43-4087acfe5cc2",
+          "name": "Berlin Springpfuhl",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "70c35a1e-21af-58e2-b0d9-e746d518b307",
+          "name": "Berlin Poelchaustr.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "6ccd2be0-e186-50f0-865d-522a9f4b8a8b",
+          "name": "Berlin Marzahn",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "f866d638-be13-51cc-9b5c-ddf108012855",
+          "name": "Berlin Raoul-Wallenberg-Str.",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "a81f53f9-b0f0-563f-aa13-ebe9bf154ca8",
+          "name": "Berlin Mehrower Allee",
+          "state": "scheduled"
+        },
+        {
+          "stopPlaceId": "35cbd34d-7389-5792-bf6c-1579acf55b78",
+          "name": "Ahrensfelde (Berlin)",
+          "state": "scheduled"
+        }
+      ],
+      "causes": [],
+      "sourceId": "delfi-gtfs-rt",
+      "knownAt": "2026-11-13T04:48:13.744Z"
+    }
+  ],
+  "nextCursor": "MTc5NDU0ODMyMjAwMHxmYmQ3NmI3OS05ODZhLTVjZDktODRjNC04NDhlMGI3NWRmMDM6MTI",
+  "realtime": {
+    "state": "current",
+    "knownAt": "2026-11-13T05:29:12.392Z",
+    "ageSeconds": 48,
+    "rows": 73
+  },
+  "notices": "not_recorded",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "db-iris",
+      "role": "observations",
+      "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+      "attribution": "Deutsche Bahn AG",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://developers.deutschebahn.com/db-api-marketplace/apis/product/timetables",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "delfi-gtfs-rt",
+      "role": "observations",
+      "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      "attribution": "DELFI e.V., mirrored by traines.eu",
+      "licence": {
+        "id": "LicenseRef-dcat-ap-de-cc-by-sa",
+        "url": null
+      },
+      "link": "https://mobilithek.info/offers/858688352316981248",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "gtfsde-rt",
+      "role": "observations",
+      "name": "gtfs.de realtime (free, beta)",
+      "attribution": "DELFI e.V. and GTFS.de",
+      "licence": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "link": "https://gtfs.de/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

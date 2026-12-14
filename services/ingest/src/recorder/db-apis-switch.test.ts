@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Env, loadRecorderConfig } from "../env.ts";
+import { type ConfigWarning, type Env, loadRecorderConfig } from "../env.ts";
 import type { Logger, LogLevel } from "../log.ts";
 import { configuredSources, selectSources } from "./recorder.ts";
 
@@ -76,11 +76,18 @@ describe("RECORDER_DB_APIS", () => {
     });
   });
 
-  it("refuses any other value", () => {
+  it("warns once and stays off for any other value, never refusing the start", () => {
     for (const value of ["yes", "true", "on", "2"]) {
-      expect(() => config({ RECORDER_DB_APIS: value }), value).toThrow(
-        /RECORDER_DB_APIS must be 1 or 0/,
+      const warned: ConfigWarning[] = [];
+      const loaded = loadRecorderConfig(
+        { RECORDINGS_DIR: "/recordings", ...keys, RECORDER_DB_APIS: value },
+        { warn: (warning) => warned.push(warning) },
       );
+      expect(loaded.dbApis, value).toBe(false);
+      expect(
+        warned.map((warning) => warning.variable),
+        value,
+      ).toEqual(["RECORDER_DB_APIS"]);
     }
   });
 });
@@ -102,5 +109,45 @@ describe("SNCB_API_KEY", () => {
     const legacy = config({ SNCB_GTFS_RT_URL: "https://sncb-opendata.hafas.de/gtfs/realtime/x" });
     expect(legacy.sncbApiKey).toBeNull();
     expect(configuredSources(legacy).every((source) => !source.url?.includes("hafas"))).toBe(true);
+  });
+});
+
+describe("RECORDER_IRIS_CATCH_UP", () => {
+  const plans = (extra: Env) =>
+    configuredSources(config({ ...keys, RECORDER_DB_APIS: "1", ...extra })).filter((source) =>
+      source.id.startsWith("db-iris-plan-"),
+    );
+
+  it("gives every plan source its catch-up unless it is 0, and keeps the regular polls either way", () => {
+    for (const on of [plans({}), plans({ RECORDER_IRIS_CATCH_UP: "1" })]) {
+      expect(on).toHaveLength(100);
+      expect(on.every((source) => source.catchUp !== undefined)).toBe(true);
+    }
+    const off = plans({ RECORDER_IRIS_CATCH_UP: "0" });
+    expect(off).toHaveLength(100);
+    expect(off.some((source) => source.catchUp !== undefined)).toBe(false);
+    expect(off.every((source) => source.urlAt !== undefined)).toBe(true);
+    expect(config({ RECORDER_IRIS_CATCH_UP: "0" }).irisCatchUp).toBe(false);
+  });
+
+  it("warns once and keeps the catch-up on for any other value, so off does not crash-loop the recorder", () => {
+    const warned: ConfigWarning[] = [];
+    const loaded = loadRecorderConfig(
+      {
+        RECORDINGS_DIR: "/recordings",
+        ...keys,
+        RECORDER_DB_APIS: "1",
+        RECORDER_IRIS_CATCH_UP: "off",
+      },
+      { warn: (warning) => warned.push(warning) },
+    );
+    expect(loaded.irisCatchUp).toBe(true);
+    expect(warned).toEqual([
+      { variable: "RECORDER_IRIS_CATCH_UP", expected: "1 or 0", default: "1" },
+    ]);
+    const plansOf = configuredSources(loaded).filter((source) =>
+      source.id.startsWith("db-iris-plan-"),
+    );
+    expect(plansOf.every((source) => source.catchUp !== undefined)).toBe(true);
   });
 });

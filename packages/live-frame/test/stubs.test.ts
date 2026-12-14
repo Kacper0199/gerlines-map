@@ -53,7 +53,7 @@ describe("shape pack track stubs (FORMAT.md 5.3, version 1.2)", () => {
   it("round-trips stubs and writes version 1.2 only when a shape has one", () => {
     const bytes = encodeShapePack(PACK_STUBS);
     expect(peekHeader(bytes).versionMinor).toBe(2);
-    expect(VERSION_MINOR).toBe(4);
+    expect(VERSION_MINOR).toBe(5);
     expect(shapePackToObject(decodeShapePack(bytes))).toEqual(PACK_STUBS);
     expect(peekHeader(encodeShapePack(PACK_NUMBERED)).versionMinor).toBe(0);
     const none = {

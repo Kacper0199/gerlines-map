@@ -1,0 +1,340 @@
+{
+  "id": "show-delayed-train.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "Show me the most delayed train on the map.",
+  "questionId": "show-delayed-train",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "728c1181-2dda-48ea-9187-9eac21675528",
+      "messageMetadata": {
+        "turnId": "728c1181-2dda-48ea-9187-9eac21675528",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "show-delayed-train",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 858
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking at the trains running now",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking at the trains running now",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": 6575
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "train",
+            "trainId": "a71885b8-9134-56c1-b5ff-cfc38ab87335"
+          }
+        },
+        "label": "Show ICE 788 on the map",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "The most delayed "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "train right now "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is ICE 788, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "running from München "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf to Hamburg "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf. It is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "146 minutes late. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Its next stop "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is Hannover Messe/Laatzen, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "where it is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "due "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "at 18:49. I'"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "ve moved the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "map to it."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 678
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 92,
+            "end": 103,
+            "text": "146 minutes",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "delayMinutes",
+            "path": "data.trains.0.delayMinutes"
+          },
+          {
+            "start": 170,
+            "end": 175,
+            "text": "18:49",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "nextArrival",
+            "path": "data.trains.0.nextArrival"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "train",
+            "id": "a71885b8-9134-56c1-b5ff-cfc38ab87335",
+            "label": "ICE 788",
+            "at": {
+              "start": 36,
+              "end": 43,
+              "text": "ICE 788"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz",
+            "attribution": "Správa železnic, via motis.obehy.cz",
+            "licence": "LicenseRef-unstated",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+            "attribution": "Deutsche Bahn AG",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy",
+            "attribution": "SNCF, via transport.data.gouv.fr",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          {
+            "role": "observations",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "PKP Intercity GTFS-RT shim (gtfs.kasznia.net)",
+            "attribution": "PKP Intercity and PKP Polskie Linie Kolejowe S.A. (data via mkuran.pl), via gtfs.kasznia.net",
+            "licence": "CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse",
+            "licenceUrl": "https://bip.plk-sa.pl/ponowne-wykorzystywanie"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Sources: DELFI national GTFS timetable (CC-BY-4.0), Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz (LicenseRef-unstated), DB Timetables (IRIS) realtime of the long-distance station cover (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa), SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy (ODbL-1.0), gtfs.de realtime (free, beta) (CC-BY-SA-4.0), PKP Intercity GTFS-RT shim (gtfs.kasznia.net) (CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "How much is a ticket from Berlin to Munich?",
+            "questionId": "ticket-price"
+          },
+          {
+            "text": "What is leaving Köln Hbf right now?",
+            "questionId": "board-koeln"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "728c1181-2dda-48ea-9187-9eac21675528",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "show-delayed-train",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 13427,
+          "totalMs": 14088
+        }
+      }
+    }
+  ]
+}

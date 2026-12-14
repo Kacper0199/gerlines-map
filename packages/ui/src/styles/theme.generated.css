@@ -7,34 +7,68 @@
   --gl-on-primary: #17181A;
   --gl-primary-text: #FFB000;
   --gl-secondary: #5F97DE;
-  --gl-neutral: #1F2023;
-  --gl-surface: #17181A;
+  --gl-neutral: #26282D;
+  --gl-raised-hover: #33353B;
+  --gl-raised-active: #383A41;
+  --gl-platter: #1C1D1F;
+  --gl-surface: #111214;
+  --gl-panel-tint: #0F1012;
   --gl-ink: #F1EFEA;
+  --gl-on-ink: #111214;
   --gl-ink-muted: #A09D96;
-  --gl-hairline: #2C2E32;
+  --gl-ink-muted-glass: #B4B1AA;
+  --gl-hairline: #242527;
+  --gl-edge: #323335;
+  --gl-hairline-strong: #6B6C6D;
+  --gl-glass: #202126;
+  --gl-glass-track: #202126;
+  --gl-switch-thumb: #3A3C43;
   --gl-passed: #66676B;
   --gl-focus: #F1EFEA;
   --gl-error: #E58F8F;
-  --gl-map-land: #1A1B1D;
-  --gl-map-water: #121315;
-  --gl-map-sea: #080C11;
-  --gl-map-rail: #3A3B3F;
-  --gl-map-label: #8D8A84;
-  --gl-map-label-city: #A7A39B;
-  --gl-map-label-water: #868480;
-  --gl-map-land-tint: #1E1F21;
-  --gl-map-green: #1D1F1E;
-  --gl-map-building: #1E1F21;
-  --gl-map-building-outline: #1E1F21;
-  --gl-map-road-minor: #262729;
-  --gl-map-road-major-casing: #212224;
-  --gl-map-road-major: #2C2D2F;
-  --gl-map-road-motorway-casing: #212224;
-  --gl-map-road-motorway: #323336;
+  --gl-live: #5CCB8A;
+  --gl-delay-ok-text: #5CCB8A;
+  --gl-delay-ok-fill: #1D3027;
+  --gl-delay-minor-text: #F2C94C;
+  --gl-delay-minor-fill: #352F1D;
+  --gl-delay-major-text: #FF8576;
+  --gl-delay-major-fill: #392625;
+  --gl-delay-severe-fill: #B3261E;
+  --gl-on-delay-severe: #FFFFFF;
+  --gl-map-land: #23252A;
+  --gl-map-water: #172131;
+  --gl-map-sea: #090F19;
+  --gl-map-rail: #4D505A;
+  --gl-map-label: #999795;
+  --gl-map-label-city: #B5B2AD;
+  --gl-map-label-water: #7A93A9;
+  --gl-map-land-tint: #282A30;
+  --gl-map-farmland: #23252A;
+  --gl-map-grass: #252E2B;
+  --gl-map-park: #24312C;
+  --gl-map-scrub: #262E2B;
+  --gl-map-wetland: #222E33;
+  --gl-map-sand: #2B2C2C;
+  --gl-map-rock: #292A2F;
+  --gl-map-wood: #22302A;
+  --gl-map-urban: #27292F;
+  --gl-map-railway-area: #292B32;
+  --gl-map-cemetery: #252F2B;
+  --gl-map-building: #2D3038;
+  --gl-map-building-outline: #3A3E48;
+  --gl-map-road-path: #30343A;
+  --gl-map-road-minor-casing: #2B2D33;
+  --gl-map-road-minor: #30343A;
+  --gl-map-road-major-casing: #2B2D33;
+  --gl-map-road-major: #383B41;
+  --gl-map-road-motorway-casing: #2B2D33;
+  --gl-map-road-motorway: #40434A;
+  --gl-map-hillshade-shadow: #000000;
+  --gl-map-hillshade-highlight: #36393F;
   --gl-map-mask: #0C0C0D;
-  --gl-map-outline: #5A5B60;
-  --gl-map-boundary-state: #2F3033;
-  --gl-map-boundary-country: #55565B;
+  --gl-map-outline: #65676F;
+  --gl-map-boundary-state: #4A4256;
+  --gl-map-boundary-country: #60626A;
   --gl-map-rail-satellite: #A7A39B;
   --gl-map-boundary-satellite: #8D8A84;
   --gl-cat-hsr: #EDE6D6;
@@ -46,8 +80,12 @@
   --gl-delay-ok: #7CC9B4;
   --gl-delay-minor: #E8D7A0;
   --gl-delay-major: #E58F8F;
-  --gl-delay-severe: #E86BD0;
-  --gl-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --gl-delay-severe: #F678DD;
+  --gl-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.55), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --gl-shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --gl-shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.45);
+  --gl-control-ring: rgba(255, 255, 255, 0.09);
+  --gl-control-ring-hover: rgba(255, 255, 255, 0.16);
   --gl-selection-hover: color-mix(in oklab, var(--gl-primary) 92%, var(--gl-ink));
   --gl-selection-active: color-mix(in oklab, var(--gl-primary) 84%, var(--gl-ink));
 }
@@ -58,30 +96,64 @@
   --gl-on-primary: #1B1A18;
   --gl-primary-text: #A85F00;
   --gl-secondary: #5F97DE;
-  --gl-neutral: #F1EFEA;
-  --gl-surface: #FBFAF7;
+  --gl-neutral: #F1F1F1;
+  --gl-raised-hover: #EAEAEA;
+  --gl-raised-active: #E1E1E1;
+  --gl-platter: #F7F7F7;
+  --gl-surface: #FFFFFF;
+  --gl-panel-tint: #FFFFFF;
   --gl-ink: #1B1A18;
+  --gl-on-ink: #FFFFFF;
   --gl-ink-muted: #5F5B54;
-  --gl-hairline: #DAD6CC;
+  --gl-ink-muted-glass: #4A4640;
+  --gl-hairline: #E8E8E8;
+  --gl-edge: #EFEFEF;
+  --gl-hairline-strong: #929190;
+  --gl-glass: #FFFFFF;
+  --gl-glass-track: #ECE9E2;
+  --gl-switch-thumb: #FFFFFF;
   --gl-passed: #8C877D;
   --gl-focus: #1B1A18;
   --gl-error: #C2503F;
-  --gl-map-land: #EDEBE5;
-  --gl-map-water: #C7CFD3;
-  --gl-map-sea: #A2AFB7;
-  --gl-map-rail: #B2AEA5;
-  --gl-map-label: #625E57;
-  --gl-map-label-city: #47433D;
-  --gl-map-label-water: #46555D;
-  --gl-map-land-tint: #E6E3DC;
-  --gl-map-green: #E1E4DA;
-  --gl-map-building: #E3E0D8;
-  --gl-map-building-outline: #E6E3DC;
-  --gl-map-road-minor: #E0DDD5;
-  --gl-map-road-major-casing: #E6E3DC;
-  --gl-map-road-major: #D6D2C8;
-  --gl-map-road-motorway-casing: #E6E3DC;
-  --gl-map-road-motorway: #C9C4B8;
+  --gl-live: #17814C;
+  --gl-delay-ok-text: #13693A;
+  --gl-delay-ok-fill: #DCF2E1;
+  --gl-delay-minor-text: #7A5600;
+  --gl-delay-minor-fill: #FBEBB5;
+  --gl-delay-major-text: #B3261E;
+  --gl-delay-major-fill: #FCDDD8;
+  --gl-delay-severe-fill: #8C1A10;
+  --gl-on-delay-severe: #FFFFFF;
+  --gl-map-land: #F4F4F1;
+  --gl-map-water: #9DD3EA;
+  --gl-map-sea: #84B9C6;
+  --gl-map-rail: #9AA0A9;
+  --gl-map-label: #5A5D63;
+  --gl-map-label-city: #3C3F44;
+  --gl-map-label-water: #255A74;
+  --gl-map-land-tint: #EBEBE7;
+  --gl-map-farmland: #E9F1E0;
+  --gl-map-grass: #CDEDD6;
+  --gl-map-park: #C6EBD0;
+  --gl-map-scrub: #D6ECD6;
+  --gl-map-wetland: #CBE7E2;
+  --gl-map-sand: #F2EEDC;
+  --gl-map-rock: #E4E5E2;
+  --gl-map-wood: #B6E0C2;
+  --gl-map-urban: #ECECEF;
+  --gl-map-railway-area: #E6E7EC;
+  --gl-map-cemetery: #D3E6D8;
+  --gl-map-building: #E2E3E7;
+  --gl-map-building-outline: #CACDD4;
+  --gl-map-road-path: #E0E2E6;
+  --gl-map-road-minor-casing: #E0E2E6;
+  --gl-map-road-minor: #FFFFFF;
+  --gl-map-road-major-casing: #D3D7DE;
+  --gl-map-road-major: #FFFFFF;
+  --gl-map-road-motorway-casing: #C3CBD6;
+  --gl-map-road-motorway: #E3E8EF;
+  --gl-map-hillshade-shadow: #4A5A55;
+  --gl-map-hillshade-highlight: #FFFFFF;
   --gl-map-mask: #6E6C66;
   --gl-map-outline: #7A766E;
   --gl-map-boundary-state: #CFCBC1;
@@ -98,26 +170,127 @@
   --gl-delay-minor: #9E7A00;
   --gl-delay-major: #C2503F;
   --gl-delay-severe: #7A2A5C;
-  --gl-shadow: 0 8px 24px rgba(40, 34, 20, 0.16);
+  --gl-shadow: 0 1px 3px rgba(27, 26, 24, 0.1), 0 14px 34px -8px rgba(27, 26, 24, 0.24);
+  --gl-shadow-control: 0 0 0 1px rgba(27, 26, 24, 0.07), 0 1px 2px rgba(27, 26, 24, 0.12), 0 6px 16px -4px rgba(27, 26, 24, 0.18);
+  --gl-shadow-thumb: 0 0 0 0.5px rgba(27, 26, 24, 0.08), 0 1px 2px rgba(27, 26, 24, 0.16), 0 3px 10px rgba(27, 26, 24, 0.1);
+  --gl-control-ring: rgba(27, 26, 24, 0.12);
+  --gl-control-ring-hover: rgba(27, 26, 24, 0.2);
   --gl-selection-hover: color-mix(in oklab, var(--gl-primary) 84%, var(--gl-primary-text));
   --gl-selection-active: color-mix(in oklab, var(--gl-primary) 68%, var(--gl-primary-text));
 }
 
 :root {
+  --gl-panel-fill: var(--gl-panel-tint);
+  --gl-popover-fill: var(--gl-surface);
+  --gl-glass-fill: var(--gl-glass);
+  --gl-glass-icon-fill: var(--gl-glass);
+  --gl-glass-track-fill: var(--gl-glass-track);
+  --gl-backdrop: none;
+  --gl-float-edge: var(--gl-edge);
+  --gl-float-shadow: var(--gl-shadow);
+  --gl-on-glass-muted: var(--gl-ink-muted);
+  --gl-on-glass-selection: var(--gl-primary-text);
+  --gl-panel-bg: var(--gl-panel-tint);
+  --gl-switch-off: var(--gl-ink-muted);
+}
+
+:root[data-glass="on"],
+:root[data-theme="dark"][data-glass="on"] {
+  --gl-panel-fill: rgb(15 16 18 / 0.58);
+  --gl-popover-fill: rgb(17 18 20 / 0.54);
+  --gl-glass-fill: rgb(32 33 38 / 0.56);
+  --gl-glass-icon-fill: rgb(32 33 38 / 0.4);
+  --gl-glass-track-fill: rgb(32 33 38 / 0.56);
+  --gl-backdrop: blur(24px) saturate(1.8) brightness(0.6);
+  --gl-float-edge: rgba(255, 255, 255, 0.1);
+  --gl-float-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.4);
+  --gl-on-glass-muted: var(--gl-ink-muted-glass);
+  --gl-on-glass-selection: #FFB000;
+}
+
+:root[data-theme="light"][data-glass="on"] {
+  --gl-panel-fill: rgb(255 255 255 / 0.78);
+  --gl-popover-fill: rgb(255 255 255 / 0.75);
+  --gl-glass-fill: rgb(255 255 255 / 0.68);
+  --gl-glass-icon-fill: rgb(255 255 255 / 0.5);
+  --gl-glass-track-fill: rgb(236 233 226 / 0.64);
+  --gl-backdrop: blur(24px) saturate(1.8) contrast(0.8) brightness(1.15);
+  --gl-float-edge: rgba(255, 255, 255, 0.6);
+  --gl-float-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.5), 0 0 0 0.5px rgba(27, 26, 24, 0.16), 0 1px 3px rgba(27, 26, 24, 0.1), 0 14px 34px -8px rgba(27, 26, 24, 0.24);
+  --gl-on-glass-muted: var(--gl-ink-muted-glass);
+  --gl-on-glass-selection: #8A4B00;
+}
+
+@media (max-width: 640px), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  :root[data-theme] {
+    --gl-panel-bg: var(--gl-surface);
+  }
+
+  :root[data-glass],
+  :root[data-theme][data-glass] {
+    --gl-panel-fill: var(--gl-panel-tint);
+    --gl-popover-fill: var(--gl-surface);
+    --gl-glass-fill: var(--gl-glass);
+    --gl-glass-icon-fill: var(--gl-glass);
+    --gl-glass-track-fill: var(--gl-glass-track);
+    --gl-backdrop: none;
+    --gl-float-edge: var(--gl-edge);
+    --gl-float-shadow: var(--gl-shadow);
+    --gl-on-glass-muted: var(--gl-ink-muted);
+    --gl-on-glass-selection: var(--gl-primary-text);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass],
+  :root[data-theme][data-glass] {
+    --gl-panel-fill: var(--gl-panel-tint);
+    --gl-popover-fill: var(--gl-surface);
+    --gl-glass-fill: var(--gl-glass);
+    --gl-glass-icon-fill: var(--gl-glass);
+    --gl-glass-track-fill: var(--gl-glass-track);
+    --gl-backdrop: none;
+    --gl-float-edge: var(--gl-edge);
+    --gl-float-shadow: var(--gl-shadow);
+    --gl-on-glass-muted: var(--gl-ink-muted);
+    --gl-on-glass-selection: var(--gl-primary-text);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme] {
+    --gl-ink-muted: var(--gl-ink-muted-glass);
+    --gl-hairline: var(--gl-hairline-strong);
+    --gl-edge: var(--gl-hairline-strong);
+    --gl-control-ring: var(--gl-hairline-strong);
+    --gl-control-ring-hover: var(--gl-ink-muted);
+  }
+}
+
+:root {
   --gl-font-sans: "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gl-font-mono: "Overpass Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --gl-font-mono: "Overpass Numerals", "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gl-s1: 4px;
   --gl-s2: 8px;
   --gl-s3: 12px;
   --gl-s4: 16px;
-  --gl-s5: 24px;
+  --gl-s5: 20px;
+  --gl-s6: 24px;
+  --gl-s7: 32px;
   --gl-target: 40px;
   --gl-radius-thumb: 6px;
-  --gl-radius-control: 8px;
-  --gl-radius-card: 10px;
+  --gl-radius-field: 12px;
+  --gl-radius-platter: 14px;
+  --gl-radius-card: 20px;
   --gl-radius-pill: 999px;
   --gl-sheet-peek: 304px;
+  --gl-duration-hover: 150ms;
+  --gl-duration-section: 200ms;
   --gl-duration-panel: 200ms;
+  --gl-duration-switch: 240ms;
+  --gl-duration-sheet: 260ms;
   --gl-duration-route: 600ms;
   --gl-duration-glide: 600ms;
   --gl-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -126,7 +299,6 @@
 @media (max-width: 640px) {
   :root {
     --gl-target: 44px;
-    --gl-radius-card: 12px;
   }
 }
 
@@ -138,13 +310,32 @@
   --color-on-selection: var(--gl-on-primary);
   --color-selection-text: var(--gl-primary-text);
   --color-raised: var(--gl-neutral);
+  --color-raised-hover: var(--gl-raised-hover);
+  --color-raised-active: var(--gl-raised-active);
+  --color-platter: var(--gl-platter);
   --color-ink-muted: var(--gl-ink-muted);
+  --color-ink-muted-glass: var(--gl-ink-muted-glass);
   --color-surface: var(--gl-surface);
   --color-ink: var(--gl-ink);
+  --color-on-ink: var(--gl-on-ink);
   --color-hairline: var(--gl-hairline);
+  --color-hairline-strong: var(--gl-hairline-strong);
+  --color-edge: var(--gl-edge);
+  --color-glass: var(--gl-glass);
+  --color-glass-track: var(--gl-glass-track);
+  --color-switch-thumb: var(--gl-switch-thumb);
   --color-passed: var(--gl-passed);
   --color-focus: var(--gl-focus);
   --color-error: var(--gl-error);
+  --color-live: var(--gl-live);
+  --color-on-delay-severe: var(--gl-on-delay-severe);
+  --color-delay-ok-text: var(--gl-delay-ok-text);
+  --color-delay-ok-fill: var(--gl-delay-ok-fill);
+  --color-delay-minor-text: var(--gl-delay-minor-text);
+  --color-delay-minor-fill: var(--gl-delay-minor-fill);
+  --color-delay-major-text: var(--gl-delay-major-text);
+  --color-delay-major-fill: var(--gl-delay-major-fill);
+  --color-delay-severe-fill: var(--gl-delay-severe-fill);
   --color-map-land: var(--gl-map-land);
   --color-map-water: var(--gl-map-water);
   --color-map-sea: var(--gl-map-sea);
@@ -153,14 +344,28 @@
   --color-map-label-city: var(--gl-map-label-city);
   --color-map-label-water: var(--gl-map-label-water);
   --color-map-land-tint: var(--gl-map-land-tint);
-  --color-map-green: var(--gl-map-green);
+  --color-map-farmland: var(--gl-map-farmland);
+  --color-map-grass: var(--gl-map-grass);
+  --color-map-park: var(--gl-map-park);
+  --color-map-scrub: var(--gl-map-scrub);
+  --color-map-wetland: var(--gl-map-wetland);
+  --color-map-sand: var(--gl-map-sand);
+  --color-map-rock: var(--gl-map-rock);
+  --color-map-wood: var(--gl-map-wood);
+  --color-map-urban: var(--gl-map-urban);
+  --color-map-railway-area: var(--gl-map-railway-area);
+  --color-map-cemetery: var(--gl-map-cemetery);
   --color-map-building: var(--gl-map-building);
   --color-map-building-outline: var(--gl-map-building-outline);
+  --color-map-road-path: var(--gl-map-road-path);
+  --color-map-road-minor-casing: var(--gl-map-road-minor-casing);
   --color-map-road-minor: var(--gl-map-road-minor);
   --color-map-road-major-casing: var(--gl-map-road-major-casing);
   --color-map-road-major: var(--gl-map-road-major);
   --color-map-road-motorway-casing: var(--gl-map-road-motorway-casing);
   --color-map-road-motorway: var(--gl-map-road-motorway);
+  --color-map-hillshade-shadow: var(--gl-map-hillshade-shadow);
+  --color-map-hillshade-highlight: var(--gl-map-hillshade-highlight);
   --color-map-mask: var(--gl-map-mask);
   --color-map-outline: var(--gl-map-outline);
   --color-map-boundary-state: var(--gl-map-boundary-state);
@@ -195,18 +400,23 @@
   --color-border: var(--gl-hairline);
   --color-input: var(--gl-hairline);
   --color-ring: var(--gl-focus);
-  --color-raised-hover: color-mix(in oklab, var(--gl-neutral) 88%, var(--gl-ink));
   --color-selection-hover: var(--gl-selection-hover);
   --color-selection-active: var(--gl-selection-active);
+  --color-control-ring: var(--gl-control-ring);
+  --color-control-ring-hover: var(--gl-control-ring-hover);
   --spacing-target: var(--gl-target);
   --radius-sm: 4px;
   --radius-md: var(--gl-radius-thumb);
-  --radius-lg: var(--gl-radius-control);
+  --radius-lg: var(--gl-radius-field);
   --radius-xl: var(--gl-radius-card);
-  --radius-2xl: 16px;
+  --radius-2xl: var(--gl-radius-platter);
   --radius-pill: var(--gl-radius-pill);
   --shadow-card: var(--gl-shadow);
+  --shadow-control: var(--gl-shadow-control);
+  --shadow-thumb: var(--gl-shadow-thumb);
   --ease-out: var(--gl-ease-out);
+  --default-transition-timing-function: var(--gl-ease-out);
+  --default-transition-duration: var(--gl-duration-hover);
 }
 
 @utility type-display {
@@ -221,9 +431,9 @@
 
 @utility type-headline {
   font-family: var(--gl-font-sans);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
@@ -237,7 +447,7 @@
 
 @utility type-title {
   font-family: var(--gl-font-sans);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -252,7 +462,7 @@
 
 @utility type-body {
   font-family: var(--gl-font-sans);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.45;
 }

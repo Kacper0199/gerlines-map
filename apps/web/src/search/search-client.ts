@@ -20,8 +20,13 @@ export function searchQueryOf(text: string): string | null {
   return DIGIT.test(trimmed) || letters >= 2 ? trimmed : null;
 }
 
-export function searchUrl(query: string, locale: SearchLocale): string {
+const MINUTE_MS = 60_000;
+const minuteOf = (ms: number) => Math.floor(ms / MINUTE_MS) * MINUTE_MS;
+
+/** `atMs` is the instant the map shows, which the trains are ranked for; the server's own now without it. */
+export function searchUrl(query: string, locale: SearchLocale, atMs?: number): string {
   const params = new URLSearchParams({ q: query, lang: locale });
+  if (atMs !== undefined) params.set("at", new Date(minuteOf(atMs)).toISOString());
   return `${SEARCH_PATH}?${params}`;
 }
 
@@ -62,10 +67,10 @@ async function readJson(
 export async function fetchSearch(
   query: string,
   locale: SearchLocale,
-  { fetch, signal }: { fetch: FetchLike; signal?: AbortSignal },
+  { fetch, signal, atMs }: { fetch: FetchLike; signal?: AbortSignal; atMs?: number | undefined },
 ): Promise<SearchFetch> {
   const schema = loadSearchSchema().catch(() => null);
-  const answer = await readJson(fetch, searchUrl(query, locale), signal);
+  const answer = await readJson(fetch, searchUrl(query, locale, atMs), signal);
   if (answer === null) return { kind: "error" };
   if (answer.status !== 200) {
     const retryAfterMs =
@@ -85,9 +90,17 @@ export type StationFetch =
   | { readonly kind: "not-found" }
   | { readonly kind: "error" };
 
+/**
+ * The station of `id`. The API answers an id it has replaced with the current station; that answer is taken only with
+ * `followRedirect`, for callers that hold ids from an older import, such as recorded assistant answers.
+ */
 export async function fetchStation(
   id: string,
-  { fetch, signal }: { fetch: FetchLike; signal?: AbortSignal },
+  {
+    fetch,
+    signal,
+    followRedirect = false,
+  }: { fetch: FetchLike; signal?: AbortSignal; followRedirect?: boolean },
 ): Promise<StationFetch> {
   const schema = loadSearchSchema().catch(() => null);
   const answer = await readJson(fetch, `/api/v1/stations/${encodeURIComponent(id)}`, signal);
@@ -97,7 +110,7 @@ export async function fetchStation(
   const loaded = await schema;
   if (loaded === null) return { kind: "error" };
   const parsed = loaded.SearchStation.safeParse(answer.body);
-  return parsed.success && parsed.data.id === id
+  return parsed.success && (followRedirect || parsed.data.id === id)
     ? { kind: "ok", station: parsed.data }
     : { kind: "error" };
 }

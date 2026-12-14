@@ -104,7 +104,7 @@ const SEED = [
       ('delfi-gtfs', 'stop_place', '000008000044', ${BONN}, '2026-10-01T00:00:00Z', '2026-10-01T00:00:00Z')`,
   sql`
     INSERT INTO route (feed_version_id, route_key, short_name, gtfs_route_type, category_code, category_rule, is_foreign)
-    VALUES (7, 'r-re5', 'RE5', 2, 'reg', 'test', false), (7, 'r-ice', NULL, 2, 'hsr', 'test', false)`,
+    VALUES (7, 'r-re5', 'RE5', 2, 'reg', 'test', false), (7, 'r-ice', '11', 2, 'hsr', 'test', false)`,
   sql`
     INSERT INTO trip_pattern (feed_version_id, trip_pattern_id, route_key, stop_count)
     VALUES (7, '0190f000-0000-7000-8000-0000000000a1', 'r-re5', 2), (7, '0190f000-0000-7000-8000-0000000000a2', 'r-ice', 2),
@@ -130,8 +130,15 @@ const SEED = [
       (7, 'extra', 'r-re5', 'never', '0190f000-0000-7000-8000-0000000000a1', '12347', 'reg', false, 36000, 39600),
       (7, 'night', 'r-ice', 'daily', '0190f000-0000-7000-8000-0000000000a2', '1001', 'hsr', false, 79200, 93600)`,
   sql`
+    INSERT INTO source (source_id, name, licence, attribution)
+    VALUES ('gtfsde-static-fv', 'gtfs.de test feed', 'CC-BY-4.0', 'DELFI e.V. and GTFS.de')`,
+  sql`
     INSERT INTO trip_product (feed_version_id, trip_key, product, source_id, rule)
-    VALUES (7, 'night', 'ICE', 'delfi-gtfs', 'test')`,
+    VALUES (7, 'night', 'ICE', 'gtfsde-static-fv', 'test')`,
+  sql`
+    INSERT INTO stop_time (feed_version_id, trip_key, stop_index, stop_sequence, arrival_s, departure_s,
+                           pickup_type, drop_off_type)
+    VALUES (7, 'night', 0, 1, NULL, 79200, 1, 1), (7, 'night', 1, 2, 93600, NULL, 0, 0)`,
 ];
 
 describe.skipIf(!online)(
@@ -190,7 +197,7 @@ describe.skipIf(!online)(
       expect(trains.find((train) => train.trainNumber === "1001")?.title).toBe("ICE 1001");
     });
 
-    it("counts each station's trains and lines, and boxes a line by its stops", async () => {
+    it("counts each station's trains and lines, a long-distance line only where it serves, and boxes a line by its stops", async () => {
       const { stations, lines } = await source.load("2026-11-10");
       expect(stations.find((station) => station.id === KOELN)).toMatchObject({
         name: "Köln Hbf",
@@ -198,8 +205,11 @@ describe.skipIf(!online)(
         dhid: "de:05315:11201",
         stopId: "de:05315:11201",
         trainsToday: 3,
-        lines: ["RE5"],
+        lines: ["ICE 11", "RE5"],
+        lineSources: ["gtfsde-static-fv"],
       });
+      expect(stations.find((station) => station.id === BONN)).toMatchObject({ lines: ["RE5"] });
+      expect(stations.find((station) => station.id === BONN)).not.toHaveProperty("lineSources");
       expect(stations.find((station) => station.id === BONN)).toMatchObject({
         name: "Bonn Hauptbahnhof",
         otherNames: ["Bonn Bahnhof", "Bonn Hbf"],
@@ -207,31 +217,27 @@ describe.skipIf(!online)(
         stopId: "000008000044",
       });
       expect(stations.find((station) => station.id === BERLIN)?.stopId).toBe("de:11000:900003201");
+      expect(stations.find((station) => station.id === BERLIN)).toMatchObject({
+        trainsToday: 1,
+        lines: [],
+      });
       expect(stations.find((station) => station.id === KOELN)?.otherNames).toEqual([]);
       const re5 = lines.find((line) => line.line === "RE5");
       expect(re5?.bbox).toEqual([6.9587, 50.732, 7.0973, 50.943]);
     });
 
-    it("gives both Göttingen places the district twin's id that is a stops.txt row", async () => {
+    it("lists the Göttingen places once, under the smaller id of two equal places, with the stops.txt row's id", async () => {
       const { stations } = await source.load("2026-11-10");
       const goettingen = stations.filter((station) => station.name === "Göttingen");
-      expect(
-        goettingen
-          .map(({ id, dhid, stopId }) => ({ id, dhid, stopId }))
-          .sort((a, b) => a.id.localeCompare(b.id)),
-      ).toEqual([
-        { id: GOETTINGEN_03159, dhid: "de:03159:33817", stopId: "de:03152:33817" },
-        { id: GOETTINGEN_03152, dhid: "de:03152:33817", stopId: "de:03152:33817" },
+      expect(goettingen.map(({ id, stopId }) => ({ id, stopId }))).toEqual([
+        { id: GOETTINGEN_03159, stopId: "de:03152:33817" },
       ]);
     });
 
-    it("gives a Duisburg Hbf place built from platform ids its twin's parent row", async () => {
+    it("lists Duisburg Hbf once, with the parent row of the place built from platform ids", async () => {
       const data = await source.load("2026-11-10");
       const duisburg = data.stations.filter((station) => station.name === "Duisburg Hbf");
-      expect(duisburg.map((station) => station.stopId)).toEqual([
-        "de:05112:16032",
-        "de:05112:16032",
-      ]);
+      expect(duisburg.map((station) => station.stopId)).toEqual(["de:05112:16032"]);
       const index = SearchIndex.of({ ...data, places: [] });
       expect(index.routableStopOf("de:05112:16078")).toBe("de:05112:16078::1");
     });
@@ -266,6 +272,94 @@ describe.skipIf(!online)(
     it("names the timetable version of a day, and says when no loaded timetable covers it", async () => {
       expect(await source.version("2026-11-10")).toBe("7");
       await expect(source.load("2026-09-01")).rejects.toBeInstanceOf(NoTimetableError);
+    });
+
+    it("reads the kept aliases, a region's name among them, and each station's town, regions and tier (WP-13.5)", async () => {
+      const sha = "c".repeat(64);
+      const cell = (id: number, name: string, ags: string, west: number) => sql`
+        INSERT INTO area (area_kind, area_id, name, cell_type, land_code, ags, county_id, geom,
+          geometry_credit, outline_drawable, source_id, release_date, source_sha256)
+        VALUES ('municipality', ${id}, ${name}, 8, 'DE-NW', ${ags}, ${ags.slice(0, 5)},
+          ST_Multi(ST_MakeEnvelope(${west}, 50.7, ${west + 0.2}, 51.0, 4326)), 'test', false,
+          'delfi-gtfs', '2026-11-12', ${sha})`;
+      for (const statement of [
+        sql`INSERT INTO source (source_id, name, licence, attribution)
+            VALUES ('wikidata', 'Wikidata', 'CC0-1.0', 'Wikidata contributors')`,
+        cell(805315000, "Stadt Köln", "05315000", 6.8),
+        cell(805314000, "Stadt Bonn", "05314000", 7.0),
+        sql`INSERT INTO area_place (feed_version_id, stop_place_id, area_kind, area_id, relation,
+              cells_covering, distance_m, border_m) VALUES
+            (7, ${KOELN}, 'municipality', 805315000, 'inside', 1, 0, 900),
+            (7, ${BONN}, 'municipality', 805314000, 'inside', 1, 0, 700),
+            (7, ${BONN}, 'municipality', 805315000, 'near', 0, 120, 120)`,
+        sql`INSERT INTO station_tier (feed_version_id, station_id, service_date, name, geom, land_code,
+              member_ids, tier, rule_tier, decided_by, decided_source_id, trains, long_distance,
+              rule_version)
+            VALUES (7, ${KOELN}, '2026-11-10', 'Köln Hbf', ST_SetSRID(ST_MakePoint(6.9587, 50.9430), 4326),
+              'DE-NW', ARRAY[${KOELN}]::uuid[], 1, 1, 'trains', 'delfi-gtfs', 900, 100, 'test')`,
+        sql`INSERT INTO place_alias (alias_folded, language, target_kind, target_id, alias, status,
+              ambiguity, alias_rank, source_item, source_field, source_text, source_id, licence,
+              input_file, input_sha256, release_date) VALUES
+            ('kolonia', 'pl', 'town', '05315000', 'Kolonia', 'kept', NULL, 1, 'Q365', 'label',
+              'Kolonia', 'wikidata', 'CC0-1.0', 'names-05.json', ${sha}, '2026-11-13'),
+            ('bonna', 'pl', 'town', '05314000', 'Bonna', 'ambiguous', 'shared', 1, 'Q586', 'label',
+              'Bonna', 'wikidata', 'CC0-1.0', 'names-05.json', ${sha}, '2026-11-13'),
+            ('nrw', 'mul', 'land', 'DE-NW', 'NRW', 'kept', NULL, 1, 'Q1198', 'alias', 'NRW',
+              'wikidata', 'CC0-1.0', 'laender.json', ${sha}, '2026-11-13'),
+            ('rheinland', 'de', 'region', 'Q7926', 'Rheinland', 'kept', NULL, 1, 'Q7926', 'label',
+              'Rheinland', 'wikidata', 'CC0-1.0', 'region-names.json', ${sha}, '2026-11-13'),
+            ('bodensee', 'de', 'region', 'Q4127', 'Bodensee', 'ambiguous', 'names_another_place', 1,
+              'Q4127', 'label', 'Bodensee', 'wikidata', 'CC0-1.0', 'region-names.json', ${sha},
+              '2026-11-13')`,
+        sql`INSERT INTO place_region (region_id, name_de, name_en, name_pl, land_code, county_ids,
+              municipality_ags, extent, source_id, licence, input_file, input_sha256, release_date)
+            VALUES ('Q7926', 'Rheinland', 'Rhineland', NULL, 'DE-NW', ARRAY['05315'], ARRAY['05314000'],
+              'member_units', 'wikidata', 'CC0-1.0', 'region-items.json', ${sha}, '2026-11-13')`,
+      ]) {
+        await statement.execute(db);
+      }
+      const found = await source.aliases("7");
+      expect(found.aliases).toEqual([
+        { name: "NRW", language: "mul", placeId: "land:DE-NW" },
+        { name: "Rheinland", language: "de", placeId: "region:Q7926" },
+        { name: "Kolonia", language: "pl", placeId: "town:05315000" },
+      ]);
+      expect(found.stationPlaces).toEqual([
+        { stationId: KOELN, placeIds: ["town:05315000", "region:Q7926"], tier: 1 },
+        {
+          stationId: BONN,
+          placeIds: ["town:05314000", "region:Q7926"],
+          nearPlaceIds: ["town:05315000"],
+          tier: null,
+        },
+      ]);
+      expect(await source.aliases("8")).toMatchObject({ stationPlaces: [] });
+
+      const sources = await source.sources("7");
+      expect([...sources.rows.keys()]).toEqual(["delfi-gtfs", "gtfsde-static-fv", "wikidata"]);
+      expect(sources.rows.get("wikidata")).toMatchObject({
+        licence: "CC0-1.0",
+        attribution: "Wikidata contributors",
+      });
+      expect(sources.timetable).toEqual({ sourceId: "delfi-gtfs", version: "2026-10-01" });
+      expect([...sources.nameSources]).toEqual([[BONN, "delfi-gtfs"]]);
+      expect(sources.aliasSources).toEqual([{ id: "wikidata", version: "2026-11-13" }]);
+      expect((await source.sources("8")).timetable).toBeNull();
+    });
+
+    it("names no alias source on a database without the alias table, and fails on any other error", async () => {
+      await sql`ALTER TABLE place_alias RENAME TO place_alias_away`.execute(db);
+      try {
+        expect((await source.sources("7")).aliasSources).toEqual([]);
+      } finally {
+        await sql`ALTER TABLE place_alias_away RENAME TO place_alias`.execute(db);
+      }
+      await sql`ALTER TABLE place_alias RENAME COLUMN release_date TO released`.execute(db);
+      try {
+        await expect(source.sources("7")).rejects.toThrow(/release_date/);
+      } finally {
+        await sql`ALTER TABLE place_alias RENAME COLUMN released TO release_date`.execute(db);
+      }
     });
 
     it("starts no query of a load whose signal is aborted", async () => {

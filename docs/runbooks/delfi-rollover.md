@@ -16,10 +16,10 @@ Decisions behind it: D-025 (one transaction per version, versions side by side),
 | --- | --- | --- |
 | A new feed was stored | `uv run gerlines-static-import stage-recorded` prints `staged <Monday>` (step 1) | it says `reused` for last week's Monday: nothing new |
 | Disk | `df -h data/` | under 60 GiB free (the new version needs about 1.5 GB of database rows and 0.5 GB of shape work files) |
-| Power | the machine is on mains power and will not sleep (on macOS `pmset -g batt` says AC power) | a laptop on battery or with the lid closed sleeps and a step stalls (section 6: keep it awake with `caffeinate -dims` on macOS or `systemd-inhibit` on Linux) |
+| Power | the machine is on mains power and will not sleep (on macOS `pmset -g batt` says AC power) | a machine that sleeps stalls the step (section 6: keep it awake with `caffeinate -dims` on macOS or `systemd-inhibit` on Linux) |
 | Memory | `memory_pressure` (macOS) or `free -m` (Linux) | under 40 % free for pfaedle, evaluate, build, finish, load (they refuse by themselves, or wait with `GUARD_WAIT_S`, step 2) |
 | Locks | `data/locks/heavy/owner.txt`, `data/locks/db-load/owner.txt` | another job holds them: wait, never break a lock |
-| Database | `DATABASE_URL` names the target | on the shared `gerlines`, only the maintainer runs this runbook |
+| Database | `DATABASE_URL` names the target | on the shared `gerlines`, one person at a time runs this runbook |
 
 Every command below runs from the repository root. `D=data`, `F=<Monday>` (for example `2026-11-02`),
 `W=$D/rail_graph/feeds/$F`, `R="uv run --group rail-graph gerlines-rail-graph"`, `N=<new feed_version_id>`,
@@ -121,8 +121,13 @@ DATABASE_URL=... $R load --work $W --feed-version $N --merge --heavy-lock $D/loc
   a reimported MOTIS get another try (`not_reused_quality` in `reuse.json`). When several old shapes share a stop key
   (a diversion variant), the one with the same DELFI shape key wins, then the same route key, then the same line name,
   then the gate ranking (`collisions` and `decided_by` in `reuse.json`). Reused links copy the old link's method,
-  verdicts, metrics and review flags and add `metrics.reused_from` with today's worst stop distance (`worst_m`). It
-  writes `reuse.json` (counts) and `new-patterns.json` (what is left). It skips patterns that already have a link, so
+  verdicts, metrics and review flags and add `metrics.reused_from` with today's worst stop distance (`worst_m`).
+  When the chosen shape fails that stop check, the other shapes of the same stop points, then of the same places,
+  are tried in that order, but only those as close to the pattern as the chosen one (the same DELFI shape key, route
+  key and line wherever the chosen one shares them), and each must meet every stop within 80 m without the slack of
+  its own gating, so a diversion between the same stations is never reused. The first that passes is reused
+  (`reused_alternate` in `reuse.json`, `alternate` with its rank in `metrics.reused_from`). It writes `reuse.json`
+  (counts) and `new-patterns.json` (what is left). It skips patterns that already have a link, so
   a rerun after a crash continues.
 - `patterns --only` keeps the listed patterns and writes `rep-trips.txt`, their representative trips, which
   `subset --trips` turns into a small GTFS for pfaedle.
@@ -130,23 +135,27 @@ DATABASE_URL=... $R load --work $W --feed-version $N --merge --heavy-lock $D/loc
   among pfaedle and the straight fallback. Rerun from `fetch-motis` with `--router-run` later to let MOTIS compete.
 - `load --merge` replaces only the links of the patterns built here; without `--merge` it would drop the reused links.
 - Heavy steps take `data/locks/heavy` themselves and refuse below 40 % free memory. A chain of steps (a script that
-  runs this section unattended) runs under `bash pipelines/rail_graph/scripts/run-chain.sh bash <chain script>`,
-  which sets `GUARD_WAIT_S=3600` and `GUARD_RETRIES=1` (values already set win) and keeps a macOS machine awake with
+  runs this section unattended) runs under `bash pipelines/rail_graph/scripts/run-chain.sh bash <chain script>`, which
+  sets `GUARD_WAIT_S=3600` and `GUARD_RETRIES=1` (values already set win) and keeps a macOS machine awake with
   `caffeinate -dims` (section 6), instead of a wait loop of its own: then `evaluate-all`, `build`, `finish`, `load`
   and `run-pfaedle.sh` wait for the floor, polling every `GUARD_WAIT_INTERVAL_S` (60) seconds and logging each wait
   (`waiting for memory: 39 % free, floor 40 %, waited 60 of 3600 s`), and refuse only when the hour ran out.
-  `run-pfaedle.sh` also reruns pfaedle once after its guard stopped it with a failure, for swap growth or for
-  critical memory pressure alike, when memory is back at the floor and swap is back within half of `GUARD_SWAP_MB`
-  of the first start (all attempts share that one swap baseline, so a retry never gets a fresh 2 GB; otherwise the
-  summary says `no retry` and the run fails). A container that had already exited 0 when the guard fired is kept,
-  not retried. Killed (Ctrl-C, `kill`), the script stops the container, saves its log and removes it. Without the
-  variables the steps refuse at once, as before. One run
-  lost a step to each: strict pfaedle was stopped by the swap guard (swap 14.9 to 17.1 GB) and `load` refused at
-  39 % right after the chain's own wait saw 40 %.
-- Check: the patterns of `$N` equal its links plus the patterns without a service date in the window
-  (`without_service_date_in_window` of the `patterns` step, 555 here); the switch rule passes for `N`: render the next
-  night on a scratch database (section 6) and read its `timetable decision` line, where `N`'s `coverage` must reach
-  `floor` and its `runs` must reach `runsFloor`; `verify` reports 0 violations.
+  `run-pfaedle.sh` also reruns pfaedle once after its guard stopped it with a failure, for swap growth or for critical
+  memory pressure alike, when memory is back at the floor and swap is back within half of `GUARD_SWAP_MB` of the first
+  start (all attempts share that one swap baseline, so a retry never gets a fresh 2 GB; otherwise the summary says `no
+  retry` and the run fails). A container that had already exited 0 when the guard fired is kept, not retried. Killed
+  (Ctrl-C, `kill`), the script stops the container, saves its log and removes it. Without the variables the steps
+  refuse at once, as before. On a 16 GB machine both happen: the swap guard stops pfaedle, and `load` refuses just
+  under the floor.
+- Check: `DATABASE_URL=... $R unlinked --feed-version $N` exits 0. It reads only, and counts by category the
+  patterns of `$N` that the build takes (with trips and at least two stops) but that have no link, and their trips:
+  no client can draw those trains. It exits 1 while any is left and 2 when `$N` is not loaded or has no patterns.
+  Patterns without trips or with fewer than two stops are never built and count as `skipped`, not as gaps. Patterns
+  without a service date in the window are built (pfaedle, no MOTIS candidate) and must have a link. The world's
+  version 53 was served with 1,752 patterns without a link (7,010 trips) because only `reuse` had run.
+- Check: the switch rule passes for `N`: render the next night on a separate database (section 6) and read its
+  `timetable decision` line, where `N`'s `coverage` must reach `floor` and its `runs` must reach `runsFloor`; `verify`
+  reports 0 violations.
 
 ### 2a. Track beyond the border
 
@@ -183,8 +192,8 @@ $R neighbours --corridor $C --index $NB/geofabrik-index-v1.json --out $NO --keep
 - `corridor` takes every stop-to-stop leg of the feed's patterns that leaves Germany, up to 300 km beyond the border,
   buffered by 20 % of its length (5 to 25 km), and joins it with `--previous`, so it only grows; it prints the area,
   the area added and the area of the previous corridor the feed no longer draws (`previous_not_drawn_km2`), in km2.
-  Drawn from the new patterns only, it would leave out lines whose shapes were reused (Linz to St. Poelten on
-  2026-11-08) and shrink the next week.
+  Drawn from the new patterns only, it would leave out lines whose shapes were reused (Linz to St. Poelten, for
+  example) and shrink the next week.
 - The regions in `services/router/config/neighbours.txt` are the smallest Geofabrik regions that hold most of it
   (23 files, 6.29 GB on 2026-11-08; budget `MAX_BYTES` 7 GB). `download-neighbours.sh` reads every size first and
   stops before downloading anything above the budget, takes one file at a time with the project User-Agent, checks
@@ -220,7 +229,7 @@ DELFI_ZIP=$PWD/$D/static/$F/delfi-gtfs-enriched.zip RUN_NAME=rail-$F PORT=<a por
   window holds every representative date of `$W/patterns.json` (the `patterns` step picks them from 2026-10-24 to
   2026-12-11 by default), or `fetch-motis --router-run` finds no trip for the patterns outside it.
 
-- The rail variant imports in about 3 minutes but needs about 8.1 GB of memory with the neighbours' track (measured 2026-11-08:
+- The rail variant imports in about 3 minutes but needs about 8.1 GB of memory with the neighbours' track (measured:
   5.21 GiB peak RSS, 8.10 GB footprint; SP-1 without it 7.45 GiB): run it alone, under the heavy lock, with at least
   55 % memory free and no browser open, never beside pfaedle or a replay. It writes `runs/<run>/inputs.json` with the
   sha256 of the feed and the OSM file.
@@ -231,17 +240,17 @@ DELFI_ZIP=$PWD/$D/static/$F/delfi-gtfs-enriched.zip RUN_NAME=rail-$F PORT=<a por
   serve it on its own port (the `PORT` of the import; `serve.sh` refuses a port that already answers, so a second run
   can never be mistaken for the first), check a few journeys (`scripts/bench.sh`), then point the
   API at the new run and stop the old server. Journeys planned on the old feed keep working until then.
-- Stop ids the search gives: every station of the search answers the `stopId` the planner
-  sends to MOTIS, the DHID or else the station's newest `id_map` key, and where one station has several stop places
-  (district twins such as Göttingen `de:03152:33817` and `de:03159:33817`, or one EVA number and one name within 1 km)
-  the id of the place the newest loaded feed serves, then the one seen latest, then one that is not a place the
-  importer built from platform ids, then a `location_type` 0 row of
-  `stops.txt` (a `stop_point` key in `id_map`; a parent station is a row MOTIS accepts too, but only a `stop_place`
-  key) (`apps/api/src/search/stop-ids.ts`). MOTIS answers 404 `stop_not_found` for an id that is no row of its
-  feed's `stops.txt`. The rule assumes the newest version in the search database is the one the router runs on, and
-  "seen latest" follows the order of loads, not `published_on`: never load an older DELFI version into the search
-  database again (it would look newest), and switch the API to the new run the same day step 1 loads its feed. The choice is made in the API, so export it with the API's own code, for the service day the API
-  answers, before step 1 and again here, and check every id, stations with a DHID included:
+- Stop ids the search gives: every station of the search answers the `stopId` the planner sends to MOTIS, the DHID or
+  else the station's newest `id_map` key, and where one station has several stop places (district twins such as
+  Göttingen `de:03152:33817` and `de:03159:33817`, or one EVA number and one name within 1 km) the id of the place the
+  newest loaded feed serves, then the one seen latest, then one that is not a place the importer built from platform
+  ids, then a `location_type` 0 row of `stops.txt` (a `stop_point` key in `id_map`; a parent station is a row
+  MOTIS accepts too, but only a `stop_place` key) (`apps/api/src/search/stop-ids.ts`). MOTIS answers 404
+  `stop_not_found` for an id that is no row of its feed's `stops.txt`. The rule assumes the newest version in the
+  search database is the one the router runs on, and "seen latest" follows the order of loads, not `published_on`:
+  never load an older DELFI version into the search database again (it would look newest), and switch the API to the
+  new run the same day step 1 loads its feed. The choice is made in the API, so export it with the API's own code, for
+  the service day the API answers, before step 1 and again here, and check every id, stations with a DHID included:
 
   ```bash
   DAY=$(TZ=Europe/Berlin date +%F)
@@ -295,23 +304,25 @@ matched by stops against the newest and folded again once it is loaded.
 
 - Check after the load: the log line above within a few minutes; `realtime check` reports 0 invariants; the share of
   `feed_version_not_loaded` in the quality counts falls to 0.
-- A replay into a scratch database loads the newest two versions published by `--to` (or `--feed-version-ids`).
+- A replay into a separate database loads the newest two versions published by `--to` (or `--feed-version-ids`).
 
 ## 5. Live engine switch
 
-Nothing to run either: at 03:00 Europe/Berlin (and at start, by the rule at the end of this section, or when the active version's `valid_to` passed) the engine
-reads the loaded versions and moves to the newest one published by today whose shape coverage for today (the share of
-the day's patterns with a passing shape) is at least 0.95, or at most 0.02 below the active version's and at least
-0.90 (`SWITCH_COVERAGE_FLOOR`, so the slack cannot slide week by week); otherwise it stays. Every decision is
-logged with both coverages (`timetable decision` in the `live run` log). The second rule exists because the shape gate passes about 93 % of patterns (the 2026-10-19 version covers
-92.2 % of the patterns running on 2026-11-06), so 0.95 alone would never switch. An expired active version
-(`valid_to` passed) gives way only to newer versions; an active version that is no longer loaded (rollback) is left for
-the best loaded one at the next read of the version list, at most 5 minutes later. A switch writes a keyframe without a delta under the new timetable version; clients drop
-frames of the old version (FORMAT.md section 3). Trains already running keep their plan; trains admitted after the
-switch come from the new version, under the same instance ids. A train the engine already ended under the old version
-stays ended: the switch reloads the service days, but the engine remembers the instances it dropped per day and does
-not admit them again (stop indices of two versions differ, so a late train coming back on its new plan looked like a
-step back: IC 22 of 2026-11-05, Dortmund Hbf stop 9 in 2026-10-19 and stop 8 in 2026-11-02).
+Nothing to run either: at 03:00 Europe/Berlin (and at start, by the rule at the end of this section, or when the
+active version's `valid_to` passed) the engine reads the loaded versions and moves to the newest one published by
+today whose shape coverage for today (the share of the day's patterns with a passing shape) is at least 0.95, or at
+most 0.02 below the active version's and at least 0.90 (`SWITCH_COVERAGE_FLOOR`, so the slack cannot slide week by
+week); otherwise it stays. Every decision is logged with both coverages (`timetable decision` in the `live run` log).
+The second rule exists because the shape gate passes about 93 % of patterns (the 2026-10-19 version covers 92.2 % of
+the patterns running on 2026-11-06), so 0.95 alone would never switch. An expired active version (`valid_to` passed)
+gives way only to newer versions; an active version that is no longer loaded (rollback) is left for the best loaded
+one at the next read of the version list, at most 5 minutes later. A switch writes a keyframe without a delta under
+the new timetable version; clients drop frames of the old version (FORMAT.md section 3). Trains already running keep
+their plan; trains admitted after the switch come from the new version, under the same instance ids. A train the
+engine already ended under the old version stays ended: the switch reloads the service days, but the engine remembers
+the instances it dropped per day and does not admit them again (stop indices of two versions differ, so a late train
+coming back on its new plan looked like a step back: IC 22 of 2026-11-05, Dortmund Hbf stop 9 in 2026-10-19 and stop 8
+in 2026-11-02).
 
 ```bash
 node services/live/src/cli.ts packs build --out <live dir> --timetable-version $N \
@@ -325,7 +336,7 @@ node services/live/src/cli.ts packs build --out <live dir> --timetable-version $
 
 - **Deadline: 03:00 Europe/Berlin** on the day of the switch, which is 02:00Z under CET and 01:00Z under CEST. Finish
   `load --merge` (step 2) and the pack build before it. `live run` never switches to a version whose packs
-  `s/<epoch>/complete.json` does not mark (V-84 M2): the nightly decision line then shows the candidate with
+  `s/<epoch>/complete.json` does not mark: the nightly decision line then shows the candidate with
   `packs` false, the engine stays on O and looks again at every read of the version list (every 5 minutes, decision
   `reason` packs), so a late pack build switches within 5 minutes of its end, during the day as well. A restart
   keeps this: the restored engine makes one `packs` decision at its first read of the version list. An expired O
@@ -368,7 +379,7 @@ node services/live/src/cli.ts packs build --out <live dir> --timetable-version $
   counts once per rebuild): `placeMismatches` rows dropped, `placesRealigned` rows placed off their own index or on a
   stop of another place, `placesRenamed` of those the rows of a renamed station. Measured on the 2026-11-07 night
   render (O = 1, N = 2) with the realignment: 167 dropped (954 in the later run), 1,328 realigned (535), of them 705 renamed; the
-  same three counts again after the review's weights and the 150 m check. The dropped rows are
+  same three counts again after the changed weights and the 150 m check. The dropped rows are
   stops N added (Frankfurt Griesheim, Nied, Höchst); the renamed ones are the same stations under new ids, 0 to 87 m
   apart by `stop_place` coordinates (Göttingen, Basel Bad Bf, Karlsruhe Westbahnhof, Speele, Weißenstein Bahnhof), so
   the distance check drops none of them. There is no parent station in the schema; the check is distance only.
@@ -386,17 +397,17 @@ node services/live/src/cli.ts packs build --out <live dir> --timetable-version $
   running engine on the older version would refuse it at the floor of 0.90. Only when every current version draws
   nothing today (coverage 0) does it take the newest version with packs.
 
-## 6. Verification in a scratch database
+## 6. Verification in a separate database
 
-Repeat the rollover on a scratch database before the shared one, with a replay across the switch:
+Repeat the rollover on a separate database before the shared one, with a replay across the switch:
 
 ```bash
-DATABASE_URL=<scratch> RECORDINGS_DIR=$PWD/$D/recordings node services/ingest/src/realtime/cli.ts replay \
+DATABASE_URL=<separate database> RECORDINGS_DIR=$PWD/$D/recordings node services/ingest/src/realtime/cli.ts replay \
   --from <evening before> --to <after 03:00> --speed 0 --feed-version-ids $O,$N --report <file>
-DATABASE_URL=<scratch> node services/live/src/cli.ts packs build --out <dir> --timetable-version $N
-DATABASE_URL=<scratch> node services/live/src/cli.ts render --from <before 03:00> --to <after 03:00> \
+DATABASE_URL=<separate database> node services/live/src/cli.ts packs build --out <dir> --timetable-version $N
+DATABASE_URL=<separate database> node services/live/src/cli.ts render --from <before 03:00> --to <after 03:00> \
   --out <dir> --report <dir>/render.json --version-available $N=<instant the load finished> --packs <packs dir>
-DATABASE_URL=<scratch> node services/live/src/cli.ts verify continuity --out <dir> --packs <dir> --report <dir>/render.json
+DATABASE_URL=<separate database> node services/live/src/cli.ts verify continuity --out <dir> --packs <dir> --report <dir>/render.json
 ```
 
 `--version-available` hides version `N` from the engine until that instant, as in production, where the version
@@ -430,20 +441,19 @@ the replay database with reuse from version 1, replay of 2026-11-06T23:00Z to 20
 | evaluate-all | 364 s | 1,118 MB | |
 | choose | | | pass 6,907 of 9,636 (71.7 %; domestic 86.5 %, cross-border 28.5 %), low quality 1,340, unmeasured 1,389 (1,342 cross-border) |
 | build | 149 s | 1,532 MB | |
-| finish | 256 s CPU | 1,635 MB | 27,681 s wall: the machine slept (below) |
+| finish | 256 s (CPU time) | 1,635 MB | |
 | verify | 1,269 s | 798 MB | 0 violations |
 | load `--merge` | 25 s | 876 MB | 340 shapes inserted, 30,424 links of version 2 |
 | packs build | 47 s | 596 MB | 23,863 shapes, 110 written, 0 failed, 4 allowed U-turn shapes |
 | realtime replay (14.5 h of payloads) | 1,582 s | 2,117 MB | 7,336 payloads, 36,908 matched runs, 14 invariants 0 |
 | render night, day | 164 s, 200 s | 489 MB, 592 MB | |
 
-Without the sleep and the two resumes the chain is about 1 h 40 min of work (sum of the wall times above, with 256 s
-for finish). Outcome: on 2026-11-07 version 2 covers 0.8912 and version 1 0.9110, so the floor is 0.90 and the night
-check refused version 2 (versionSwitches 0, versionRefusals 1, all 9,601 night heads on version 1): the pass condition
-above was not met that week. The gap is the MOTIS shapes version 1 had: 2,729 of 30,424 version 2 links are straight,
-built this week without MOTIS (step 3). Detail check: 0 backwards in both windows, 1 give-way verified at night; verify
-chain 40 clients, 0 mismatches in both; continuity 1,612 trips at night and 4,974 by day, 0 jumps, 0 stalls, 0 backward
-steps, 0 off-track frames, 0 plans failed.
+The chain is about 1 h 40 min of work (sum of the times above). Outcome: on 2026-11-07 version 2 covers 0.8912 and
+version 1 0.9110, so the floor is 0.90 and the night check refused version 2 (versionSwitches 0, versionRefusals 1,
+all 9,601 night heads on version 1): the pass condition above was not met that week. The gap is the MOTIS shapes
+version 1 had: 2,729 of 30,424 version 2 links are straight, built this week without MOTIS (step 3). Detail check: 0
+backwards in both windows, 1 give-way verified at night; verify chain 40 clients, 0 mismatches in both; continuity
+1,612 trips at night and 4,974 by day, 0 jumps, 0 stalls, 0 backward steps, 0 off-track frames, 0 plans failed.
 
 Measured 2026-11-08 (version 2 rebuilt in the replay database from `fetch-motis` on, with
 the neighbours' track of step 2a and the MOTIS run `rail-2026-11-02`; work dir `data/rail_graph/feeds/2026-11-02-b1`):
@@ -465,12 +475,12 @@ Shape coverage of version 2 on 2026-11-07 rose from 0.8912 to 0.9794 (hsr 0.783 
 Monday 2026-11-09 it is 0.9804, so version 2 clears the 0.95 switch floor on its own. The replay database is at
 migration 56 without `shape_stub`, so that load ran without `final/stubs.jsonl`.
 
-**Keep the machine awake for the whole chain.** On a laptop, run it on mains power with the lid open (or an external
-display attached), under `bash pipelines/rail_graph/scripts/run-chain.sh bash <chain>` (on macOS it wraps the chain in
-`caffeinate -dims`, where `-s` holds only on AC power; on Linux wrap the chain in `systemd-inhibit --what=sleep`), or set
-the power settings so the machine does not sleep. Once a laptop went to sleep on battery for eight hours mid-chain, and the
-finish step took 7.7 h wall for 256 s of CPU, advancing only in dark wakes. `run-chain.sh` also sets the guard variables
-of step 2 (`GUARD_WAIT_S=3600 GUARD_RETRIES=1`), so a dip below the memory floor waits instead of ending it.
+**Keep the machine awake for the whole chain.** On a laptop, run it on mains power, under `bash
+pipelines/rail_graph/scripts/run-chain.sh bash <chain>` (on macOS it wraps the chain in `caffeinate -dims`, where `-s`
+holds only on AC power; on Linux wrap the chain in `systemd-inhibit --what=sleep`), or set the power settings so the
+machine does not sleep. A machine that sleeps mid-chain stops every step until it wakes. `run-chain.sh` also sets the
+guard variables of step 2 (`GUARD_WAIT_S=3600 GUARD_RETRIES=1`), so a dip below the memory floor waits instead of
+ending it.
 
 ## 7. Rollback
 

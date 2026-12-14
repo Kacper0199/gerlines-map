@@ -1,0 +1,1734 @@
+{
+  "line": {
+    "id": "re1.ostdeutsche-eisenbahn-gmbh",
+    "name": "RE 1",
+    "rawName": "RE1",
+    "productName": "RE",
+    "category": "rfast",
+    "foreign": false,
+    "operators": [
+      {
+        "id": "ostdeutsche-eisenbahn-gmbh",
+        "name": "Ostdeutsche Eisenbahn",
+        "tripsToday": 212
+      }
+    ],
+    "termini": [
+      {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      }
+    ],
+    "lands": ["DE-BB", "DE-ST", "DE-BE"],
+    "colour": null,
+    "stops": 39,
+    "lengthKm": 137.5,
+    "tripsToday": 212,
+    "firstDeparture": "2026-11-12T23:06:00.000Z",
+    "lastArrival": "2026-11-14T00:00:00.000Z",
+    "bbox": [11.626963, 51.750985, 14.707037, 52.510331]
+  },
+  "at": "2026-11-13T05:30:00.000Z",
+  "serviceDate": "2026-11-13",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "directions": [
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "tripsToday": 105,
+      "firstDeparture": "2026-11-12T23:10:00.000Z",
+      "lastDeparture": "2026-11-13T22:53:00.000Z",
+      "headwayMinutes": 20,
+      "stops": [
+        {
+          "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+          "name": "Magdeburg Hbf",
+          "lon": 11.626963,
+          "lat": 52.130511,
+          "distanceM": 0,
+          "arrivalOffsetS": null,
+          "departureOffsetS": 0,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "59d8d662-afe2-574a-bd61-fd06c6d1875c",
+          "name": "Magdeburg-Neustadt",
+          "lon": 11.641703,
+          "lat": 52.148843,
+          "distanceM": 2331,
+          "arrivalOffsetS": 180,
+          "departureOffsetS": 240,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "cab2354b-3392-5f4c-bc1a-e7bfc473e638",
+          "name": "Burg (Magdeburg)",
+          "lon": 11.840356,
+          "lat": 52.274406,
+          "distanceM": 24176,
+          "arrivalOffsetS": 900,
+          "departureOffsetS": 960,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "d21be51d-8a61-57b6-b416-de65e903b5e9",
+          "name": "Güsen (Kr Genthin)",
+          "lon": 11.976476,
+          "lat": 52.334215,
+          "distanceM": 35600,
+          "arrivalOffsetS": 1380,
+          "departureOffsetS": 1380,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "03c77d96-2e80-5730-90ce-d048b242f804",
+          "name": "Genthin",
+          "lon": 12.157103,
+          "lat": 52.40322,
+          "distanceM": 50350,
+          "arrivalOffsetS": 1860,
+          "departureOffsetS": 1920,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "6d344e42-8ad9-5088-a41f-d046702bd9a5",
+          "name": "Wusterwitz",
+          "lon": 12.372994,
+          "lat": 52.385278,
+          "distanceM": 65313,
+          "arrivalOffsetS": 2400,
+          "departureOffsetS": 2400,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "b26a371d-5f72-5976-bbaf-bc13fcf2f13f",
+          "name": "Brandenburg Kirchmöser Bhf",
+          "lon": 12.422422,
+          "lat": 52.37535,
+          "distanceM": 68764,
+          "arrivalOffsetS": 2580,
+          "departureOffsetS": 2640,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+          "name": "Brandenburg an der Havel Hbf",
+          "lon": 12.566036,
+          "lat": 52.400794,
+          "distanceM": 80425,
+          "arrivalOffsetS": 3000,
+          "departureOffsetS": 3120,
+          "share": 0.45714285714285713
+        },
+        {
+          "stopPlaceId": "f71cae4e-85d7-55d9-b285-0a354f74dcc0",
+          "name": "Götz",
+          "lon": 12.727139,
+          "lat": 52.411036,
+          "distanceM": 91586,
+          "arrivalOffsetS": 3540,
+          "departureOffsetS": 3540,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "8c35e60c-af9f-5a79-8f9c-5f190eea4722",
+          "name": "Groß Kreutz",
+          "lon": 12.776672,
+          "lat": 52.411002,
+          "distanceM": 95115,
+          "arrivalOffsetS": 3720,
+          "departureOffsetS": 3780,
+          "share": 0.2
+        },
+        {
+          "stopPlaceId": "ee939373-5107-5f8b-ab09-91db7be05a76",
+          "name": "Werder (Havel)",
+          "lon": 12.926459,
+          "lat": 52.392705,
+          "distanceM": 105893,
+          "arrivalOffsetS": 4140,
+          "departureOffsetS": 4200,
+          "share": 0.45714285714285713
+        },
+        {
+          "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+          "name": "Potsdam Hbf",
+          "lon": 13.067157,
+          "lat": 52.391447,
+          "distanceM": 115735,
+          "arrivalOffsetS": 4620,
+          "departureOffsetS": 4800,
+          "share": 0.45714285714285713
+        },
+        {
+          "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+          "name": "Berlin Wannsee",
+          "lon": 13.178932,
+          "lat": 52.421725,
+          "distanceM": 124763,
+          "arrivalOffsetS": 5160,
+          "departureOffsetS": 5220,
+          "share": 0.45714285714285713
+        },
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "lon": 13.303862,
+          "lat": 52.504732,
+          "distanceM": 137537,
+          "arrivalOffsetS": 5760,
+          "departureOffsetS": null,
+          "share": 0.44761904761904764
+        }
+      ],
+      "lengthM": 137537,
+      "geometry": {
+        "kind": "measured",
+        "coordinates": [
+          [11.62712, 52.13049],
+          [11.63012, 52.13833],
+          [11.63683, 52.1461],
+          [11.64323, 52.14967],
+          [11.6514, 52.15312],
+          [11.65457, 52.15345],
+          [11.65811, 52.15291],
+          [11.67559, 52.14566],
+          [11.67942, 52.14472],
+          [11.6832, 52.14447],
+          [11.68796, 52.14499],
+          [11.7095, 52.14989],
+          [11.71346, 52.15128],
+          [11.71669, 52.15316],
+          [11.79008, 52.2244],
+          [11.82065, 52.26365],
+          [11.82317, 52.26607],
+          [11.82637, 52.26814],
+          [11.93324, 52.31528],
+          [12.0865, 52.3823],
+          [12.12971, 52.4011],
+          [12.13558, 52.40293],
+          [12.1415, 52.40381],
+          [12.14778, 52.40385],
+          [12.2718, 52.39606],
+          [12.40627, 52.38164],
+          [12.41252, 52.38027],
+          [12.41688, 52.37855],
+          [12.4196, 52.37708],
+          [12.42228, 52.37517],
+          [12.43167, 52.36635],
+          [12.43581, 52.36384],
+          [12.44208, 52.36181],
+          [12.44948, 52.36109],
+          [12.45492, 52.36156],
+          [12.46067, 52.36305],
+          [12.55572, 52.39696],
+          [12.57341, 52.40313],
+          [12.57964, 52.40477],
+          [12.58882, 52.40602],
+          [12.69529, 52.41393],
+          [12.70362, 52.41378],
+          [12.74421, 52.40901],
+          [12.75126, 52.40865],
+          [12.7576, 52.40902],
+          [12.81408, 52.41464],
+          [12.82343, 52.41496],
+          [12.83046, 52.41455],
+          [12.88464, 52.40789],
+          [12.8914, 52.40589],
+          [12.92297, 52.39381],
+          [12.9258, 52.39305],
+          [12.92899, 52.39265],
+          [12.94707, 52.39317],
+          [12.98735, 52.39931],
+          [12.99244, 52.39973],
+          [12.99704, 52.3996],
+          [13.00463, 52.39865],
+          [13.00709, 52.39778],
+          [13.0159, 52.39358],
+          [13.01922, 52.39268],
+          [13.02262, 52.39228],
+          [13.04711, 52.39299],
+          [13.0656, 52.39145],
+          [13.08438, 52.39063],
+          [13.12816, 52.39435],
+          [13.1349, 52.39516],
+          [13.13883, 52.3965],
+          [13.14332, 52.39937],
+          [13.15554, 52.41056],
+          [13.15721, 52.41176],
+          [13.15945, 52.41277],
+          [13.16503, 52.41423],
+          [13.16946, 52.41592],
+          [13.19062, 52.42649],
+          [13.19219, 52.42831],
+          [13.19424, 52.43416],
+          [13.19633, 52.43657],
+          [13.24402, 52.4743],
+          [13.25056, 52.47822],
+          [13.25303, 52.48042],
+          [13.25681, 52.4853],
+          [13.25909, 52.48696],
+          [13.26394, 52.48972],
+          [13.26798, 52.49376],
+          [13.27139, 52.49636],
+          [13.27373, 52.49733],
+          [13.27723, 52.49816],
+          [13.2819, 52.49877],
+          [13.30177, 52.50426]
+        ]
+      }
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "tripsToday": 107,
+      "firstDeparture": "2026-11-12T23:06:00.000Z",
+      "lastDeparture": "2026-11-13T22:32:00.000Z",
+      "headwayMinutes": 25,
+      "stops": [
+        {
+          "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+          "name": "Berlin Charlottenburg",
+          "lon": 13.303862,
+          "lat": 52.504732,
+          "distanceM": 0,
+          "arrivalOffsetS": null,
+          "departureOffsetS": 0,
+          "share": 0.42990654205607476
+        },
+        {
+          "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+          "name": "Berlin Wannsee",
+          "lon": 13.178932,
+          "lat": 52.421725,
+          "distanceM": 12774,
+          "arrivalOffsetS": 480,
+          "departureOffsetS": 660,
+          "share": 0.4392523364485981
+        },
+        {
+          "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+          "name": "Potsdam Hbf",
+          "lon": 13.067157,
+          "lat": 52.391447,
+          "distanceM": 21802,
+          "arrivalOffsetS": 1020,
+          "departureOffsetS": 1140,
+          "share": 0.4392523364485981
+        },
+        {
+          "stopPlaceId": "ee939373-5107-5f8b-ab09-91db7be05a76",
+          "name": "Werder (Havel)",
+          "lon": 12.926459,
+          "lat": 52.392705,
+          "distanceM": 31660,
+          "arrivalOffsetS": 1560,
+          "departureOffsetS": 1680,
+          "share": 0.4392523364485981
+        },
+        {
+          "stopPlaceId": "8c35e60c-af9f-5a79-8f9c-5f190eea4722",
+          "name": "Groß Kreutz",
+          "lon": 12.776672,
+          "lat": 52.411002,
+          "distanceM": 42419,
+          "arrivalOffsetS": 2040,
+          "departureOffsetS": 2100,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "f71cae4e-85d7-55d9-b285-0a354f74dcc0",
+          "name": "Götz",
+          "lon": 12.727139,
+          "lat": 52.411036,
+          "distanceM": 45943,
+          "arrivalOffsetS": 2280,
+          "departureOffsetS": 2280,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+          "name": "Brandenburg an der Havel Hbf",
+          "lon": 12.566036,
+          "lat": 52.400794,
+          "distanceM": 57112,
+          "arrivalOffsetS": 2700,
+          "departureOffsetS": 2820,
+          "share": 0.45794392523364486
+        },
+        {
+          "stopPlaceId": "b26a371d-5f72-5976-bbaf-bc13fcf2f13f",
+          "name": "Brandenburg Kirchmöser Bhf",
+          "lon": 12.422422,
+          "lat": 52.37535,
+          "distanceM": 68766,
+          "arrivalOffsetS": 3180,
+          "departureOffsetS": 3240,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "6d344e42-8ad9-5088-a41f-d046702bd9a5",
+          "name": "Wusterwitz",
+          "lon": 12.372994,
+          "lat": 52.385278,
+          "distanceM": 72461,
+          "arrivalOffsetS": 3420,
+          "departureOffsetS": 3480,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "03c77d96-2e80-5730-90ce-d048b242f804",
+          "name": "Genthin",
+          "lon": 12.157103,
+          "lat": 52.40322,
+          "distanceM": 87185,
+          "arrivalOffsetS": 3900,
+          "departureOffsetS": 3960,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "d21be51d-8a61-57b6-b416-de65e903b5e9",
+          "name": "Güsen (Kr Genthin)",
+          "lon": 11.976476,
+          "lat": 52.334215,
+          "distanceM": 101935,
+          "arrivalOffsetS": 4440,
+          "departureOffsetS": 4440,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "cab2354b-3392-5f4c-bc1a-e7bfc473e638",
+          "name": "Burg (Magdeburg)",
+          "lon": 11.840356,
+          "lat": 52.274406,
+          "distanceM": 113359,
+          "arrivalOffsetS": 4800,
+          "departureOffsetS": 4860,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "59d8d662-afe2-574a-bd61-fd06c6d1875c",
+          "name": "Magdeburg-Neustadt",
+          "lon": 11.641703,
+          "lat": 52.148843,
+          "distanceM": 135204,
+          "arrivalOffsetS": 5580,
+          "departureOffsetS": 5640,
+          "share": 0.19626168224299065
+        },
+        {
+          "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+          "name": "Magdeburg Hbf",
+          "lon": 11.626963,
+          "lat": 52.130511,
+          "distanceM": 137535,
+          "arrivalOffsetS": 5880,
+          "departureOffsetS": null,
+          "share": 0.19626168224299065
+        }
+      ],
+      "lengthM": 137535,
+      "geometry": {
+        "kind": "measured",
+        "coordinates": [
+          [13.30177, 52.50426],
+          [13.2819, 52.49877],
+          [13.27723, 52.49816],
+          [13.27373, 52.49733],
+          [13.27139, 52.49636],
+          [13.26798, 52.49376],
+          [13.26394, 52.48972],
+          [13.25909, 52.48696],
+          [13.25681, 52.4853],
+          [13.25303, 52.48042],
+          [13.25056, 52.47822],
+          [13.24402, 52.4743],
+          [13.19633, 52.43657],
+          [13.19424, 52.43416],
+          [13.19219, 52.42831],
+          [13.19062, 52.42649],
+          [13.16946, 52.41592],
+          [13.16503, 52.41423],
+          [13.15945, 52.41277],
+          [13.15721, 52.41176],
+          [13.15554, 52.41056],
+          [13.14332, 52.39937],
+          [13.13883, 52.3965],
+          [13.1349, 52.39516],
+          [13.12816, 52.39435],
+          [13.08468, 52.39063],
+          [13.07382, 52.39142],
+          [13.06251, 52.39176],
+          [13.04655, 52.39304],
+          [13.02294, 52.39231],
+          [13.02006, 52.39258],
+          [13.01652, 52.39341],
+          [13.00713, 52.39782],
+          [13.00466, 52.39869],
+          [13.00127, 52.39924],
+          [12.99302, 52.39978],
+          [12.98733, 52.39935],
+          [12.94749, 52.39325],
+          [12.92941, 52.39272],
+          [12.92611, 52.39309],
+          [12.9234, 52.39377],
+          [12.89056, 52.40624],
+          [12.88468, 52.40793],
+          [12.82952, 52.41467],
+          [12.82129, 52.415],
+          [12.81406, 52.41468],
+          [12.75759, 52.40905],
+          [12.75126, 52.40869],
+          [12.74422, 52.40905],
+          [12.70363, 52.41381],
+          [12.69528, 52.41397],
+          [12.5859, 52.40584],
+          [12.57962, 52.40482],
+          [12.56909, 52.40173],
+          [12.46066, 52.36309],
+          [12.45491, 52.36159],
+          [12.44947, 52.36112],
+          [12.44211, 52.36184],
+          [12.43586, 52.36386],
+          [12.43133, 52.3667],
+          [12.42259, 52.37497],
+          [12.41896, 52.37752],
+          [12.41255, 52.3803],
+          [12.40629, 52.38168],
+          [12.27181, 52.3961],
+          [12.14778, 52.40385],
+          [12.1415, 52.40381],
+          [12.13558, 52.40293],
+          [12.12971, 52.4011],
+          [12.08619, 52.38217],
+          [11.93324, 52.31528],
+          [11.82637, 52.26814],
+          [11.82317, 52.26607],
+          [11.82065, 52.26365],
+          [11.79008, 52.2244],
+          [11.71669, 52.15316],
+          [11.71346, 52.15128],
+          [11.7095, 52.14989],
+          [11.68796, 52.14499],
+          [11.6832, 52.14447],
+          [11.67942, 52.14472],
+          [11.67559, 52.14566],
+          [11.65811, 52.15291],
+          [11.65457, 52.15345],
+          [11.6514, 52.15312],
+          [11.64323, 52.14967],
+          [11.63683, 52.1461],
+          [11.63012, 52.13833],
+          [11.62712, 52.13049]
+        ]
+      }
+    }
+  ],
+  "variants": [
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 11,
+      "tripsToday": 19,
+      "otherStops": [
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "stops": 12,
+      "tripsToday": 19,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "7f592941-ab8d-57e0-a101-7785b4d8002e",
+          "name": "Berkenbrück (LOS)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 7,
+      "tripsToday": 17,
+      "otherStops": [
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        },
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "stops": 7,
+      "tripsToday": 17,
+      "otherStops": [
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "stops": 6,
+      "tripsToday": 16,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 6,
+      "tripsToday": 15,
+      "otherStops": [
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 5,
+      "tripsToday": 9,
+      "otherStops": []
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "stops": 5,
+      "tripsToday": 9,
+      "otherStops": []
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+        "name": "Erkner Bhf"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 4,
+      "tripsToday": 8,
+      "otherStops": [
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+        "name": "Eisenhüttenstadt"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 2,
+      "tripsToday": 8,
+      "otherStops": [
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+        "name": "Erkner Bhf"
+      },
+      "stops": 4,
+      "tripsToday": 8,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+        "name": "Eisenhüttenstadt"
+      },
+      "stops": 2,
+      "tripsToday": 5,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "4ca4a454-abde-5241-8791-e55fa5c02194",
+        "name": "Cottbus Hbf"
+      },
+      "stops": 4,
+      "tripsToday": 3,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        },
+        {
+          "stopPlaceId": "97b6c746-a3f9-51ea-81f8-f6f34553a3f3",
+          "name": "Guben"
+        },
+        {
+          "stopPlaceId": "4ca4a454-abde-5241-8791-e55fa5c02194",
+          "name": "Cottbus Hbf"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "4ca4a454-abde-5241-8791-e55fa5c02194",
+        "name": "Cottbus Hbf"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 4,
+      "tripsToday": 3,
+      "otherStops": [
+        {
+          "stopPlaceId": "4ca4a454-abde-5241-8791-e55fa5c02194",
+          "name": "Cottbus Hbf"
+        },
+        {
+          "stopPlaceId": "97b6c746-a3f9-51ea-81f8-f6f34553a3f3",
+          "name": "Guben"
+        },
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+        "name": "Fürstenwalde"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 6,
+      "tripsToday": 2,
+      "otherStops": [
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 16,
+      "tripsToday": 2,
+      "otherStops": [
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        },
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "to": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "stops": 12,
+      "tripsToday": 2,
+      "otherStops": [
+        {
+          "stopPlaceId": "1755c877-3b85-5088-be2a-084e7fd09cf6",
+          "name": "Möser"
+        },
+        {
+          "stopPlaceId": "9bc1dad3-d334-5cf6-a021-08f4f98b98c8",
+          "name": "Gerwisch"
+        },
+        {
+          "stopPlaceId": "32517530-7952-546c-ad8d-7c10f2edca75",
+          "name": "Biederitz"
+        },
+        {
+          "stopPlaceId": "0fe23dca-1709-5f36-acfc-f6f6b9f8dea9",
+          "name": "Magdeburg Herrenkrug"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 9,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        },
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 12,
+      "tripsToday": 1,
+      "otherStops": []
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+        "name": "Berlin Ostkreuz"
+      },
+      "to": {
+        "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+        "name": "Fürstenwalde"
+      },
+      "stops": 4,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "to": {
+        "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+        "name": "Eisenhüttenstadt"
+      },
+      "stops": 7,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "to": {
+        "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+        "name": "Berlin Wannsee"
+      },
+      "stops": 19,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "0fe23dca-1709-5f36-acfc-f6f6b9f8dea9",
+          "name": "Magdeburg Herrenkrug"
+        },
+        {
+          "stopPlaceId": "32517530-7952-546c-ad8d-7c10f2edca75",
+          "name": "Biederitz"
+        },
+        {
+          "stopPlaceId": "9bc1dad3-d334-5cf6-a021-08f4f98b98c8",
+          "name": "Gerwisch"
+        },
+        {
+          "stopPlaceId": "1755c877-3b85-5088-be2a-084e7fd09cf6",
+          "name": "Möser"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        },
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+        "name": "Erkner Bhf"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 9,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+        "name": "Berlin Ostkreuz"
+      },
+      "to": {
+        "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+        "name": "Eisenhüttenstadt"
+      },
+      "stops": 10,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+        "name": "Fürstenwalde"
+      },
+      "to": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "stops": 2,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        }
+      ]
+    },
+    {
+      "direction": 0,
+      "from": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "to": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "stops": 18,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "0fe23dca-1709-5f36-acfc-f6f6b9f8dea9",
+          "name": "Magdeburg Herrenkrug"
+        },
+        {
+          "stopPlaceId": "32517530-7952-546c-ad8d-7c10f2edca75",
+          "name": "Biederitz"
+        },
+        {
+          "stopPlaceId": "9bc1dad3-d334-5cf6-a021-08f4f98b98c8",
+          "name": "Gerwisch"
+        },
+        {
+          "stopPlaceId": "1755c877-3b85-5088-be2a-084e7fd09cf6",
+          "name": "Möser"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "stops": 20,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        },
+        {
+          "stopPlaceId": "1755c877-3b85-5088-be2a-084e7fd09cf6",
+          "name": "Möser"
+        },
+        {
+          "stopPlaceId": "9bc1dad3-d334-5cf6-a021-08f4f98b98c8",
+          "name": "Gerwisch"
+        },
+        {
+          "stopPlaceId": "32517530-7952-546c-ad8d-7c10f2edca75",
+          "name": "Biederitz"
+        },
+        {
+          "stopPlaceId": "0fe23dca-1709-5f36-acfc-f6f6b9f8dea9",
+          "name": "Magdeburg Herrenkrug"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+        "name": "Eisenhüttenstadt"
+      },
+      "to": {
+        "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+        "name": "Berlin Ostbahnhof"
+      },
+      "stops": 13,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "938630e5-b408-593a-94d9-11754273ee1e",
+          "name": "Eisenhüttenstadt"
+        },
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "7f592941-ab8d-57e0-a101-7785b4d8002e",
+          "name": "Berkenbrück (LOS)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        },
+        {
+          "stopPlaceId": "84a05798-4af9-5563-8251-12d7be389d75",
+          "name": "Berlin Ostbahnhof"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+        "name": "Erkner Bhf"
+      },
+      "stops": 10,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "7f592941-ab8d-57e0-a101-7785b4d8002e",
+          "name": "Berkenbrück (LOS)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+        "name": "Berlin Ostkreuz"
+      },
+      "stops": 5,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "stops": 9,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+        "name": "Berlin Charlottenburg"
+      },
+      "to": {
+        "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+        "name": "Magdeburg Hbf"
+      },
+      "stops": 16,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+        "name": "Frankfurt (Oder)"
+      },
+      "to": {
+        "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+        "name": "Berlin Ostkreuz"
+      },
+      "stops": 11,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "6c283879-0f42-52b8-ac8c-ceb9dc8c84b5",
+          "name": "Frankfurt (Oder)"
+        },
+        {
+          "stopPlaceId": "3300fc52-bfe6-5e32-b4cb-6bbc480f1962",
+          "name": "Frankfurt (Oder) Rosengarten"
+        },
+        {
+          "stopPlaceId": "3781eb11-0962-51a7-b7c1-637e0f639fb2",
+          "name": "Pillgram"
+        },
+        {
+          "stopPlaceId": "b6200757-6664-508a-a7e1-faabff2fcd29",
+          "name": "Jacobsdorf (Mark)"
+        },
+        {
+          "stopPlaceId": "9645f00f-fcee-5794-b124-76f0a7ddf08c",
+          "name": "Briesen (Mark)"
+        },
+        {
+          "stopPlaceId": "7f592941-ab8d-57e0-a101-7785b4d8002e",
+          "name": "Berkenbrück (LOS)"
+        },
+        {
+          "stopPlaceId": "b8ac03ab-cf66-5e63-97b4-59069d68b78f",
+          "name": "Fürstenwalde"
+        },
+        {
+          "stopPlaceId": "7a10ef9b-9534-5edc-b1a3-2d1f0b409e08",
+          "name": "Hangelsberg"
+        },
+        {
+          "stopPlaceId": "cd0e53fa-2d70-5ad1-ab10-ee238b97bed1",
+          "name": "Grünheide Fangschleuse - alter Bahnhof"
+        },
+        {
+          "stopPlaceId": "31c4f181-86a6-596b-9122-04f0468c06fd",
+          "name": "Erkner Bhf"
+        },
+        {
+          "stopPlaceId": "db07397a-d88d-5fae-9c98-6929d71ebe3d",
+          "name": "Berlin Ostkreuz"
+        }
+      ]
+    },
+    {
+      "direction": 1,
+      "from": {
+        "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+        "name": "Berlin Wannsee"
+      },
+      "to": {
+        "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+        "name": "Brandenburg an der Havel Hbf"
+      },
+      "stops": 8,
+      "tripsToday": 1,
+      "otherStops": [
+        {
+          "stopPlaceId": "96e65ad3-2f68-5cab-8315-fb2d2a36f3e2",
+          "name": "Potsdam Charlottenhof"
+        },
+        {
+          "stopPlaceId": "c39c5525-c39d-5ed5-9215-e5007bfb762c",
+          "name": "Potsdam Park Sanssouci"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

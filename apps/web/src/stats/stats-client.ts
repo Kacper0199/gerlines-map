@@ -6,8 +6,9 @@ import {
   StatsStation,
   StatsTrain,
 } from "@gerlines/schema/stats";
+import { isPastDeadline } from "../api-fetch.ts";
 import type { StatsArea } from "./area.ts";
-import type { DayRange } from "./periods.ts";
+import { berlinDay, type DayRange } from "./periods.ts";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -20,6 +21,7 @@ export type StatsFailure =
   | "not-found"
   | "unavailable"
   | "unreachable"
+  | "timeout"
   | "unreadable";
 
 export interface StatsFailed {
@@ -38,12 +40,24 @@ export function retryAfterOf(value: string | null): number | undefined {
   return Math.min(MAX_WAIT_S, Math.max(1, Number(value)));
 }
 
+/** The instant a range is asked for: the map's, when the range reaches into its day, so no later stop is counted. */
+export function instantFor(range: DayRange, shownMs: number | null): { at?: string } {
+  if (shownMs === null || range.to < berlinDay(shownMs)) return {};
+  return { at: new Date(shownMs).toISOString() };
+}
+
 /** `today` asks the server's own idea of today; any other range goes to /period or the area's route. */
-export function statsUrl(area: StatsArea, range: DayRange, isToday: boolean): string {
-  const query = `?${new URLSearchParams({ from: range.from, to: range.to })}`;
+export function statsUrl(
+  area: StatsArea,
+  range: DayRange,
+  isToday: boolean,
+  shownMs: number | null = null,
+): string {
+  const at = instantFor(range, shownMs);
+  const query = `?${new URLSearchParams({ from: range.from, to: range.to, ...at })}`;
   switch (area.kind) {
     case "network":
-      return isToday ? STATS_PATHS.today : `${STATS_PATHS.period}${query}`;
+      return isToday && at.at === undefined ? STATS_PATHS.today : `${STATS_PATHS.period}${query}`;
     case "land":
       return `${STATS_PATHS.land.replace("{code}", area.code)}${query}`;
     case "station":
@@ -86,17 +100,21 @@ export async function fetchStats(
   area: StatsArea,
   range: DayRange,
   isToday: boolean,
-  { fetch, signal }: { fetch: FetchLike; signal?: AbortSignal },
+  {
+    fetch,
+    signal,
+    shownMs = null,
+  }: { fetch: FetchLike; signal?: AbortSignal; shownMs?: number | null },
 ): Promise<StatsFetch> {
   let response: Response;
   try {
-    response = await fetch(statsUrl(area, range, isToday), {
+    response = await fetch(statsUrl(area, range, isToday, shownMs), {
       headers: { accept: "application/json" },
       ...(signal ? { signal } : {}),
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    return { kind: "unreachable" };
+    return { kind: isPastDeadline(error) ? "timeout" : "unreachable" };
   }
   let body: unknown = null;
   try {

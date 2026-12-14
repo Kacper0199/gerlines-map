@@ -6,6 +6,8 @@ import { createDatabase, type DB, redactDatabaseUrl, resolveDatabaseUrl } from "
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import type { Kysely } from "kysely";
+import type { FrameKey } from "./detail/replay-details.ts";
+import { startReplayDetails } from "./detail/replay-run.ts";
 import { checkChain, compareTrees, digestTree } from "./evidence/chain-check.ts";
 import { type HeadEntry, runContinuity } from "./evidence/continuity.ts";
 import { durationSummary } from "./metrics.ts";
@@ -19,18 +21,24 @@ import {
   nowOption,
   parseRenderJob,
   parseServe,
+  parseSetsJob,
   type RenderJob,
   RenderLockHeld,
 } from "./playback/job.ts";
+import { playbackDirectory, playbackState, withPlayback } from "./playback/mount.ts";
 import { databaseRenderWindow } from "./playback/render-window.ts";
 import { PlaybackRenderer, type RenderWindow } from "./playback/renderer.ts";
 import { DEFAULT_LIMITS, dueWindows } from "./playback/window.ts";
+import { buildMissingSets, buildWindowSet, WindowSetRunner } from "./playback/window-sets.ts";
 import { FileStore } from "./publish/storage.ts";
 import { render } from "./render.ts";
 import { runLive } from "./run.ts";
 import { createLiveApp } from "./server/app.ts";
-import { createReplayApp, ReplayClock } from "./server/replay.ts";
+import { createReplayApp, monotonicSeconds, ReplayClock } from "./server/replay.ts";
+import { ReplaySets } from "./server/replay-sets.ts";
 import { buildPacks, parseShapeNumbers } from "./shapes/packs.ts";
+import { ShapeCache } from "./shapes/set-build.ts";
+import { WorkerRunner } from "./shapes/sets.ts";
 import { parseAvailability } from "./timetable/available.ts";
 import { checkShapesDatabase } from "./timetable/shapes-database.ts";
 
@@ -42,8 +50,8 @@ const USAGE = `gerlines live engine
 
 Usage: node src/cli.ts <command> [options]
 
-  render --from ISO --to ISO --out DIR [--cadence 1] [--no-hold] [--restart-at ISO] [--report FILE]
-      [--detail-check] [--heap-profile-at ISO,ISO --profile-dir DIR] [--version-available ID=ISO ...]
+  render --from ISO --to ISO --out DIR [--cadence 1] [--no-hold] [--restart-at ISO [--restart-lost-keys]]
+      [--report FILE] [--detail-check] [--heap-profile-at ISO,ISO --profile-dir DIR] [--version-available ID=ISO ...]
       [--packs DIR] [--delta-interval 2] [--keyframe-interval 30]
       run the engine over a replayed window on a virtual clock against the History reader
       (stop_event_forecast as of each tick) and write every object under DIR; a feed version named
@@ -65,10 +73,13 @@ Usage: node src/cli.ts <command> [options]
       minute) until DIR/s/<epoch>/complete.json marks the packs of the current shape epoch;
       --timetable-version N serves version N whenever it is loaded, below the switch floors
 
-  replay --out DIR --packs DIR --report RENDER.json [--speed 10] [--start ISO] [--loop]
+  replay --out DIR --packs DIR --report RENDER.json [--speed 10] [--start ISO] [--loop] [--details [--details-every 30]] [--pack-sets]
       [--host 127.0.0.1] [--port ${DEFAULT_REPLAY_PORT}]
       serve a finished render as if it were live: /live/v1/head follows a virtual clock over the
       render's heads at --speed, objects come from --out and shape packs from --packs; no database
+      unless --details, which writes the running trains' details to VALKEY_URL from DATABASE_URL as they
+      were known at the virtual clock, every --details-every seconds (at most 120); LIVE_PLAYBACK_DIR adds the playback routes, whose
+      "now" is the virtual clock
 
   playback render --cache DIR --packs DIR [--from ISO] [--to ISO] [--last 24] [--now ISO]
       [--budget-mb ${DEFAULT_PLAYBACK_BUDGET_MB}] [--force] [--nice ${DEFAULT_PLAYBACK_NICE}] [--version-available ID=ISO ...]
@@ -79,6 +90,10 @@ Usage: node src/cli.ts <command> [options]
       version plays from its load time, --version-available replaces it (replay databases);
       one job per cache (DIR/render.lock, exit 75 when held), at nice --nice, sweeping dead
       renders from DIR/tmp first; --now sets the instant the limits count from (old replays)
+  playback sets --cache DIR --packs DIR [--nice ${DEFAULT_PLAYBACK_NICE}]
+      build the pack set of every cached window that has none: the shapes its frames name, as the
+      parts of one set under the window's revision, named in its index (playback render builds it
+      for the windows it renders or finds without one); no database; one job per cache
   playback serve --cache DIR [--packs DIR] [--render-on-miss] [--now ISO] [--host 127.0.0.1]
       [--port ${DEFAULT_PLAYBACK_PORT}] [--version-available ID=ISO ...]
       serve /playback/v1/* from the cache and /live/v1/s/* from --packs; with --render-on-miss
@@ -192,6 +207,7 @@ async function commandRender(args: string[]): Promise<number> {
       cadence: { type: "string" },
       "no-hold": { type: "boolean" },
       "restart-at": { type: "string" },
+      "restart-lost-keys": { type: "boolean" },
       report: { type: "string" },
       "heap-profile-at": { type: "string" },
       "profile-dir": { type: "string" },
@@ -224,6 +240,7 @@ async function commandRender(args: string[]): Promise<number> {
       ...(values.packs ? { packs: directory(values.packs, "--packs") } : {}),
       ...frameIntervals(values["delta-interval"], values["keyframe-interval"]),
       ...(values["restart-at"] ? { restartAt: instant(values["restart-at"], "--restart-at") } : {}),
+      ...(values["restart-lost-keys"] ? { restartLosesKeys: true } : {}),
       progress: (line) => process.stderr.write(`${line}\n`),
       ...(values["heap-profile-at"]
         ? {
@@ -236,8 +253,9 @@ async function commandRender(args: string[]): Promise<number> {
     });
     const full = { database: redactDatabaseUrl(resolveDatabaseUrl(process.env)), ...report };
     if (values.report) await writeFile(values.report, `${JSON.stringify(full)}\n`);
-    const { objects, heads, ...summary } = full;
-    print(JSON.stringify({ ...summary, objects: objects.length, heads: heads.length }, null, 2));
+    const { objects, heads, keys, ...summary } = full;
+    const counts = { objects: objects.length, heads: heads.length, keys: keys.length };
+    print(JSON.stringify({ ...summary, ...counts }, null, 2));
     return 0;
   } finally {
     await db.destroy();
@@ -328,9 +346,12 @@ async function commandReplay(args: string[]): Promise<number> {
       loop: { type: "boolean" },
       host: { type: "string" },
       port: { type: "string" },
+      details: { type: "boolean" },
+      "details-every": { type: "string" },
+      "pack-sets": { type: "boolean" },
     },
   });
-  const { heads } = await renderReport(values.report);
+  const { heads, keys = [] } = await renderReport(values.report);
   const first = heads[0]?.[0];
   const last = heads.at(-1)?.[0];
   if (first === undefined || last === undefined) throw new Error("the report holds no heads");
@@ -339,15 +360,40 @@ async function commandReplay(args: string[]): Promise<number> {
     last,
     speed: Number(values.speed ?? 10),
     loop: values.loop === true,
-    wall: () => Date.now() / 1000,
+    wall: monotonicSeconds,
     ...(values.start ? { startAt: instant(values.start, "--start") } : {}),
   });
-  const app = createReplayApp({
-    frames: new FileStore(directory(values.out)),
+  const playback = playbackDirectory(process.env);
+  const frames = new FileStore(directory(values.out));
+  const setRunner = values["pack-sets"] === true ? new WorkerRunner() : null;
+  const sets = setRunner
+    ? new ReplaySets({
+        root: directory(values.packs, "--packs"),
+        frames,
+        heads,
+        now: () => clock.now(),
+        runner: setRunner.run,
+        write: (fields) => print(JSON.stringify(fields)),
+      })
+    : null;
+  const setTimer = sets ? setInterval(() => void sets.step(), 5_000) : undefined;
+  void sets?.step();
+  const replayApp = createReplayApp({
+    frames,
     packs: new FileStore(directory(values.packs, "--packs")),
     heads,
     clock,
+    ...(sets ? { packSets: () => sets.current() } : {}),
   });
+  const app = withPlayback(replayApp, playback, () => clock.now());
+  const details =
+    values.details === true
+      ? await startReplayDetails(
+          clock,
+          keys,
+          wholeSeconds(values["details-every"] ?? "30", "--details-every", 120),
+        )
+      : null;
   const server = serve({
     fetch: app.fetch,
     hostname: values.host ?? "127.0.0.1",
@@ -360,6 +406,8 @@ async function commandReplay(args: string[]): Promise<number> {
       to: new Date(last * 1000).toISOString(),
       speed: clock.speed,
       heads: heads.length,
+      playback: playbackState(playback),
+      details: details ? "writing" : "off (no --details)",
     }),
   );
   await new Promise<void>((resolveStop) => {
@@ -367,11 +415,15 @@ async function commandReplay(args: string[]): Promise<number> {
     process.once("SIGTERM", resolveStop);
   });
   server.close();
+  clearInterval(setTimer);
+  await setRunner?.close();
+  await details?.stop();
   return 0;
 }
 
 async function renderReport(path: string | undefined): Promise<{
   heads: HeadEntry[];
+  keys?: FrameKey[];
   shapeEpoch: number;
 }> {
   if (!path) throw new Error("--report RENDER.json is required");
@@ -446,7 +498,9 @@ async function verifyContinuity(values: VerifyValues): Promise<number> {
   });
   print(JSON.stringify(result, null, 2));
   const c = result.continuity;
-  return c.jumps + c.stalls + c.backwardSteps + c.visibleSwaps + c.offTrackFrames === 0 ? 0 : 1;
+  const faults =
+    c.jumps + c.stalls + c.backwardSteps + c.drawnBackSteps + c.visibleSwaps + c.offTrackFrames;
+  return faults === 0 ? 0 : 1;
 }
 
 async function commandVerify(args: string[]): Promise<number> {
@@ -463,17 +517,35 @@ function windowSummary(index: PlaybackIndex) {
   return { ...summary, heads: heads.length };
 }
 
+/** The pack set of a window, built when it has none; a failure is reported and leaves the window as it is. */
+async function windowSet(cache: PlaybackCache, start: number, packs: string, shapes: ShapeCache) {
+  try {
+    return await buildWindowSet(cache, start, { packs, shapes });
+  } catch (error) {
+    return { start, status: "failed", error: String(error).slice(0, 300) };
+  }
+}
+
 async function renderDueWindows(
   cache: PlaybackCache,
   renderWindow: RenderWindow,
   starts: readonly number[],
-  options: { readonly force: boolean; readonly results: unknown[] },
+  options: { readonly force: boolean; readonly results: unknown[]; readonly packs: string },
 ): Promise<number> {
   let failed = 0;
+  const shapes = new ShapeCache();
   for (const start of starts) {
     const cached = await cache.index(start);
     if (cached && !options.force) {
-      options.results.push({ start, status: "cached", revision: cached.revision });
+      const set = cached.shapeSet
+        ? undefined
+        : await windowSet(cache, start, options.packs, shapes);
+      options.results.push({
+        start,
+        status: "cached",
+        revision: cached.revision,
+        ...(set ? { set } : {}),
+      });
       continue;
     }
     const out = await cache.scratchDirectory(start);
@@ -482,7 +554,8 @@ async function renderDueWindows(
         await renderWindow(start, start + DEFAULT_LIMITS.windowSeconds, out),
         out,
       );
-      options.results.push({ status: "rendered", ...windowSummary(index) });
+      const set = await windowSet(cache, start, options.packs, shapes);
+      options.results.push({ status: "rendered", ...windowSummary(index), set });
     } catch (error) {
       failed++;
       await rm(out, { recursive: true, force: true });
@@ -520,6 +593,7 @@ async function renderJob(
     return await renderDueWindows(cache, renderWindow, dueWindows(job.from, job.to, job.now), {
       force: job.force,
       results,
+      packs: job.packs,
     });
   } finally {
     await db.destroy();
@@ -554,11 +628,34 @@ async function playbackRender(args: string[]): Promise<number> {
   }
 }
 
+/** `playback sets`: the pack set of every cached window that has none, under the render lock, without a database. */
+async function playbackSets(args: string[]): Promise<number> {
+  const job = parseSetsJob(args);
+  const cache = new PlaybackCache(job.cache);
+  let release: () => Promise<void>;
+  try {
+    release = await acquireRenderLock(job.cache);
+  } catch (error) {
+    if (!(error instanceof RenderLockHeld)) throw error;
+    print(JSON.stringify({ skipped: "locked", pid: error.pid }));
+    return LOCKED_EXIT;
+  }
+  try {
+    const nice = lowerPriority(job.nice);
+    const windows = await buildMissingSets(cache, { packs: job.packs });
+    print(JSON.stringify({ nice, windows }, null, 2));
+    return 0;
+  } finally {
+    await release();
+  }
+}
+
 async function playbackServe(args: string[]): Promise<number> {
   const options = parseServe(args);
   const cache = new PlaybackCache(options.cache);
   const db = options.renderOnMiss ? openDatabase() : null;
   const shapesDb = db ? await checkedShapesDatabase(db) : null;
+  const windowSets = options.packs ? new WindowSetRunner(options.cache, options.packs) : null;
   const renderer =
     db && options.packs
       ? new PlaybackRenderer(
@@ -571,6 +668,15 @@ async function playbackServe(args: string[]): Promise<number> {
           }),
           {
             maxPending: 2,
+            afterCommit: async (index) => {
+              void windowSets
+                ?.run(index.start)
+                .catch((error: unknown) =>
+                  process.stderr.write(
+                    `${JSON.stringify({ level: "error", msg: "playback window set failed", start: index.start, error: String(error).slice(0, 300) })}\n`,
+                  ),
+                );
+            },
             onError: (start, error) =>
               process.stderr.write(
                 `${JSON.stringify({ level: "error", msg: "playback render failed", start, error: String(error).slice(0, 300) })}\n`,
@@ -604,6 +710,7 @@ async function playbackServe(args: string[]): Promise<number> {
     process.once("SIGTERM", resolveStop);
   });
   server.close();
+  await windowSets?.close();
   await db?.destroy();
   await shapesDb?.destroy();
   return 0;
@@ -612,6 +719,7 @@ async function playbackServe(args: string[]): Promise<number> {
 async function commandPlayback(args: string[]): Promise<number> {
   const [sub, ...rest] = args;
   if (sub === "render") return playbackRender(rest);
+  if (sub === "sets") return playbackSets(rest);
   if (sub === "serve") return playbackServe(rest);
   print(USAGE);
   return 2;

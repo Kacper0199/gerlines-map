@@ -1,0 +1,509 @@
+{
+  "about": "Towns abroad with a station in the timetable and their labels in German, English and Polish where they differ from the names their stations begin with. Wikidata (CC0): stations by EVA number (P954, P722), their administrative areas (P131, three levels), the labels of those areas. Built by apps/api/src/search/foreign-places-build.ts.",
+  "fetched": "2026-11-17T23:29:55.783Z",
+  "inputs": {
+    "labels.json": "fb5c9823586f0d6bc5d50146e1da00c569379ec6dbfbf15d59d9a9752f671531",
+    "stations.json": "3866a5ce7cfde76e451e18c53bc89170d2b7f1240ca901b66d46deac0360d13f"
+  },
+  "places": [
+    {
+      "item": "Q70",
+      "local": ["Bern"],
+      "names": {
+        "pl": "Berno"
+      }
+    },
+    {
+      "item": "Q72",
+      "local": ["Zurich", "Zürich"],
+      "names": {
+        "pl": "Zurych"
+      }
+    },
+    {
+      "item": "Q78",
+      "local": ["Basel"],
+      "names": {
+        "pl": "Bazylea"
+      }
+    },
+    {
+      "item": "Q90",
+      "local": ["Paris"],
+      "names": {
+        "pl": "Paryż"
+      }
+    },
+    {
+      "item": "Q220",
+      "local": ["Roma", "Róma"],
+      "names": {
+        "de": "Rom",
+        "en": "Rome",
+        "pl": "Rzym"
+      }
+    },
+    {
+      "item": "Q268",
+      "local": ["Poznań", "Poznaň"],
+      "names": {
+        "de": "Posen"
+      }
+    },
+    {
+      "item": "Q270",
+      "local": ["Warszawa"],
+      "names": {
+        "de": "Warschau",
+        "en": "Warsaw"
+      }
+    },
+    {
+      "item": "Q393",
+      "local": ["Szczecin"],
+      "names": {
+        "de": "Stettin"
+      }
+    },
+    {
+      "item": "Q437",
+      "local": ["Ljubljana"],
+      "names": {
+        "pl": "Lublana"
+      }
+    },
+    {
+      "item": "Q490",
+      "local": ["Milano", "Miláno", "Milánó"],
+      "names": {
+        "de": "Mailand",
+        "en": "Milan",
+        "pl": "Mediolan"
+      }
+    },
+    {
+      "item": "Q617",
+      "local": ["Padova"],
+      "names": {
+        "de": "Padua",
+        "en": "Padua",
+        "pl": "Padwa"
+      }
+    },
+    {
+      "item": "Q641",
+      "local": ["Venezia"],
+      "names": {
+        "de": "Venedig",
+        "en": "Venice",
+        "pl": "Wenecja"
+      }
+    },
+    {
+      "item": "Q1085",
+      "local": ["Praha"],
+      "names": {
+        "de": "Prag",
+        "en": "Prague",
+        "pl": "Praga"
+      }
+    },
+    {
+      "item": "Q1310",
+      "local": ["Arnhem"],
+      "names": {
+        "de": "Arnheim"
+      }
+    },
+    {
+      "item": "Q1435",
+      "local": ["Zagreb"],
+      "names": {
+        "pl": "Zagrzeb"
+      }
+    },
+    {
+      "item": "Q1737",
+      "local": ["Bregenz"],
+      "names": {
+        "pl": "Bregencja"
+      }
+    },
+    {
+      "item": "Q1741",
+      "local": ["Wien"],
+      "names": {
+        "en": "Vienna",
+        "pl": "Wiedeń"
+      }
+    },
+    {
+      "item": "Q1780",
+      "local": ["Bratislava"],
+      "names": {
+        "pl": "Bratysława"
+      }
+    },
+    {
+      "item": "Q1781",
+      "local": ["Budapest", "Budapešť"],
+      "names": {
+        "pl": "Budapeszt"
+      }
+    },
+    {
+      "item": "Q1792",
+      "local": ["Gdansk", "Gdańsk", "Gdaňsk"],
+      "names": {
+        "de": "Danzig"
+      }
+    },
+    {
+      "item": "Q1799",
+      "local": ["Wrocław"],
+      "names": {
+        "de": "Breslau"
+      }
+    },
+    {
+      "item": "Q1842",
+      "local": ["Luxembourg"],
+      "names": {
+        "de": "Luxemburg",
+        "pl": "Luksemburg"
+      }
+    },
+    {
+      "item": "Q1891",
+      "local": ["Bologna"],
+      "names": {
+        "pl": "Bolonia"
+      }
+    },
+    {
+      "item": "Q2028",
+      "local": ["Verona"],
+      "names": {
+        "pl": "Werona"
+      }
+    },
+    {
+      "item": "Q2044",
+      "local": ["Firenze"],
+      "names": {
+        "de": "Florenz",
+        "en": "Florence",
+        "pl": "Florencja"
+      }
+    },
+    {
+      "item": "Q3376",
+      "local": ["Trento"],
+      "names": {
+        "de": "Trient",
+        "pl": "Trydent"
+      }
+    },
+    {
+      "item": "Q3415",
+      "local": ["Ancona"],
+      "names": {
+        "pl": "Ankona"
+      }
+    },
+    {
+      "item": "Q3992",
+      "local": ["Liège"],
+      "names": {
+        "de": "Lüttich"
+      }
+    },
+    {
+      "item": "Q4191",
+      "local": ["Luzern"],
+      "names": {
+        "en": "Lucerne",
+        "pl": "Lucerna"
+      }
+    },
+    {
+      "item": "Q6397",
+      "local": ["Avignon"],
+      "names": {
+        "pl": "Awinion"
+      }
+    },
+    {
+      "item": "Q6526",
+      "local": ["Bolzano"],
+      "names": {
+        "de": "Bozen"
+      }
+    },
+    {
+      "item": "Q6602",
+      "local": ["Strasbourg"],
+      "names": {
+        "de": "Straßburg",
+        "pl": "Strasburg"
+      }
+    },
+    {
+      "item": "Q8385",
+      "local": ["Ostrava"],
+      "names": {
+        "pl": "Ostrawa"
+      }
+    },
+    {
+      "item": "Q9009",
+      "local": ["Schaffhausen"],
+      "names": {
+        "pl": "Szafuza"
+      }
+    },
+    {
+      "item": "Q12892",
+      "local": ["Antwerpen"],
+      "names": {
+        "en": "Antwerp",
+        "pl": "Antwerpia"
+      }
+    },
+    {
+      "item": "Q18801",
+      "local": ["Tarvisio"],
+      "names": {
+        "de": "Tarvis"
+      }
+    },
+    {
+      "item": "Q22642",
+      "local": ["Sarreguemines"],
+      "names": {
+        "de": "Saargemünd"
+      }
+    },
+    {
+      "item": "Q23482",
+      "local": ["Marseille"],
+      "names": {
+        "pl": "Marsylia"
+      }
+    },
+    {
+      "item": "Q25302",
+      "local": ["Racibórz"],
+      "names": {
+        "de": "Ratibor"
+      }
+    },
+    {
+      "item": "Q31487",
+      "local": ["Kraków"],
+      "names": {
+        "de": "Krakau"
+      }
+    },
+    {
+      "item": "Q36600",
+      "local": ["Den Haag"],
+      "names": {
+        "en": "The Hague",
+        "pl": "Haga"
+      }
+    },
+    {
+      "item": "Q43453",
+      "local": ["Plzeň"],
+      "names": {
+        "de": "Pilsen",
+        "pl": "Pilzno"
+      }
+    },
+    {
+      "item": "Q49743",
+      "local": ["Visé"],
+      "names": {
+        "de": "Wesent"
+      }
+    },
+    {
+      "item": "Q79815",
+      "local": ["Mulhouse"],
+      "names": {
+        "de": "Mülhausen",
+        "pl": "Miluza"
+      }
+    },
+    {
+      "item": "Q105084",
+      "local": ["Gliwice"],
+      "names": {
+        "de": "Gleiwitz"
+      }
+    },
+    {
+      "item": "Q118958",
+      "local": ["Leuven"],
+      "names": {
+        "de": "Löwen"
+      }
+    },
+    {
+      "item": "Q146351",
+      "local": ["Liberec"],
+      "names": {
+        "de": "Reichenberg"
+      }
+    },
+    {
+      "item": "Q149103",
+      "local": ["Rumburk"],
+      "names": {
+        "de": "Rumburg"
+      }
+    },
+    {
+      "item": "Q156974",
+      "local": ["Ústí nad Labem"],
+      "names": {
+        "pl": "Uście nad Łabą"
+      }
+    },
+    {
+      "item": "Q161595",
+      "local": ["Myslowice", "Mysłowice"],
+      "names": {
+        "de": "Myslowitz"
+      }
+    },
+    {
+      "item": "Q185541",
+      "local": ["Bressanone"],
+      "names": {
+        "de": "Brixen",
+        "en": "Brixen"
+      }
+    },
+    {
+      "item": "Q276362",
+      "local": ["Nové Zámky"],
+      "names": {
+        "pl": "Nowe Zamki"
+      }
+    },
+    {
+      "item": "Q330409",
+      "local": ["Ústí nad Orlicí"],
+      "names": {
+        "pl": "Uście nad Orlicą"
+      }
+    },
+    {
+      "item": "Q375769",
+      "local": ["Brennero"],
+      "names": {
+        "de": "Brenner",
+        "en": "Brenner",
+        "pl": "Brenner"
+      }
+    },
+    {
+      "item": "Q381499",
+      "local": ["Fortezza"],
+      "names": {
+        "de": "Franzensfeste",
+        "en": "Franzensfeste",
+        "pl": "Franzensfeste"
+      }
+    },
+    {
+      "item": "Q384403",
+      "local": ["Litomerice", "Litoměřice"],
+      "names": {
+        "pl": "Litomierzyce"
+      }
+    },
+    {
+      "item": "Q384544",
+      "local": ["Karlovy Vary"],
+      "names": {
+        "de": "Karlsbad",
+        "pl": "Karlowe Wary"
+      }
+    },
+    {
+      "item": "Q474697",
+      "local": ["Tczew"],
+      "names": {
+        "de": "Dirschau"
+      }
+    },
+    {
+      "item": "Q581478",
+      "local": ["Břeclav"],
+      "names": {
+        "pl": "Brzecław"
+      }
+    },
+    {
+      "item": "Q659996",
+      "local": ["St. Anton am Arlberg"],
+      "names": {
+        "en": "Sankt Anton am Arlberg",
+        "pl": "Sankt Anton am Arlberg"
+      }
+    },
+    {
+      "item": "Q692880",
+      "local": ["St. Paul im Lavanttal"],
+      "names": {
+        "de": "Sankt Paul im Lavanttal",
+        "en": "Sankt Paul im Lavanttal"
+      }
+    },
+    {
+      "item": "Q693560",
+      "local": ["St. Anton im Montafon"],
+      "names": {
+        "en": "Sankt Anton im Montafon"
+      }
+    },
+    {
+      "item": "Q756581",
+      "local": ["Františkovy Lázně"],
+      "names": {
+        "pl": "Franciszkowe Łaźnie"
+      }
+    },
+    {
+      "item": "Q890949",
+      "local": ["Bohumín"],
+      "names": {
+        "pl": "Bogumin"
+      }
+    },
+    {
+      "item": "Q947404",
+      "local": ["Dębica"],
+      "names": {
+        "de": "Dembitza"
+      }
+    },
+    {
+      "item": "Q9347648",
+      "local": ["Ústí nad Labem-Střekov"],
+      "names": {
+        "pl": "Střekov"
+      }
+    },
+    {
+      "item": "Q11870914",
+      "local": ["Valdek"],
+      "names": {
+        "de": "Waldecke"
+      }
+    }
+  ]
+}

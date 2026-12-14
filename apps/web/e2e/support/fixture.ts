@@ -17,6 +17,14 @@ export interface DwellingTrain {
 }
 
 const head = decodeHead(new Uint8Array(readFileSync(`${DATA}live/head`)));
+const trips = JSON.parse(readFileSync(`${DATA}live/trips.json`, "utf8")) as DwellingTrain[];
+
+/** A fixture train that stands at a stop at the frozen time, so a click on its position always hits it. */
+export function dwellingTrain(key: number) {
+  const train = trips.find((entry) => entry.key === key);
+  if (!train?.dwelling) throw new Error(`train ${key} does not dwell at the fixture time`);
+  return { train, ...train.dwelling };
+}
 
 function tripInstanceOf(key: number): string {
   return (
@@ -28,7 +36,7 @@ export const FIXTURE = {
   sequence: head.sequence,
   timeBase: head.timeBase,
   frozenAt: new Date(head.timeBase * 1000 + 3000),
-  trips: JSON.parse(readFileSync(`${DATA}live/trips.json`, "utf8")) as DwellingTrain[],
+  trips,
   city: { lon: 8.66, lat: 50.11 },
   trainCount:
     head.counts?.find((entry) => entry.metric === "running" && entry.category === null)?.count ?? 0,

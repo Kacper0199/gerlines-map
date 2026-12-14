@@ -1,0 +1,169 @@
+{
+  "answer": "the row that answers for a row: itself from min_runs runs, else its parent's answer (group_bucket_band to group_bucket to bucket); a bucket answers with any count",
+  "bands": [
+    {
+      "label": "on_time",
+      "upper_minutes": 0
+    },
+    {
+      "label": "1_5",
+      "upper_minutes": 5
+    },
+    {
+      "label": "6_15",
+      "upper_minutes": 15
+    },
+    {
+      "label": "over_15",
+      "upper_minutes": null
+    }
+  ],
+  "body": {
+    "bytes": 25760,
+    "file": "e1.bin",
+    "sha256": "690842632576891981122190ad228df8a13807dea58c3807757fe47919c95f28"
+  },
+  "buckets": [
+    {
+      "label": "0_15",
+      "upper_minutes": 15
+    },
+    {
+      "label": "16_30",
+      "upper_minutes": 30
+    },
+    {
+      "label": "31_60",
+      "upper_minutes": 60
+    },
+    {
+      "label": "61_120",
+      "upper_minutes": 120
+    },
+    {
+      "label": "over_120",
+      "upper_minutes": null
+    }
+  ],
+  "byte_order": "little",
+  "categories": {
+    "hsr": "long_distance",
+    "ld": "long_distance",
+    "night": "long_distance",
+    "reg": "regional",
+    "rfast": "regional",
+    "sbahn": "sbahn"
+  },
+  "columns": [
+    {
+      "bytes": 80,
+      "dtype": "u1",
+      "length": 80,
+      "name": "level",
+      "offset": 0,
+      "shape": [80],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u1",
+      "length": 80,
+      "name": "group",
+      "offset": 80,
+      "shape": [80],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u1",
+      "length": 80,
+      "name": "bucket",
+      "offset": 160,
+      "shape": [80],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u1",
+      "length": 80,
+      "name": "band",
+      "offset": 240,
+      "shape": [80],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 160,
+      "dtype": "u2",
+      "length": 80,
+      "name": "answer",
+      "offset": 320,
+      "shape": [80],
+      "typed_array": "Uint16Array"
+    },
+    {
+      "bytes": 320,
+      "dtype": "u4",
+      "length": 80,
+      "name": "runs",
+      "offset": 480,
+      "shape": [80],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 320,
+      "dtype": "u4",
+      "length": 80,
+      "name": "observed",
+      "offset": 800,
+      "shape": [80],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 320,
+      "dtype": "u4",
+      "length": 80,
+      "name": "cancelled",
+      "offset": 1120,
+      "shape": [80],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 24320,
+      "dtype": "u4",
+      "length": 6080,
+      "name": "ge",
+      "offset": 1440,
+      "shape": [80, 76],
+      "typed_array": "Uint32Array"
+    }
+  ],
+  "fit": {
+    "days": [],
+    "first_day": null,
+    "known_at": null,
+    "last_day": null,
+    "synthetic": "seeded counts, numpy default_rng(20261113); no third-party data"
+  },
+  "format": "gerlines-e1",
+  "format_version": 1,
+  "grid": {
+    "first_minute": -15,
+    "ge": "ge[row][k - first_minute]: observed errors of the row at or above k minutes",
+    "last_minute": 60,
+    "size": 76
+  },
+  "groups": ["long_distance", "regional", "sbahn"],
+  "levels": ["bucket", "group_bucket", "group_bucket_band"],
+  "min_runs": 20,
+  "model_version": "e1-synthetic",
+  "notes": {
+    "integers": "counts reach 2**32 - 1; 5 * observed needs 64-bit or double arithmetic",
+    "missing": "a value missing at the row of the query's own band (no observed error for the bound, no question for a chance) makes that whole answer missing; a lower band whose value is missing is skipped by the running maximum",
+    "monotone_bias": "the running maximum (reader rule 5) is biased upward where the table falls across a band edge. Measured on the WP-16.3a backtest (fold tables fitted on 2025-10-27 to 11-08, 11-15 and 11-29, 21 test days): it changed the chance of 6 minutes on 1.76 % of test pairs and raised it by 3.2 points on average; on those pairs the held value was 98.7 %, the observed share 96.6 %, the raw table 95.6 %; S-Bahn, 61 to 120 minutes ahead, feed delay 16 to 20 minutes: held 94.3 %, observed 73.8 %. The rule stays in format version 1; the next fit replaces it (docs/forecasting.md, Before the next fit)"
+  },
+  "row_order": "5 bucket rows (bucket), then 15 group_bucket rows (group * 5 + bucket), then 60 group_bucket_band rows ((group * 5 + bucket) * 4 + band); 255 marks no group or band",
+  "rows": 80,
+  "rules": {
+    "cancelled_stop": "late, and void for the second answers"
+  }
+}

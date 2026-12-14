@@ -72,9 +72,9 @@ def _type(  # noqa: PLR0913, PLR0917
 
 
 VEHICLE_TYPES: tuple[VehicleType, ...] = (
-    _type("Talent 3", r"Talent\s*3", ["Bombardier Talent 3", "Talent 3"], None),
+    _type("Talent 3", r"Talent\s*3", ["Bombardier Talent 3", "Talent 3"], "bombardier-talent-3"),
     _type("Pesa Link", r"Pesa\s*Link", ["Pesa Link", "Pesa Link II", "Pesa Link III", "PESA 218M"],
-          None),
+          "pesa-link"),
     _type("Itino", r"Itino", ["Bombardier Itino"], None),
     _type("GTW", r"\bGTW\b", ["Stadler GTW", "Stadler GTW 1. Generation"], None),
     _type("Desiro HC", r"Desiro\s*HC", ["Siemens Desiro HC"], "siemens-desiro-hc"),

@@ -127,6 +127,17 @@ interface PlannedEvent {
   readonly status: IrisEventStatus | null;
 }
 
+/** A track IRIS plans for one stop of a trip, as on the sign, with its planned times (epoch seconds). */
+export interface IrisPlannedTrack {
+  readonly stopId: string;
+  readonly eva: number;
+  readonly arrival: number | null;
+  readonly departure: number | null;
+  readonly platform: string;
+  /** The first answer that planned the stop (epoch ms). */
+  readonly plannedSince: number;
+}
+
 interface PlannedStop {
   readonly key: IrisStopKey;
   readonly eva: number;
@@ -207,12 +218,19 @@ function changedEvent(event: IrisEvent | null): ChangedEvent | null {
   return any ? changed : null;
 }
 
+/**
+ * A copy of a string that holds no reference into the answer it was read from. The XML reader returns attribute
+ * values as slices of the whole answer, so one id kept in a book would keep its whole answer of about 150 KB
+ * alive (148 Frankfurt answers held 18.9 MB this way, 2.9 MB with copies).
+ */
+export const ownString = (text: string): string => Buffer.from(text, "utf8").toString("utf8");
+
 function sourceMessage(message: IrisMessage): SourceMessage {
   return {
-    id: message.id,
+    id: ownString(message.id),
     kind: message.type,
     code: message.code,
-    category: message.category,
+    category: message.category === null ? null : ownString(message.category),
     priority: message.priority,
     timestamp: epochSeconds(message.timestamp),
     validFrom: epochSeconds(message.validFrom),
@@ -271,22 +289,23 @@ export class IrisPlans {
   add(stops: readonly IrisStop[], observedAt: number): Set<string> {
     const touched = new Set<string>();
     for (const stop of stops) {
-      const key = parseIrisStopId(stop.id);
+      const id = ownString(stop.id);
+      const key = parseIrisStopId(id);
       if (!key || stop.eva === null) continue;
       touched.add(key.tripId);
       this.addLabel(key.tripId, stop, observedAt);
       const arrival = plannedEvent(stop.arrival);
       const departure = plannedEvent(stop.departure);
-      const older = this.stops.get(stop.id);
+      const older = this.stops.get(id);
       if (!hasPlan(arrival) && !hasPlan(departure)) continue;
-      this.stops.set(stop.id, {
+      this.stops.set(id, {
         key,
         eva: stop.eva,
         arrival: mergePlanned(older?.arrival ?? null, arrival),
         departure: mergePlanned(older?.departure ?? null, departure),
         seenAt: Math.min(older?.seenAt ?? observedAt, observedAt),
       });
-      this.trips.add(key, stop.id);
+      this.trips.add(key, id);
     }
     return touched;
   }
@@ -316,6 +335,29 @@ export class IrisPlans {
 
   get size(): number {
     return this.stops.size;
+  }
+
+  tripIds(): string[] {
+    return [...this.trips.trips()];
+  }
+
+  /** The stops of a trip with a planned track. */
+  tracksOf(tripId: string): IrisPlannedTrack[] {
+    return [...this.idsOf(tripId)].flatMap((stopId) => {
+      const stop = this.stops.get(stopId);
+      const platform = normalizePlatform(stop?.departure?.platform ?? stop?.arrival?.platform);
+      if (!stop || platform === null) return [];
+      return [
+        {
+          stopId,
+          eva: stop.eva,
+          arrival: stop.arrival?.time ?? null,
+          departure: stop.departure?.time ?? null,
+          platform,
+          plannedSince: stop.seenAt,
+        },
+      ];
+    });
   }
 
   /** Every trip of the book as plain data, for a checkpoint. */
@@ -372,15 +414,16 @@ export class IrisChanges {
   add(stops: readonly IrisStop[], observedAt: number): Set<string> {
     const touched = new Set<string>();
     for (const stop of stops) {
-      const key = parseIrisStopId(stop.id);
+      const id = ownString(stop.id);
+      const key = parseIrisStopId(id);
       if (!key || stop.eva === null) continue;
       const arrival = changedEvent(stop.arrival);
       const departure = changedEvent(stop.departure);
       const messages = stopMessages(stop);
-      if (!arrival && !departure && messages.length === 0 && !this.stops.has(stop.id)) continue;
+      if (!arrival && !departure && messages.length === 0 && !this.stops.has(id)) continue;
       touched.add(key.tripId);
-      this.stops.set(stop.id, { key, eva: stop.eva, arrival, departure, messages });
-      this.trips.add(key, stop.id);
+      this.stops.set(id, { key, eva: stop.eva, arrival, departure, messages });
+      this.trips.add(key, id);
       const first = this.firstAt.get(key.tripId);
       if (first === undefined || observedAt < first) this.firstAt.set(key.tripId, observedAt);
     }
@@ -599,6 +642,37 @@ export function irisObservation(
     stops,
     plannedStops: all.filter((stop) => stop.relationship === "no_data"),
     messages: [...messages.values()],
+  };
+}
+
+/** A trip's planned stops alone, for matching it to its run; null when the planned book holds none. */
+export function irisPlanObservation(tripId: string, plans: IrisPlans): TripObservation | null {
+  const planned = [...plans.idsOf(tripId)]
+    .flatMap((id) => plans.get(id) ?? [])
+    .sort((a, b) => a.key.index - b.key.index);
+  const first = planned[0];
+  if (!first) return null;
+  const label = plans.labelOf(tripId);
+  return {
+    kind: "trip",
+    source: IRIS_SOURCE,
+    entityId: tripId,
+    observedAt: Math.min(...planned.map((stop) => stop.seenAt)),
+    feedTimestamp: null,
+    updateTimestamp: null,
+    sourceTripId: tripId,
+    routeId: null,
+    directionId: null,
+    startDate: first.key.startDate,
+    startTime: first.key.startTime,
+    trainNumber: label?.number ?? null,
+    categoryLabel: label?.category ?? null,
+    longDistance: label?.filter ? label.filter === "F" : null,
+    relationship: "scheduled",
+    vehicleId: null,
+    vehicleLabel: null,
+    delaySeconds: null,
+    stops: planned.map((stop) => stopObservation(stop, undefined)),
   };
 }
 

@@ -1,0 +1,355 @@
+{
+  "id": "warnings-station.de",
+  "origin": "recorded",
+  "locale": "de",
+  "question": "Gilt am Rostock Hbf gerade eine Wetterwarnung?",
+  "questionId": "warnings-station",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "8c49f981-bec2-428d-9cf6-48a7ef27d39a",
+      "messageMetadata": {
+        "turnId": "8c49f981-bec2-428d-9cf6-48a7ef27d39a",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "warnings-station",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": 902
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Suche nach Rostock Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Suche nach Rostock Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 3
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Lese die Warnungen für Rostock Hbf",
+        "tool": "warnings",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Lese die Warnungen für Rostock Hbf",
+        "tool": "warnings",
+        "call": 1,
+        "ms": 52
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Ja, für Rostock "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf gilt gerade "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "eine Warnung. Es "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "ist die amtliche "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Warnung „Official WARNING "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "of GALE-FORCE GUSTS“ "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "(Sturmböen) mit der "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Schwere moderate. Sie "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "gilt von 10:00"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": " Uhr bis 22:00 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Uhr "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "am 13. November. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Eine Warnung allein "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "sagt nichts darüber, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "ob einzelne "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Züge verspätet sind."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": 795
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 164,
+            "end": 169,
+            "text": "10:00",
+            "status": "value",
+            "call": 1,
+            "tool": "warnings",
+            "field": "validFrom",
+            "path": "data.warnings.0.validFrom"
+          },
+          {
+            "start": 178,
+            "end": 183,
+            "text": "22:00",
+            "status": "value",
+            "call": 1,
+            "tool": "warnings",
+            "field": "validTo",
+            "path": "data.warnings.0.validTo"
+          },
+          {
+            "start": 191,
+            "end": 203,
+            "text": "13. November",
+            "status": "value",
+            "call": 1,
+            "tool": "warnings",
+            "field": "validTo",
+            "path": "data.warnings.0.validTo"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "station",
+            "id": "c775d893-ce0d-569a-897a-d8f618e550c1",
+            "label": "Rostock Hbf",
+            "at": {
+              "start": 8,
+              "end": 19,
+              "text": "Rostock Hbf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "timetable",
+            "name": "gtfs.de static GTFS, long distance rail",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DWD CAP warnings for municipality cells",
+            "attribution": "Quelle: Deutscher Wetterdienst",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "NINA MoWaS warnings of the BBK",
+            "attribution": "Quelle: Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)",
+            "licence": "LicenseRef-amtliche-Warnmeldung-UrhG-5-2",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "Länderübergreifendes Hochwasserportal, flood warnings",
+            "attribution": "Datenquelle: www.hochwasserzentralen.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Quellen: DELFI national GTFS timetable (CC-BY-4.0), gtfs.de static GTFS, long distance rail (CC-BY-4.0), DWD CAP warnings for municipality cells (CC-BY-4.0), NINA MoWaS warnings of the BBK (LicenseRef-amtliche-Warnmeldung-UrhG-5-2), Länderübergreifendes Hochwasserportal, flood warnings (CC-BY-4.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Wie pünktlich werden die Züge morgen sein, und wie gut ist diese Vorhersage?",
+            "questionId": "outlook-tomorrow"
+          },
+          {
+            "text": "Wie lange dauert eine Signalstörung normalerweise?",
+            "questionId": "signal-failure-duration"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "8c49f981-bec2-428d-9cf6-48a7ef27d39a",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "warnings-station",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 7576,
+          "totalMs": 8357
+        }
+      }
+    }
+  ]
+}

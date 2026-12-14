@@ -1,0 +1,15 @@
+{
+ "id": "stats-unknown-train",
+ "recording": "stats-unknown-train",
+ "note": "a train number without any run",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"stats","input":{"scope":"train","number":"ZZ999999"},"result":{"ok":true,"tool":"stats","data":{"scope":"train","period":{"from":"2026-10-25","to":"2026-10-25","days":1},"categories":null,"included":[],"freshness":{"refreshedAt":null,"maxLagMinutes":40,"note":"Statistics are up to about 40 minutes behind the live map, because they are read from rollups refreshed every 30 minutes."},"subject":{"number":"ZZ999999","operator":null},"summary":null,"groups":{"total":0,"table":{"columns":["operator.operator","operator.name","category","line","runs","summary.stops","summary.cancelled","summary.additional","summary.noData","summary.observed","summary.observedArrivals","summary.punctual6Percent","summary.punctual16Percent","summary.cancelledPercent","summary.meanDelayMinutes","summary.medianDelayMinutes","summary.p90DelayMinutes","summary.maxDelayMinutes","summary.platformChanged","summary.observedCarried","summary.observedPropagated"],"rows":[]}}},"provenance":{"routes":["/api/v1/stats/trains/{number}"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[]}}}
+ ]
+}

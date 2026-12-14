@@ -1,0 +1,16 @@
+{
+ "id": "find-station",
+ "recording": "find-station",
+ "note": "Köln Hbf by name, then the station tool",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"Köln Hbf"},"result":{"ok":true,"tool":"find","data":{"query":"Köln Hbf","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":false,"results":[{"kind":"station","station":"S1","name":"Köln Hbf","eva":8000207,"trainsToday":1041,"lines":["43N","90N","FLX20","FLX30","RB24","RB25","RB26","RB27","RB38","RB48"],"linesTotal":21,"journeysPossible":true,"foundAs":null}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}},
+ {"tool":"station","input":{"station":"S1"},"result":{"ok":true,"tool":"station","data":{"kind":"station","station":"S1","name":"Köln Hbf","eva":8000207,"trainsToday":1041,"lines":["43N","90N","FLX20","FLX30","RB24","RB25","RB26","RB27","RB38","RB48"],"linesTotal":21,"journeysPossible":true,"foundAs":null},"provenance":{"routes":["/api/v1/stations/{id}"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

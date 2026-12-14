@@ -2,6 +2,7 @@ import { PHOTO_FILE } from "@gerlines/schema";
 import { PHOTOS_PATH, PhotoCredits } from "@gerlines/schema/photos";
 import { z } from "zod";
 import { PHOTO_FILE_RATE_LIMIT } from "../limits.ts";
+import { json } from "../openapi/response.ts";
 import { openApiPath } from "../trains/openapi.ts";
 import { PHOTO_FILE_PATH } from "./routes.ts";
 import { COLD_RETRY_MS } from "./service.ts";
@@ -14,13 +15,6 @@ const PREFIX = `^${PHOTOS_PATH.replaceAll("/", "\\/")}\\/`;
 export const PHOTO_FILE_NAME_PATTERN = PHOTO_FILE.source.replace(PREFIX, "^");
 
 const UNAVAILABLE = `not_configured, or photos_unavailable with Retry-After ${COLD_RETRY_MS / 1000} while the photo catalogue has not loaded`;
-
-function json(schema: z.ZodType, description: string) {
-  return {
-    description,
-    content: { "application/json": { schema: z.toJSONSchema(schema, { io: "output" }) } },
-  };
-}
 
 /** OpenAPI path items of the photo credits and photo file routes (WP-6.3). */
 export function photoOpenApiPaths() {

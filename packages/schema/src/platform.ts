@@ -137,6 +137,21 @@ export function isDistrictStopNumber(
   return platform !== null && isStopNumber(platform, dhid);
 }
 
+/** A sector range after a track (`7A-D`, `2 A - D`, `5 D-G`) or a sector or end of the platform after a space. */
+const SECTOR_PART = /(?:\s*[A-Z]\s*-\s*[A-Z]|\s+[A-Z]|\s+(?:Nord|Süd|Ost|West|Mitte))$/u;
+
+const trackOf = (raw: string | null | undefined): string | null =>
+  normalizePlatform(raw)?.replace(SECTOR_PART, "") ?? null;
+
+/**
+ * Whether two platform codes name the same track: their normalised forms (`normalizePlatform`) agree once a
+ * sector part is dropped, so `7A-D` and `7G-I`, `2 A - D` and `2 D - G`, `10A-C` and `10`, `8 Nord` and `8`,
+ * `5 A-C` and `5 D-G` are each one track, while `1a` and `1`, `Regio 1` and `5` are not. Two missing codes agree.
+ */
+export function sameTrack(a: string | null | undefined, b: string | null | undefined): boolean {
+  return trackOf(a) === trackOf(b);
+}
+
 function readPlatform(raw: string | null | undefined): string | null {
   const text = (raw ?? "")
     .replace(/\s+/gu, " ")

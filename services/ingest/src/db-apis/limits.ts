@@ -42,9 +42,9 @@ export const IRIS_SCHEDULE_CADENCE = {
 
 /**
  * The recorder's long-distance poller (D-041): full changes every 3 minutes, once an hour the plan of the hour
- * `IRIS_PLAN_AHEAD_HOURS` ahead, no recent changes. With the 55 EVAs of `IRIS_LONG_DISTANCE_COVER` that is
- * 55 x (1/3 + 1/60) = 19.25 requests a minute; a start without recent plans adds 3 plans per EVA once
- * (165 for 55 EVAs, about 4 minutes at the bucket's 40 a minute).
+ * `IRIS_PLAN_AHEAD_HOURS` ahead, no recent changes. With the 100 EVAs of `IRIS_LONG_DISTANCE_COVER` that is
+ * 100 x (1/3 + 1/60) = 35 requests a minute; the plan hours a gap leaves unstored come on top, paced into the
+ * bucket's other 5 a minute (`plan-catch-up.ts`, `recorder/iris-cold-start.test.ts`).
  */
 /**
  * IRIS names most changes 2 to 4 hours ahead (a probe: 144 of 283 changed trips had no plan of

@@ -1,4 +1,4 @@
-import axe, { type AxeResults } from "axe-core";
+import axe, { type AxeResults, type ElementContext, type RunOptions } from "axe-core";
 
 export interface AxeOptions {
   /** Landmark coverage is checked only where a whole page is rendered, not a single panel. */
@@ -20,12 +20,25 @@ export const BROWSER_ONLY_RULES = [
   "css-orientation-lock",
 ] as const;
 
+let previous: Promise<unknown> = Promise.resolve();
+
+/**
+ * `axe.run` one at a time. axe-core refuses a run while another is going, and a test that ran out of
+ * time leaves its run going: without the queue the next test of the file fails with "Axe is already
+ * running" instead of reporting what it found.
+ */
+export function runAxe(context: ElementContext, options: RunOptions): Promise<AxeResults> {
+  const run = previous.then(() => axe.run(context, options));
+  previous = run.catch(() => undefined);
+  return run;
+}
+
 export async function axeResults(
   root: Element,
   { page = false }: AxeOptions = {},
 ): Promise<AxeResults> {
   const rules = Object.fromEntries(BROWSER_ONLY_RULES.map((id) => [id, { enabled: false }]));
-  return axe.run(root, {
+  return runAxe(root, {
     runOnly: { type: "tag", values: WCAG_TAGS },
     rules: { ...rules, region: { enabled: page } },
   });

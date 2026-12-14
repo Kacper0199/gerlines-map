@@ -134,6 +134,14 @@ def test_a_name_names_its_town_as_whole_words(name: str, town: Town, named: bool
         ("Dresden Hp Cotta", "Dresden Cotta"),
         ("Frankenthal, Haltepunkt Süd", "Frankenthal Süd"),
         ("Görlitz Weinhübel (Haltepunkt)", "Görlitz Weinhübel"),
+        ("Gütersloh, Hbf/ZOB", "Gütersloh Hbf"),
+        ("Herford, Bahnhof/ZOB", "Herford"),
+        ("Balingen Bahnhof / Busbf", "Balingen"),
+        ("Haste/Bahnhof", "Haste"),
+        ("Bünde, Bahnhof/Rathaus", "Bünde Bahnhof/Rathaus"),
+        ("Bad Homburg v.d.H. Bahnhof", "Bad Homburg v.d.H."),
+        ("Limbach (b Homburg,Saar)", "Limbach (b Homburg, Saar)"),
+        ("Mlada Boleslav,,hl.nadr.", "Mlada Boleslav hl.nadr."),
     ],
 )
 def test_normalise_writes_the_common_forms_once(raw: str, normal: str) -> None:
@@ -636,3 +644,35 @@ def test_an_area_without_a_municipality_is_never_a_town() -> None:
     assert [town.name for town in index.towns_at_xy(509_500, 5_405_000)] == ["Bad Grund"]
     assert [town.name for town in index.towns_at_xy(510_500, 5_405_000)] == ["Bad Grund"]
     assert index.towns_at_xy(525_000, 5_405_000) == []
+
+
+@pytest.mark.parametrize(
+    ("timetable", "stada", "town", "shown"),
+    [
+        ("Riesa Busbf/Bahnhof", "Riesa", "Riesa", "Riesa"),
+        ("Löhne, Remarqueplatz/Bhf", "Löhne (Westf)", "Löhne", "Löhne (Westf)"),
+        ("Höxter, Bahnhof / Rathaus", "Höxter Rathaus", "Höxter", "Höxter Rathaus"),
+        (
+            "MG Hbf /Europaplatz",
+            "Mönchengladbach Hbf",
+            "Mönchengladbach",
+            "Mönchengladbach Hbf",
+        ),
+        ("Erkner Bhf", "Erkner", "Erkner", "Erkner"),
+        (
+            "Freiburg, Littenweiler Bahnhof",
+            "Freiburg-Littenweiler",
+            "Freiburg",
+            "Freiburg Littenweiler",
+        ),
+        ("Zwickau, Pölbitzer Bahnhof", "Zwickau-Pölbitz", "Zwickau", "Zwickau Pölbitzer Bahnhof"),
+        ("Stolberg, Mühlener Bf", "Stolberg-Mühlener Bahnhof", "Stolberg", "Stolberg Mühlener Bf"),
+    ],
+)
+def test_db_decides_whether_the_station_word_belongs_to_the_name(
+    timetable: str, stada: str, town: str, shown: str
+) -> None:
+    index = StadaIndex([StadaStation(stada, "de:1:1", (8000001,), 9.18, 48.78)])
+    chosen = display_name(place(timetable, dhid="de:1:1"), [town_of(town)], index, None)
+    assert chosen is not None
+    assert chosen.name == shown

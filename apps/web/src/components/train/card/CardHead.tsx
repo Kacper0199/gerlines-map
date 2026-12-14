@@ -1,8 +1,10 @@
 import { useCopy } from "@gerlines/i18n/react";
-import { Badge, CategoryMark, cn, DelayValue } from "@gerlines/ui";
+import { useTrainCardCopy } from "@gerlines/i18n/train-card";
+import { Badge, CategoryMark, cn } from "@gerlines/ui";
 import { type ReactNode, useRef } from "react";
 import { useCardHeadingFocus } from "../../../a11y/card-focus.ts";
 import type { ShortRun, TrainCardModel } from "../model.ts";
+import { DelayPill } from "./DelayPill.tsx";
 
 export interface TitleWords {
   readonly line: (line: string) => string;
@@ -36,29 +38,37 @@ export function titleSizeClass(title: string): string {
   return "text-[28px] sm:text-[32px]";
 }
 
-function RealtimeCaption({ model }: { model: TrainCardModel }) {
+const CAPTION = "type-caption inline-flex max-w-[11rem] items-center gap-1.5 text-ink-muted";
+
+/** Under the delay: where it holds (at the next stop, or now), or that there is no realtime data or it is old. */
+function DelayCaption({ model }: { model: TrainCardModel }) {
   const copy = useCopy();
-  if (!model.realtime) {
+  const card = useTrainCardCopy();
+  if (!model.realtime || model.stale) {
     return (
-      <span className="type-caption inline-flex items-center gap-1.5 text-ink-muted">
+      <span className={CAPTION}>
         <span
           aria-hidden="true"
-          className="size-2 rounded-full shadow-[inset_0_0_0_2px_var(--gl-ink-muted)]"
+          className="size-2 shrink-0 rounded-full shadow-[inset_0_0_0_2px_var(--gl-ink-muted)]"
         />
-        {copy.card.timetableOnly}
+        {model.realtime ? copy.live.stale : copy.card.timetableOnly}
+      </span>
+    );
+  }
+  if (model.delayNow) {
+    return <span className={CAPTION}>{copy.card.now}</span>;
+  }
+  if (model.delayStop !== null) {
+    return (
+      <span className={cn(CAPTION, "justify-end text-right")}>
+        <span className="min-w-0 text-balance">{card.delayAt(model.delayStop)}</span>
       </span>
     );
   }
   return (
-    <span className="type-caption inline-flex items-center gap-1.5 text-ink-muted">
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-2 rounded-full",
-          model.stale ? "shadow-[inset_0_0_0_2px_var(--gl-ink-muted)]" : "bg-ink",
-        )}
-      />
-      {model.stale ? copy.live.stale : copy.card.realtime}
+    <span className={CAPTION}>
+      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-ink" />
+      {copy.card.realtime}
     </span>
   );
 }
@@ -76,17 +86,32 @@ function useBadgeText(model: TrainCardModel): string {
   }
 }
 
+function useSubtitleText(model: TrainCardModel): string | null {
+  const train = useCopy().train;
+  const { subtitle } = model;
+  if (subtitle === null) return null;
+  return subtitle.kind === "line" ? train.line(subtitle.value) : train.trainNumber(subtitle.value);
+}
+
+const CHIP = "h-[22px] rounded-md px-2 text-[12px]";
+
 export function CategoryBadge({ model }: { model: TrainCardModel }) {
   const train = useCopy().train;
   const badge = useBadgeText(model);
+  const subtitle = useSubtitleText(model);
   return (
     <span className="type-label flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
       <span className="inline-flex min-w-0 items-center gap-2">
         <CategoryMark category={model.category} size={12} />
         <span className="min-w-0 whitespace-nowrap">{badge}</span>
       </span>
+      {subtitle ? (
+        <Badge variant="default" data-slot="line-chip" className={cn(CHIP, "num")}>
+          {subtitle}
+        </Badge>
+      ) : null}
       {model.added ? (
-        <Badge variant="outline" className="h-5 px-2 text-[11px] text-ink-muted">
+        <Badge variant="outline" className={cn(CHIP, "text-ink-muted")}>
           {train.added}
         </Badge>
       ) : null}
@@ -96,85 +121,36 @@ export function CategoryBadge({ model }: { model: TrainCardModel }) {
 
 function TitleBlock({
   model,
-  peek,
   headingId,
 }: {
   model: TrainCardModel;
-  peek: boolean;
   headingId: string | undefined;
 }) {
   const copy = useCopy();
-  const train = useCopy().train;
-  const { subtitle } = model;
-  const subtitleText = subtitle
-    ? subtitle.kind === "line"
-      ? train.line(subtitle.value)
-      : train.trainNumber(subtitle.value)
-    : null;
-  const title = trainTitle(model, train, copy.card.train);
+  const title = trainTitle(model, copy.train, copy.card.train);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useCardHeadingFocus(headingRef);
-  const heading = (
-    <h2
-      id={headingId}
-      ref={headingRef}
-      tabIndex={-1}
-      className={cn("type-headline min-w-0 wrap-anywhere outline-none", titleSizeClass(title))}
-    >
-      {title}
-    </h2>
-  );
-  if (peek) {
-    return (
-      <div className="col-start-1 flex min-w-0 flex-wrap items-baseline gap-x-2 self-start">
-        {heading}
-        {subtitle?.kind === "number" ? (
-          <span className="type-label font-normal text-ink-muted">{subtitleText}</span>
-        ) : null}
-      </div>
-    );
-  }
   return (
     <div className="col-start-1 flex min-w-0 flex-col self-start">
-      {heading}
-      {subtitleText ? (
-        <span className="type-label mt-1 font-normal text-ink-muted">{subtitleText}</span>
-      ) : null}
+      <h2
+        id={headingId}
+        ref={headingRef}
+        tabIndex={-1}
+        className={cn("type-headline min-w-0 wrap-anywhere outline-none", titleSizeClass(title))}
+      >
+        {title}
+      </h2>
     </div>
   );
 }
 
-/**
- * The delay in a card head; `now` writes the muted word Now before a delay that is the live tick's
- * current one rather than a stop's.
- */
-export function HeadDelay({
-  minutes,
-  now,
-  realtime,
-}: {
-  minutes: number | null;
-  now: boolean;
-  realtime: boolean;
-}) {
+/** The delay of a card head as a pill of its class; a train without realtime data keeps the neutral words. */
+export function HeadDelay({ minutes, realtime }: { minutes: number | null; realtime: boolean }) {
   const copy = useCopy();
-  return (
-    <span className="inline-flex items-baseline gap-2">
-      {now ? (
-        <>
-          <span className="type-label font-normal text-ink-muted">{copy.card.now}</span>{" "}
-        </>
-      ) : null}
-      <DelayValue
-        minutes={minutes}
-        labels={copy.delay}
-        className={realtime ? "" : "text-ink-muted"}
-      />
-    </span>
-  );
+  return <DelayPill minutes={minutes} labels={copy.delay} muted={!realtime} />;
 }
 
-function DelaySlot({ model, peek, row }: { model: TrainCardModel; peek: boolean; row: string }) {
+function DelaySlot({ model, row }: { model: TrainCardModel; row: string }) {
   const train = useCopy().train;
   if (model.cancelled) {
     return (
@@ -185,16 +161,16 @@ function DelaySlot({ model, peek, row }: { model: TrainCardModel; peek: boolean;
       </div>
     );
   }
-  const showCaption = !peek || !model.realtime || model.stale;
   return (
     <div
+      data-slot="head-delay"
       className={cn(
-        "col-start-2 flex flex-col items-end justify-end gap-1 self-end text-right",
+        "col-start-2 row-span-2 flex flex-col items-end gap-1.5 self-start pt-0.5 text-right",
         row,
       )}
     >
-      <HeadDelay minutes={model.delayMinutes} now={model.delayNow} realtime={model.realtime} />
-      {showCaption ? <RealtimeCaption model={model} /> : null}
+      <HeadDelay minutes={model.delayMinutes} realtime={model.realtime} />
+      <DelayCaption model={model} />
     </div>
   );
 }
@@ -244,9 +220,9 @@ export function CardHead({
           {closeSlot}
         </div>
       ) : null}
-      <TitleBlock model={model} peek={peek} headingId={headingId} />
-      <DelaySlot model={model} peek={peek} row={showBadge ? "row-start-2" : "row-start-1"} />
-      <p className={cn("type-body-strong col-span-2 wrap-break-word", peek ? "mt-1" : "mt-2")}>
+      <TitleBlock model={model} headingId={headingId} />
+      <DelaySlot model={model} row={showBadge ? "row-start-2" : "row-start-1"} />
+      <p className="type-body-strong col-start-1 mt-1.5 wrap-break-word">
         {train.to(model.destination)}
         {model.destinationNote ? ` (${model.destinationNote})` : ""}
       </p>
@@ -255,11 +231,8 @@ export function CardHead({
           <ShortRunNote shortRun={model.shortRun} />
         </div>
       ) : null}
-      {model.notDrawn ? (
-        <p className="type-body col-span-2 mt-1 text-ink">{copy.card.notDrawn}</p>
-      ) : null}
       {peek ? null : (
-        <p className="type-body col-span-2 text-ink-muted">
+        <p className="type-label col-span-2 mt-0.5 font-normal text-ink-muted">
           {model.operator ?? `${copy.card.operator}: ${copy.card.operatorMissing}`}
         </p>
       )}

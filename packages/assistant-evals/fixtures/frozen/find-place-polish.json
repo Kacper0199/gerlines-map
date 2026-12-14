@@ -1,0 +1,15 @@
+{
+ "id": "find-place-polish",
+ "recording": "find-place-polish",
+ "note": "a place by its Polish exonym",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"Monachium","language":"pl"},"result":{"ok":true,"tool":"find","data":{"query":"Monachium","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":false,"results":[{"kind":"place","place":"P1","type":"town","name":"Monachium","region":"Bawaria","landCode":null,"foundAs":null}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"places","name":"BKG VG250 municipalities (Verwaltungsgebiete 1:250 000)","attribution":"© GeoBasis-DE / BKG (2026), changed","licence":"DL-DE-BY-2.0","licenceUrl":"https://www.govdata.de/dl-de/by-2-0","holders":[],"version":"2026-01-01","from":null,"to":null,"versions":null},{"role":"places","name":"Natural Earth 10m admin 1","attribution":"Natural Earth","licence":"LicenseRef-NaturalEarth-PublicDomain","licenceUrl":"https://www.naturalearthdata.com/about/terms-of-use/","holders":[],"version":"5.1.1","from":null,"to":null,"versions":null},{"role":"places","name":"Natural Earth populated places","attribution":"Natural Earth","licence":"LicenseRef-NaturalEarth-PublicDomain","licenceUrl":"https://www.naturalearthdata.com/about/terms-of-use/","holders":[],"version":"5.1.2","from":null,"to":null,"versions":null}]}}}
+ ]
+}

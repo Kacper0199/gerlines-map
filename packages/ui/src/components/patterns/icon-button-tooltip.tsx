@@ -5,6 +5,8 @@ export interface IconButtonTooltipProps {
   readonly open: boolean;
   readonly label: string;
   readonly side: "top" | "bottom";
+  /** Shown while another tooltip closed moments ago: it appears without its fade. */
+  readonly instant?: boolean;
   readonly onPopupEnter: () => void;
   readonly onPopupLeave: () => void;
 }
@@ -15,6 +17,7 @@ export default function IconButtonTooltip({
   open,
   label,
   side,
+  instant = false,
   onPopupEnter,
   onPopupLeave,
 }: IconButtonTooltipProps) {
@@ -23,6 +26,7 @@ export default function IconButtonTooltip({
       <TooltipContent
         anchor={anchor}
         side={side}
+        data-warm={instant ? "" : undefined}
         onPointerEnter={onPopupEnter}
         onPointerLeave={onPopupLeave}
       >

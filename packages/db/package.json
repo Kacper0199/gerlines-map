@@ -14,7 +14,7 @@
     "db:rollback": "node --env-file-if-exists=../../.env src/cli.ts rollback",
     "db:status": "node --env-file-if-exists=../../.env src/cli.ts status",
     "db:types": "node --env-file-if-exists=../../.env src/cli.ts types",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "node --env-file-if-exists=../../.env node_modules/vitest/vitest.mjs run --test-timeout=60000 --hook-timeout=60000 integration",
     "typecheck": "tsc"

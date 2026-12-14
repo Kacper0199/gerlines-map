@@ -60,3 +60,16 @@ export function formatMonth(year: number, month: number, locale: Locale): string
     year: "numeric",
   }).format(Date.UTC(year, month - 1, 1));
 }
+
+/** A weekday in the reader's language, Monday 0 to Sunday 6. */
+export function weekdayName(weekday: number, locale: Locale, style: "long" | "short"): string {
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], { timeZone: "UTC", weekday: style }).format(
+    Date.UTC(2024, 0, 1 + weekday),
+  );
+}
+
+export function monthName(day: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(LOCALE_TAGS[locale], { timeZone: "UTC", month: "short" }).format(
+    Date.parse(`${day}T00:00:00Z`),
+  );
+}

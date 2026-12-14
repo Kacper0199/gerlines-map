@@ -12,7 +12,7 @@
   "scripts": {
     "bench": "node bench/advance.bench.ts",
     "continuity": "node scripts/continuity-ice379.ts",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage --coverage.reporter=text",
     "typecheck": "tsc && tsc -p tsconfig.tools.json"

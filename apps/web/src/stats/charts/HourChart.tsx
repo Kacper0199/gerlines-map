@@ -30,9 +30,12 @@ export function hourName(hour: number): string {
 export function HourChart({
   hours,
   average,
+  until = 24,
 }: {
   hours: readonly StatsHour[];
   average: number | null;
+  /** The first hour that is still to come: from it on the chart is blank. */
+  until?: number | undefined;
 }) {
   const copy = useStatsCopy();
   const locale = useLocale();
@@ -107,7 +110,7 @@ export function HourChart({
                   </text>
                 </g>
               ))}
-              {series.map((entry, index) => {
+              {series.slice(0, until).map((entry, index) => {
                 const x = plot.left + index * band + (band - barWidth) / 2;
                 if (entry.punctual6 === null) {
                   return (

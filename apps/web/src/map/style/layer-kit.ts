@@ -32,6 +32,9 @@ export const isPoint: Json = ["match", ["geometry-type"], ["MultiPoint", "Point"
  */
 export const THIN_LINE_JOIN: Json = ["step", ["zoom"], "miter", 10, "round"];
 
+/** The highest zoom of the style specification: a layer whose upper bound changes names it instead of leaving it out. */
+export const LAST_ZOOM = 24;
+
 export function layer(spec: Record<string, unknown>): LayerSpecification {
   return spec as unknown as LayerSpecification;
 }
@@ -137,7 +140,9 @@ export function routeRefText(): Json {
 }
 
 export function geoText(language: string): Json {
-  return ["get", `name_${language}`];
+  return language === "en"
+    ? ["get", "name_en"]
+    : ["coalesce", ["get", `name_${language}`], ["get", "name_en"]];
 }
 
 export function labelText(kind: LabelKind, language: string): Json {

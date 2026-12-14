@@ -5,14 +5,16 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useShortcutsStore } from "../a11y/shortcuts.ts";
+import { useBoardStore } from "../board/store.ts";
 import { resetPlaceStore, usePlaceStore } from "../state/place-store.ts";
 import { initialState, useAppStore } from "../state/store.ts";
 import { applyView } from "../url/apply-view.ts";
 import { EMPTY_VIEW } from "../url/url-state.ts";
-import { chooseResult, STATION_ZOOM } from "./choose.ts";
+import { chooseResult, STATION_ZOOM, stillOpen } from "./choose.ts";
 import { groupResults } from "./result-view.ts";
 import { nextActive, SearchBox } from "./SearchBox.tsx";
 import { fetchSearch, fetchStation, retryAfterMsOf, searchQueryOf } from "./search-client.ts";
+import { useSearchHint } from "./search-hint.ts";
 
 const STATION: SearchResult = {
   kind: "station",
@@ -118,6 +120,58 @@ describe("search client", () => {
     }
   });
 
+  it("asks for the trains of the minute the map shows", async () => {
+    const fetch = answering([TRAIN]);
+    await fetchSearch("ice 655", "en", { fetch, atMs: Date.parse("2026-11-07T15:03:20Z") });
+    expect(fetch.mock.calls[0]?.[0]).toBe(
+      "/api/v1/search?q=ice+655&lang=en&at=2026-11-07T15%3A03%3A00.000Z",
+    );
+  });
+
+  it.each([
+    ["2026-11-07T15:00:00Z", "On the way, planned arrival 17:00"],
+    ["2026-11-07T09:00:00Z", "Planned departure 11:00"],
+    ["2026-11-07T17:00:00Z", "Planned arrival 17:00"],
+  ])("says at %s on the map %s, whatever the device clock", async (shown, words) => {
+    const { status } = initialState();
+    useAppStore.setState({ status: { ...status, dataTimeMs: Date.parse(shown) } });
+    render(<SearchBox placeholder="Search" fetch={answering([TRAIN])} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "ICE 655" } });
+    expect(await screen.findByText(words)).toBeTruthy();
+  });
+
+  it.each([["2026-11-07T15:00:00Z"], ["2026-12-11T10:00:00Z"]])(
+    "words a train by its timetable alone while the map has no instant, the device on %s",
+    async (device) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(Date.parse(device));
+      try {
+        render(<SearchBox placeholder="Search" fetch={answering([TRAIN])} />);
+        fireEvent.change(screen.getByRole("combobox"), { target: { value: "ICE 655" } });
+        expect(await screen.findByText("Planned arrival 17:00")).toBeTruthy();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  it("asks in English and says place names are English in a language without place names", async () => {
+    await changeLocale("fr", { persist: false });
+    const fetch = answering([LAND]);
+    render(<SearchBox placeholder="Search" fetch={fetch} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "Bavaria" } });
+    expect(await screen.findByText("Noms en anglais")).toBeTruthy();
+    expect(String(fetch.mock.calls[0]?.[0])).toContain("lang=en");
+  });
+
+  it("adds no English note in German, which has place names", async () => {
+    await changeLocale("de", { persist: false });
+    render(<SearchBox placeholder="Search" fetch={answering([LAND])} />);
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "Bayern" } });
+    await screen.findByRole("group", { name: /Orte/ });
+    expect(screen.queryByText("Namen auf Englisch")).toBeNull();
+  });
+
   it("gives no wait to a network error", async () => {
     const fetch = vi.fn(async () => {
       throw new TypeError("offline");
@@ -188,6 +242,16 @@ describe("chooseResult", () => {
     chooseResult(LAND);
     expect(useAppStore.getState().focusLand).toBe("DE-BY");
   });
+
+  it("knows a result open only while what it opened is open", () => {
+    const none = { trainId: null, stationId: null, lineId: null };
+    expect(stillOpen(TRAIN, { ...none, trainId: TRAIN.id })).toBe(true);
+    expect(stillOpen(TRAIN, { ...none, trainId: "another" })).toBe(false);
+    expect(stillOpen(STATION, { ...none, stationId: STATION.id })).toBe(true);
+    expect(stillOpen({ kind: "line", id: "ice-10" }, { ...none, lineId: "ice-10" })).toBe(true);
+    expect(stillOpen({ kind: "line", id: "ice-10" }, none)).toBe(false);
+    expect(stillOpen(LAND, { trainId: "a", stationId: "b", lineId: "c" })).toBe(false);
+  });
 });
 
 describe("SearchBox", () => {
@@ -208,6 +272,33 @@ describe("SearchBox", () => {
     await user.keyboard("{Enter}");
     expect(usePlaceStore.getState().station?.id).toBe(STATION.id);
     expect(field.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps the name of a chosen station while its card is open and clears it once the card closes", async () => {
+    const user = userEvent.setup();
+    render(<SearchBox placeholder="Search" fetch={answering([STATION])} />);
+    const field = screen.getByRole<HTMLInputElement>("combobox", { name: "Search" });
+    await user.type(field, "köln");
+    await screen.findByRole("option", { name: /Köln Hbf/ });
+    await user.keyboard("{Enter}");
+    expect(field.value).toBe("Köln Hbf");
+    act(() => usePlaceStore.getState().selectStation(null));
+    expect(field.value).toBe("");
+  });
+
+  it("clears a chosen train once its card closes, and a chosen Land at once", async () => {
+    const user = userEvent.setup();
+    const fetch = answering([TRAIN, LAND]);
+    render(<SearchBox placeholder="Search" fetch={fetch} />);
+    const field = screen.getByRole<HTMLInputElement>("combobox", { name: "Search" });
+    await user.type(field, "ice");
+    await user.click(await screen.findByRole("option", { name: /ICE 655/ }));
+    expect(field.value).toBe("ICE 655");
+    act(() => useAppStore.getState().select(null));
+    expect(field.value).toBe("");
+    await user.type(field, "bay");
+    await user.click(await screen.findByRole("option", { name: /Bavaria/ }));
+    expect(field.value).toBe("");
   });
 
   it("says when nothing matches, and offers Try again after an error", async () => {
@@ -337,6 +428,27 @@ describe("SearchBox", () => {
     });
   });
 
+  it("lists stations first while Departures asks for a station, and Enter opens that station's departures", async () => {
+    const user = userEvent.setup();
+    const hanover: SearchResult = { ...LAND, id: "place:hanover", type: "town", landCode: null };
+    useBoardStore.setState({ stationId: STATION.id, view: "station" });
+    act(() => useSearchHint.getState().startErrand("departures", "Search for a station"));
+    try {
+      render(<SearchBox placeholder="Search" fetch={answering([hanover, STATION])} />);
+      const field = screen.getByRole<HTMLInputElement>("combobox");
+      expect(field.placeholder).toBe("Search for a station");
+      await user.type(field, "köln");
+      const groups = await screen.findAllByRole("group");
+      expect(groups[0]?.textContent).toContain("Köln Hbf");
+      await user.keyboard("{Enter}");
+      expect(usePlaceStore.getState().station?.id).toBe(STATION.id);
+      expect(useBoardStore.getState().view).toBe("departures");
+      expect(useSearchHint.getState().errand).toBeNull();
+    } finally {
+      act(() => useSearchHint.getState().endErrand());
+    }
+  });
+
   it("closes with Escape, clears with a second Escape, and takes the slash key to focus", async () => {
     const user = userEvent.setup();
     render(<SearchBox placeholder="Search" fetch={answering([STATION])} />);
@@ -413,6 +525,30 @@ describe("SearchBox", () => {
     expect(seen.at(-1)).toBe(field.getAttribute("aria-activedescendant"));
     expect(scroll).toHaveBeenLastCalledWith({ block: "nearest" });
     scroll.mockRestore();
+  });
+
+  it("says which name a place and a station were found through (WP-13.5)", async () => {
+    const user = userEvent.setup();
+    const town: SearchResult = {
+      ...LAND,
+      id: "town:05334002",
+      type: "town",
+      name: "Aachen",
+      region: "North Rhine-Westphalia",
+      landCode: null,
+      bbox: null,
+      foundAs: "Akwizgran",
+    };
+    render(
+      <SearchBox
+        placeholder="Search"
+        fetch={answering([town, { ...STATION, name: "Aachen Hbf", foundAs: "Akwizgran" }])}
+      />,
+    );
+    await user.type(screen.getByRole("combobox"), "akwizgran");
+    expect(await screen.findByText("Aachen")).toBeTruthy();
+    expect(screen.getAllByText("Found as Akwizgran")).toHaveLength(2);
+    expect(screen.getByText("North Rhine-Westphalia")).toBeTruthy();
   });
 
   it("names a train with only a number as Train with that number", async () => {

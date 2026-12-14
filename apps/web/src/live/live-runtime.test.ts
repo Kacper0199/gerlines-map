@@ -18,6 +18,7 @@ import { latOf, lonOf } from "./geometry.ts";
 import {
   createLiveRuntime,
   type LiveEnvironment,
+  MAX_OUTAGE_POLL_MS,
   SAFETY_POLL_MS,
   STALE_AFTER_MS,
   STALE_HEAD_RETRY_MS,
@@ -31,6 +32,7 @@ import {
   ObjectStore,
   SHAPE_X0,
   SHAPE_Y,
+  simplifiedSet,
   stop,
   straightPack,
   TIME_BASE,
@@ -74,8 +76,12 @@ interface Server {
   headOverride?: (() => Response) | undefined;
   headHold?: Promise<void> | undefined;
   packHeights?: { readonly start: number; readonly slope: number } | undefined;
+  /** Every pack answers with this status instead (a failing pack server). */
+  packStatus?: number | undefined;
   /** URLs fetched with a deadline signal. */
   signalled: string[];
+  /** Answers the train picker's reads of the API. */
+  running?: ((url: string) => Response) | undefined;
 }
 
 function bodyOf(bytes: Uint8Array): ArrayBuffer {
@@ -93,9 +99,13 @@ async function serveHead(server: Server): Promise<Response> {
 
 async function serve(server: Server, url: string): Promise<Response> {
   server.requests.push(url);
+  if (url.startsWith("/api/v1/trains/running")) {
+    return server.running?.(url) ?? new Response(null, { status: 404 });
+  }
   const path = url.replace("/live/v1/", "");
   if (path === "head") return serveHead(server);
   if (path.startsWith("s/")) {
+    if (server.packStatus !== undefined) return new Response(null, { status: server.packStatus });
     const number = Number(path.split("/")[2]?.replace(".bin", ""));
     return server.packs.has(number)
       ? new Response(bodyOf(straightPack(number, 40_000, 3, number, server.packHeights)), {
@@ -152,6 +162,7 @@ function setup(startMs = (T0 + 100) * 1000) {
   const posted: WorkerMessage[] = [];
   const transfers: Transferable[][] = [];
   const timers = new Map<number, { callback: () => void; atMs: number }>();
+  const delays: number[] = [];
   let nextTimer = 1;
   const server: Server = {
     objects: new ObjectStore(),
@@ -175,6 +186,7 @@ function setup(startMs = (T0 + 100) * 1000) {
     },
     setTimeout: (callback, ms) => {
       const id = nextTimer++;
+      delays.push(ms);
       timers.set(id, { callback, atMs: wall + ms });
       return id;
     },
@@ -199,6 +211,7 @@ function setup(startMs = (T0 + 100) * 1000) {
     sockets,
     posted,
     transfers,
+    delays,
     settle,
     advance: (ms: number) => {
       wall += ms;
@@ -290,13 +303,18 @@ describe("live runtime", () => {
     await t.settle();
     t.advance(1000);
     t.runtime.handle({ type: "tick", now: 0 });
-    expect(t.statuses().at(-1)).toMatchObject({ trips: 0, framed: false });
+    expect(t.statuses().at(-1)).toMatchObject({ trips: 0, framed: false, tracksReady: false });
 
     t.runtime.handle({ type: "release-packs" });
     await t.settle();
     t.advance(1000);
     t.runtime.handle({ type: "tick", now: 0 });
-    expect(t.statuses().at(-1)).toMatchObject({ state: "live", trips: 2, framed: true });
+    expect(t.statuses().at(-1)).toMatchObject({
+      state: "live",
+      trips: 2,
+      framed: true,
+      tracksReady: true,
+    });
   });
 
   it("is framed with zero trains when the keyframe holds none", async () => {
@@ -308,6 +326,65 @@ describe("live runtime", () => {
     t.advance(1000);
     t.runtime.handle({ type: "tick", now: 0 });
     expect(t.statuses().at(-1)).toMatchObject({ state: "live", trips: 0, framed: true });
+  });
+
+  it("is framed with zero trains when every train of the keyframe waits on a pack the server does not have", async () => {
+    const t = setup();
+    seed(t.server);
+    t.server.packs.clear();
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    t.runtime.handle({ type: "diagnostics" });
+    expect(t.server.requests).toContain("/live/v1/s/3/7.bin");
+    expect(t.statuses().at(-1)).toMatchObject({ state: "live", trips: 0, framed: true });
+    const diagnostics = t.posted.find((m): m is DiagnosticsMessage => m.type === "diagnostics");
+    expect(diagnostics?.data).toMatchObject({ trains: 0, waitingForShapes: 0, withoutShape: 2 });
+  });
+
+  it("stays framed for its time line when a later train waits for a track while none is drawn", async () => {
+    const t = setup();
+    seed(t.server);
+    t.server.packs.clear();
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    expect(t.statuses().at(-1)).toMatchObject({ trips: 0, framed: true, tracksReady: true });
+
+    t.server.packStatus = 503;
+    t.server.objects.putDelta(delta(11, [trip(3, { stops: RUN, shapeId: 9 })]));
+    publish(t.server, 11, 10, 11);
+    t.advance(1000);
+    await t.fireTimers();
+    for (let i = 0; i < TICKS_TO_APPLY_REMOVAL; i++) {
+      t.advance(100);
+      t.runtime.handle({ type: "tick", now: 0 });
+    }
+    t.runtime.handle({ type: "diagnostics" });
+    const diagnostics = t.posted.find((m): m is DiagnosticsMessage => m.type === "diagnostics");
+    expect(diagnostics?.data).toMatchObject({ sequence: 11, trains: 0, waitingForShapes: 1 });
+    expect(t.statuses().at(-1)).toMatchObject({ state: "live", trips: 0, framed: true });
+  });
+
+  it("stays unframed while a pack fails and is retried, and is framed once it arrives", async () => {
+    const t = setup();
+    seed(t.server);
+    t.server.packStatus = 503;
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    expect(t.statuses().at(-1)).toMatchObject({ trips: 0, framed: false });
+
+    t.server.packStatus = undefined;
+    t.advance(2000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    await t.settle();
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    expect(t.statuses().at(-1)).toMatchObject({ state: "live", trips: 2, framed: true });
   });
 
   it("loads the shapes of the base set the head names instead of single packs", async () => {
@@ -355,6 +432,123 @@ describe("live runtime", () => {
         "/live/v1/k/10.bin",
       ]),
     );
+  });
+
+  it("draws on the simplified shapes of a set and reads the full ones only from the zoom their tolerance shows at", async () => {
+    const t = setup();
+    t.server.objects.putKeyframe(
+      keyframe(10, [trip(1, { stops: RUN }), trip(2, { stops: RUN, shapeId: 8 })]),
+    );
+    t.server.headBytes = encodeHead({
+      ...head(10, 10, 11),
+      packSets: { epoch: 3, latest: 2_995_000, first: 2_995_000, parts: 1 },
+    });
+    t.server.objects.putRaw("sets/3/b/2995000/0.bin", simplifiedSet([7, 8]));
+    t.server.packs.add(8);
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    const singles = () => t.server.requests.filter((url) => url.includes("/s/")).sort();
+    const counts = () => {
+      t.runtime.handle({ type: "diagnostics" });
+      const { data } = t.posted.findLast(
+        (m): m is DiagnosticsMessage => m.type === "diagnostics",
+      ) as DiagnosticsMessage;
+      return [data.shapes.simplified, data.simplifiedTrains];
+    };
+    const view = {
+      lon: lonOf(SHAPE_X0 + 2_000),
+      lat: latOf(SHAPE_Y),
+      radiusM: 1_000,
+      fineRadiusM: 500,
+      ready: [],
+      selection: [1, 2, 3] as [number, number, number],
+    };
+    t.runtime.handle({ type: "view", view: { ...view, zoom: 13.5 } });
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    await t.settle();
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(2);
+    expect(singles()).toEqual([]);
+    expect(counts()).toEqual([2, 2]);
+
+    t.runtime.handle({ type: "view", view: { ...view, zoom: 14 } });
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    await t.settle();
+    expect(singles()).toEqual(["/live/v1/s/3/7.bin", "/live/v1/s/3/8.bin"]);
+    expect(counts()).toEqual([0, 0]);
+    t.advance(1000);
+    t.runtime.handle({ type: "tick", now: 0 });
+    await t.settle();
+    expect(singles()).toHaveLength(2);
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(2);
+  });
+
+  async function simplifiedRuntime() {
+    const t = setup();
+    t.server.objects.putKeyframe(
+      keyframe(10, [trip(1, { stops: RUN }), trip(2, { stops: RUN, shapeId: 8 })]),
+    );
+    t.server.headBytes = encodeHead({
+      ...head(10, 10, 11),
+      packSets: { epoch: 3, latest: 2_995_000, first: 2_995_000, parts: 1 },
+    });
+    t.server.objects.putRaw("sets/3/b/2995000/0.bin", simplifiedSet([7, 8]));
+    t.server.packs.add(8);
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    const view = (zoom: number) => ({
+      type: "view" as const,
+      view: {
+        lon: lonOf(SHAPE_X0 + 2_000),
+        lat: latOf(SHAPE_Y),
+        radiusM: 5_000,
+        fineRadiusM: 500,
+        ready: [],
+        selection: [1, 2, 3] as [number, number, number],
+        zoom,
+      },
+    });
+    const singles = () => t.server.requests.filter((url) => url.includes("/s/"));
+    const tick = async (ms: number) => {
+      t.advance(ms);
+      t.runtime.handle({ type: "tick", now: 0 });
+      await t.settle();
+    };
+    const alphas = () => {
+      const group = t.frames().at(-1)?.frame.groups[0];
+      return Array.from({ length: group?.count ?? 0 }, (_, i) => group?.fillColors[4 * i + 3]);
+    };
+    return { t, view, singles, tick, alphas };
+  }
+
+  it("looks for full shapes at once when the view jumps, but not twice within 100 ms", async () => {
+    const { t, view, singles, tick } = await simplifiedRuntime();
+    t.runtime.handle(view(13.5));
+    await tick(1_000);
+    expect(singles()).toEqual([]);
+    t.runtime.handle(view(14.5));
+    await tick(50);
+    expect(singles()).toEqual([]);
+    await tick(60);
+    expect(singles().sort()).toEqual(["/live/v1/s/3/7.bin", "/live/v1/s/3/8.bin"]);
+  });
+
+  it("draws no train a jump lands on while its simplified shape may put it off its rail", async () => {
+    const { t, view, tick, alphas } = await simplifiedRuntime();
+    t.server.packStatus = 503;
+    t.runtime.handle(view(12));
+    await tick(1_000);
+    expect(alphas()).toEqual([255, 255]);
+    t.runtime.handle(view(19));
+    await tick(16);
+    expect(alphas()).toEqual([0, 0]);
+    t.runtime.handle({ type: "diagnostics" });
+    const { data } = t.posted.findLast(
+      (m): m is DiagnosticsMessage => m.type === "diagnostics",
+    ) as DiagnosticsMessage;
+    expect(data.simplifiedVisibleInView?.frames).toBe(2);
+    expect(data.simplifiedVisibleInView?.now).toBe(0);
   });
 
   it("answers a tick with an empty frame before the first head so the loop keeps running", () => {
@@ -491,6 +685,23 @@ describe("live runtime", () => {
     expect(t.statuses().at(-1)?.state).toBe("live");
   });
 
+  it("asks a server that is down ever more rarely and at the usual pace again once it answers", async () => {
+    const t = setup();
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    for (let second = 0; second < 20; second++) {
+      t.advance(1000);
+      await t.fireTimers();
+    }
+    expect(t.delays.slice(0, 4)).toEqual([1000, 1000, 1000, 1000]);
+    expect(t.delays.at(-1)).toBe(MAX_OUTAGE_POLL_MS);
+    seed(t.server);
+    t.advance(MAX_OUTAGE_POLL_MS);
+    await t.fireTimers();
+    expect(t.statuses().at(-1)?.state).toBe("live");
+    expect(t.delays.at(-1)).toBe(1000);
+  });
+
   it("reports a head it cannot read", async () => {
     const t = setup();
     t.server.headBytes = Uint8Array.from([1, 2, 3, 4, 5, 6]);
@@ -543,6 +754,25 @@ describe("live runtime", () => {
       t.advance(STALE_AFTER_MS / 3);
       await t.fireTimers();
     }
+    expect(t.statuses().at(-1)?.state).toBe("stale");
+  });
+
+  it("marks data stale after a probe's own limit, not before it", async () => {
+    const t = setup();
+    seed(t.server);
+    t.runtime.handle({
+      type: "init-live",
+      palette: PALETTE,
+      config: { ...CONFIG, staleAfterMs: 5000 },
+    });
+    await t.settle();
+    t.advance(4000);
+    await t.fireTimers();
+    t.runtime.handle({ type: "tick", now: 0 });
+    expect(t.statuses().at(-1)?.state).toBe("live");
+    t.advance(2000);
+    await t.fireTimers();
+    t.runtime.handle({ type: "tick", now: 0 });
     expect(t.statuses().at(-1)?.state).toBe("stale");
   });
 
@@ -944,9 +1174,12 @@ describe("live runtime", () => {
 
   it("keeps the selection of a train that waits for its shape", async () => {
     const t = setup();
-    t.server.packs = new Set();
     seed(t.server);
-    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    t.runtime.handle({
+      type: "init-live",
+      palette: PALETTE,
+      config: { ...CONFIG, holdPacks: true },
+    });
     await t.settle();
     t.runtime.handle({ type: "select", id: "live:2" });
     t.runtime.handle({ type: "tick", now: 0 });
@@ -954,6 +1187,33 @@ describe("live runtime", () => {
       (m): m is LiveSelectionMessage => m.type === "live-selection" && m.info === null,
     );
     expect(ended).toHaveLength(0);
+  });
+
+  it("keeps the selection of a train whose shape pack the server does not have and reports it not drawn", async () => {
+    const t = setup();
+    t.server.packs = new Set();
+    seed(t.server);
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.runtime.handle({ type: "select", id: "live:2" });
+    t.runtime.handle({ type: "tick", now: 0 });
+    t.server.objects.putDelta(delta(11, [trip(2, { stops: RUN, realtime: true })]));
+    publish(t.server, 11, 10, 11);
+    t.advance(1000);
+    await t.fireTimers();
+    for (let i = 0; i < TICKS_TO_APPLY_REMOVAL; i++) {
+      t.advance(100);
+      t.runtime.handle({ type: "tick", now: 0 });
+    }
+    t.runtime.handle({ type: "diagnostics" });
+    const ended = t.posted.filter(
+      (m): m is LiveSelectionMessage => m.type === "live-selection" && m.info === null,
+    );
+    const drawn = t.posted.filter((m): m is SelectionDrawnMessage => m.type === "selection-drawn");
+    const diagnostics = t.posted.find((m): m is DiagnosticsMessage => m.type === "diagnostics");
+    expect(diagnostics?.data).toMatchObject({ sequence: 11, trains: 0, withoutShape: 2 });
+    expect(ended).toHaveLength(0);
+    expect(drawn.map((m) => [m.key, m.drawn])).toEqual([[2, false]]);
   });
 
   it("ignores a selection id of another source", async () => {
@@ -1255,6 +1515,122 @@ describe("live runtime", () => {
     expect(report?.measuredTrains).toBe(2);
     expect(report?.frames).toBeGreaterThan(200);
     expect(report).toMatchObject({ jumps: 0, stalls: 0, backwardSteps: 0 });
+  });
+});
+
+describe("live runtime drawing a frame for the instant it is shown", () => {
+  async function running() {
+    const t = setup();
+    seed(t.server);
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    for (let i = 0; i < 300; i++) {
+      t.advance(200);
+      t.runtime.handle({ type: "tick", now: 0 });
+    }
+    return t;
+  }
+  const lonOf = (t: Awaited<ReturnType<typeof running>>) =>
+    t.frames().at(-1)?.frame.groups[0]?.positions[0] as number;
+
+  it("draws the trains where they are at the instant the tick names, whenever the tick is handled", async () => {
+    const early = await running();
+    const late = await running();
+    const own = await running();
+    const before = lonOf(early);
+    const instant = early.now() + 40;
+    early.advance(3);
+    early.runtime.handle({ type: "tick", now: instant });
+    late.advance(29);
+    late.runtime.handle({ type: "tick", now: instant });
+    own.advance(40);
+    own.runtime.handle({ type: "tick", now: 0 });
+    expect(lonOf(early)).toBeGreaterThan(before);
+    expect(lonOf(late)).toBe(lonOf(early));
+    expect(lonOf(own)).toBe(lonOf(early));
+  });
+
+  it("steps the trains by the spacing of the instants, not by the spacing of the ticks", async () => {
+    const t = await running();
+    const start = t.now();
+    const lons: number[] = [];
+    const handledAfter = [2, 11, 3, 14, 1, 9, 4, 12];
+    handledAfter.forEach((delay, k) => {
+      t.advance(start + k * 20 + delay - t.now());
+      t.runtime.handle({ type: "tick", now: start + (k + 2) * 20 });
+      lons.push(lonOf(t));
+    });
+    const steps = lons.slice(1).map((lon, k) => lon - (lons[k] as number));
+    const mean = steps.reduce((sum, step) => sum + step, 0) / steps.length;
+    expect(mean).toBeGreaterThan(0);
+    for (const step of steps) expect(Math.abs(step - mean) / mean).toBeLessThan(0.02);
+  });
+
+  it("names the instant in its answer, also while it has no trains", async () => {
+    const t = await running();
+    const instant = t.now() + 33;
+    t.runtime.handle({ type: "tick", now: instant });
+    expect(t.frames().at(-1)?.shownAt).toBe(instant);
+    const empty = setup();
+    empty.runtime.handle({ type: "tick", now: 123 });
+    expect(empty.frames().at(-1)?.shownAt).toBe(123);
+  });
+
+  it("never draws an earlier instant than the frame before: ticks that waited behind a busy worker count no jump", async () => {
+    const t = await running();
+    t.runtime.handle({ type: "continuity", action: "start", sample: 1 });
+    const lons: number[] = [];
+    const tick = (asked: number) => {
+      t.runtime.handle({ type: "tick", now: asked });
+      lons.push(lonOf(t));
+    };
+    for (let k = 0; k < 30; k += 1) {
+      t.advance(16);
+      tick(t.now() + 50);
+    }
+    const waited = [t.now() + 66, t.now() + 82, t.now() + 98];
+    t.advance(1300);
+    for (const asked of waited) {
+      tick(asked);
+      t.advance(3);
+    }
+    const resumed = t.now();
+    for (let k = 0; k < 10; k += 1) {
+      tick(resumed - 60 + 16 * k);
+      t.advance(3);
+    }
+    for (let k = 0; k < 30; k += 1) {
+      t.advance(16);
+      tick(t.now() + 50);
+    }
+    for (let i = 1; i < lons.length; i += 1) {
+      expect(lons[i]).toBeGreaterThanOrEqual(lons[i - 1] as number);
+    }
+    expect(lons.at(-1)).toBeGreaterThan(lons[0] as number);
+    t.runtime.handle({ type: "continuity", action: "report" });
+    const report = t.posted
+      .filter((m): m is ContinuityMessage => m.type === "continuity")
+      .at(-1)?.report;
+    expect(report?.judgedPairs).toBeGreaterThan(40);
+    expect(report).toMatchObject({ jumps: 0, stalls: 0, backwardSteps: 0 });
+  });
+
+  it("does not believe an instant far from its own clock and draws the trains of now", async () => {
+    const ahead = await running();
+    const behind = await running();
+    const own = await running();
+    for (const t of [ahead, behind, own]) t.advance(20);
+    ahead.runtime.handle({ type: "tick", now: ahead.now() + 5000 });
+    behind.runtime.handle({ type: "tick", now: behind.now() - 5000 });
+    own.runtime.handle({ type: "tick", now: 0 });
+    expect(lonOf(ahead)).toBe(lonOf(own));
+    expect(lonOf(behind)).toBe(lonOf(own));
+    ahead.runtime.handle({ type: "tick", now: ahead.now() + 30 });
+    ahead.runtime.handle({ type: "diagnostics" });
+    const diagnostics = ahead.posted.filter(
+      (m): m is DiagnosticsMessage => m.type === "diagnostics",
+    );
+    expect(diagnostics.at(-1)?.data.ticksOffClock).toBe(301);
   });
 });
 
@@ -1690,5 +2066,61 @@ describe("live runtime with push notices", () => {
     await t.settle();
     expect(t.sockets).toHaveLength(2);
     expect(t.heads()).toBe(3);
+  });
+});
+
+describe("live runtime products of the long-distance badges", () => {
+  const runningReads = (t: ReturnType<typeof setup>) =>
+    t.server.requests.filter((url) => url.startsWith("/api/v1/trains/running")).length;
+
+  async function labelled() {
+    const t = setup();
+    seed(t.server);
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.runtime.handle({ type: "label-mode", mode: "line" });
+    return t;
+  }
+
+  async function tick(t: ReturnType<typeof setup>, ms: number) {
+    t.advance(ms);
+    await t.fireTimers();
+    t.runtime.handle({ type: "tick", now: 0 });
+    await t.settle();
+  }
+
+  it("asks again within seconds after a failed read, not after the five minute refresh", async () => {
+    const t = await labelled();
+    t.server.running = () => new Response(null, { status: 503 });
+    await tick(t, 1000);
+    const failed = runningReads(t);
+    expect(failed).toBeGreaterThan(0);
+    await tick(t, 2000);
+    expect(runningReads(t)).toBe(failed);
+    await tick(t, 10_000);
+    expect(runningReads(t)).toBeGreaterThan(failed);
+  });
+
+  it("waits longer after each failure in a row and keeps the five minute refresh after a success", async () => {
+    const t = await labelled();
+    t.server.running = () => new Response(null, { status: 503 });
+    const askedAt: number[] = [];
+    let reads = 0;
+    for (let second = 0; second < 120; second++) {
+      await tick(t, 1000);
+      if (runningReads(t) > reads) askedAt.push(t.now());
+      reads = runningReads(t);
+    }
+    const gaps = askedAt.slice(1).map((at, i) => at - (askedAt[i] ?? 0));
+    expect(gaps.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < gaps.length; i++) {
+      expect(gaps[i]).toBeGreaterThanOrEqual(gaps[i - 1] ?? 0);
+    }
+    t.server.running = () =>
+      new Response(JSON.stringify({ at: "x", trains: [], nextCursor: null }), { status: 200 });
+    await tick(t, 300_000);
+    reads = runningReads(t);
+    await tick(t, 60_000);
+    expect(runningReads(t)).toBe(reads);
   });
 });

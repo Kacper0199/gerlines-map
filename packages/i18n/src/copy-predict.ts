@@ -13,6 +13,7 @@ export function createPredictCopy(locale: Locale) {
     title: m.predict_title({}, o),
     titleFeed: m.predict_title_feed({}, o),
     from: (delay: string, stop: string) => m.predict_from({ delay, stop }, o),
+    fromOnTime: (stop: string) => m.predict_from_on_time({ stop }, o),
     value: (expected: string, upper: string) => m.predict_value({ expected, upper }, o),
     level: {
       train: m.predict_level_train({}, o),

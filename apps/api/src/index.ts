@@ -10,6 +10,7 @@ export { ConfigurationError } from "./config.ts";
 export { type JourneyQuery, journeyQuerySchema } from "./journeys/query.ts";
 export { registerJourneyRoutes } from "./journeys/routes.ts";
 export { searchJourneys } from "./journeys/service.ts";
+export { mapDataFromEnv, mapWorksFromEnv } from "./map-data/config.ts";
 export { photosFromEnv } from "./photos/config.ts";
 export { PhotoService } from "./photos/service.ts";
 export { type Forecaster, predictionsFromEnv, readPredictionTable } from "./predictions/config.ts";

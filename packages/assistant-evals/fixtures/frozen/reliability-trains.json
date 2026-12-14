@@ -1,0 +1,15 @@
+{
+ "id": "reliability-trains",
+ "recording": "reliability-trains",
+ "note": "punctuality of ten named trains over 30 days, one of them unknown",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"journey_reliability","input":{"trains":[{"category":"hsr","number":"104"},{"category":"hsr","number":"1205"},{"category":"ld","number":"2163"},{"category":"rfast","number":"82289"},{"category":"sbahn","number":"38131"},{"category":"reg","number":"18366"},{"category":"ld","number":"8308"},{"category":"hsr","number":"200"},{"category":"hsr","number":"201"},{"category":"reg","number":"99999"}]},"result":{"ok":true,"tool":"journey_reliability","data":{"period":{"from":"2026-09-26","to":"2026-10-25","days":30},"trains":{"columns":["status","category","number","line","operator","punctual6Percent","observedArrivals","runs","firstDay","reason"],"rows":[["known","hsr","104",null,null,42.9,14,1,"2026-10-25",null],["known","hsr","1205",null,null,94.4,18,1,"2026-10-25",null],["known","ld","2163",null,null,100,22,1,"2026-10-25",null],["known","rfast","82289",null,null,83.3,12,1,"2026-10-25",null],["known","sbahn","38131",null,null,83.3,48,1,"2026-10-25",null],["known","reg","18366",null,null,100,27,1,"2026-10-25",null],["known","ld","8308",null,null,33.3,66,2,"2026-10-24",null],["known","hsr","200",null,null,17.6,17,1,"2026-10-25",null],["known","hsr","201",null,null,18.8,16,1,"2026-10-25",null],["missing","reg","99999",null,null,null,null,null,null,"no_observations"]]}},"provenance":{"routes":["/api/v1/journeys/reliability"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-24","to":"2026-10-25","versions":null},{"role":"observations","name":"PKP Intercity GTFS-RT shim (gtfs.kasznia.net)","attribution":"PKP Intercity, via gtfs.kasznia.net","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":null,"from":"2026-10-24","to":"2026-10-25","versions":null},{"role":"observations","name":"DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror","attribution":"DELFI e.V., mirrored by traines.eu","licence":"LicenseRef-dcat-ap-de-cc-by-sa","licenceUrl":null,"holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"gtfs.de realtime (free, beta)","attribution":"DELFI e.V. and GTFS.de","licence":"CC-BY-SA-4.0","licenceUrl":"https://creativecommons.org/licenses/by-sa/4.0/","holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

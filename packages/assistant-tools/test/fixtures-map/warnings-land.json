@@ -1,0 +1,249 @@
+{
+  "at": "2026-11-13T16:00:00.000Z",
+  "filter": { "land": "DE-SH", "bbox": null, "geometry": false },
+  "areas": [
+    {
+      "kind": "municipality",
+      "id": 701051031,
+      "name": "Insel Trischen",
+      "landCode": "DE-SH",
+      "warningIds": ["fb86d386-74ec-5097-a683-afea32fee0c6"],
+      "geometry": null,
+      "geometryCredit": null
+    },
+    {
+      "kind": "municipality",
+      "id": 701051034,
+      "name": "Gemeinde Friedrichskoog",
+      "landCode": "DE-SH",
+      "warningIds": ["fb86d386-74ec-5097-a683-afea32fee0c6"],
+      "geometry": null,
+      "geometryCredit": null
+    },
+    {
+      "kind": "municipality",
+      "id": 801051006,
+      "name": "Gemeinde Barlt",
+      "landCode": "DE-SH",
+      "warningIds": ["fb86d386-74ec-5097-a683-afea32fee0c6"],
+      "geometry": null,
+      "geometryCredit": null
+    }
+  ],
+  "warnings": [
+    {
+      "id": "b3cb0a1f-8dcd-578d-a475-2a07721320ed",
+      "feed": "dwd_cap",
+      "sourceId": "dwd-cap-warnings",
+      "display": "show",
+      "messageType": "Update",
+      "issuer": "opendata@dwd.de",
+      "eventCode": "52",
+      "eventGroups": ["WIND"],
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "certainty": "Likely",
+      "sentAt": "2026-11-12T20:55:00.000Z",
+      "validFrom": "2026-11-12T20:55:00.000Z",
+      "validTo": "2026-11-13T17:00:00.000Z",
+      "knownAt": "2026-11-12T20:56:06.061Z",
+      "sourceLine": "Quelle: Deutscher Wetterdienst",
+      "texts": [
+        {
+          "language": "de-DE",
+          "event": "STURMBÖEN",
+          "headline": "Amtliche WARNUNG vor STURMBÖEN",
+          "description": "Es treten Sturmböen mit Geschwindigkeiten zwischen 65 km/h (18 m/s, 35 kn, Bft 8) und 85 km/h (24 m/s, 47 kn, Bft 9) anfangs aus westlicher, später aus nordwestlicher Richtung auf.",
+          "instruction": "Gefahr durch: einzelne herabstürzende Äste; umherfliegende Gegenstände. \nHandlungsempfehlungen: \nfrei stehende Objekte sichern (z.B. Leinwände und Möbel); z.B. Zelte und Abdeckungen befestigen; im Freien auf herabfallende Gegenstände (z.B. Äste) achten",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Quelle: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-12T20:56:06.061Z"
+        },
+        {
+          "language": "en",
+          "event": "gale-force gusts",
+          "headline": "Official WARNING of GALE-FORCE GUSTS",
+          "description": "There is a risk of gale-force gusts (level 2 of 4).\nMax. gusts: 65-85 km/h; Wind direction: west then north-west",
+          "instruction": "Hazard(s) caused by: single branches falling; objects flying through the air. \nRecommendations for what to do: \nSecure free-standing objects (e.g. screens and furniture). For example, fasten tents and coverings. Watch out for falling objects outdoors (e.g. branches).",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Source: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-12T20:56:38.469Z"
+        }
+      ]
+    },
+    {
+      "id": "13ca5634-c0b2-5427-94b8-909e64a914e2",
+      "feed": "dwd_cap",
+      "sourceId": "dwd-cap-warnings",
+      "display": "show",
+      "messageType": "Update",
+      "issuer": "opendata@dwd.de",
+      "eventCode": "52",
+      "eventGroups": ["WIND"],
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "certainty": "Likely",
+      "sentAt": "2026-11-13T02:38:00.000Z",
+      "validFrom": "2026-11-13T02:38:00.000Z",
+      "validTo": "2026-11-13T17:00:00.000Z",
+      "knownAt": "2026-11-13T02:41:08.445Z",
+      "sourceLine": "Quelle: Deutscher Wetterdienst",
+      "texts": [
+        {
+          "language": "de-DE",
+          "event": "STURMBÖEN",
+          "headline": "Amtliche WARNUNG vor STURMBÖEN",
+          "description": "Es treten Sturmböen mit Geschwindigkeiten um 65 km/h (18 m/s, 35 kn, Bft 8) anfangs aus westlicher, später aus nordwestlicher Richtung auf. In Schauernähe sowie in exponierten Lagen muss mit Sturmböen bis 85 km/h (24 m/s, 47 kn, Bft 9) gerechnet werden.",
+          "instruction": "Gefahr durch: einzelne herabstürzende Äste; umherfliegende Gegenstände. \nHandlungsempfehlungen: \nfrei stehende Objekte sichern (z.B. Leinwände und Möbel); z.B. Zelte und Abdeckungen befestigen; im Freien auf herabfallende Gegenstände (z.B. Äste) achten",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Quelle: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:08.445Z"
+        },
+        {
+          "language": "en",
+          "event": "gale-force gusts",
+          "headline": "Official WARNING of GALE-FORCE GUSTS",
+          "description": "There is a risk of gale-force gusts (level 2 of 4).\nMax. gusts: ~ 65 km/h; Wind direction: west then north-west; Increased gusts: near showers and in exposed locations < 85 km/h",
+          "instruction": "Hazard(s) caused by: single branches falling; objects flying through the air. \nRecommendations for what to do: \nSecure free-standing objects (e.g. screens and furniture). For example, fasten tents and coverings. Watch out for falling objects outdoors (e.g. branches).",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Source: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:37.692Z"
+        }
+      ]
+    },
+    {
+      "id": "f8e87649-a641-57fb-a89b-3eb16f823c43",
+      "feed": "dwd_cap",
+      "sourceId": "dwd-cap-warnings",
+      "display": "show",
+      "messageType": "Alert",
+      "issuer": "opendata@dwd.de",
+      "eventCode": "52",
+      "eventGroups": ["WIND"],
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "certainty": "Likely",
+      "sentAt": "2026-11-13T02:38:00.000Z",
+      "validFrom": "2026-11-13T07:00:00.000Z",
+      "validTo": "2026-11-13T17:00:00.000Z",
+      "knownAt": "2026-11-13T02:41:08.445Z",
+      "sourceLine": "Quelle: Deutscher Wetterdienst",
+      "texts": [
+        {
+          "language": "de-DE",
+          "event": "STURMBÖEN",
+          "headline": "Amtliche WARNUNG vor STURMBÖEN",
+          "description": "Es treten Sturmböen mit Geschwindigkeiten um 70 km/h (20 m/s, 38 kn, Bft 8) anfangs aus westlicher, später aus nordwestlicher Richtung auf. In Schauernähe sowie in exponierten Lagen muss mit Sturmböen um 85 km/h (24 m/s, 47 kn, Bft 9) gerechnet werden.",
+          "instruction": "Gefahr durch: einzelne herabstürzende Äste; umherfliegende Gegenstände. \nHandlungsempfehlungen: \nfrei stehende Objekte sichern (z.B. Leinwände und Möbel); z.B. Zelte und Abdeckungen befestigen; im Freien auf herabfallende Gegenstände (z.B. Äste) achten",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Quelle: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:08.445Z"
+        },
+        {
+          "language": "en",
+          "event": "gale-force gusts",
+          "headline": "Official WARNING of GALE-FORCE GUSTS",
+          "description": "There is a risk of gale-force gusts (level 2 of 4).\nMax. gusts: ~ 70 km/h; Wind direction: west then north-west; Increased gusts: near showers and in exposed locations ~ 85 km/h",
+          "instruction": "Hazard(s) caused by: single branches falling; objects flying through the air. \nRecommendations for what to do: \nSecure free-standing objects (e.g. screens and furniture). For example, fasten tents and coverings. Watch out for falling objects outdoors (e.g. branches).",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Source: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:37.692Z"
+        }
+      ]
+    },
+    {
+      "id": "fb86d386-74ec-5097-a683-afea32fee0c6",
+      "feed": "dwd_cap",
+      "sourceId": "dwd-cap-warnings",
+      "display": "show",
+      "messageType": "Update",
+      "issuer": "opendata@dwd.de",
+      "eventCode": "52",
+      "eventGroups": ["WIND"],
+      "severity": "Moderate",
+      "urgency": "Immediate",
+      "certainty": "Likely",
+      "sentAt": "2026-11-13T02:38:00.000Z",
+      "validFrom": "2026-11-13T02:38:00.000Z",
+      "validTo": "2026-11-13T17:00:00.000Z",
+      "knownAt": "2026-11-13T02:41:08.445Z",
+      "sourceLine": "Quelle: Deutscher Wetterdienst",
+      "texts": [
+        {
+          "language": "de-DE",
+          "event": "STURMBÖEN",
+          "headline": "Amtliche WARNUNG vor STURMBÖEN",
+          "description": "Es treten Sturmböen mit Geschwindigkeiten um 70 km/h (20 m/s, 38 kn, Bft 8) anfangs aus westlicher, später aus nordwestlicher Richtung auf. In Schauernähe sowie in exponierten Lagen muss mit Sturmböen um 85 km/h (24 m/s, 47 kn, Bft 9) gerechnet werden.",
+          "instruction": "Gefahr durch: einzelne herabstürzende Äste; umherfliegende Gegenstände. \nHandlungsempfehlungen: \nfrei stehende Objekte sichern (z.B. Leinwände und Möbel); z.B. Zelte und Abdeckungen befestigen; im Freien auf herabfallende Gegenstände (z.B. Äste) achten",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Quelle: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:08.445Z"
+        },
+        {
+          "language": "en",
+          "event": "gale-force gusts",
+          "headline": "Official WARNING of GALE-FORCE GUSTS",
+          "description": "There is a risk of gale-force gusts (level 2 of 4).\nMax. gusts: ~ 70 km/h; Wind direction: west then north-west; Increased gusts: near showers and in exposed locations ~ 85 km/h",
+          "instruction": "Hazard(s) caused by: single branches falling; objects flying through the air. \nRecommendations for what to do: \nSecure free-standing objects (e.g. screens and furniture). For example, fasten tents and coverings. Watch out for falling objects outdoors (e.g. branches).",
+          "senderName": "Deutscher Wetterdienst",
+          "web": "https://dwd.de/warnungen",
+          "sourceLine": "Source: Deutscher Wetterdienst",
+          "sourceUpdatedAt": null,
+          "knownAt": "2026-11-13T02:41:37.692Z"
+        }
+      ]
+    }
+  ],
+  "size": { "areas": 107, "warnings": 4, "total": 107, "truncated": false },
+  "sources": [
+    {
+      "id": "dwd-cap-warnings",
+      "name": "DWD CAP warnings for municipality cells",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "attribution": "Quelle: Deutscher Wetterdienst",
+      "link": "https://opendata.dwd.de/weather/alerts/cap/",
+      "display": "show",
+      "newestKnownAt": "2026-11-13T15:56:06.455Z"
+    },
+    {
+      "id": "nina-mowas-map",
+      "name": "NINA MoWaS warnings of the BBK",
+      "licence": { "id": "LicenseRef-amtliche-Warnmeldung-UrhG-5-2", "url": null },
+      "attribution": "Quelle: Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)",
+      "link": "https://warnung.bund.de/",
+      "display": "show",
+      "newestKnownAt": "2026-11-13T15:47:23.555Z"
+    },
+    {
+      "id": "lhp-flood-alerts",
+      "name": "Länderübergreifendes Hochwasserportal, flood warnings",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "attribution": "Datenquelle: www.hochwasserzentralen.de",
+      "link": "https://www.hochwasserzentralen.de/",
+      "display": "show",
+      "newestKnownAt": null
+    }
+  ],
+  "coverage": {
+    "filledBy": "replay",
+    "live": false,
+    "from": "2026-11-12T19:01:35.710Z",
+    "to": "2026-11-13T15:56:06.455Z",
+    "covered": true,
+    "reason": null
+  }
+}

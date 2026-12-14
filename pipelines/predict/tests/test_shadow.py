@@ -6,6 +6,8 @@ import polars as pl
 import pytest
 
 from gerlines_predict import shadow
+from gerlines_predict.scorer import questions
+from gerlines_predict.scorer import shadow as profile
 
 AT = datetime(2026, 11, 7, 8, 0, tzinfo=UTC)
 TABLE_CATEGORIES = ["hsr", "ld", "night", "rfast", "reg", "sbahn"]
@@ -148,7 +150,7 @@ def test_pairs_scores_only_stops_reached_after_the_instant(details):
     assert other.select("trip", "stop_index", "final_delay_s").rows() == [("a", 4, 260)]
 
 
-def test_forecasts_round_down_like_the_api(details):
+def test_forecasts_round_down_like_the_frozen_check(details):
     trips, stops = details
     finals = finals_frame([("a", 4, "delfi-gtfs-rt", 600, 239), ("b", 1, "gtfsde-rt", 300, -1)])
     scored = shadow.forecasts(shadow.pairs(trips, stops, finals)).sort("trip")
@@ -164,6 +166,29 @@ def test_forecasts_round_down_like_the_api(details):
     assert seconds["feed"].to_list() == pytest.approx([2.5, 0.0])
     with pytest.raises(ValueError, match="hours"):
         shadow.forecasts(shadow.pairs(trips, stops, finals), "hours")
+
+
+def test_minutes_round_as_the_scorer_shadow_profile_reproduces_them():
+    seconds = [-90, -61, -30, -1, 0, 59, 330, 359, 360]
+    frame = pl.DataFrame(
+        {
+            "from_delay_s": seconds,
+            "final_delay_s": seconds,
+            "feed_delay_s": seconds,
+            "b1": [0] * len(seconds),
+            "b1_upper": [0] * len(seconds),
+            "card": [0] * len(seconds),
+            "card_upper": [0] * len(seconds),
+        }
+    )
+    scored = shadow.forecasts(frame)
+    legacy = frame.select(
+        questions.whole(pl.col("final_delay_s"), 60, profile.LEGACY_ROUNDING).alias("minutes")
+    )["minutes"].to_list()
+    assert profile.LEGACY_ROUNDING == questions.FLOOR
+    for column in ("truth", "feed", "b0"):
+        assert scored[column].to_list() == [float(minute) for minute in legacy], column
+    assert legacy == [-2, -2, -1, -1, 0, 0, 5, 5, 6]
 
 
 def test_common_needs_all_three_forecasts(details):

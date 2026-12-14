@@ -1,10 +1,11 @@
 # SP-2 Realtime coverage by source, category and operator
 
-Spike (requirements R-01, R-07, R-10, R-11). It measures which share of the trains running in Germany has
+A spike for requirements R-01, R-07, R-10 and R-11. It measures which share of the trains running in Germany has
 live data in each realtime source GerLines can use, by category (`hsr`, `ld`, `night`, `rfast`, `reg`, `sbahn`), by
-operator and for domestic against cross-border runs. The small result tables are in `results/`.
+operator and for domestic against cross-border runs. The small result tables are in
+`results/`.
 
-All outputs except `results/` go to `data/sp-2/` in the main checkout (git-ignored). Recordings under
+All outputs except `results/` go to `data/sp-2/` (git-ignored). Recordings under
 `data/recordings/` are only read.
 
 ## Sources
@@ -28,7 +29,7 @@ All outputs except `results/` go to `data/sp-2/` in the main checkout (git-ignor
 3. **Matching:** DELFI sources by `trip_id` and start date. gtfs.de by its own static feeds, then by stops and times
    to DELFI (`scripts/gtfsde_match.py`, rule of WP-2.3: place within 400 m, minute plus or minus one, at least two
    stops and 75 % of the shorter trip, unique best). The free gtfs.de feeds carry no train number, so the number step
-   of the brief is not possible. IRIS by station EVA, train number and planned time within two minutes; trains without
+   is not possible. IRIS by station EVA, train number and planned time within two minutes; trains without
    a DELFI number (FlixTrain) by category prefix and time within one minute. DELFI maps Berlin Hbf to 8011160, which IRIS
    answers with an empty timetable; the IRIS data of 8098160 (Berlin Hbf tief) stands in for it.
 4. **Measures per run and source:** `live` (in a payload of the window with at least one stop time update, or
@@ -39,12 +40,12 @@ All outputs except `results/` go to `data/sp-2/` in the main checkout (git-ignor
 
 ## Rerun
 
-Node 24 on PATH and uv. From the worktree or repository root:
+Node 24 on PATH and uv. From the repository root:
 
 ```sh
-spikes/sp-2-coverage/scripts/pull-mobilithek.sh <main checkout>/data/sp-2/mobilithek 330
-uv run --no-project python -I spikes/sp-2-coverage/scripts/iris_sampler.py <main checkout>/data/sp-2/iris 322
-spikes/sp-2-coverage/scripts/analyse.sh 2026-10-29T13:35:00+00:00 2026-10-29T16:10:00+00:00 <main checkout>/data/sp-2/results
+spikes/sp-2-coverage/scripts/pull-mobilithek.sh data/sp-2/mobilithek 330
+uv run --no-project python -I spikes/sp-2-coverage/scripts/iris_sampler.py data/sp-2/iris 322
+spikes/sp-2-coverage/scripts/analyse.sh 2026-10-29T13:35:00+00:00 2026-10-29T16:10:00+00:00 data/sp-2/results
 ```
 
 The IRIS station cover the recorder polls (`IRIS_LONG_DISTANCE_COVER`, D-041 item 1) first came from this 2.5-hour
@@ -57,17 +58,17 @@ night run slots and saw 93.5 % of the runs, the new 55 cover 83.2 % and see 94.4
 To recompute it over a full weekday, with no IRIS call (heavy: it reads the whole DELFI feed, so run it alone):
 
 ```sh
-spikes/sp-2-coverage/scripts/iris-cover-weekday.sh 2026-11-10 <main checkout>/data/inputs/delfi/<date>/delfi-gtfs.zip
+spikes/sp-2-coverage/scripts/iris-cover-weekday.sh 2026-11-10 data/inputs/delfi/<date>/delfi-gtfs.zip
 ```
 
 It builds the universe of that local day (00:00 to 24:00 Europe/Berlin), runs `iris_station_cover.py` for hsr, ld and
 night at a 60-minute gap and `iris_cover_compare.py` against the cover in `services/ingest/src/db-apis/stations.ts`
-(kept, added and dropped stations among the first 50, the request rate), into `<main checkout>/data/iris-cover/<day>/`.
+(kept, added and dropped stations among the first 50, the request rate), into `data/iris-cover/<day>/`.
 Added stations need their meta EVAs looked up (Bahn-Vorhersage `meta_evas`) before `stations.ts` changes; the budget
 ceiling is about 117 EVAs at full changes every 3 minutes and one plan an hour (41 requests a minute).
 
 The two samplers ran in the background during the window, and their outputs are inputs to `analyse.sh`. They need
-`.env` in the main checkout (K1, K3); the scripts read it themselves and keep every secret out of argv and logs.
+`.env` (K1, K3); the scripts read it themselves and keep every secret out of argv and logs.
 `analyse.sh` runs the universe, the gtfs.de match, the extraction of recorded payloads, the reduction of every source
 and `scripts/coverage.py`, which prints the tables and writes them as CSV with `report.json`. `scripts/q.py` runs
 ad hoc DuckDB queries. `scripts/profile_feed.py` lists the field usage of one GTFS-RT payload.
@@ -77,7 +78,7 @@ History side (no live calls): one day of the Bahn-Vorhersage parsed delays is re
 
 ## Results
 
-`results/` holds the tables of the window actually sampled, 2026-10-29 13:35 to 16:10Z (sampling stopped early): `by_category.csv`, `by_border.csv`, `by_operator.csv`, `iris_scope.csv`, `total.csv`, `report.json`
+`results/` holds the tables of the window actually sampled, 2026-10-29 13:35 to 16:10Z : `by_category.csv`, `by_border.csv`, `by_operator.csv`, `iris_scope.csv`, `total.csv`, `report.json`
 (data age, universe size), `universe-report.json`, `gtfsde_match_report.json`, `iris-station-cover-gap30.txt` and
 `-gap60.txt` (greedy IRIS station choice for long distance, `scripts/iris_station_cover.py`) and
 `coverage-by-category.png`.

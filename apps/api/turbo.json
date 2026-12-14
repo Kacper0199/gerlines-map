@@ -1,0 +1,19 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/infra/production/cloudflare-ips.txt",
+        "$TURBO_ROOT$/docs/weather-delay.md",
+        "$TURBO_ROOT$/docs/forecasting.md",
+        "$TURBO_ROOT$/docs/assistant.md",
+        "$TURBO_ROOT$/docs/data-sources.md",
+        "$TURBO_ROOT$/services/live/src/detail/fixtures/**",
+        "$TURBO_ROOT$/pipelines/predict/tests/fixtures/minute-rule.json",
+        "$TURBO_ROOT$/scripts/world/clock-preload.mjs"
+      ]
+    }
+  }
+}

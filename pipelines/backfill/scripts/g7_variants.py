@@ -1,4 +1,4 @@
-"""Monthly punctuality of converted months under the comparison's counting variants (G7).
+"""Monthly punctuality of converted months under the comparison's counting variants.
 
 Every variant starts from the comparable scope of `comparable.py` (Fernverkehr ICE, IC and EC,
 Nahverkehr regional rail with a DB Regio number, stations inside Germany) and the rollups' rule

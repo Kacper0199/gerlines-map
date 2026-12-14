@@ -186,6 +186,20 @@ describe("the health check with the engine's heartbeat", () => {
     expect((await checked.request("/healthz")).status).toBe(200);
   });
 
+  it("says how many trips the engine leaves out, as of its last beat", async () => {
+    let now = 1_000_000;
+    const engine = new EngineHeartbeat(() => now);
+    const checked = createLiveApp({ read: async () => null }, { engine });
+    engine.beat({ tripsLeftOut: 2 });
+    expect(await (await checked.request("/healthz")).json()).toEqual({ ok: true, tripsLeftOut: 2 });
+    now += ENGINE_STALL_MS + 1000;
+    expect(await (await checked.request("/healthz")).json()).toEqual({
+      ok: false,
+      engineSilentS: 31,
+      tripsLeftOut: 2,
+    });
+  });
+
   it("counts from its start until the first beat", () => {
     let now = 5;
     const engine = new EngineHeartbeat(() => now);

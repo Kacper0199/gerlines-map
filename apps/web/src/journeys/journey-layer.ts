@@ -1,9 +1,9 @@
 import type { Journey, TransitLeg } from "@gerlines/schema/journeys";
-import type { CategoryKey } from "@gerlines/ui/tokens";
-import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import { TRAIN_ANCHOR_LAYER_ID } from "../map/style/build-style.ts";
 import { decodePolyline } from "../motion/polyline.ts";
-import { categoryColor, colorValue, type ThemeName } from "../theme/tokens.ts";
+import { colorValue, type ThemeName } from "../theme/tokens.ts";
+import { legColour } from "./leg-colour.ts";
 
 export const JOURNEY_SOURCE_ID = "gl-journey";
 export const JOURNEY_LAYER_IDS = {
@@ -13,14 +13,16 @@ export const JOURNEY_LAYER_IDS = {
   stops: "gl-journey-stops",
 } as const;
 
-const COLOURED: ReadonlySet<string> = new Set(["hsr", "ld", "night", "rfast", "reg", "sbahn"]);
-
 type Position = [number, number];
 
 interface LegFeature {
   readonly type: "Feature";
   readonly geometry: { readonly type: "LineString"; readonly coordinates: Position[] };
-  readonly properties: { readonly kind: "transit" | "walk"; readonly colour: string };
+  readonly properties: {
+    readonly kind: "transit" | "walk";
+    readonly colour: string;
+    readonly leg: number;
+  };
 }
 
 interface StopFeature {
@@ -34,6 +36,8 @@ export interface JourneyCollection {
   readonly features: (LegFeature | StopFeature)[];
 }
 
+const FADED_LEG_OPACITY = 0.3;
+
 const EMPTY: JourneyCollection = { type: "FeatureCollection", features: [] };
 
 /** The leg's route line as [lon, lat] points, or null when the router sent no line. */
@@ -44,12 +48,6 @@ export function linePointsOf(leg: TransitLeg): Position[] | null {
   for (let i = 0; i + 1 < flat.length; i += 2)
     points.push([flat[i] as number, flat[i + 1] as number]);
   return points.length >= 2 ? points : null;
-}
-
-function legColour(leg: TransitLeg, theme: ThemeName): string {
-  return COLOURED.has(leg.category)
-    ? categoryColor(theme, leg.category as CategoryKey)
-    : colorValue("ink-muted", theme);
 }
 
 /**
@@ -68,7 +66,7 @@ export function journeyFeatures(journey: Journey | null, theme: ThemeName): Jour
         features.push({
           type: "Feature",
           geometry: { type: "LineString", coordinates },
-          properties: { kind: "transit", colour: legColour(leg, theme) },
+          properties: { kind: "transit", colour: legColour(leg.category, theme), leg: index },
         });
       }
     } else {
@@ -81,7 +79,7 @@ export function journeyFeatures(journey: Journey | null, theme: ThemeName): Jour
             [leg.to.lon, leg.to.lat],
           ],
         },
-        properties: { kind: "walk", colour: colorValue("ink-muted", theme) },
+        properties: { kind: "walk", colour: colorValue("ink-muted", theme), leg: index },
       });
     }
     if (index > 0) {
@@ -182,6 +180,7 @@ export class JourneyLayer {
   private drawnTheme: ThemeName | null = null;
   private readonly onStyle = () => this.sync();
   private waiting = false;
+  private leg: number | null = null;
 
   constructor(map: MapLibreMap, theme: ThemeName) {
     this.map = map;
@@ -193,6 +192,17 @@ export class JourneyLayer {
     this.journey = journey;
     this.theme = theme;
     this.sync();
+  }
+
+  /** Lets one leg stand out and the others step back; null shows the whole journey evenly. */
+  emphasise(leg: number | null): void {
+    this.leg = leg;
+    if (!this.map.getLayer(JOURNEY_LAYER_IDS.line)) return;
+    const opacity: ExpressionSpecification | number =
+      leg === null ? 1 : ["case", ["==", ["get", "leg"], leg], 1, FADED_LEG_OPACITY];
+    for (const id of [JOURNEY_LAYER_IDS.casing, JOURNEY_LAYER_IDS.line, JOURNEY_LAYER_IDS.walk]) {
+      this.map.setPaintProperty(id, "line-opacity", opacity);
+    }
   }
 
   private sync(): void {
@@ -220,6 +230,7 @@ export class JourneyLayer {
     if (source) removeLayers(this.map);
     addLayers(this.map, this.theme, data);
     this.drawnTheme = this.theme;
+    if (this.leg !== null) this.emphasise(this.leg);
   }
 
   dispose(): void {

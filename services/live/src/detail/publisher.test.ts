@@ -127,6 +127,7 @@ function harness(options: { failStore?: boolean; failWrites?: number; hangPush?:
       async discard(ids) {
         discarded.push([...ids]);
       },
+      unconfirm: async () => undefined,
       async confirm(at, feeds) {
         confirmed.push([at, feeds]);
       },

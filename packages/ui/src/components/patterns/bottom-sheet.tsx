@@ -14,6 +14,9 @@ import { SHEET_EXPANDED_INSET, SHEET_PEEK_HEIGHT } from "../../theme/tokens.ts";
 const SHEET_INSET = `var(--gl-sheet-inset, ${SHEET_EXPANDED_INSET}px)`;
 
 export type SheetState = "peek" | "expanded";
+export type SheetDetent = "peek" | "half" | "full";
+
+const DETENTS: readonly SheetDetent[] = ["peek", "half", "full"];
 
 const DRAG_THRESHOLD_PX = 40;
 
@@ -43,6 +46,10 @@ export interface BottomSheetProps {
   readonly peekHeight?: number;
   readonly expandedHeight?: string;
   readonly expandedFit?: "viewport" | "content";
+  /** A middle detent between the peek and the full height: the handle then steps peek, half, full and back to peek. */
+  readonly halfHeight?: string;
+  /** The handle's name at the middle detent, where a press grows the sheet to the full height. */
+  readonly fullLabel?: string;
   /** False when the sheet has nothing more to show: no handle, and the height follows the content. */
   readonly expandable?: boolean;
   /** False when Escape belongs to the content (a list that closes with it): the sheet then leaves the key alone. */
@@ -51,6 +58,61 @@ export interface BottomSheetProps {
   readonly trailing?: ReactNode;
   readonly className?: string;
   readonly children: ReactNode;
+}
+
+function handleLabel(detent: SheetDetent, expand: string, full: string, collapse: string): string {
+  if (detent === "full") return collapse;
+  return detent === "half" ? full : expand;
+}
+
+function nextOnPress(detent: SheetDetent, stepped: boolean): SheetDetent {
+  if (detent === "peek") return stepped ? "half" : "full";
+  return detent === "half" ? "full" : "peek";
+}
+
+function detentHeight(
+  detent: SheetDetent,
+  peekHeight: number,
+  halfHeight: string | undefined,
+  expandedHeight: string,
+): string {
+  if (detent === "full") return expandedHeight;
+  if (detent === "half") return `min(max(${halfHeight}, ${peekHeight}px), ${expandedHeight})`;
+  return `${peekHeight}px`;
+}
+
+/** The sheet's detent: peek, or expanded to the half or the full height; a controlled `expanded` keeps its say. */
+function useDetent(
+  expanded: boolean | undefined,
+  defaultExpanded: boolean,
+  onExpandedChange: ((expanded: boolean) => void) | undefined,
+  stepped: boolean,
+) {
+  const [inner, setInner] = useState(defaultExpanded);
+  const [full, setFull] = useState(!stepped || defaultExpanded);
+  const isExpanded = expanded ?? inner;
+  const detent: SheetDetent = !isExpanded ? "peek" : stepped && !full ? "half" : "full";
+
+  function setExpanded(next: boolean) {
+    if (expanded === undefined) setInner(next);
+    onExpandedChange?.(next);
+  }
+
+  function moveTo(next: SheetDetent) {
+    setFull(next === "full" || !stepped);
+    if ((next !== "peek") !== isExpanded) setExpanded(next !== "peek");
+  }
+
+  function step(up: boolean) {
+    if (!stepped) {
+      setExpanded(up);
+      return;
+    }
+    const at = DETENTS.indexOf(detent) + (up ? 1 : -1);
+    moveTo(DETENTS[Math.max(0, Math.min(DETENTS.length - 1, at))] ?? "peek");
+  }
+
+  return { isExpanded, detent, moveTo, step };
 }
 
 export function BottomSheet({
@@ -64,6 +126,8 @@ export function BottomSheet({
   peekHeight = SHEET_PEEK_HEIGHT,
   expandedHeight = `calc(100dvh - ${SHEET_INSET})`,
   expandedFit = "viewport",
+  halfHeight,
+  fullLabel,
   expandable = true,
   collapseOnEscape = true,
   leading,
@@ -71,18 +135,16 @@ export function BottomSheet({
   className,
   children,
 }: BottomSheetProps) {
-  const [inner, setInner] = useState(defaultExpanded);
-  const isExpanded = expanded ?? inner;
+  const stepped = halfHeight !== undefined && expandedFit === "viewport";
+  const { isExpanded, detent, moveTo, step } = useDetent(
+    expanded,
+    defaultExpanded,
+    onExpandedChange,
+    stepped,
+  );
   const dragStart = useRef<number | null>(null);
   const suppressClick = useRef(false);
   const handle = useRef<HTMLButtonElement>(null);
-
-  function setExpanded(next: boolean) {
-    if (expanded === undefined) {
-      setInner(next);
-    }
-    onExpandedChange?.(next);
-  }
 
   function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
     dragStart.current = event.clientY;
@@ -106,7 +168,7 @@ export function BottomSheet({
       window.setTimeout(() => {
         suppressClick.current = false;
       }, 0);
-      setExpanded(travelled < 0);
+      step(travelled < 0);
     }
   }
 
@@ -115,32 +177,35 @@ export function BottomSheet({
       suppressClick.current = false;
       return;
     }
-    setExpanded(!isExpanded);
+    moveTo(nextOnPress(detent, stepped));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && isExpanded && collapseOnEscape) {
       event.preventDefault();
-      setExpanded(false);
+      moveTo("peek");
       handle.current?.focus();
     }
   }
 
   const state: SheetState = isExpanded && expandable ? "expanded" : "peek";
   const fitsContent = !expandable || (isExpanded && expandedFit === "content");
-  const height = fitsContent ? "auto" : isExpanded ? expandedHeight : `${peekHeight}px`;
+  const height = fitsContent
+    ? "auto"
+    : detentHeight(detent, peekHeight, halfHeight, expandedHeight);
   return (
     <section
       aria-label={label}
       data-slot="bottom-sheet"
       data-state={state}
+      data-detent={expandable ? detent : undefined}
       onKeyDown={onKeyDown}
       style={{
         height,
         ...(fitsContent ? { maxHeight: `calc(100dvh - ${SHEET_INSET})` } : {}),
       }}
       className={cn(
-        "card-surface inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-b-none rounded-t-2xl border-b-0 [interpolate-size:allow-keywords] transition-[height] duration-(--gl-duration-panel) ease-(--gl-ease-out)",
+        "card-surface inset-x-0 bottom-0 flex flex-col overflow-hidden rounded-b-none rounded-t-xl border-b-0 [interpolate-size:allow-keywords] transition-[height] duration-(--gl-duration-panel) motion-reduce:transition-none ease-(--gl-ease-out)",
         position === "fixed" ? "fixed" : "absolute",
         className,
       )}
@@ -153,7 +218,7 @@ export function BottomSheet({
             type="button"
             data-slot="bottom-sheet-handle"
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? collapseLabel : expandLabel}
+            aria-label={handleLabel(detent, expandLabel, fullLabel ?? expandLabel, collapseLabel)}
             onClick={onClick}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}

@@ -1,4 +1,4 @@
-# GerLines live frame format, version 1.4
+# GerLines live frame format, version 1.5
 
 The binary contracts between the live engine (`services/live`, WP-3.2) and the client worker (WP-3.3): keyframes,
 deltas, the head, and shape packs. `packages/live-frame` implements this document; the golden vectors in
@@ -160,8 +160,11 @@ back: an encoder rejects a plan whose times decrease, and the live engine repair
 
 A stop with flags 0 is a halt, not always a passenger stop: a stop without boarding and alighting in the timetable
 that has a scheduled dwell (a reversal, a crew change) is sent as a plain stop, so the train halts there; one
-without a dwell is sent with bit 2 and the train passes. Whether passengers board at a stop comes from the train
-detail (its pickup and drop-off), not from the frame.
+without a dwell is sent with bit 2 and the train passes. A client still halts the train at a stop with bit 2 that
+lies between two served stops where the shape reverses (a terminus the shape runs into and out of again), at the
+stop's time and without a dwell, since no train runs through a reversal; the engine has no geometry and plans as if
+the train passed. Whether passengers board at a stop comes from the train detail (its pickup and drop-off), not from
+the frame.
 
 ### 3.3 Explicit stop arc positions
 
@@ -171,7 +174,9 @@ detail (its pickup and drop-off), not from the frame.
 
 Its length is the sum of `stopCount` over trips with flag bit 3 (usually 0). Such a trip has stops that its shape's
 stop list does not hold (an added stop): the plan stops are at these positions, and `firstStop` is informative only.
-Positions do not decrease within a trip.
+Positions do not decrease within a trip. Where the stop positions of a shape themselves fall, the publisher writes a
+served stop at the furthest served position before it, which is where a client draws it, and a stop passed without
+stopping between its neighbours.
 
 ### 3.4 Shape table
 
@@ -268,7 +273,7 @@ and names it in the head only after every file of it is written:
 - the **increment** `id`: the shapes of base `id` that base `id − 1` lacks, one pack at `sets/<epoch>/i/<id>.bin`.
 
 Every part is a shape pack of section 5 with shape numbers and the compact coding (5.4); part 0 and the increment
-carry the window's shapes without a pack (5.5). Base `latest` and the increments of every id in `(first, latest]`
+carry the window's shapes without a pack (5.5). Since 1.5 the shapes of a set are simplified (5.6). Base `latest` and the increments of every id in `(first, latest]`
 are published; older ones are deleted (the engine keeps six). `encodeHead` refuses an epoch of 0, `first` above
 `latest` or parts outside 1 to 64. Because the section is optional, `decodeHead` never rejects a head for it: it
 ignores values after the fourth (a later minor may add some) and reads a section shorter than four values or with
@@ -280,9 +285,10 @@ the other, so the trains of the first part are drawn while the rest arrive. It i
 frames, decodes a part shape by shape in slices of at most 8,000 vertices (`openShapePack`), holds its single pack
 fetches while sets load except the selected train's shape and, once a part takes over 8 s, two at a time, and fetches
 single packs for what the sets lack. Every read has a deadline (head 10 s, frames and sets 30 s, single packs 20 s). A
-base read only in part counts as held, so the next increment and single packs fill the rest. Sets change no
-shape: a shape decodes from a set to the same values as from its single pack (`test/compact.test.ts`, and on the
-1,712 shapes of a national keyframe).
+base read only in part counts as held, so the next increment and single packs fill the rest. The compact coding
+changes no shape: a shape that is not simplified decodes from a set to the same values as from its single pack
+(`test/compact.test.ts`, and on the 1,712 shapes of a national keyframe). A simplified shape (5.6) keeps every arc
+length and is drawn within the pack's limits; where they would show, the client reads the shape's single pack.
 
 ## 5. Shape pack (kind 4)
 
@@ -298,7 +304,7 @@ immutable and addressed by their content hash, so a pack can be cached for good.
 | 0x72 | stopCount | u32 | stops on the shape |
 | 0x73 | tunnelCount | u32 | tunnel spans |
 | 0x74 | length | u32 | arc length of the last vertex in centimetres (the sum of the shape's 0x7D values) |
-| 0x75 | flags | u8 | bit 0 has elevation; other bits 0 and ignored |
+| 0x75 | flags | u8 | bit 0 has elevation; bit 1 simplified (1.5, section 5.6); other bits 0 and ignored |
 | 0x76 | number | u32 | the shape's stable number (section 3.4), unique in the pack; present exactly when `shapeEpoch` is at least 1 |
 
 ### 5.2 Vertex, stop and tunnel columns
@@ -390,6 +396,45 @@ Optional and not critical (a pack with it is 1.4), only with a shape epoch; a pa
 A client does not ask for these numbers one by one until the next set it reads no longer lists them, or for 12
 minutes (a window and the lead) at most.
 
+### 5.6 Simplified shapes (1.5)
+
+| Id | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| 0x89 | tolerance | u32 × 2 | the limits of the pack's simplified shapes in centimetres: ground distance, then height; each at least 1 |
+
+A shape with flag bit 1 of 0x75 is **simplified**: it holds some of its original's vertices, each with the x, y, z
+and M it has there, always the first and the last and the vertices around every stop arc. Hash, number, length, stop
+arcs, tunnels and stubs are the original's. A consumer evaluates it like any shape (5.2): the point at arc length
+`s` lies between the two vertices around `s`, at the share of their M. So every arc length keeps its meaning (a
+motion plan gives the same position along the track, to the bit, on both), a train at a stop is drawn between the
+same two vertices as on the original (the same point up to the rounding of one interpolation), and at every other
+arc length the point lies within the pack's limits of the original's point
+at that arc length: at most `tolerance[0]` on the ground and `tolerance[1]` in height. An M step is then longer than
+the straight line between its two vertices, which the predicted step of 5.4 measures, so the residuals of 0x87 are
+larger than the −2 to 2 cm of a full shape; the coding is the same.
+
+Why the limits hold between the vertices too: between two kept vertices the simplified point is linear in `s`, and the
+original point is linear in `s` between its own vertices, so their difference is longest at an original vertex, and
+the encoder measures it there (`simplifyShape` of `services/live`, which also keeps the chord of a segment at 97 % of
+its arc length or more, so the drawn speed never steps by more than 3 % at a vertex).
+
+Section 0x89 is present exactly when at least one shape of the pack is simplified; such a pack is written as
+version 1.5. A decoder rejects (`corrupt`) a simplified shape without the section, the section without a simplified
+shape, and a section that is not two values above 0. Flag and section are not critical: a 1.4 decoder reads the same
+vertices and draws them, only without knowing that they are approximate. Simplified shapes are written only inside
+pack sets (4.2). A single pack (`s/<epoch>/<number>.bin`) always holds the original, and a client that needs more
+than the limits allow (a close zoom, the selected train) reads it and replaces the simplified shape; both have the
+same length and stop arcs, so nothing along the track moves. A client built before 1.5 reads a simplified shape as
+if it were the original and never replaces it, so it draws within the limits at every zoom: publish the web client
+that knows 1.5 before, or together with, an engine that writes it.
+
+Measured on the 1,991 shapes of the base set of a Friday peak (2,104,889 vertices, 29,965 stops), limits 5 m and
+2 m: 693,924 vertices stay (33.0 %), and the set is 5 parts of 3,049,460 bytes brotli instead of 14 parts of
+8,027,211. Evaluated at every original vertex, every midpoint and every kept vertex, the largest distance to the
+single packs is 4.9999 m and the largest height difference 2.000 m; every length is equal and every stop is drawn at
+identical coordinates. Without a height limit 31.1 % of the vertices stay, at 2 m on the ground 50.7 %, at 10 m
+with 5 m in height 22.8 %.
+
 ## 6. Compatibility
 
 - A minor version (1.1, 1.2, 1.3) only adds: new sections with new ids, new flag bits, new category codes, header fields
@@ -406,7 +451,8 @@ minutes (a window and the lead) at most.
   1.0 encoders already met (a keyframe without a delta after a timetable change). 1.2 adds the track stubs of shape
   packs (section 5.3). 1.3 adds the vehicle columns of keyframes and deltas (section 3.1.1). 1.4 adds the pack
   sets of the head (4.2), the compact vertex columns (5.4, critical, written only inside pack sets) and the absent
-  shape numbers (5.5).
+  shape numbers (5.5). 1.5 adds simplified shapes (5.6: flag bit 1 of 0x75 and section 0x89, written only inside
+  pack sets).
 - A pack's bytes are immutable at its path, so adding stubs to shapes already published needs a new shape epoch
   (section 7 paths); a `packs build` that finds a pack of the same hash with other bytes refuses to mark the epoch
   complete.
@@ -422,7 +468,7 @@ minutes (a window and the lead) at most.
   decodes.
 - **Content type.** `Content-Type: application/octet-stream` with `X-Content-Type-Options: nosniff`, chosen on
   purpose: it is no text type, so a browser never renders or sniffs it, and a CDN that compresses only listed types
-  (Cloudflare's default list leaves it out [I]) has no reason to re-encode the stored brotli bytes. Whether the
+  (Cloudflare's default list leaves it out) has no reason to re-encode the stored brotli bytes. Whether the
   Cloudflare edge passes `Content-Encoding: br` from the origin through unchanged is checked by ADR-0007's CDN spike before launch.
 - **Caching.** Keyframes, deltas and shape packs: `Cache-Control: public, max-age=31536000, immutable`. The head is
   68 bytes in 1.0 and 100 to 400 bytes with counts, sent plain with `Cache-Control: public, max-age=1` (ADR-0007).

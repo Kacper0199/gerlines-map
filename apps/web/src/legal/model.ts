@@ -7,9 +7,21 @@ export interface Licence {
 
 export type CreditNote = "perPhoto" | "imageryProviders";
 
+export interface CreditPart {
+  readonly text: string;
+  readonly href: string | null;
+}
+
 export type SourceStatus = "used" | "planned" | "reference" | "notUsed";
 
-export type SourceGroupId = "rail" | "foreign" | "map" | "history" | "catalogue" | "software";
+export type SourceGroupId =
+  | "rail"
+  | "foreign"
+  | "conditions"
+  | "map"
+  | "history"
+  | "catalogue"
+  | "software";
 
 export interface SourceEntry {
   readonly id: string;
@@ -20,7 +32,7 @@ export interface SourceEntry {
   readonly attribution:
     | string
     | { readonly note: CreditNote }
-    | { readonly note: "changed"; readonly holder: string }
+    | { readonly note: "linked"; readonly parts: readonly CreditPart[] }
     | { readonly note: "mirror"; readonly holders: string; readonly mirror: string }
     | null;
   readonly status: SourceStatus;

@@ -14,6 +14,30 @@ SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable CC BY 4.0, realtime CC BY-
 SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND CC0-1.0"
 
 [[annotations]]
+path = "apps/web/public/social.png"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors", "OpenStreetMap contributors (map data, through OpenMapTiles and OpenFreeMap)", "2026 BKG (dl-de/by-2-0, Daten verändert)", "Mapterhorn (elevation)", "2026 DELFI e.V. and GTFS.de (train positions computed from their data)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND DL-DE-BY-2.0"
+
+[[annotations]]
+path = "packages/ui/src/brand/wordmark.generated.ts"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors", "The Overpass Project Authors (letter outlines)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND OFL-1.1"
+
+[[annotations]]
+path = "packages/ui/src/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass), vertical metrics changed by GerLines contributors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "packages/ui/src/icons/phosphor.generated.ts"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Phosphor Icons"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = "design/variants/data/ice379.json"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable CC BY 4.0, realtime CC BY-SA 4.0, served by Transitous)", "OpenStreetMap contributors (route geometry routed by MOTIS on OSM)", "Deutsche Bahn AG (trainset facts from the bahn.de coach sequence)", "2026 GerLines contributors (selection)"]
@@ -56,19 +80,31 @@ SPDX-FileCopyrightText = ["2026 GerLines contributors (statistics)", "2026 DELFI
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 [[annotations]]
-path = "apps/api/test/fixtures/motis-plan-*.json"
+path = ["apps/api/test/fixtures/motis-plan-*.json", "apps/api/test/fixtures/motis-one-to-all-*.json"]
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable)", "2026 GerLines contributors (selection, MOTIS output)"]
-SPDX-License-Identifier = "CC-BY-4.0"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable)", "OpenStreetMap contributors (walk legs and transfers routed by MOTIS on OSM)", "2026 GerLines contributors (selection, MOTIS output)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND ODbL-1.0"
 
 [[annotations]]
 path = ["apps/web/public/geo/germany-*.geojson", "apps/web/public/geo/laender.geojson", "apps/web/public/geo/laender-masks/*.geojson"]
 precedence = "override"
-SPDX-FileCopyrightText = ["GeoBasis-DE / BKG (2026), changed by GerLines contributors", "Natural Earth (names)"]
-SPDX-License-Identifier = "DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain"
+SPDX-FileCopyrightText = ["GeoBasis-DE / BKG (2026), changed by GerLines contributors", "Natural Earth (names)", "OpenStreetMap contributors (Czech and Danish names)", "Wikidata contributors (Czech and Danish names missing in OpenStreetMap)"]
+SPDX-License-Identifier = "DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain AND ODbL-1.0 AND CC0-1.0"
 
 [[annotations]]
-path = ["apps/web/public/geo/neighbours.geojson", "apps/web/public/geo/border-crossings.geojson"]
+path = "apps/web/public/rail/rail-network.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = ["OpenStreetMap contributors (track geometry)", "2026 DELFI e.V. (timetable, trains a day)", "2026 GerLines contributors (matching, merging, simplification)"]
+SPDX-License-Identifier = "ODbL-1.0 AND CC-BY-4.0"
+
+[[annotations]]
+path = "apps/web/public/geo/neighbours.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = ["Natural Earth", "OpenStreetMap contributors (Czech and Danish names)"]
+SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain AND ODbL-1.0"
+
+[[annotations]]
+path = "apps/web/public/geo/border-crossings.geojson"
 precedence = "override"
 SPDX-FileCopyrightText = "Natural Earth"
 SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
@@ -83,6 +119,30 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = ["services/ingest/test/fixtures/db-apis/*.xml", "services/ingest/test/fixtures/db-apis/*.json", "services/ingest/test/fixtures/db-apis/golden/*.json", "services/ingest/test/fixtures/db-apis/probe-*/**"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Deutsche Bahn AG (DB API Marketplace: Timetables, StaDa, FaSta)", "2026 GerLines contributors (cut and trimmed)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/db-apis/plan-catch-up/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (sidecar lines the recorder wrote for the Frankfurt(Main)Hbf plan answers of 2026-11-11 and 2026-11-12, cut at 17:08:38 UTC)", "2026 Deutsche Bahn AG (DB API Marketplace: Timetables of DB InfraGO, the answers they describe)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["services/ingest/test/fixtures/signals/iris-*.xml", "services/ingest/test/fixtures/signals/fasta-*.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutsche Bahn AG (DB API Marketplace: Timetables of DB InfraGO and FaSta of DB InfraGO and DB Station&Service, recorded 2026-11-11)", "2026 GerLines contributors (real answers cut to a few stops and equipment)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["services/ingest/test/fixtures/signals/gtfsde-rt-alerts-*.pb", "services/ingest/test/fixtures/signals/gtfsde-rt-alerts-*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. and GTFS.de (gtfs.de realtime alerts, recorded 2026-10-25 to 2026-11-13)", "2026 GerLines contributors (12 alert entities cut byte for byte; 16 person-event alerts keep their recorded cause texts with invented ids, active periods, trip, route and stop references and, in line notices, invented places; invented feed header; see the note beside the file)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/signals/board/iris-*.xml"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutsche Bahn AG (DB API Marketplace: Timetables of DB InfraGO, Köln Hbf, Dortmund Hbf, Berlin Hbf, Emmerich(Gr) and Frankfurt(M) Flughafen, fetched 2026-11-08 to 2026-11-12)", "2026 GerLines contributors (real answers cut to a few stops byte for byte)"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
@@ -128,6 +188,114 @@ SPDX-FileCopyrightText = ["OVapi", "2026 GerLines contributors (first 40 entitie
 SPDX-License-Identifier = "LicenseRef-OVapi-FreeUse"
 
 [[annotations]]
+path = "services/ingest/test/fixtures/hazards/dwd-cap-*.zip"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CAP warnings for Gemeinde cells, opendata.dwd.de, fetched 2026-11-12)", "GeoBasis-DE / BKG 2021 (Daten modifiziert), the warn cell areas in the messages", "2026 GerLines contributors (two unchanged messages re-zipped)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND DL-DE-BY-2.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/hazards/dwd-heat-index-*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst, Medizin-Meteorologie (Thermischer Gefahrenindex, opendata.dwd.de, fetched 2026-11-12)", "2026 GerLines contributors (two cities kept, re-serialised)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/hazards/lhp-*.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Länderübergreifendes Hochwasserportal (LHP), www.hochwasserzentralen.de, Stand 12.11.2026 18:42", "2026 GerLines contributors (three gauges kept, re-serialised)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/hazards/pegelonline-*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV), PEGELONLINE (fetched 2026-11-12)", "2026 GerLines contributors (three gauges kept, re-serialised)"]
+SPDX-License-Identifier = "DL-DE-ZERO-2.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/dwd-cap-*-thunderstorm-*.zip"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CAP warnings for Gemeinde cells, opendata.dwd.de, recorded 2026-11-12 22:16 and 22:31 UTC: the texts, the warn cell ids and DWD's own event polygons, no cell areas)", "2026 GerLines contributors (one alert and its two updates, unchanged messages re-zipped)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/dwd-cap-*-20261112T2251-six.zip"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CAP warnings for Gemeinde cells, opendata.dwd.de, recorded 2026-11-12 22:51 UTC: the texts, the warn cell ids and DWD's own event polygons, no cell areas)", "2026 GerLines contributors (six unchanged messages of the German and English snapshot re-zipped)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/dwd-cap-empty.zip"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 GerLines contributors (an empty zip archive, no DWD content)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/nina-mowas-mapdata-*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK), Warn-App NINA, MoWaS map data recorded 2026-11-12 19:01 and 20:17 UTC, content unchanged, whitespace by the repository formatter; the warnings of the issuing authorities they name"]
+SPDX-License-Identifier = "LicenseRef-amtliche-Warnmeldung-UrhG-5-2"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/lhp-alerts-20261112T223410Z.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Länderübergreifendes Hochwasserportal (LHP), www.hochwasserzentralen.de, Stand 12.11.2026 23:33 (recorded payload, unchanged)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/warnings/lhp-alerts-api-example.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = ["2024 Länderübergreifendes Hochwasserportal (LHP), www.hochwasserzentralen.de, the alert example of the PublicAPI description v1 (LfU Bayern, Wasserwirtschaftsamt Ansbach)", "2026 GerLines contributors (the example put in GeoJSON form)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/hazards/nina-*-synthetic.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 GerLines contributors (synthetic, made up in the shape of the NINA mapData API, no BBK content)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["services/ingest/test/fixtures/hazards/nina-mowas-detail-*.json", "services/ingest/test/fixtures/hazards/nina-mowas-detail-*.geojson"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK), Warn-App NINA, MoWaS detail document and area of one warning fetched 2026-11-13 00:01 UTC, content unchanged, whitespace by the repository formatter; the warning of the issuing authority it names"]
+SPDX-License-Identifier = "LicenseRef-amtliche-Warnmeldung-UrhG-5-2"
+
+[[annotations]]
+path = ["services/ingest/test/fixtures/hazards/dwd-cap-diff-*.zip", "services/ingest/test/fixtures/hazards/dwd-cap-diff-listing-*.html"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CAP DIFF files for Gemeinde cells and the listing of their folder, opendata.dwd.de, fetched 2026-11-13)", "GeoBasis-DE / BKG 2021 (Daten modifiziert), the warn cell areas in the messages", "2026 GerLines contributors (three files unchanged; the listing with five of its file lines kept unchanged)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND DL-DE-BY-2.0"
+
+[[annotations]]
+path = "services/ingest/test/fixtures/hazards/dwd-obs-*-now.zip"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst, Climate Data Center (10-minute observations of the current day, site 00433, opendata.dwd.de, fetched 2026-11-13, unchanged)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "pipelines/signals/tests/fixtures/dwd-reference-saarland/warncells-*.geojson"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (warn cells, GeoServer WFS maps.dwd.de, fetched 2026-11-12)", "GeoBasis-DE / BKG 2021 (Daten modifiziert), the cell areas", "2026 GerLines contributors (the cells of Kreis Saarlouis, Kreis Merzig-Wadern and Saarland, the Helgoland coast cell and the Ostholstein lakes cell kept, re-serialised)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND DL-DE-BY-2.0"
+
+[[annotations]]
+path = "pipelines/signals/tests/fixtures/dwd-reference-saarland/sites-*.txt"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (Climate Data Center observation site lists, opendata.dwd.de, fetched 2026-11-12)", "2026 GerLines contributors (Saarland lines kept unchanged)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "pipelines/signals/tests/fixtures/dwd-cap-communeunion-de-2-alerts.zip"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CAP warnings for Gemeinde cells, opendata.dwd.de, fetched 2026-11-12: the texts, the warn cell ids and DWD's own event polygons, no cell areas)", "2026 GerLines contributors (two unchanged messages re-zipped)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "pipelines/signals/tests/fixtures/delfi-stop-places-saarlouis.csv"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (national GTFS, feed of 2026-10-19: names, DHIDs and positions)", "2026 GerLines contributors (five stop places with their GerLines ids)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
 path = ["catalog/categories.yaml", "catalog/sources.yaml"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 GerLines contributors"
@@ -158,6 +326,12 @@ SPDX-FileCopyrightText = ["Deutsche Bahn AG (DB Timetables data)", "piebro (http
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
+path = "pipelines/backfill/tests/fixtures/bahn-vorhersage-*.parquet"
+precedence = "override"
+SPDX-FileCopyrightText = ["Bahn-Vorhersage (parsed train delays, https://bahnvorhersage.de/open-data/parsed-train-delays, Mobilithek offer 938616012299546624)", "Deutsche Bahn AG", "OpenStreetMap contributors", "Trainline", "DELFI e.V.", "2026 GerLines contributors (selection)"]
+SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
 path = "apps/web/src/stats/fixtures/*.json"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 GerLines contributors (statistics recorded from our API)", "2026 DELFI e.V. and GTFS.de (timetable CC BY 4.0, realtime CC BY-SA 4.0)", "Bahn-Vorhersage and Deutsche Bahn AG (delay history, ODbL)"]
@@ -180,6 +354,24 @@ path = "pipelines/catalog/tests/fixtures/fleet-lists/*.wiki"
 precedence = "override"
 SPDX-FileCopyrightText = "Wikipedia contributors (excerpts of the cited revisions, references removed)"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["apps/api/test/fixtures/search-corpus.json.gz", "apps/api/test/fixtures/search-exact-pins.json", "apps/api/test/fixtures/search-changed-pins.json", "apps/api/test/fixtures/search-alias-pins.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable)", "Deutsche Bahn AG (station names of DB StaDa)", "GeoBasis-DE / BKG (2026), changed (municipality and Land names of VG250)", "Natural Earth (English and Polish place names)", "2026 GerLines contributors (selection, display names, queries)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain"
+
+[[annotations]]
+path = "apps/api/test/fixtures/search-golden.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable)", "Deutsche Bahn AG (station names of DB StaDa)", "GeoBasis-DE / BKG (2026), changed (municipality and Land names of VG250)", "Natural Earth (English and Polish place names)", "Wikidata contributors (the English and Polish labels of the alias queries, fetched 2026-11-13)", "2026 GerLines contributors (selection, display names, queries)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain AND CC0-1.0"
+
+[[annotations]]
+path = "apps/api/test/fixtures/search-aliases.json.gz"
+precedence = "override"
+SPDX-FileCopyrightText = ["Wikidata contributors (labels, aliases and official names of towns, Länder and regions, fetched 2026-11-13)", "2026 Deutscher Wetterdienst (municipality and county warn cells and their keys)", "2026 DELFI e.V. and Deutsche Bahn AG (stations of feed 2026-10-19 and their tiers from DB StaDa)", "2026 GerLines contributors (cleaning, the station to town link)"]
+SPDX-License-Identifier = "CC0-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0"
 
 [[annotations]]
 path = ["apps/api/test/fixtures/b1-table-sample.json", "apps/api/src/predictions/__snapshots__/forecast.test.ts.snap"]
@@ -230,31 +422,121 @@ SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetM
 SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
 
 [[annotations]]
-path = ["docs/images/overview-dark.png", "docs/images/selected-train-route.png", "docs/images/train-card-german.png", "docs/images/delay-mode-frankfurt.png", "docs/images/cars-koeln-hbf.png", "docs/images/statistics.png", "docs/images/journey-planner.png", "docs/images/timelapse-germany.gif", "docs/images/zoom-levels.gif", "docs/images/select-flight.gif", "docs/images/cars-3d.gif", "docs/images/land-focus-polish.png", "docs/images/operator-mode-frankfurt.png", "docs/images/playback-light.png", "docs/images/station-card-german.png", "docs/images/cars-closeup-1.png", "docs/images/cars-closeup-2.png"]
+path = ["docs/images/model-ice1-401.webp", "docs/images/model-ice3-403.webp", "docs/images/model-ice3neo-408.webp", "docs/images/model-ice4.webp", "docs/images/model-ice-t-411.webp", "docs/images/model-intercity-2.webp", "docs/images/model-flixtrain.webp", "docs/images/model-tgv-euroduplex.webp", "docs/images/model-sbb-giruno.webp", "docs/images/model-doppelstock-146.webp", "docs/images/model-talent2.webp", "docs/images/model-regioswinger-612.webp", "docs/images/model-flirt-428-db.webp", "docs/images/model-flirt-vlexx.webp", "docs/images/model-flirt-xl-hannover.webp", "docs/images/model-mireo-463-bwegt.webp", "docs/images/model-mireo-arverio.webp", "docs/images/model-regioshuttle-650-erfurter.webp", "docs/images/model-sbahn-423.webp", "docs/images/model-sbahn-422-vrr.webp", "docs/images/model-sbahn-berlin-481.webp", "docs/images/model-sbahn-hamburg-490.webp", "docs/images/model-lineup.webp"]
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)"]
-SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
-
-[[annotations]]
-path = "docs/images/terrain-moselle.png"
-precedence = "override"
-SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "Mapterhorn and its elevation sources (terrain)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)"]
-SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
-
-[[annotations]]
-path = "docs/images/model-*.png"
-precedence = "override"
-SPDX-FileCopyrightText = "2026 GerLines contributors (renders of the procedural train models; the lettering and logos shown are trademarks of their owners and only describe the trains)"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (renders of the procedural train models; the lettering and logos shown are trademarks of their owners and only describe the trains)"]
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
-path = "docs/images/satellite-koeln.png"
+path = ["docs/images/hall-display.webp"]
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "VersaTiles (imagery: orthophotos of the Land survey offices and modified Copernicus Sentinel data, licences as listed at versatiles.org/sources)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)"]
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND CC-BY-4.0 AND OFL-1.1"
+
+[[annotations]]
+path = ["docs/images/satellite-koeln.webp", "docs/images/cars-closeup-3.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "VersaTiles (imagery: orthophotos of the Land survey offices and modified Copernicus Sentinel data, licences as listed at versatiles.org/sources)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)"]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
 
 [[annotations]]
-path = "docs/images/statistics-charts.png"
+path = ["docs/images/playback-light.webp", "docs/images/weather-warnings.webp", "docs/images/weather-now.webp", "docs/images/timelapse-germany.webp"]
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "piebro/deutsche-bahn-data (the history the figures are computed from; data of Deutsche Bahn AG)"]
-SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-4.0"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "Mapterhorn and its elevation sources (terrain)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)", "2026 Deutscher Wetterdienst (weather warnings and measurements)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
+
+[[annotations]]
+path = ["docs/images/outlook.webp", "docs/images/track-record.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "Mapterhorn and its elevation sources (terrain)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)", "piebro (https://github.com/piebro/deutsche-bahn-data, the history behind the figures, collection and processing)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
+
+[[annotations]]
+path = ["docs/images/train-vehicle.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "Mapterhorn and its elevation sources (terrain)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)", "DeffiSK, via Wikimedia Commons, photo of an ICE 4 at Berlin Südkreuz (CC BY-SA 4.0)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
+
+[[annotations]]
+path = ["docs/images/overview-dark.webp", "docs/images/overview-light.webp", "docs/images/selected-train-route.webp", "docs/images/train-card-german.webp", "docs/images/search.webp", "docs/images/follow-camera.webp", "docs/images/station-card-german.webp", "docs/images/lines-explorer.webp", "docs/images/line-view.webp", "docs/images/journey-planner.webp", "docs/images/reach-frankfurt.webp", "docs/images/statistics.webp", "docs/images/assistant.webp", "docs/images/delay-mode-frankfurt.webp", "docs/images/operator-mode.webp", "docs/images/land-focus-polish.webp", "docs/images/terrain-moselle.webp", "docs/images/cars-koeln-hbf.webp", "docs/images/cars-closeup-1.webp", "docs/images/cars-closeup-2.webp", "docs/images/phones.webp", "docs/images/zoom-levels.webp", "docs/images/select-flight.webp", "docs/images/cars-3d.webp"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 GerLines contributors (interface)", "OpenStreetMap contributors", "OpenMapTiles contributors", "Mapterhorn and its elevation sources (terrain)", "2026 DELFI e.V. (timetable and realtime)", "gtfs.de (timetable and realtime)", "Deutsche Bahn AG (station data and DB Timetables data)", "GeoBasis-DE / BKG (2026), changed", "The Noto Project Authors (Noto Sans)"]
+SPDX-License-Identifier = "AGPL-3.0-or-later AND CC-BY-SA-4.0 AND ODbL-1.0 AND CC-BY-4.0 AND DL-DE-BY-2.0 AND OFL-1.1"
+
+[[annotations]]
+path = "packages/assistant-tools/test/fixtures/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable CC BY 4.0, realtime CC BY-SA 4.0 via the traines.eu mirror)", "2026 GTFS.de (realtime)", "traines.eu and OpenStreetMap contributors (station names from the DELFI GTFS extended with EVA numbers)", "Deutsche Bahn AG (station names of DB StaDa; DB Timetables data behind the B1 forecast table)", "piebro (https://github.com/piebro/deutsche-bahn-data, collection and processing)", "GeoBasis-DE / BKG (2026), changed (municipality and Land names of VG250)", "Natural Earth (English and Polish place names)", "2026 GerLines contributors (answers of our API on gerlines_test32 for the service day 2026-10-25 and on gerlines_test72 and gerlines_test71 for November 2025, selection)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain"
+
+[[annotations]]
+path = ["pipelines/weather/tests/fixtures/dwd-*.txt", "pipelines/weather/tests/fixtures/dwd-*.html"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CDC observations, opendata.dwd.de, fetched 2026-11-12)", "2026 GerLines contributors (rows cut from the station list, a folder listing, product files of four sites and the missing value lists of one)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "pipelines/weather/tests/fixtures/openholidays-*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["OpenHolidays API (openholidaysapi.org, openpotato/openholidaysapi.data, fetched 2026-11-12)", "2026 GerLines contributors (six entries kept, re-serialised)"]
+SPDX-License-Identifier = "ODbL-1.0"
+
+[[annotations]]
+path = "pipelines/weather/tests/fixtures/stada-cut.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutsche Bahn AG (DB API Marketplace: StaDa, fetched 2026-11-08)", "2026 GerLines contributors (two stations kept, trimmed)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "packages/assistant-evals/fixtures/frozen/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable CC BY 4.0, realtime CC BY-SA 4.0 via the traines.eu mirror)", "2026 GTFS.de (realtime)", "traines.eu and OpenStreetMap contributors (station names from the DELFI GTFS extended with EVA numbers)", "Deutsche Bahn AG (station names of DB StaDa; DB Timetables data behind the B1 forecast table)", "piebro (https://github.com/piebro/deutsche-bahn-data, collection and processing)", "GeoBasis-DE / BKG (2026), changed (municipality and Land names of VG250)", "Natural Earth (English and Polish place names)", "2026 GerLines contributors (tool results projected from the recordings of packages/assistant-tools, selection; three with an instruction planted in a name field for attack cases)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND DL-DE-BY-2.0 AND LicenseRef-NaturalEarth-PublicDomain"
+
+[[annotations]]
+path = "pipelines/weather/tests/fixtures/openmeteo-archive-cut.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Open-Meteo (archive-api.open-meteo.com, historical weather API, fetched 2026-11-13; weather data by Open-Meteo.com)", "2026 GerLines contributors (two locations and four hours kept)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["pipelines/weather/tests/fixtures/brightsky-weather-cut.json", "pipelines/weather/tests/fixtures/brightsky-weather-fallback-cut.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (station observations, through the Bright Sky API api.brightsky.dev, fetched 2026-11-13)", "2026 GerLines contributors (two hours and their sources kept)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "packages/db/test/fixtures/weather-suspect/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Deutscher Wetterdienst (CDC station observations, hourly and daily recent files, opendata.dwd.de, fetched 2026-11-13)", "2026 GerLines contributors (rows of seven sites around the suspect marks and the snow end of one site, read from the loaded table and re-serialised)"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["pipelines/weather/tests/fixtures/weather-delay/**", "apps/api/test/fixtures/weather-delay.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["Deutsche Bahn AG (DB Timetables data, final delays 2025-11 to 2026-10)", "piebro (https://github.com/piebro/deutsche-bahn-data, collection and processing)", "2026 Deutsche Bahn AG (DB StaDa station list, fetched 2026-11-08)", "2026 Deutscher Wetterdienst (CDC station observations, recent files, opendata.dwd.de, fetched 2026-11-12)", "OpenHolidays API (openholidaysapi.org, public and school holidays of the calendar strata; contains information from OpenHolidays API, available under the ODbL)", "2026 GerLines contributors (41 rows cut from the curve table of 2026-11-13, the run report, the station counts of the plan, and the statements built from them)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND ODbL-1.0"
+
+[[annotations]]
+path = "packages/schema/examples/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable and realtime, via the traines mirror and gtfs.de)", "OpenStreetMap contributors (track geometry matched by MOTIS and pfaedle on OSM)", "Träwelling line colours contributors (line colours)", "2026 GerLines contributors (selection and figures)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND CC0-1.0"
+
+[[annotations]]
+path = "apps/web/src/outlook/fixtures/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["Deutsche Bahn AG (DB Timetables data and station data)", "piebro (https://github.com/piebro/deutsche-bahn-data, collection and processing)", "Bahn-Vorhersage (parsed train delays 2024 and 2025; credit Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI)", "Deutscher Wetterdienst (based on data from, own elements added)", "OpenHolidays API (contains information from, available under the ODbL)", "2026 GerLines contributors (answers of our API, trimmed)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND ODbL-1.0"
+
+[[annotations]]
+path = "apps/api/test/fixtures/outlooks/*.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["Deutsche Bahn AG (DB Timetables data, final delays 2025-11 to 2026-10)", "piebro (https://github.com/piebro/deutsche-bahn-data, collection and processing)", "Bahn-Vorhersage (parsed train delays 2024 and 2025, mobilithek.info offer 938616012299546624; credit Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI)", "2026 GerLines contributors (daily shares, forecasts and their scores, run durations per cause class, written by gerlines-predict outlook on 2026-12-03)"]
+SPDX-License-Identifier = "CC-BY-4.0 AND ODbL-1.0"
+
+[[annotations]]
+path = ["packages/assistant-tools/test/fixtures-map/*.json", "services/assistant/recorded/*.json"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 DELFI e.V. (timetable CC BY 4.0, realtime CC BY-SA 4.0 via the traines.eu mirror)", "2026 GTFS.de (realtime)", "Deutsche Bahn AG (DB Timetables data)", "Deutscher Wetterdienst (warnings, CC BY 4.0)", "Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (NINA warnings)", "piebro (https://github.com/piebro/deutsche-bahn-data, CC BY 4.0)", "Bahn-Vorhersage (ODbL 1.0)", "2026 GerLines contributors (selection, figures and recorded answers)"]
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND CC-BY-4.0 AND ODbL-1.0 AND LicenseRef-amtliche-Warnmeldung-UrhG-5-2"

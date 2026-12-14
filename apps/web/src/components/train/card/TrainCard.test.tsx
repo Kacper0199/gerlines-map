@@ -2,9 +2,9 @@
 import { changeLocale } from "@gerlines/i18n";
 import { TooltipProvider } from "@gerlines/ui";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import axe from "axe-core";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runAxe } from "../../../../test/helpers/axe.ts";
 import { requestCardFocus, takeCardFocus } from "../../../a11y/card-focus.ts";
 import { initialState, useAppStore } from "../../../state/store.ts";
 import { STALE_AFTER_MS } from "../model.ts";
@@ -28,6 +28,7 @@ const S_BAHN_422 = {
   sourceName: "Wikipedia (de), S-Bahn Rhein-Ruhr",
 };
 const MAP_ACTIONS: TrainActionHandlers = { onFollowChange: vi.fn(), onRoute: vi.fn() };
+const EXPAND = "1 earlier stop from Berlin Hbf";
 
 function wrap(node: ReactNode) {
   return render(<TooltipProvider>{node}</TooltipProvider>);
@@ -47,6 +48,10 @@ function byText(text: string): HTMLElement {
       element?.textContent === text &&
       [...element.children].every((child) => child.textContent !== text),
   );
+}
+
+function vehicleSummary(): string | null | undefined {
+  return document.querySelector("[data-row=vehicle] [data-slot=depth-summary]")?.textContent;
 }
 
 function clockText(text: string): HTMLElement[] {
@@ -84,26 +89,52 @@ describe("TrainPanel, collapsed", () => {
     panel();
     expect(screen.getByRole("heading", { level: 2, name: "ICE 541" })).toBeTruthy();
     expect(screen.getByRole("article", { name: "ICE 541" })).toBeTruthy();
-    expect(screen.getByText("Line 10")).toBeTruthy();
-    expect(screen.getByText("+6")).toBeTruthy();
-    expect(screen.getByText("Realtime")).toBeTruthy();
+    expect(screen.getByText("Line 10").closest("[data-slot]")?.getAttribute("data-slot")).toBe(
+      "line-chip",
+    );
+    const delay = document.querySelector("[data-slot=head-delay]");
+    expect(delay?.querySelector("[data-slot=delay-pill]")?.textContent).toBe("+6 min");
+    expect(delay?.querySelector("[data-slot=delay-pill]")?.getAttribute("data-class")).toBe(
+      "major",
+    );
+    expect(delay?.textContent).toContain("at Stendal Hbf");
     expect(screen.getByText("To Hannover Hbf")).toBeTruthy();
     expect(screen.getByText("DB Fernverkehr")).toBeTruthy();
   });
 
-  it("says Now before a delay that is the current one rather than a stop's", () => {
+  it("colours the head delay by its class and never a train without realtime data", () => {
+    const classOf = (delaySeconds: number) => {
+      const view = panel({ status: "ready", detail: testDetail({ delaySeconds }) });
+      const found = document
+        .querySelector("[data-slot=head-delay] [data-slot=delay-pill]")
+        ?.getAttribute("data-class");
+      view.unmount();
+      return found;
+    };
+    expect([0, 179, 180, 359, 360, 899, 900].map(classOf)).toEqual([
+      "ok",
+      "ok",
+      "minor",
+      "minor",
+      "major",
+      "major",
+      "severe",
+    ]);
+  });
+
+  it("says Now under a delay that is the current one rather than a stop's", () => {
     const { container } = panel({
       status: "ready",
       detail: testDetail({ delayBasis: "current", delaySeconds: 60 }),
     });
-    const head = container.querySelector("header");
-    expect(head?.textContent).toContain("Now +1");
+    const head = container.querySelector("[data-slot=head-delay]");
+    expect(head?.textContent).toBe("+1 minNow");
     cleanup();
     const plain = panel();
     expect(plain.container.querySelector("header")?.textContent).not.toContain("Now");
   });
 
-  it("words a title without a product as Train 541 with the line below, never a bare number", async () => {
+  it("words a title without a product as Train 541 with the line beside the category, never a bare number", async () => {
     panel({ status: "ready", detail: testDetail({ productName: null, line: "10" }) });
     expect(screen.getByRole("heading", { level: 2, name: "Train 541" })).toBeTruthy();
     expect(screen.getByText("Line 10")).toBeTruthy();
@@ -126,12 +157,16 @@ describe("TrainPanel, collapsed", () => {
     expect(screen.getByRole("heading", { level: 2 }).className).toContain("text-[28px]");
   });
 
-  it("shows the last passed stop, Now and the next stop with its changed platform and both times", () => {
+  it("shows the last passed stop, Now, the next stop with its changed platform and both times, the stop after it and the destination", () => {
     panel();
     const list = screen.getByRole("list", { name: "Stops of this train" });
     expect(within(list).getByText("Berlin-Spandau")).toBeTruthy();
     expect(within(list).getByText("Now")).toBeTruthy();
     expect(within(list).getByText("Stendal Hbf")).toBeTruthy();
+    expect(within(list).getByText("Wolfsburg Hbf")).toBeTruthy();
+    expect(within(list).getByText("Hannover Hbf")).toBeTruthy();
+    expect(within(list).queryByText("Berlin Hbf")).toBeNull();
+    expect(list.querySelector("[data-role=headline] [data-slot=delay-pill]")).toBeNull();
     const platform = byText("Platform 8, was 7");
     expect(list.contains(platform)).toBe(true);
     expect([...platform.querySelectorAll(".num")].map((node) => node.textContent)).toEqual([
@@ -140,43 +175,56 @@ describe("TrainPanel, collapsed", () => {
     ]);
     expect(clockText("09:46").length).toBeGreaterThan(0);
     const struck = [...list.querySelectorAll("s")].map((s) => s.textContent);
-    expect(struck).toEqual(["Scheduled 09:12", "Scheduled 09:40"]);
-    expect(within(list).queryByText("Wolfsburg Hbf")).toBeNull();
+    expect(struck).toEqual([
+      "Scheduled 09:12",
+      "Scheduled 09:40",
+      "Scheduled 10:10",
+      "Scheduled 10:40",
+    ]);
+  });
+
+  it("puts the actions under the head, before the stops", () => {
+    panel(READY, { onFollowChange: vi.fn(), onRoute: vi.fn(), onShare: vi.fn() });
+    const follow = screen.getByRole("button", { name: "Follow" });
+    const list = screen.getByRole("list", { name: "Stops of this train" });
+    const head = screen.getByRole("heading", { level: 2 });
+    expect(head.compareDocumentPosition(follow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(follow.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("keeps the vehicle one click deeper and says where the data comes from", () => {
     panel();
-    expect(screen.queryByText("Not identified yet")).toBeNull();
+    const row = screen.getByRole("button", { name: /^Vehicle/ });
+    expect(row.getAttribute("aria-expanded")).toBe("false");
+    expect(row.textContent).toContain("Not identified");
+    expect(screen.queryByText(/knows no vehicle for this train/)).toBeNull();
     expect(screen.getByText(/Realtime data from DELFI e\.V\. and GTFS\.de\./)).toBeTruthy();
     expect(screen.getByText(/Position is estimated between reports\./)).toBeTruthy();
     expect(screen.getByRole("button", { name: "How is the position found?" })).toBeTruthy();
   });
 
-  it("names the vehicle in one line of the collapsed card and swaps it for the block with all stops", () => {
+  it("names the vehicle in the summary of its row and shows the block when the row opens", () => {
     panel({ status: "ready", detail: testDetail({ vehicle: S_BAHN_422 }) });
-    const summary = document.querySelector("[data-slot=vehicle-summary]");
-    expect(summary?.textContent).toBe("DB Class 422, 2 units, 139 m");
+    expect(vehicleSummary()).toBe("DB Class 422, 2 units, 139 m");
     expect(screen.queryByRole("region", { name: "Vehicle" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "All 5 stops" }));
-    expect(document.querySelector("[data-slot=vehicle-summary]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Vehicle/ }));
     expect(screen.getByRole("region", { name: "Vehicle" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Vehicle/ }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
   });
 
-  it("words the collapsed vehicle line in German and Polish", async () => {
+  it("words the vehicle summary in German and Polish", async () => {
     await changeLocale("de", { persist: false });
     const de = panel({ status: "ready", detail: testDetail({ vehicle: S_BAHN_422 }) });
-    expect(document.querySelector("[data-slot=vehicle-summary]")?.textContent).toBe(
-      "Baureihe 422, 2 Einheiten, 139 m",
-    );
+    expect(vehicleSummary()).toBe("Baureihe 422, 2 Einheiten, 139 m");
     de.unmount();
     await changeLocale("pl", { persist: false });
     panel({ status: "ready", detail: testDetail({ vehicle: S_BAHN_422 }) });
-    expect(document.querySelector("[data-slot=vehicle-summary]")?.textContent).toBe(
-      "Seria DB 422, 2 jednostki, 139 m",
-    );
+    expect(vehicleSummary()).toBe("Seria DB 422, 2 jednostki, 139 m");
   });
 
-  it("leaves a generic guess of layer L4 out of the collapsed line and names it in the block with its confidence", async () => {
+  it("leaves a generic guess of layer L4 out of the summary and names it in the block with its confidence", async () => {
     const generic = {
       ...S_BAHN_422,
       seriesId: "generic-sbahn",
@@ -191,36 +239,42 @@ describe("TrainPanel, collapsed", () => {
     };
     await changeLocale("pl", { persist: false });
     panel({ status: "ready", detail: testDetail({ vehicle: generic }) });
-    expect(document.querySelector("[data-slot=vehicle-summary]")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Wszystkie 5 stacji/ }));
+    expect(vehicleSummary()).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /^Pojazd/ }));
     const block = screen.getByRole("region", { name: "Pojazd" });
     expect(block.textContent).toContain("Typowy zespół trakcyjny S-Bahn");
     expect(block.textContent).toContain("Możliwy");
   });
 
-  it("adds no vehicle line to the collapsed card when the vehicle is not identified", () => {
+  it("says in the summary when the vehicle is not identified", () => {
     panel();
-    expect(document.querySelector("[data-slot=vehicle-summary]")).toBeNull();
+    expect(vehicleSummary()).toBe("Not identified");
   });
 
-  it("opens all stops with their delays and the missing vehicle", () => {
+  it("opens all stops with their delays, and the missing vehicle in its row", () => {
     panel();
-    const toggle = screen.getByRole("button", { name: "All 5 stops" });
+    const toggle = screen.getByRole("button", { name: EXPAND });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(toggle);
-    expect(screen.getByRole("button", { name: "Fewer stops" }).getAttribute("aria-expanded")).toBe(
-      "true",
-    );
+    const fewer = screen.getByRole("button", { name: "Fewer stops" });
+    expect(fewer.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(fewer);
+    expect(screen.queryByRole("button", { name: EXPAND })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Vehicle/ }));
     const list = screen.getByRole("list", { name: "Stops of this train" });
     for (const stop of FIVE_STOPS) {
       expect(within(list).getByText(stop.name)).toBeTruthy();
     }
-    const chips = [...list.querySelectorAll("[data-slot=delay-chip]")].map(
-      (chip) => chip.textContent,
-    );
-    expect(chips).toEqual(["Delay +2", "Delay +4", "Delay +6", "Delay +5"]);
-    expect(screen.getByText("Not identified yet")).toBeTruthy();
-    expect(screen.getByText(/fleet data, which is not connected yet/)).toBeTruthy();
+    const pills = [
+      ...list.querySelectorAll(
+        "[data-role=passed] [data-slot=delay-pill], [data-role=ahead] [data-slot=delay-pill]",
+      ),
+    ].map((pill) => pill.textContent);
+    expect(pills).toEqual(["+2 min", "+4 min", "+6 min", "+5 min"]);
+    expect(list.querySelector("[data-slot=delay-chip]")).toBeNull();
+    expect(screen.getByText(/knows no vehicle for this train/)).toBeTruthy();
+    fireEvent.click(fewer);
+    expect(screen.getByRole("button", { name: EXPAND })).toBeTruthy();
   });
 
   it("offers Follow, Route and Share and reports a copied link", async () => {
@@ -243,6 +297,17 @@ describe("TrainPanel, collapsed", () => {
     expect(follow.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(follow);
     expect(onFollowChange).toHaveBeenCalledWith(false);
+  });
+
+  it("offers the views of Follow and its steering help while it is on, and nothing while it is off", () => {
+    const on = panel(READY, { following: true, onFollowChange: vi.fn() });
+    const row = document.querySelector("[data-slot=follow-view]");
+    expect(row?.querySelector("[role=radiogroup]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "How to steer the camera" })).toBeTruthy();
+    expect(row?.textContent).not.toContain("Scroll");
+    on.unmount();
+    panel(READY, { following: false, onFollowChange: vi.fn() });
+    expect(document.querySelector("[data-slot=follow-view]")).toBeNull();
   });
 
   it("offers each map action only when its handler exists, Share always", () => {
@@ -269,7 +334,17 @@ describe("TrainPanel segment profile", () => {
         onClose={vi.fn()}
       />,
     );
-    expect(await screen.findByRole("button", { name: "Show segment profile" })).toBeTruthy();
+    const row = screen.getByRole("button", { name: /^Time lost and made up/ });
+    expect(row.getAttribute("aria-expanded")).toBe("false");
+    expect(useAppStore.getState().profileOn).toBe(false);
+    fireEvent.click(row);
+    expect(useAppStore.getState().profileOn).toBe(true);
+    expect(row.getAttribute("aria-expanded")).toBe("true");
+    expect(row.textContent).not.toContain("Shown on the map");
+    act(() => useAppStore.getState().setProfile({ legs: [], quantile: "shares" }));
+    expect(row.textContent).toContain("Shown on the map");
+    fireEvent.click(row);
+    expect(useAppStore.getState().profileOn).toBe(false);
     cleanup();
     wrap(
       <TrainPanel
@@ -283,7 +358,69 @@ describe("TrainPanel segment profile", () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "Show segment profile" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Time lost and made up/ })).toBeNull();
+  });
+});
+
+describe("TrainPanel recorded", () => {
+  it("names the recorded instant instead of the feed time, and why a train of that hour is not drawn", () => {
+    const base = testDetail();
+    const detail = testDetail({ provenance: { ...base.provenance, recorded: true } });
+    wrap(
+      <TrainPanel
+        state={{
+          status: "ready",
+          detail,
+          freshness: { fetchAgeMs: 0, refreshError: null, notDrawn: true },
+        }}
+        nowMs={NOW}
+        handlers={{}}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/As recorded at/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Data from");
+    expect(screen.getByText("This train is not on the map at this time.")).toBeTruthy();
+  });
+
+  it("says a live train that is not drawn has arrived, never that its track is not matched", () => {
+    const detail = testDetail({ progress: { lastPassedIndex: 4, nextIndex: null } });
+    wrap(
+      <TrainPanel
+        state={{
+          status: "ready",
+          detail,
+          freshness: { fetchAgeMs: 0, refreshError: null, notDrawn: true },
+        }}
+        nowMs={NOW + 200 * 60_000}
+        handlers={{}}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("This train has arrived and is no longer on the map.")).toBeTruthy();
+    expect(screen.queryByText(/its track is not matched/)).toBeNull();
+  });
+
+  it("names the unmatched track, not the hour, for a recorded train the map can never draw", () => {
+    const base = testDetail();
+    const detail = testDetail({
+      provenance: { ...base.provenance, recorded: true },
+      geometry: { available: false, reason: "no_shape" },
+    });
+    wrap(
+      <TrainPanel
+        state={{
+          status: "ready",
+          detail,
+          freshness: { fetchAgeMs: 0, refreshError: null, notDrawn: true },
+        }}
+        nowMs={NOW}
+        handlers={{}}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/its track is not matched yet/)).toBeTruthy();
+    expect(screen.queryByText("This train is not on the map at this time.")).toBeNull();
   });
 });
 
@@ -313,7 +450,7 @@ describe("TrainPanel states", () => {
   it("marks a cancelled stop in the list", () => {
     const specs = FIVE_STOPS.map((spec, i) => (i === 3 ? { ...spec, cancelled: true } : spec));
     panel({ status: "ready", detail: testDetail({ stops: testStops(specs) }) });
-    fireEvent.click(screen.getByRole("button", { name: "All 5 stops" }));
+    fireEvent.click(screen.getByRole("button", { name: EXPAND }));
     expect(screen.getByText("Stop cancelled")).toBeTruthy();
   });
 
@@ -339,15 +476,38 @@ describe("TrainPanel states", () => {
     expect(document.querySelector("[aria-busy=true]")).toBeTruthy();
   });
 
-  it("offers a retry after an error and says when the train is gone", () => {
+  it("offers a retry after an error, says when the train is gone, and when it was never known", () => {
     const retry = vi.fn();
     const first = panel({ status: "error", retry });
     expect(screen.getByRole("alert").textContent).toContain("This train could not be loaded.");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalled();
     first.unmount();
-    panel({ status: "not-found" });
+    const gone = panel({ status: "not-found", ended: true });
     expect(screen.getByText("This train is no longer in the data.")).toBeTruthy();
+    gone.unmount();
+    panel({ status: "not-found" });
+    expect(screen.getByText("Train not found")).toBeTruthy();
+    expect(screen.queryByText("This train is no longer in the data.")).toBeNull();
+  });
+
+  it("leads on to the search from a train that is not found or gone, closing the card first", () => {
+    const search = document.createElement("div");
+    search.dataset.slot = "search-card";
+    const field = document.createElement("input");
+    field.setAttribute("role", "combobox");
+    search.append(field);
+    document.body.append(search);
+    for (const state of [{ status: "not-found" }, { status: "not-found", ended: true }] as const) {
+      const view = panel(state);
+      fireEvent.click(screen.getByRole("button", { name: "Search" }));
+      expect(view.onClose).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(field);
+      view.unmount();
+    }
+    search.remove();
+    panel({ status: "error", retry: vi.fn() });
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
   });
 
   it("opens the station card from a stop and goes back", () => {
@@ -362,7 +522,7 @@ describe("TrainPanel states", () => {
 
   it("moves focus to the station heading and back to the stop it came from", () => {
     panel();
-    fireEvent.click(screen.getByRole("button", { name: "All 5 stops" }));
+    fireEvent.click(screen.getByRole("button", { name: EXPAND }));
     fireEvent.click(screen.getByRole("button", { name: "Wolfsburg Hbf" }));
     expect(document.activeElement).toBe(
       screen.getByRole("heading", { level: 2, name: "Wolfsburg Hbf" }),
@@ -380,7 +540,7 @@ describe("TrainPanel states", () => {
     };
     try {
       panel();
-      fireEvent.click(screen.getByRole("button", { name: "All 5 stops" }));
+      fireEvent.click(screen.getByRole("button", { name: EXPAND }));
       expect(scrolled.map((node) => node.getAttribute("data-slot"))).toContain("between");
       const toggle = screen.getByRole("button", { name: "Fewer stops" });
       expect(toggle.parentElement?.className).toContain("sticky");
@@ -444,7 +604,7 @@ describe("TrainPanel states", () => {
       ]),
     });
     panel({ status: "ready", detail }, {}, T0 + 13 * 60 * MINUTE + 10 * MINUTE);
-    fireEvent.click(screen.getByRole("button", { name: "All 3 stops" }));
+    expect(screen.queryByRole("button", { name: /stops?$/ })).toBeNull();
     expect(screen.getByText("next day")).toBeTruthy();
   });
 
@@ -453,14 +613,19 @@ describe("TrainPanel states", () => {
     const de = panel(READY, MAP_ACTIONS);
     expect(byText("Gleis 8 statt 7")).toBeTruthy();
     expect(screen.getByText(/DELFI e\.V\. und GTFS\.de/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Alle 5 Halte" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "1 früherer Halt ab Berlin Hbf" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Folgen" })).toBeTruthy();
+    expect(document.querySelector("[data-slot=head-delay]")?.textContent).toContain(
+      "in Stendal Hbf",
+    );
     de.unmount();
     await changeLocale("pl", { persist: false });
     panel();
     expect(byText("Peron 8 zamiast 7")).toBeTruthy();
     expect(screen.getByText("Kierunek Hannover Hbf")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Wszystkie 5 stacji" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "1 wcześniejsza stacja od Berlin Hbf" }),
+    ).toBeTruthy();
   });
 });
 
@@ -566,7 +731,7 @@ describe("TrainSheet", () => {
     sheet(true);
     const list = screen.getByRole("list", { name: "Stops of this train" });
     expect(within(list).getAllByRole("listitem").length).toBe(6);
-    expect(screen.getByText("Not identified yet")).toBeTruthy();
+    expect(screen.getByText("Not identified")).toBeTruthy();
     expect(screen.getByText("DB Fernverkehr")).toBeTruthy();
   });
 });
@@ -622,7 +787,8 @@ describe("TrainSheet, expanded and scrolled", () => {
     });
   }
 
-  const bar = () => document.querySelector("[data-slot=stuck-title]") as HTMLElement | null;
+  const bar = () =>
+    document.querySelector("[data-slot=stuck-title][data-state=shown]") as HTMLElement | null;
   const handle = () => document.querySelector("[data-slot=bottom-sheet-handle]") as HTMLElement;
 
   afterEach(() => {
@@ -670,6 +836,14 @@ describe("TrainSheet, expanded and scrolled", () => {
     }
   });
 
+  it("fills the bar with the opaque surface, so the rows scrolled under it never read through", () => {
+    sheetAt(true);
+    scrollHead(false);
+    const strip = (bar() as HTMLElement).firstElementChild as HTMLElement;
+    const fills = strip.className.split(" ").filter((name) => name.startsWith("bg-"));
+    expect(fills).toEqual(["bg-surface"]);
+  });
+
   it("pins the bar in a sheet that opened in the peek and was expanded with the handle", () => {
     sheetAt(false);
     expect(bar()).toBeNull();
@@ -705,7 +879,7 @@ describe("TrainSheet, expanded and scrolled", () => {
   it("has no accessibility violations with the bar pinned", async () => {
     const { container } = sheetAt(true);
     scrollHead(false);
-    const results = await axe.run(container, {
+    const results = await runAxe(container, {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
     });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -731,7 +905,8 @@ describe("TrainPanel, scrolled on a desktop", () => {
     });
   }
 
-  const bar = () => document.querySelector("[data-slot=stuck-title]") as HTMLElement | null;
+  const bar = () =>
+    document.querySelector("[data-slot=stuck-title][data-state=shown]") as HTMLElement | null;
 
   beforeEach(() => {
     callbacks = [];
@@ -794,12 +969,20 @@ describe("TrainPanel, scrolled on a desktop", () => {
     expect(scroller.className.split(" ")).toContain("scroll-pt-12");
   });
 
+  it("draws the bar opaque over the glass panel, so the rows scrolled under it never read through", () => {
+    panel();
+    scrollHead(false);
+    const strip = (bar() as HTMLElement).firstElementChild as HTMLElement;
+    const fills = strip.className.split(" ").filter((name) => name.startsWith("bg-"));
+    expect(fills).toEqual(["bg-surface"]);
+  });
+
   it("hides only the title from assistive technology, never the button inside the bar", async () => {
     const { container } = panel();
     scrollHead(false);
     expect(bar()?.getAttribute("aria-hidden")).toBeNull();
     expect(bar()?.querySelector("[aria-hidden=true]")?.textContent).toContain("ICE 541");
-    const results = await axe.run(container, {
+    const results = await runAxe(container, {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
     });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);
@@ -826,7 +1009,7 @@ describe("accessibility (axe-core, colour contrast is checked in the browser)", 
     ],
   ])("has no violations in the %s", async (_name, show) => {
     const { container } = show();
-    const results = await axe.run(container, {
+    const results = await runAxe(container, {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
     });
     expect(results.violations.map((violation) => violation.id)).toEqual([]);

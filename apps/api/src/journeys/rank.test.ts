@@ -105,4 +105,54 @@ describe("rankJourneys", () => {
     rankJourneys(input, "fastest");
     expect(input).toEqual(copy);
   });
+
+  describe("mostReliable", () => {
+    const rated = (punctual6: number, unrated = 0) =>
+      ({ status: "known", punctual6, runs: 10, legIndex: 0, unrated }) as const;
+    const missing = { status: "missing", reason: "no_observations" } as const;
+
+    it("puts fully rated journeys first, then partly rated ones, each by the least punctual train, then the fallback order", () => {
+      const journeys = [
+        { ...journey("a", "08:00", "10:00", 1), reliability: rated(0.7) },
+        { ...journey("b", "09:00", "11:00", 0), reliability: missing },
+        { ...journey("c", "08:30", "10:10", 1), reliability: rated(0.9, 1) },
+        { ...journey("d", "07:00", "09:00", 2), reliability: rated(0.9) },
+        { ...journey("e", "06:00", "08:00", 0), reliability: missing },
+        { ...journey("f", "08:40", "10:05", 1), reliability: rated(0.7) },
+        { ...journey("g", "08:50", "10:20", 1), reliability: rated(0.95, 2) },
+      ];
+      expect(rankJourneys(journeys, "mostReliable").map((item) => item.id)).toEqual([
+        "d",
+        "a",
+        "f",
+        "g",
+        "c",
+        "e",
+        "b",
+      ]);
+      expect(
+        rankJourneys(journeys, "mostReliable", "latestDeparture").map((item) => item.id),
+      ).toEqual(["d", "f", "a", "g", "c", "b", "e"]);
+    });
+
+    it("ranks three trains all rated 0.90 above one train at 0.95 with two unrated", () => {
+      const journeys = [
+        { ...journey("partly", "08:00", "10:00", 2), reliability: rated(0.95, 2) },
+        { ...journey("fully", "08:10", "10:30", 2), reliability: rated(0.9, 0) },
+      ];
+      expect(rankJourneys(journeys, "mostReliable").map((item) => item.id)).toEqual([
+        "fully",
+        "partly",
+      ]);
+    });
+
+    it("tags only the four criteria, as before", () => {
+      const journeys = [
+        { ...journey("a", "08:00", "10:00", 1), reliability: rated(0.7) },
+        { ...journey("b", "09:00", "11:00", 0), reliability: rated(0.8) },
+      ];
+      const tags = rankJourneys(journeys, "mostReliable").flatMap((item) => item.tags);
+      expect(tags.sort()).toEqual([...JOURNEY_SORTS].sort());
+    });
+  });
 });

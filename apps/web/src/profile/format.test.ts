@@ -16,8 +16,7 @@ const legAt = (index: number): ProfileLeg => {
   if (!found) throw new Error(`no leg ${index}`);
   return found;
 };
-const describe_ = (index: number, quantile: "median" | "p80" = "median", locale = "en") =>
-  describeLeg(legAt(index), quantile, copy, unit, locale);
+const describe_ = (index: number, locale = "en") => describeLeg(legAt(index), copy, unit, locale);
 
 describe("minutesText", () => {
   it("shows seconds as minutes with at most one decimal and the unit", () => {
@@ -40,18 +39,17 @@ describe("describeLeg", () => {
     const [thisTrain, allTrains] = text.lines;
     expect(thisTrain).toEqual({
       label: copy.tooltip.thisTrain,
-      value: `${copy.tooltip.figures(minutesText(api.train.medianGainS, "en", unit), minutesText(api.train.p80GainS, "en", unit))}, ${copy.runs(api.train.runs)}`,
+      value: `${copy.tooltip.figures(`+${minutesText(api.train.meanGainS, "en", unit)}`, "58%", "0%")}, ${copy.runs(api.train.runs)}`,
     });
     expect(allTrains?.label).toBe(copy.tooltip.allTrains);
     expect(allTrains?.value).toContain(copy.runs(api.all.runs));
   });
 
-  it("adds the difference to all trains for the chosen measure", () => {
+  it("adds the difference of the mean change to all trains", () => {
     const text = describe_(14);
     const last = text.lines.at(-1);
-    expect(last?.label).toBe(copy.measure.median);
-    expect(last?.value).toBe(copy.tooltip.diffMore(minutesText(120, "en", unit)));
-    expect(describe_(14, "p80").lines.at(-1)?.label).toBe(copy.measure.p80);
+    expect(last?.label).toBe(copy.measure.mean);
+    expect(last?.value).toBe(copy.tooltip.diffMore(minutesText(145.8, "en", unit)));
   });
 
   it("says why a leg has no figures and keeps the figures of the other side", () => {
@@ -73,7 +71,6 @@ describe("describeLeg", () => {
         train: { status: "missing", runs: 0, reason: "not_in_profile" },
         all: { status: "missing", runs: 0, reason: "not_in_profile" },
       },
-      "median",
       copy,
       unit,
       "en",

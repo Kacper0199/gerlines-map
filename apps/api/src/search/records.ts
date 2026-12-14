@@ -23,6 +23,13 @@ export interface StationRecord {
    */
   readonly stopId?: string | null;
   readonly lines: readonly string[];
+  /** How many of its lines the cap of `lines` leaves out; absent where the record was not built from the timetable. */
+  readonly linesOmitted?: number;
+  /**
+   * The sources of the products its line chips name (ICE 41 for DELFI's route 41), the timetable's own among them;
+   * absent when no chip names one. Read by the sources block, not part of the answer.
+   */
+  readonly lineSources?: readonly string[];
   readonly trainsToday: number;
 }
 
@@ -65,26 +72,100 @@ export interface StopIdRecord {
   readonly patterns?: number;
 }
 
-/** A timetable trip's run as the search index holds it, with the train number to confirm it by. */
-export type TripRunMatch = LegRun & { readonly trainNumber: string | null };
+/** The product a timetable trip runs as (ICE) and the source that named it (`trip_product`, or the route's name). */
+export interface TripProduct {
+  readonly name: string;
+  readonly sourceId: string;
+}
 
-/** One timetable trip of a service day and the train record of its run. */
+/**
+ * The product of a timetable trip the index holds, with the train number and the first departure (seconds after the
+ * start of its service day) to confirm it by, as a run is confirmed.
+ */
+export interface TripProductMatch {
+  readonly product: TripProduct;
+  readonly trainNumber: string | null;
+  readonly firstDepartureS: number;
+}
+
+/** The product of one long-distance trip of the timetable version, whatever days it runs on. */
+export interface TripProductRecord extends TripProductMatch {
+  readonly tripKey: string;
+}
+
+/**
+ * A timetable trip's run as the search index holds it, with the train number to confirm it by and the trip's
+ * product; a match without `product` names none.
+ */
+export type TripRunMatch = LegRun & {
+  readonly trainNumber: string | null;
+  readonly product?: TripProduct | null;
+};
+
+/** One timetable trip of a service day, the train record of its run and the trip's product. */
 export interface TripRunRecord {
   readonly serviceDate: string;
   readonly tripKey: string;
   readonly trainId: string;
+  readonly product?: TripProduct | null;
+  /** The trip's first departure in seconds after the start of its service day. */
+  readonly firstDepartureS?: number;
 }
 
 export interface TimetableSearchData {
   readonly serviceDate: string;
   readonly timetableVersion: string;
   readonly stations: readonly StationRecord[];
+  /** Stop places another station record stands for (`foldStationMembers`), by id. */
+  readonly sameStations?: ReadonlyMap<string, string>;
   readonly stopIds?: readonly StopIdRecord[];
   readonly trains: readonly TrainRecord[];
   readonly tripRuns?: readonly TripRunRecord[];
+  /** The products of the version's long-distance trips, for journey legs of days the index does not hold. */
+  readonly tripProducts?: readonly TripProductRecord[];
   readonly lines: readonly LineRecord[];
+}
+
+export type AliasLanguage = "de" | "en" | "pl" | "mul";
+
+/**
+ * A name of a town, Land or region in another language or spelling (`place_alias`, Wikidata CC0,
+ * WP-13.5), pointing to the place by its id in the places, `town:<municipality key>` or
+ * `land:<ISO code>`, or to a region, `region:<Wikidata item>`, which has no place of its own and
+ * leads to its stations; a region's German name is one of its aliases.
+ */
+export interface AliasRecord {
+  readonly name: string;
+  readonly language: AliasLanguage;
+  readonly placeId: string;
+  /**
+   * The label of a town abroad in that language (`abroad:<Wikidata item>`), its name there
+   * rather than an alias: found as a name typed, not scaled down.
+   */
+  readonly asName?: boolean;
+}
+
+/**
+ * The places a station lies in, its town by the municipality key of its warn cell (`area_place`
+ * inside or nearest) and the regions holding that town, with its zoom tier (`station_tier`, 1 to
+ * 4, null without a tier row), both of the search's timetable version; `nearPlaceIds` are the
+ * towns of the cells within 250 m of it (`area_place` near), whose stations it joins after their own.
+ */
+export interface StationPlaceRecord {
+  readonly stationId: string;
+  readonly placeIds: readonly string[];
+  readonly nearPlaceIds?: readonly string[];
+  readonly tier: number | null;
+}
+
+/** What the alias tables add to search: the aliases and each station's places. */
+export interface AliasSearchData {
+  readonly aliases: readonly AliasRecord[];
+  readonly stationPlaces: readonly StationPlaceRecord[];
 }
 
 export interface SearchData extends TimetableSearchData {
   readonly places: readonly PlaceRecord[];
+  readonly aliases?: readonly AliasRecord[];
+  readonly stationPlaces?: readonly StationPlaceRecord[];
 }

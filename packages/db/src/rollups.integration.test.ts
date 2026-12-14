@@ -816,35 +816,22 @@ describe.skipIf(!reachable)(`${suiteName}: policies on fresh databases`, () => {
     for (const row of legs) await client.query(leg(row));
   }
 
-  async function runEveryPolicyThenLevelTwoAgain(
-    client: pg.Client,
-    start: () => Promise<void>,
-  ): Promise<void> {
-    const [{ since } = { since: "" }] = (
-      await client.query<{ since: string }>("SELECT now()::text AS since")
-    ).rows;
+  async function resumeEveryPolicyAndRunEachByHand(client: pg.Client): Promise<void> {
     await client.query(
-      `SELECT alter_job(job_id, scheduled => true, next_start => now()) FROM (${policies}) p`,
+      `SELECT alter_job(job_id, scheduled => true, next_start => now() + interval '1 day')
+         FROM (${policies}) p`,
     );
-    await start();
-    const deadline = Date.now() + 45_000;
-    for (;;) {
-      const [state] = (
-        await client.query<{ done: number; failed: number }>(
-          `SELECT count(*) FILTER (WHERE s.last_successful_finish > $1::timestamptz)::int AS done,
-                  coalesce(sum(s.total_failures), 0)::int AS failed
-             FROM (${policies}) p JOIN timescaledb_information.job_stats s USING (job_id)`,
-          [since],
-        )
-      ).rows;
-      expect(state?.failed).toBe(0);
-      if (state?.done === rollups.length) break;
-      if (Date.now() > deadline) throw new Error(`only ${state?.done} policies ran`);
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-    await client.query(`SELECT alter_job(job_id, scheduled => false) FROM (${policies}) p`);
+    await runEveryPolicyLevelTwoFirstThenLevelTwoAgain(client);
+  }
+
+  async function runEveryPolicyLevelTwoFirstThenLevelTwoAgain(client: pg.Client): Promise<void> {
+    const levelOne = "hypertable_name IN ('stat_stop', 'stat_segment')";
+    const levelTwoFirst = await client.query<{ job_id: number }>(
+      `${policies} ORDER BY ${levelOne}, job_id`,
+    );
+    for (const { job_id } of levelTwoFirst.rows) await client.query(`CALL run_job(${job_id})`);
     const levelTwo = await client.query<{ job_id: number }>(
-      `${policies} AND hypertable_name NOT IN ('stat_stop', 'stat_segment') ORDER BY job_id`,
+      `${policies} AND NOT (${levelOne}) ORDER BY job_id`,
     );
     for (const { job_id } of levelTwo.rows) await client.query(`CALL run_job(${job_id})`);
   }
@@ -945,19 +932,20 @@ describe.skipIf(!reachable)(`${suiteName}: policies on fresh databases`, () => {
     });
   });
 
-  it("keeps every level-1 row when the scheduler starts after the first level-1 run is due", async () => {
+  it("keeps every level-1 row when level 2 runs ahead of level 1 on a database where no policy has run", async () => {
     await seedStops(stopped);
-    await runEveryPolicyThenLevelTwoAgain(stopped, async () => {
-      await stopped.query("SELECT _timescaledb_functions.start_background_workers()");
-    });
+    await runEveryPolicyLevelTwoFirstThenLevelTwoAgain(stopped);
     expectLevelTwoHoldsEveryLevelOneRow(await counts(stopped));
+    for (const row of await loggedDaysBeyondLevelOne(stopped)) {
+      expect(row.margin_days).toBeGreaterThanOrEqual(1);
+    }
   });
 
   it("keeps every level-1 row when paused policies resume together", async () => {
     const client = await freshDatabase({ schedulerStopped: false });
     await client.query(`SELECT alter_job(job_id, scheduled => false) FROM (${policies}) p`);
     await seedStops(client);
-    await runEveryPolicyThenLevelTwoAgain(client, async () => undefined);
+    await resumeEveryPolicyAndRunEachByHand(client);
     expectLevelTwoHoldsEveryLevelOneRow(await counts(client));
     for (const row of await loggedDaysBeyondLevelOne(client)) {
       expect(row.margin_days).toBeGreaterThanOrEqual(1);

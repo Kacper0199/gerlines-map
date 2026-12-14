@@ -7,12 +7,12 @@ the evidence and the checklist.
 ## Target
 
 - **WCAG 2.2 level AA** for the whole web client: the map page with its cards and panels, the photo credits page and the
-  legal pages (Sources, Privacy, Impressum). Phone, tablet and desktop layouts, English, German and Polish, dark and
-  light.
+  legal pages (Sources, Privacy, Impressum). Phone, tablet and desktop layouts, all nine languages, dark and
+  light. The checks below ran in English, German and Polish only.
 - Not claimed: level AAA criteria, native apps (there are none), PDF or e-mail output.
 - The state after the browser pass (November 2026): the code pass plus a real axe-core 4.14 run in Chromium over the
   shell, panels and legal pages, the zoom, reflow, text spacing, forced colors, reduced motion and focus checks below,
-  and the fixes the pass and decision D-070 asked for.
+  and the fixes that followed (D-070).
   **Not run: VoiceOver, NVDA, TalkBack, Safari and Firefox.** No conformance statement is published before
   a screen reader pass.
 
@@ -25,7 +25,7 @@ the evidence and the checklist.
 | Contrast of 16 text pairs and 26 interface part pairs in both themes, hover and pressed colours mixed in oklab from the shipped `theme.generated.css`, plus the pairs that fall short with their recorded floors | `packages/ui/src/theme/contrast-table.test.ts` (and the older `contrast.test.ts`) | `pnpm --filter @gerlines/ui exec vitest run src/theme` |
 | Keyboard behaviour: skip link, focus after a card closes, Escape, timeline focus, search retry with Enter, result counts | `apps/web/src/a11y/focus.test.tsx`, `search.a11y.test.tsx`, `states.a11y.test.tsx` | same |
 | Reduced motion: the global CSS rule exists, every smooth scroll and camera move outside the map folder reads the preference, the pulsing legend rows have a still version | `apps/web/src/a11y/reduced-motion.test.ts` | same |
-| Copy: the new strings in EN, DE and PL, plural forms, copy lint | `packages/i18n/src/copy-a11y.test.ts`, `pnpm lint:copy` | |
+| Copy: the strings in every language, plural forms, copy lint | `packages/i18n/src/copy-a11y.test.ts`, `pnpm lint:copy` | |
 | axe-core 4.14.0 in Chromium against the dev server over a replay (25 October 2026 15:00 UTC) with every rule of WCAG 2.0 to 2.2 A and AA plus best practices, including colour contrast, target size, region and landmarks: idle map, search results and no match, station card, train card, statistics, planner, timeline, status popover, layers popover (phone), Trains in view; desktop 1440 dark and light in EN, DE and PL, phone 390 and 360, tablet 834 and 1194, the Sources, Privacy, Impressum and credits pages at 1440 and 320 | `playwright-cli run-code` with the file injected from `apps/web/node_modules/axe-core` | |
 
 axe in happy-dom has no layout and no CSS, so the rules that measure a rendered page are switched off in the helper (`BROWSER_ONLY_RULES`: colour contrast, target size, link in text block, scrollable region focus, orientation lock) and a test proves a 10 px button is not reported as a pass. Zoom and reflow cannot run there either.
@@ -36,44 +36,56 @@ That is why contrast is computed from the tokens and why the browser pass is nee
 - **Names and roles.** Every control has an accessible name; icon buttons take it from the `label` prop of
   `IconButton`; the visible text of a control is contained in its name (2.5.3). Toggles use `aria-pressed`, disclosures
   `aria-expanded` with `aria-controls`, the search field is an ARIA combobox with `aria-activedescendant`.
-- **Landmarks.** The app is one `main`. Inside it: the map section, the `search` landmark around the search field, the
-  legend card as a named region, the credits as a named complementary area, and the cards as named articles or
-  sections. One `h1` (the wordmark in the search card); cards and panels use `h2`, groups inside them `h3`. The legal
-  and credits pages have `header`, `nav`, one `main` and one `h1`, and set the document title.
+- **Landmarks.** The app is one `main`. Inside it: the map canvas as a named region, the `search` landmark, the quick
+  entries as a `nav`, the side panel (a sheet on phones) with its views, and the credits as a named complementary
+  area. One `h1` (the wordmark, visually hidden on phones); every view of the panel has an `h2`, its sections `h3`. The
+  legal and credits pages have `header`, `nav`, one `main` and one `h1`, and set the document title.
 - **Skip links.** The first two stops of the page are "Skip to search", which moves the focus over the map canvas to
   the search field, and "Skip to trains in view", which opens the Trains in view list and focuses its heading. Each is
   visible only while it has the focus.
 - **Text alternative of the map (1.1.1).** The map is pixels, so the Trains in view list (`apps/web/src/inview`) names
   what it shows: the 20 shown trains nearest the middle of the map, each a button with its line or number, kind, delay,
-  distance and compass direction, opening that train's card. It opens from the button in the legend header or the
-  second skip link, takes the card slot (a sheet on phones) and asks the live worker (`nearest` message,
+  distance and compass direction, opening that train's card. It opens from the Trains in view button on the
+  home view of the panel or the second skip link, is a view of the side panel (a sheet on phones) and asks the live worker (`nearest` message,
   `apps/web/src/live/nearest-trains.ts`, trains counted inside the unprojected screen quad) when it opens, when the data first
   goes live while it is open, 300 ms after a move the user makes, every 20 s while no row has the focus, and on the Update
   list button; a failed request reads "The list of trains could not be loaded.". A one sentence summary of the
   view ("412 trains in view") sits in a polite, visually hidden status region; it changes only after the user moved
   the map and at most every 10 seconds (`inview/announcer.ts`), so dragging does not chatter.
 - **Keyboard shortcuts (2.1.4).** The slash key (focus the search) can be switched off with Keyboard shortcuts in the
-  layers area; it is on by default and stored like the terrain switch (`gerlines-keyboard-shortcuts`, listed on the
-  Privacy page).
+  Settings menu (Language and settings on phones); it is on by default and stored like the terrain switch
+  (`gerlines-keyboard-shortcuts`, listed on the Privacy page). On the AI Assistant side the slash key and the skip
+  links bring the Explore side back first, since the search and the cards live there. The keys of the time dock (space, K, the
+  arrows, Home) obey the same switch, act only while the dock is grown and never from a text field.
+- **Keys on the map while a train is selected.** They act only while the map canvas has the focus, which 2.1.4 allows:
+  F starts and ends Follow; while following, left and right turn the view, up, down, plus and minus change the distance,
+  C goes back behind the train and N switches to north up and back. Everywhere else the Follow button does the same.
+- **Side switch (4.1.2).** Explore and AI Assistant are a `tablist` named Side panel with arrow, Home and End keys;
+  the tab list sits outside its `tabpanel`, the focus follows the chosen tab, and a train, station or panel that opens
+  brings Explore back.
 - **Choices without panels are radio groups (4.1.2).** The colour mode and the label mode are native radios in a
-  `radiogroup` that look like the tab lists they replaced (`RadioTabs`); real tab lists stay where tabs have panels.
+  `radiogroup` that look like the tab lists they replaced (`Segmented`); real tab lists stay where tabs have panels.
 - **Content on hover or focus (1.4.13).** The segment profile tooltip can be hovered (it outlives the leg for 400 ms
   and stays while the pointer rests on it), is dismissed with Escape and stays until then or until the pointer leaves.
 - **Focus.** Focus rings are 2 px in the `focus` token with a 2 px offset (`focus-ring`). Controls that touch the edge
   of a clipping card use an inset ring (`focus-visible:outline-offset-[-2px]`). The active option of a combobox list has
   a 3 px bar in the `focus` token in addition to the raised fill. Tab lists keep 4 px of room around their triggers so
   the ring is not clipped by their scroller. Scrollers with a sticky bar keep `scroll-padding` for it (2.4.11).
-- **Focus return.** Closing the train card or the station card (button or Escape) returns the focus to the map
-  canvas, closing the statistics panel returns it to the Statistics button, the planner returns it to its button, the
-  timeline to History, popovers to their trigger (Base UI). The focus is only moved when closing dropped it to the page.
+- **Focus on opening.** A view of the side panel takes the focus on its heading when the control that opened it was
+  covered, removed or is a quick entry beside the phone sheet (`focusIsLost` in `apps/web/src/a11y/focus.ts`,
+  `PanelNav`); a train opened from a board gives it to the card heading; the layers card takes it from its button. A user
+  who has moved on is never pulled back.
+- **Focus return.** Closing a train or a station returns the focus to the map canvas, or to the board row or view under
+  it; statistics, planner and lines explorer return it to their quick entry, the time dock to History, the layers card
+  and popovers to their button. The focus is only moved when closing dropped it to the page.
 - **Escape** closes, in this order: an open list or popover, then the card or panel. Cards listen on `window` and
   skip an event that was already handled.
 - **Live regions.** Status messages use one polite `role="status"` per surface, and only for short messages: loading,
-  empty, error, a result count ("5 results"), copy or share feedback, the data state in the live bar. Result lists,
+  empty, error, a result count ("5 results"), copy or share feedback, the data state in the time dock. Result lists,
   the timer, counts that tick and hover tooltips are never live. Errors that need action use `role="alert"`.
 - **Reduced motion.** `prefers-reduced-motion: reduce` cuts every CSS animation and transition (one rule in
   `packages/ui/src/styles/index.css`), turns smooth scrolling into jumps, turns camera flights into cuts and removes
-  train fades. Trains still move on the map: that movement is live data, which WCAG exempts as essential (2.2.2), and
+  train fades; Follow stays north up and puts the camera on the train. Trains still move on the map: that movement is live data, which WCAG exempts as essential (2.2.2), and
   the timeline offers pause.
 - **Target size.** 40 px on desktop and 44 px on phone (`--gl-target`); WCAG needs 24 px (2.5.8). The timeline speed
   buttons use the token since the browser pass. Inline links in running text (the credits line) use the inline exception; stacked
@@ -82,10 +94,53 @@ That is why contrast is computed from the tokens and why the browser pass is nee
   night trains have their own shape, state dots sit beside a word.
 - **Language.** `html lang` follows the interface language; the language switch options carry their own `lang`; the
   map canvas is named in the interface language.
+- **Phone page order.** The sheet follows the search and the quick entries and comes before the time dock, the map
+  buttons and the credits. Focus below the edge raises the sheet from its peek to the half, never higher, and the content
+  scrolls to the control; Tab from the last control of a sheet at full height lowers it to the half and goes on to the
+  dock (`PhoneSheet`, `raiseForFocus` and `lowerForTabOut` in `components/shell/sheet/detents.ts`).
 - **No pointer-only paths.** The bottom sheet drags but also has a handle button; the map pans with arrow keys and
   zooms with plus and minus or the zoom buttons.
 
+## Keyboard pass (December 2026)
+
+Keyboard only, in Chromium on a dev server over the recorded world of 13 November, English, at 1440 by 900 and 390 by 844,
+with axe-core 4.14.0 in each state. The table below names which surfaces were reached; dark and light where it says so.
+
+| Surface | Result |
+| --- | --- |
+| First load (1440, dark) | 40 stops in reading order, none covered, axe 0, no live region spoke during the pass and 15 s after it |
+| Train card with Follow, line view, lines explorer, layers card, planner form (both sizes, both themes) | axe 0 but for `label-content-name-mismatch` on line rows (gap below) |
+| Station and board, statistics (first tab), language, assistant without a server (both sizes, dark); settings (1440, dark) | axe 0 |
+| History (both sizes, dark) | axe 0 at 1440 with the quick entry pressed; at 390 one name mismatch on the Day button or a neighbour (gap below) |
+| Reach of Köln Hbf (both sizes, dark), hall display (1440 only, phones do not offer it) | axe 0 after the heading fix but for the name mismatch; the hall display is a dialog, Escape returns to its button, its one live line spoke once in 20 s |
+| Reduced motion, reduced transparency (station open) | no running CSS animation; the glass turns opaque, without a blur |
+
+Fixed:
+
+| WCAG | Finding | Fix |
+| --- | --- | --- |
+| 2.4.3 | Planner, lines explorer and a train opened from a board left the focus on the page | Heading takes the focus |
+| 2.4.3, 2.4.11 | The layers card opened with the focus still on its button; on phones it covered the next six stops | Its heading takes the focus |
+| 1.4.3 | Line counts on the category chips: 4.05 dark, 3.84 light | Opacity removed |
+| 1.1.1, 4.1.2 | A line row's name left out its runs and length | Both are in the name |
+| 2.1.1 (consistency) | Escape did nothing in the lines explorer | It closes the explorer; a search field with text is cleared first |
+| 1.3.1 | The reach list jumped from `h2` to `h4` | `h3` |
+
+Open:
+
+| Gap | WCAG | Severity |
+| --- | --- | --- |
+| Fixed in December: the History quick entry now hands the focus to the dock heading and gets it back on Escape | 2.4.3 | Closed |
+| Fixed in December: on phones the sheet comes right after the search and the entries, before the time dock, map buttons and credits. The focus raises the sheet from its peek to the half and no higher, its content scrolls to the focused control, so the floating controls are never made inert by the focus; Tab from the last control of a sheet dragged to full height lowers it to the half and goes on to the dock. Guarded by e2e at home and with a train, a board and Statistics | 2.4.3, 2.4.11 | Closed |
+| Fixed in December for reach rows (named by their visible text); line rows hold their visible text in order, guarded by a test; the control of the phone time dock was not checked again | 2.5.3 | Low |
+| Some board and credit links were hidden at their middle for a moment while the phone sheet scrolled; not studied | 2.4.11 | Low, unconfirmed |
+| Not run: a found journey, statistics tabs beyond the first, the assistant with an answer, contrast over the map itself, the settings menu on phones, German and Polish, a screen reader | | |
+
 ## Fixed in the browser pass
+
+These tables record the November pass; some controls they name (legend card, live bar, timeline) have since become the
+home view, the time dock and the layers card.
+
 
 | WCAG | Finding | Fix |
 | --- | --- | --- |

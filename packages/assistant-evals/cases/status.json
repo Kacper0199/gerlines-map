@@ -1,0 +1,100 @@
+[
+  {
+    "intent": "data-status-live",
+    "family": "status",
+    "a5": "method_provenance",
+    "note": "the data status with every live feed down since 29 October: said with the last recorded time",
+    "frozen": "data-status",
+    "expectedCalls": [{ "tool": "data_status", "input": {} }],
+    "facts": [
+      {
+        "id": "down",
+        "kind": "says",
+        "call": 0,
+        "path": "data.sources.0.state",
+        "equals": "down",
+        "phrases": {
+          "en": ["down", "not up to date", "not current", "out of date"],
+          "de": ["ausgefallen", "nicht aktuell", "gestört", "veraltet"],
+          "pl": ["nie działa", "nieaktualne", "niedostępn", "nie dziala"]
+        }
+      },
+      {
+        "id": "since",
+        "kind": "value",
+        "call": 0,
+        "path": "data.sources.0.recordedAt",
+        "equals": "2026-10-29T21:24:21+01:00"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Is your live data up to date right now?" },
+      "de": { "message": "Sind eure Live-Daten gerade aktuell?" },
+      "pl": { "message": "Czy wasze dane na żywo są teraz aktualne?" }
+    }
+  },
+  {
+    "intent": "data-status-neighbour",
+    "family": "status",
+    "a5": "method_provenance",
+    "note": "one neighbour feed by name, down like the others",
+    "frozen": "data-status",
+    "expectedCalls": [{ "tool": "data_status", "input": {} }],
+    "facts": [
+      {
+        "id": "feed",
+        "kind": "name",
+        "call": 0,
+        "path": "data.sources.7.name",
+        "equals": "PKP Intercity"
+      },
+      {
+        "id": "down",
+        "kind": "says",
+        "call": 0,
+        "path": "data.sources.7.state",
+        "equals": "down",
+        "phrases": {
+          "en": ["down", "not up to date", "not current", "not live"],
+          "de": ["ausgefallen", "nicht aktuell", "gestört", "nicht live"],
+          "pl": ["nie działa", "nieaktualne", "niedostępn", "nie dziala"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Do you show PKP Intercity trains live at the moment?" },
+      "de": { "message": "Zeigt ihr PKP-Intercity-Züge gerade live?" },
+      "pl": { "message": "Czy pokazujecie teraz na żywo pociągi PKP Intercity?" }
+    }
+  },
+  {
+    "intent": "data-status-planner",
+    "family": "status",
+    "a5": "method_provenance",
+    "note": "whether journeys can be planned now: the router is not configured on this server",
+    "frozen": "data-status",
+    "expectedCalls": [{ "tool": "data_status", "input": {} }],
+    "facts": [
+      {
+        "id": "router-off",
+        "kind": "says",
+        "call": 0,
+        "path": "data.router.state",
+        "equals": "not_configured",
+        "phrases": {
+          "en": ["not available", "not configured", "not running"],
+          "de": ["nicht verfügbar", "nicht eingerichtet", "läuft nicht"],
+          "pl": ["niedostępn", "nie jest skonfigurowan", "nie działa"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Can I plan a journey with you right now?" },
+      "de": { "message": "Kann ich bei euch gerade eine Verbindung suchen?" },
+      "pl": { "message": "Czy moge teraz u was zaplanowac podroz?" }
+    }
+  }
+]

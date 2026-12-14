@@ -1,3 +1,4 @@
+export { Wordmark, type WordmarkProps } from "./brand/wordmark.tsx";
 export {
   CategoryMark,
   type CategoryMarkProps,
@@ -44,11 +45,13 @@ export {
 export {
   BottomSheet,
   type BottomSheetProps,
+  type SheetDetent,
   SheetMore,
   type SheetState,
   useSheetState,
 } from "./components/patterns/bottom-sheet.tsx";
 export { IconButton, type IconButtonProps } from "./components/patterns/icon-button.tsx";
+export { InfoTip, type InfoTipProps } from "./components/patterns/info-tip.tsx";
 export {
   LanguageSwitch,
   type LanguageSwitchProps,
@@ -57,12 +60,25 @@ export {
 export { LegendRow, type LegendRowProps } from "./components/patterns/legend-row.tsx";
 export { Notice, type NoticeProps, type NoticeTone } from "./components/patterns/notice.tsx";
 export { SearchField, type SearchFieldProps } from "./components/patterns/search-field.tsx";
+export {
+  Segmented,
+  type SegmentedOption,
+  type SegmentedProps,
+} from "./components/patterns/segmented.tsx";
 export { SoonTag, type SoonTagProps } from "./components/patterns/soon-tag.tsx";
+export {
+  SkeletonRows,
+  type SkeletonRowsProps,
+  type StateKind,
+  StateMessage,
+  type StateMessageProps,
+} from "./components/patterns/state-message.tsx";
 export {
   type MapStyleKind,
   StyleThumb,
   type StyleThumbProps,
 } from "./components/patterns/style-thumb.tsx";
+export { TextWithInfo, textWithInfoLabel } from "./components/patterns/text-with-info.tsx";
 export {
   ThemeProvider,
   type ThemeProviderProps,
@@ -126,7 +142,14 @@ export {
 export { Separator } from "./components/ui/separator.tsx";
 export { Skeleton } from "./components/ui/skeleton.tsx";
 export { Switch } from "./components/ui/switch.tsx";
-export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs.tsx";
+export {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsSegment,
+  TabsSegments,
+  TabsTrigger,
+} from "./components/ui/tabs.tsx";
 export { Toggle, toggleVariants } from "./components/ui/toggle.tsx";
 export { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group.tsx";
 export {

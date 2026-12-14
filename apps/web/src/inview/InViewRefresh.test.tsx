@@ -129,7 +129,7 @@ describe("trains in view keeps up with the map", () => {
     render(<InViewPanel phone={false} />);
     await flush();
     expect(screen.queryByText("Looking for trains")).toBeNull();
-    expect(screen.getByRole("status").textContent).toBe("The list of trains could not be loaded.");
+    expect(screen.getByRole("alert").textContent).toBe("The list of trains could not be loaded.");
   });
 });
 

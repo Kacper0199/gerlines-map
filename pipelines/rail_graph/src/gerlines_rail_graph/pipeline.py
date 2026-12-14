@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import resource
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -117,6 +118,27 @@ def cmd_reuse(args: argparse.Namespace) -> None:
     write_json(args.work / "new-patterns.json", new_ids)
     write_json(args.work / "reuse.json", report, indent=1)
     emit({"step": "reuse", **report})
+
+
+def cmd_unlinked(args: argparse.Namespace) -> None:
+    import psycopg  # noqa: PLC0415
+
+    from gerlines_rail_graph.reuse import UnknownVersionError, unlinked_patterns  # noqa: PLC0415
+
+    with psycopg.connect(database_url()) as conn:
+        conn.read_only = True
+        try:
+            report = unlinked_patterns(conn, args.feed_version)
+        except UnknownVersionError as error:
+            print(f"unlinked: {error}", file=sys.stderr)
+            raise SystemExit(2) from error
+    emit({"step": "unlinked", **report})
+    if report["unlinked"]:
+        msg = (
+            f"{report['unlinked']} patterns of version {args.feed_version} have no shape link"
+            " and are never drawn: build them (delfi-rollover.md step 2) before packs and render"
+        )
+        raise SystemExit(msg)
 
 
 def cmd_fetch_motis(args: argparse.Namespace) -> None:
@@ -383,6 +405,12 @@ def register(sub) -> dict:
     reuse.add_argument("--max-stop-m", type=float, default=80.0)
     reuse.add_argument("--db-load-lock", type=Path, required=True, help="data/locks/db-load")
 
+    unlinked = sub.add_parser(
+        "unlinked",
+        help="exit 1 when patterns of a version have no shape link (DATABASE_URL, read only)",
+    )
+    unlinked.add_argument("--feed-version", type=int, required=True)
+
     motis = sub.add_parser("fetch-motis", help="MOTIS shape per pattern from a local server")
     add_work(motis)
     motis.add_argument("--router-run", type=Path, help="the served MOTIS run dir")
@@ -437,6 +465,7 @@ def register(sub) -> dict:
         "evaluate-all": cmd_evaluate_all,
         "patterns": cmd_patterns,
         "reuse": cmd_reuse,
+        "unlinked": cmd_unlinked,
         "fetch-motis": cmd_fetch_motis,
         "pfaedle-sidecar": cmd_pfaedle_sidecar,
         "extract-pfaedle": cmd_extract_pfaedle,

@@ -127,7 +127,8 @@ describe("nextAttemptAt", () => {
   });
 
   it("keeps the backoff of a minute source on its own period", () => {
-    expect(backoffForPeriod(60_000)).toEqual({ baseMs: 60_000, capMs: 900_000, jitterRatio: 0.2 });
+    expect(backoffForPeriod(60_000)).toEqual({ baseMs: 60_000, capMs: 180_000, jitterRatio: 0.2 });
+    expect(backoffForPeriod(60_000, { rateLimited: true }).capMs).toBe(900_000);
     expect(backoffForPeriod(86_400_000).baseMs).toBe(30 * 60_000);
   });
 
@@ -162,5 +163,15 @@ describe("TokenBucket", () => {
     now = 1_000_000;
     expect(bucket.take()).toBe(0);
     expect(bucket.take()).toBe(1_000);
+  });
+
+  it("never refills negatively when the wall clock steps back, so the next token waits one interval, not the step", () => {
+    let now = 10 * 3_600_000;
+    const bucket = new TokenBucket({ capacity: 1, refillEveryMs: 1_500 }, () => now);
+    expect(bucket.take()).toBe(0);
+    now -= 3_600_000;
+    expect(bucket.take()).toBe(1_500);
+    now += 1_500;
+    expect(bucket.take()).toBe(1_500);
   });
 });

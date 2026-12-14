@@ -1,5 +1,6 @@
 import {
   type Delta,
+  decodeShapePack,
   encodeDelta,
   encodeHead,
   encodeKeyframe,
@@ -7,6 +8,7 @@ import {
   type Head,
   type Keyframe,
   type StopRecord,
+  shapePackToObject,
   type TripRecord,
 } from "@gerlines/live-frame";
 
@@ -119,10 +121,14 @@ export function straightPack(
   lengthM = 40_000,
   epoch = 3,
   hashOf: number = number,
-  heights?: { readonly start: number; readonly slope: number },
+  heights?: { readonly start: number; readonly slope: number } | ((metres: number) => number),
   at: { readonly x: number; readonly y: number } = { x: SHAPE_X0, y: SHAPE_Y },
 ): Uint8Array {
   const vertices = 41;
+  const heightAt =
+    typeof heights === "function"
+      ? heights
+      : (metres: number) => (heights ? heights.start + metres * heights.slope : 0);
   const step = lengthM / (vertices - 1);
   const x = Array.from({ length: vertices }, (_, i) => at.x + i * step);
   const y = Array.from({ length: vertices }, () => at.y);
@@ -137,12 +143,76 @@ export function straightPack(
         number: epoch >= 1 ? number : null,
         x,
         y,
-        z: heights ? m.map((metres) => heights.start + metres * heights.slope) : null,
+        z: heights ? m.map(heightAt) : null,
         m,
         length: lengthM,
         stops: [0, lengthM / 4, lengthM / 2, lengthM],
         tunnels: [],
       },
     ],
+  });
+}
+
+/** How far the track of `bowedPack` lies north of the straight line between two stops, at most. */
+export const BOW_M = 4;
+
+/** straightPack with the track bowed north by up to BOW_M between its stops, which stay on the line. */
+export function bowedPack(
+  number: number,
+  at: { readonly x: number; readonly y: number } = { x: SHAPE_X0, y: SHAPE_Y },
+): Uint8Array {
+  const pack = shapePackToObject(decodeShapePack(straightPack(number, 40_000, 3, number)));
+  return encodeShapePack({
+    ...pack,
+    shapes: pack.shapes.map((shape) => ({
+      ...shape,
+      x: shape.x.map((x) => x - SHAPE_X0 + at.x),
+      y: shape.y.map((_, i) => at.y + BOW_M * Math.abs(Math.sin((Math.PI * i) / 10))),
+    })),
+  });
+}
+
+/**
+ * A pack set part of epoch 3 holding the shapes `numbers` of `pack` (straight ones by default)
+ * simplified within 5 m and 2 m: the vertices at their stops only.
+ */
+export function simplifiedSet(
+  numbers: readonly number[],
+  pack: (number: number) => Uint8Array = straightPack,
+): Uint8Array {
+  return encodeShapePack({
+    kind: "shapePack",
+    timetableVersion: 1,
+    shapeEpoch: 3,
+    shapes: numbers.flatMap((number) =>
+      shapePackToObject(decodeShapePack(pack(number))).shapes.map((shape) => {
+        const kept = [0, 10, 20, 40];
+        const pick = (values: readonly number[]) => kept.map((i) => values[i] as number);
+        return {
+          ...shape,
+          x: pick(shape.x),
+          y: pick(shape.y),
+          m: pick(shape.m),
+          simplified: true,
+        };
+      }),
+    ),
+    coding: "compact",
+    absent: [],
+    ...(numbers.length > 0 ? { tolerance: { distance: 5, height: 2 } } : {}),
+  });
+}
+
+/** A pack set part of epoch 3 holding the straight shapes `numbers` and naming `absent` as without a pack. */
+export function packSet(numbers: readonly number[], absent: readonly number[] = []): Uint8Array {
+  return encodeShapePack({
+    kind: "shapePack",
+    timetableVersion: 1,
+    shapeEpoch: 3,
+    shapes: numbers.flatMap(
+      (number) => shapePackToObject(decodeShapePack(straightPack(number))).shapes,
+    ),
+    coding: "compact",
+    absent: [...absent],
   });
 }

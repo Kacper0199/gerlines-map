@@ -1,4 +1,5 @@
 import { Worker } from "node:worker_threads";
+import type { EngineHealth } from "./app.ts";
 
 export interface HttpThreadOptions {
   /** The published objects (`--out`). */
@@ -18,8 +19,8 @@ export interface HttpThread {
   readonly heapLimitMb: number;
   /** Hands the newest head's bytes to the server; requests see them as soon as the thread takes the message. */
   postHead(bytes: Uint8Array): void;
-  /** The engine finished a tick: `/healthz` passes for ENGINE_STALL_MS more. */
-  beat(): void;
+  /** The engine finished a tick: `/healthz` passes for ENGINE_STALL_MS more and shows `health`. */
+  beat(health?: EngineHealth): void;
   /** Called once when the thread ends without being asked to. */
   onExit(listener: (error: Error) => void): void;
   close(): Promise<void>;
@@ -31,7 +32,7 @@ export type WorkerReport =
 
 export type WorkerCommand =
   | { readonly type: "head"; readonly bytes: Uint8Array }
-  | { readonly type: "beat" }
+  | { readonly type: "beat"; readonly health?: EngineHealth }
   | { readonly type: "close" };
 
 const CLOSE_WAIT_MS = 5_000;
@@ -97,7 +98,7 @@ export function startHttpThread(
         port: report.port,
         heapLimitMb: report.heapLimitMb,
         postHead: (bytes) => send({ type: "head", bytes }),
-        beat: () => send({ type: "beat" }),
+        beat: (health) => send(health ? { type: "beat", health } : { type: "beat" }),
         onExit: (listener) => {
           exitListener = listener;
         },

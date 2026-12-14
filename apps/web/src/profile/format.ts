@@ -1,6 +1,6 @@
 import type { ProfileCopy } from "@gerlines/i18n/profile";
 import { STATS_SEGMENT_MIN_RUNS } from "@gerlines/schema/stats";
-import { type Figures, legMeasure, type ProfileLeg, type Quantile } from "./model.ts";
+import { type Figures, legMeasure, type ProfileLeg } from "./model.ts";
 
 export interface LegLine {
   readonly label: string;
@@ -30,11 +30,32 @@ export function minutesText(seconds: number, locale: string, unit: string): stri
   return `${numberFormat(locale).format(seconds / 60)} ${unit}`;
 }
 
+const percents = new Map<string, Intl.NumberFormat>();
+
+/** A share as a whole percent in the language's own form. */
+export function shareText(share: number, locale: string): string {
+  let format = percents.get(locale);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+    percents.set(locale, format);
+  }
+  return format.format(share);
+}
+
+function signedMinutesText(seconds: number, locale: string, unit: string): string {
+  const text = minutesText(seconds, locale, unit);
+  return seconds > 0 ? `+${text}` : text;
+}
+
 function figuresText(figures: Figures, copy: ProfileCopy, unit: string, locale: string): string {
   if (figures.status === "known") {
-    const median = minutesText(figures.medianGainS, locale, unit);
-    const p80 = minutesText(figures.p80GainS, locale, unit);
-    return `${copy.tooltip.figures(median, p80)}, ${copy.runs(figures.runs)}`;
+    const mean = signedMinutesText(figures.meanGainS, locale, unit);
+    const text = copy.tooltip.figures(
+      mean,
+      shareText(figures.losing, locale),
+      shareText(figures.gaining, locale),
+    );
+    return `${text}, ${copy.runs(figures.runs)}`;
   }
   switch (figures.reason) {
     case "no_runs":
@@ -51,7 +72,6 @@ function figuresText(figures: Figures, copy: ProfileCopy, unit: string, locale: 
 /** The words of a tooltip and a list row: the same figures the API sent, nothing recomputed but the difference. */
 export function describeLeg(
   leg: ProfileLeg,
-  quantile: Quantile,
   copy: ProfileCopy,
   unit: string,
   locale: string,
@@ -60,8 +80,8 @@ export function describeLeg(
     { label: copy.tooltip.thisTrain, value: figuresText(leg.train, copy, unit, locale) },
     { label: copy.tooltip.allTrains, value: figuresText(leg.all, copy, unit, locale) },
   ];
-  const measure = legMeasure(leg, quantile);
-  if (measure.status === "known") {
+  const measure = legMeasure(leg);
+  if (measure.status === "known" && measure.basis === "train") {
     const seconds = Math.abs(measure.trainS - measure.allS);
     const value = minutesText(seconds, locale, unit);
     const difference =
@@ -70,11 +90,11 @@ export function describeLeg(
         : measure.trainS < measure.allS
           ? copy.tooltip.diffLess(value)
           : copy.tooltip.diffSame;
-    lines.push({ label: copy.measure[quantile], value: difference });
+    lines.push({ label: copy.measure.mean, value: difference });
   }
   return {
     title: copy.leg(leg.from, leg.to),
-    known: measure.status === "known",
+    known: measure.status === "known" && measure.basis === "train",
     lines,
   };
 }

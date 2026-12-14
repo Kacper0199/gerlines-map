@@ -1,16 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { themeCss } from "./theme-css.ts";
+import { OPAQUE_QUERY, themeCss } from "./theme-css.ts";
 import {
   COLOR_TOKENS,
   categoryColor,
   colorValue,
+  PHONE_MAX_WIDTH,
   ROUNDED_TOKENS,
   SPACING_TOKENS,
   TYPOGRAPHY_TOKENS,
 } from "./tokens.ts";
 
 const designMarkdown = readFileSync(new URL("../../../../DESIGN.md", import.meta.url), "utf8");
+const indexCss = readFileSync(new URL("../styles/index.css", import.meta.url), "utf8");
 const generatedCss = readFileSync(
   new URL("../styles/theme.generated.css", import.meta.url),
   "utf8",
@@ -85,8 +87,8 @@ function parseFrontMatter(markdown: string): FrontMatter {
 const design = parseFrontMatter(designMarkdown);
 
 /**
- * Token values decided in D-070 that DESIGN.md does not hold yet: a maintainer patches the
- * front matter at the merge and then deletes the entries, which this test demands once DESIGN.md agrees.
+ * Token values (D-070) that DESIGN.md does not hold yet. An entry goes once DESIGN.md holds its value, which this
+ * test demands.
  */
 const PENDING_IN_DESIGN: Readonly<Record<string, string>> = {};
 
@@ -101,7 +103,7 @@ describe("token parity with DESIGN.md", () => {
     expect(design.colors.size).toBeGreaterThan(70);
     expect(design.typography.size).toBe(10);
     expect(design.rounded.size).toBe(5);
-    expect(design.spacing.size).toBe(7);
+    expect(design.spacing.size).toBe(9);
   });
 
   it("holds every light colour and its dark counterpart", () => {
@@ -146,8 +148,123 @@ describe("theme.generated.css", () => {
     expect(generatedCss).toContain(':root,\n:root[data-theme="dark"] {');
     expect(generatedCss).toContain(':root[data-theme="light"] {');
     expect(generatedCss).toContain("--gl-sheet-peek: 304px;");
-    expect(generatedCss).toContain("--gl-surface: #17181A;");
-    expect(generatedCss).toContain("--gl-surface: #FBFAF7;");
+    expect(generatedCss).toContain("--gl-surface: #111214;");
+    expect(generatedCss).toContain("--gl-surface: #FFFFFF;");
+  });
+
+  it("draws every surface opaque until the root says glass is on", () => {
+    expect(generatedCss).toContain(
+      ":root {\n  --gl-panel-fill: var(--gl-panel-tint);\n  --gl-popover-fill: var(--gl-surface);\n  --gl-glass-fill: var(--gl-glass);",
+    );
+    expect(generatedCss).toContain("  --gl-backdrop: none;\n  --gl-float-edge: var(--gl-edge);");
+    expect(generatedCss).toContain("  --gl-panel-bg: var(--gl-panel-tint);");
+  });
+
+  it("keeps the thumb of an off switch in the page's muted ink, which no glass surface darkens", () => {
+    const switchSource = readFileSync(
+      new URL("../components/ui/switch.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(generatedCss).toContain("  --gl-switch-off: var(--gl-ink-muted);\n}");
+    expect(generatedCss.match(/--gl-switch-off:/g)).toHaveLength(1);
+    expect(switchSource).toContain("bg-(--gl-switch-off)");
+    expect(switchSource).not.toContain("bg-ink-muted");
+  });
+
+  it("turns the tiers translucent and the filter on per theme under data-glass", () => {
+    expect(generatedCss).toContain(
+      ':root[data-glass="on"],\n:root[data-theme="dark"][data-glass="on"] {\n  --gl-panel-fill: rgb(15 16 18 / 0.58);',
+    );
+    expect(generatedCss).toContain("  --gl-backdrop: blur(24px) saturate(1.8) brightness(0.6);");
+    expect(generatedCss).toContain(
+      ':root[data-theme="light"][data-glass="on"] {\n  --gl-panel-fill: rgb(255 255 255 / 0.78);',
+    );
+    expect(generatedCss).toContain(
+      "  --gl-backdrop: blur(24px) saturate(1.8) contrast(0.8) brightness(1.15);",
+    );
+    expect(generatedCss).toContain("  --gl-on-glass-muted: var(--gl-ink-muted-glass);");
+  });
+
+  it("draws every tier opaque again on phones, under reduced transparency, under more contrast and without backdrop filters, after the glass rules", () => {
+    const glassAt = generatedCss.indexOf(':root[data-theme="light"][data-glass="on"]');
+    const mediaAt = generatedCss.indexOf(
+      `@media ${OPAQUE_QUERY} {\n  :root,\n  :root[data-theme] {\n    --gl-panel-bg: var(--gl-surface);\n  }\n\n  :root[data-glass],`,
+    );
+    const supportsAt = generatedCss.indexOf(
+      "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {\n  :root[data-glass],",
+    );
+    expect(glassAt).toBeGreaterThan(0);
+    expect(mediaAt).toBeGreaterThan(glassAt);
+    expect(supportsAt).toBeGreaterThan(mediaAt);
+    expect(generatedCss.slice(mediaAt, supportsAt)).toContain("    --gl-backdrop: none;");
+    expect(OPAQUE_QUERY).toContain(`(max-width: ${PHONE_MAX_WIDTH}px)`);
+  });
+
+  it.each([
+    "popup-surface",
+    "float-surface",
+    "panel-surface",
+    "glass-strip",
+    "glass-chrome",
+    "glass-chrome-icon",
+    "glass-track",
+  ])(
+    "draws %s with the backdrop variable, the WebKit prefix first so the build keeps the plain property",
+    (utility) => {
+      const start = indexCss.indexOf(`@utility ${utility} {`);
+      const block = indexCss.slice(start, indexCss.indexOf("\n}", start));
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(block).toContain(
+        "  -webkit-backdrop-filter: var(--gl-backdrop);\n  backdrop-filter: var(--gl-backdrop);",
+      );
+      expect(block).toMatch(/background-color: var\(--gl-[a-z-]+-fill\);/);
+    },
+  );
+
+  it.each(["popup-surface", "float-surface", "panel-surface", "glass-strip"])(
+    "gives muted text on %s the muted ink on glass while glass is on",
+    (utility) => {
+      expect(indexCss).toMatch(
+        new RegExp(`@utility ${utility} \\{\\n  --gl-ink-muted: var\\(--gl-on-glass-muted\\);`),
+      );
+    },
+  );
+
+  it("keeps the system colours under forced colours", () => {
+    expect(indexCss).toContain("@media (forced-colors: active)");
+    expect(indexCss).toContain("background-color: Canvas;");
+  });
+
+  it.each(["glass-chrome", "glass-chrome-icon", "glass-track"])(
+    "gives muted text on %s the muted ink on glass",
+    (utility) => {
+      const block = new RegExp(
+        `@utility ${utility} \\{\\n  --gl-ink-muted: var\\(--gl-ink-muted-glass\\);`,
+      );
+      expect(indexCss).toMatch(block);
+    },
+  );
+
+  it("lifts muted ink and the rules under more contrast", () => {
+    expect(generatedCss).toContain("--gl-ink-muted: var(--gl-ink-muted-glass);");
+    expect(generatedCss).toContain("--gl-hairline: var(--gl-hairline-strong);");
+    expect(generatedCss).toContain("--gl-control-ring: var(--gl-hairline-strong);");
+  });
+
+  it("gives raised controls the control ring of the DESIGN.md polish rules in both themes", () => {
+    expect(generatedCss).toContain("--gl-control-ring: rgba(255, 255, 255, 0.09);");
+    expect(generatedCss).toContain("--gl-control-ring-hover: rgba(255, 255, 255, 0.16);");
+    expect(generatedCss).toContain("--gl-control-ring: rgba(27, 26, 24, 0.12);");
+    expect(generatedCss).toContain("--gl-control-ring-hover: rgba(27, 26, 24, 0.2);");
+    expect(generatedCss).toContain("--color-control-ring: var(--gl-control-ring);");
+    expect(generatedCss).toContain("--color-control-ring-hover: var(--gl-control-ring-hover);");
+  });
+
+  it("puts every transition utility on the design curve and the hover duration", () => {
+    expect(generatedCss).toContain("--default-transition-timing-function: var(--gl-ease-out);");
+    expect(generatedCss).toContain("--default-transition-duration: var(--gl-duration-hover);");
+    expect(generatedCss).toContain("--gl-duration-hover: 150ms;");
+    expect(generatedCss).toContain("--gl-duration-section: 200ms;");
   });
 });
 

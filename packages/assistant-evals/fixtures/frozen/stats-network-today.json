@@ -1,0 +1,15 @@
+{
+ "id": "stats-network-today",
+ "recording": "stats-network-today",
+ "note": "the network on 2026-10-25 with categories",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"stats","input":{"scope":"network"},"result":{"ok":true,"tool":"stats","data":{"scope":"network","period":{"from":"2026-10-25","to":"2026-10-25","days":1},"categories":null,"included":["byCategory"],"freshness":{"refreshedAt":null,"maxLagMinutes":40,"note":"Statistics are up to about 40 minutes behind the live map, because they are read from rollups refreshed every 30 minutes."},"subject":{},"summary":{"stops":320732,"cancelled":9591,"additional":0,"noData":33093,"observed":278048,"observedArrivals":258457,"punctual6Percent":89.6,"punctual16Percent":97.1,"cancelledPercent":3,"meanDelayMinutes":2.1,"medianDelayMinutes":0,"p90DelayMinutes":5,"maxDelayMinutes":301,"platformChanged":3420,"observedCarried":1265,"observedPropagated":112370},"outsideGermany":{"foreignStops":4912,"unassignedStops":0},"byCategory":{"columns":["category","stops","cancelled","observedArrivals","punctual6Percent","punctual16Percent","cancelledPercent","meanDelayMinutes","medianDelayMinutes"],"rows":[["hsr",3670,77,2958,57.1,73.8,2.1,11.7,3],["ld",1191,99,973,58.6,82.7,8.3,9.8,3],["night",40,0,6,66.7,83.3,0,6,1],["reg",106200,3048,86197,89.5,97.5,2.9,2,0],["rfast",55215,2474,43289,80.5,93.5,4.5,3.7,1],["sbahn",152209,3893,123174,93.8,98.8,2.6,1.4,0],[null,2207,0,1860,87.9,96.3,0,2,0]]}},"provenance":{"routes":["/api/v1/stats/today"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz","attribution":"Správa železnic, via motis.obehy.cz","licence":"LicenseRef-unstated","licenceUrl":null,"holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror","attribution":"DELFI e.V., mirrored by traines.eu","licence":"LicenseRef-dcat-ap-de-cc-by-sa","licenceUrl":null,"holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy","attribution":"SNCF, via transport.data.gouv.fr","licence":"ODbL-1.0","licenceUrl":"https://opendatacommons.org/licenses/odbl/1-0/","holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"gtfs.de realtime (free, beta)","attribution":"DELFI e.V. and GTFS.de","licence":"CC-BY-SA-4.0","licenceUrl":"https://creativecommons.org/licenses/by-sa/4.0/","holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

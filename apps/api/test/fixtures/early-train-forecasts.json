@@ -1,0 +1,11 @@
+{
+  "about": "The API's forecast for one train whose last passed stop departed early, change table with median 0 and 8 in 10 under 2 (apps/api/src/predictions/forecast.test.ts); the web reads it to show a board, the card and the forecast of the same train",
+  "rows": [
+    { "seconds": -119, "fromDelayMinutes": -1, "expectedDelayMinutes": -1, "upperDelayMinutes": 1 },
+    { "seconds": -90, "fromDelayMinutes": -1, "expectedDelayMinutes": -1, "upperDelayMinutes": 1 },
+    { "seconds": -60, "fromDelayMinutes": -1, "expectedDelayMinutes": -1, "upperDelayMinutes": 1 },
+    { "seconds": -59, "fromDelayMinutes": 0, "expectedDelayMinutes": 0, "upperDelayMinutes": 2 },
+    { "seconds": -30, "fromDelayMinutes": 0, "expectedDelayMinutes": 0, "upperDelayMinutes": 2 },
+    { "seconds": -1, "fromDelayMinutes": 0, "expectedDelayMinutes": 0, "upperDelayMinutes": 2 }
+  ]
+}

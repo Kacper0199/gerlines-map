@@ -24,7 +24,7 @@ import {
   type StopEventRow,
   TIMETABLE_SOURCE_ID,
 } from "./model.ts";
-import { routeProduct } from "./product.ts";
+import { ownHighSpeedProduct, routeProduct } from "./product.ts";
 
 export type BuildFailure = "no_stops" | "too_few_stops" | "unknown_place";
 
@@ -313,13 +313,18 @@ function delayOf(
 
 function trainIdentity(input: DetailInput) {
   const line = text(input.trip?.line);
+  const trainNumber = displayTrainNumber(
+    input.instance?.trainNumber ?? null,
+    input.trip?.tripShortName ?? null,
+  );
+  const operatorId = input.trip?.operatorId ?? input.instance?.operatorId ?? null;
   return {
-    productName: text(input.trip?.product) ?? routeProduct(line),
+    productName:
+      text(input.trip?.product) ??
+      routeProduct(line) ??
+      ownHighSpeedProduct({ operatorId, category: categoryOf(input), trainNumber }),
     line,
-    trainNumber: displayTrainNumber(
-      input.instance?.trainNumber ?? null,
-      input.trip?.tripShortName ?? null,
-    ),
+    trainNumber,
     foreign: input.trip?.isForeign ?? false,
     added: input.instance?.isAdded ?? false,
     headsign: text(input.trip?.headsign),

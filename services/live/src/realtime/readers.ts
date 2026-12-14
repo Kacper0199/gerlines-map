@@ -9,7 +9,7 @@ import type { ForecastRow, SeenRow } from "./store.ts";
 /** One step of realtime for the engine's store. */
 export interface RealtimeChunk {
   readonly rows: readonly ForecastRow[];
-  /** When sources reported instances, whether or not their predictions changed (F-02). */
+  /** When sources reported instances, whether or not their predictions changed. */
   readonly seen?: readonly SeenRow[];
   /**
    * The rows are what `sourceId` (every source when null) now holds for `instanceIds` after a
@@ -307,7 +307,7 @@ export interface FollowOptions {
 }
 
 /**
- * The live cursor (design note §1, F-03). Each call:
+ * The live cursor (design note §1). Each call:
  * 1. takes the rebuild notices received so far;
  * 2. reads `rt_payload` lines processed since the cursor minus a margin, skips lines already seen,
  *    and loads each new payload's forecast rows: its logical source (`fold_source_id`) and its

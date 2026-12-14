@@ -6,7 +6,7 @@ import { TrainDetail, type TrainStop } from "@gerlines/schema";
 import { normalizeTrainNumber, tripInstanceId } from "@gerlines/schema/ids";
 import type { FixtureInfo } from "./index.ts";
 
-const DATABASE = process.env.FIXTURE_DATABASE ?? "gerlines_wp23";
+const DATABASE = process.env.FIXTURE_DATABASE ?? "gerlines_test23";
 const OUT = new URL("./", import.meta.url);
 const SOURCE_PRIORITY = ["delfi-gtfs-rt", "gtfsde-rt", "vbb-gtfs-rt", "vbn-gtfs-rt"];
 

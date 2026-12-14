@@ -1,0 +1,406 @@
+{
+  "id": "delayed-ice.pl",
+  "origin": "recorded",
+  "locale": "pl",
+  "question": "Który ICE ma teraz największe opóźnienie i gdzie jest?",
+  "questionId": "delayed-ice",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "29ab38d4-f667-415f-af16-bc1f4c4933e7",
+      "messageMetadata": {
+        "turnId": "29ab38d4-f667-415f-af16-bc1f4c4933e7",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "delayed-ice",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": 942
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Sprawdzam jadące pociągi",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Sprawdzam jadące pociągi",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": 40
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Sprawdzam stan pociągu ICE 788",
+        "tool": "train_status",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "train",
+            "trainId": "a71885b8-9134-56c1-b5ff-cfc38ab87335"
+          }
+        },
+        "label": "Pokaż ICE 788 na mapie",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Sprawdzam stan pociągu ICE 788",
+        "tool": "train_status",
+        "call": 1,
+        "ms": 142
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Największe opóźnienie ma "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "teraz ICE 788: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "146 minut opóźnienia. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Jedzie z München "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf do Hamburg "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hbf.\n\nPociąg jest "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "między stacjami Fulda "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "a Hannover Messe/Laatzen. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Najbliższy przystanek to "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Hannover Messe/Laatzen, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "gdzie ma być "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "o 18:49"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": ". Dane o "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "pozycji są niepełne: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "wiem tylko, że "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "minął Fulda, a "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "o stacjach pomiędzy "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "nie mam danych.\n\n"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Na "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "mapie pokazałem ten "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "pociąg."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": 936
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 40,
+            "end": 49,
+            "text": "146 minut",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "delayMinutes",
+            "path": "data.trains.0.delayMinutes"
+          },
+          {
+            "start": 224,
+            "end": 229,
+            "text": "18:49",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "nextArrival",
+            "path": "data.trains.0.nextArrival"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "train",
+            "id": "a71885b8-9134-56c1-b5ff-cfc38ab87335",
+            "label": "ICE 788",
+            "at": {
+              "start": 31,
+              "end": 38,
+              "text": "ICE 788"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz",
+            "attribution": "Správa železnic, via motis.obehy.cz",
+            "licence": "LicenseRef-unstated",
+            "licenceUrl": null
+          },
+          {
+            "role": "data",
+            "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+            "attribution": "Deutsche Bahn AG",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy",
+            "attribution": "SNCF, via transport.data.gouv.fr",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          {
+            "role": "observations",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "PKP Intercity GTFS-RT shim (gtfs.kasznia.net)",
+            "attribution": "PKP Intercity and PKP Polskie Linie Kolejowe S.A. (data via mkuran.pl), via gtfs.kasznia.net",
+            "licence": "CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse",
+            "licenceUrl": "https://bip.plk-sa.pl/ponowne-wykorzystywanie"
+          },
+          {
+            "role": "vehicle",
+            "name": "Wikipedia (de), Liste der Intercity-Express-Linien",
+            "attribution": null,
+            "licence": null,
+            "licenceUrl": null
+          }
+        ],
+        "dataTimes": [],
+        "text": "Źródła: DELFI national GTFS timetable (CC-BY-4.0), Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz (LicenseRef-unstated), DB Timetables (IRIS) realtime of the long-distance station cover (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa), SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy (ODbL-1.0), gtfs.de realtime (free, beta) (CC-BY-SA-4.0), PKP Intercity GTFS-RT shim (gtfs.kasznia.net) (CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse), Wikipedia (de), Liste der Intercity-Express-Linien."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Które pociągi są teraz najbardziej opóźnione?",
+            "questionId": "most-delayed"
+          },
+          {
+            "text": "Czy w Szlezwiku-Holsztynie obowiązują teraz ostrzeżenia pogodowe?",
+            "questionId": "warnings-land"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "29ab38d4-f667-415f-af16-bc1f4c4933e7",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "delayed-ice",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 9500,
+          "totalMs": 10421
+        }
+      }
+    }
+  ]
+}

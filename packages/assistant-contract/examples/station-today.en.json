@@ -1,0 +1,363 @@
+{
+  "id": "station-today.en",
+  "origin": "composed",
+  "locale": "en",
+  "question": "How punctual are trains at Köln Hbf today?",
+  "questionId": "station-today",
+  "note": "A station found by name and its statistics: two tool calls, a table and a chart of one result, a station card that is applied",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "example-station-today.en",
+      "messageMetadata": {
+        "turnId": "example-station-today.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "station-today",
+        "at": "2026-10-25T16:00:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 240
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 90
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the statistics of Köln Hbf",
+        "tool": "stats",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the statistics of Köln Hbf",
+        "tool": "stats",
+        "call": 1,
+        "ms": 160
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-0"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "At Köln Hbf, 76.2% "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "of observed arrivals today were punctual, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "and 3.2% "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "of stops were cancelled (24 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "of 747"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": ")."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-0"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 1100
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 13,
+            "end": 18,
+            "text": "76.2%",
+            "status": "value",
+            "call": 1,
+            "tool": "stats",
+            "field": "punctual6Percent",
+            "path": "data.summary.punctual6Percent"
+          },
+          {
+            "start": 65,
+            "end": 69,
+            "text": "3.2%",
+            "status": "value",
+            "call": 1,
+            "tool": "stats",
+            "field": "cancelledPercent",
+            "path": "data.summary.cancelledPercent"
+          },
+          {
+            "start": 95,
+            "end": 97,
+            "text": "24",
+            "status": "value",
+            "call": 1,
+            "tool": "stats",
+            "field": "cancelled",
+            "path": "data.summary.cancelled"
+          },
+          {
+            "start": 101,
+            "end": 104,
+            "text": "747",
+            "status": "value",
+            "call": 1,
+            "tool": "stats",
+            "field": "stops",
+            "path": "data.summary.stops"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-table",
+      "id": "table-0",
+      "data": {
+        "title": "Köln Hbf",
+        "columns": [
+          {
+            "label": "Category",
+            "align": "start"
+          },
+          {
+            "label": "Stops",
+            "align": "end"
+          },
+          {
+            "label": "Punctual arrivals",
+            "align": "end"
+          },
+          {
+            "label": "Cancelled",
+            "align": "end"
+          }
+        ],
+        "rows": [
+          ["high-speed train", "73", "29.0%", "2.7%"],
+          ["long-distance train", "24", "0.0%", "29.2%"],
+          ["regional train", "202", "80.5%", "2.0%"],
+          ["fast regional train", "210", "68.9%", "1.9%"],
+          ["S-Bahn", "238", "91.3%", "2.9%"]
+        ],
+        "total": null,
+        "call": 1,
+        "tool": "stats"
+      }
+    },
+    {
+      "type": "data-chart",
+      "id": "chart-0",
+      "data": {
+        "kind": "bar",
+        "title": "Punctual arrivals by category",
+        "unit": "%",
+        "points": [
+          {
+            "label": "high-speed train",
+            "value": 29,
+            "text": "29.0%"
+          },
+          {
+            "label": "long-distance train",
+            "value": 0,
+            "text": "0.0%"
+          },
+          {
+            "label": "regional train",
+            "value": 80.5,
+            "text": "80.5%"
+          },
+          {
+            "label": "fast regional train",
+            "value": 68.9,
+            "text": "68.9%"
+          },
+          {
+            "label": "S-Bahn",
+            "value": 91.3,
+            "text": "91.3%"
+          }
+        ],
+        "call": 1,
+        "tool": "stats"
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "openStation",
+          "stationId": "6f1d8a52-0c5e-4b7a-8f0e-2d9b6a4c3e21"
+        },
+        "label": "Open Köln Hbf",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Sources: DELFI national GTFS timetable (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa), gtfs.de realtime (free, beta) (CC-BY-SA-4.0)."
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "How punctual were trains in Germany today?",
+            "questionId": "network-today"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        }
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "example-station-today.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "station-today",
+        "at": "2026-10-25T16:00:00Z",
+        "timing": {
+          "firstTextMs": 1400,
+          "totalMs": 2600
+        }
+      }
+    }
+  ]
+}

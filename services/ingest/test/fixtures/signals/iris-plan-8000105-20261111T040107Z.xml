@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?><timetable station='Frankfurt(Main)Hbf'>
+<s id="-3780156030550027616-2611110639-22"><tl f="N" t="p" o="800574" c="RB" n="15444"/><ar pt="2611110813" pp="11" l="RB67" fb="RB67" ppth="Mannheim Hbf|Mannheim ARENA/Maimarkt|Mannheim-Seckenheim|Neu-Edingen/Friedrichsfeld|Ladenburg|Heddesheim/Hirschberg|Weinheim-Lützelsachsen|Weinheim(Bergstr)Hbf|Weinheim-Sulzbach|Hemsbach|Laudenbach(Bergstr)|Heppenheim(Bergstr)|Bensheim|Bensheim-Auerbach|Zwingenberg(Bergstr)|Hähnlein-Alsbach|Bickenbach(Bergstr)|Darmstadt-Eberstadt|Darmstadt Süd|Darmstadt Hbf|Langen(Hess)"/></s>
+</timetable>

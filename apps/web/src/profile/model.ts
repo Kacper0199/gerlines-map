@@ -1,7 +1,8 @@
 import type { StatsTrainSegments } from "@gerlines/schema/stats";
 import { CURTAIN_CAP_MINUTES, curtainMinutes, type GainClass, gainClass } from "./scale.ts";
 
-export type Quantile = "median" | "p80";
+/** What the strip of the card stands for: the mean change in minutes, or the shares losing and making up a minute. */
+export type Quantile = "minutes" | "shares";
 
 export type MissingReason = "no_runs" | "too_few_runs" | "no_gains" | "not_in_profile";
 
@@ -10,6 +11,11 @@ export interface KnownFigures {
   readonly runs: number;
   readonly medianGainS: number;
   readonly p80GainS: number;
+  readonly meanGainS: number;
+  /** Share of runs that lose a minute or more on the leg. */
+  readonly losing: number;
+  /** Share of runs that make up more than a minute: the bins that end at minus one minute or below. */
+  readonly gaining: number;
 }
 
 export interface MissingFigures {
@@ -65,14 +71,35 @@ export interface BuiltProfile {
 }
 
 type ApiFigures = StatsTrainSegments["segments"][number]["train"];
+type GainBins = StatsTrainSegments["gainBins"];
 
-function figuresOf(api: ApiFigures): Figures {
+const MINUTE_S = 60;
+
+function sharesOf(counts: readonly number[], bins: GainBins): { losing: number; gaining: number } {
+  let total = 0;
+  let losing = 0;
+  let gaining = 0;
+  counts.forEach((count, index) => {
+    const bin = bins[index];
+    total += count;
+    if (!bin) return;
+    if (bin.fromS !== null && bin.fromS >= MINUTE_S) losing += count;
+    if (bin.toS !== null && bin.toS <= -MINUTE_S) gaining += count;
+  });
+  return total === 0
+    ? { losing: 0, gaining: 0 }
+    : { losing: losing / total, gaining: gaining / total };
+}
+
+function figuresOf(api: ApiFigures, bins: GainBins): Figures {
   return api.status === "known"
     ? {
         status: "known",
         runs: api.runs,
         medianGainS: api.medianGainS,
         p80GainS: api.p80GainS,
+        meanGainS: api.meanGainS,
+        ...sharesOf(api.gainCounts, bins),
       }
     : { status: "missing", runs: api.runs, reason: api.reason };
 }
@@ -114,8 +141,8 @@ export function buildProfileLegs(
       to: to.name,
       fromVertex: placed ? (stopVertices[index] as number) : null,
       toVertex: placed ? (stopVertices[index + 1] as number) : null,
-      train: segment ? figuresOf(segment.train) : NOT_IN_PROFILE,
-      all: segment ? figuresOf(segment.all) : NOT_IN_PROFILE,
+      train: segment ? figuresOf(segment.train, answer.gainBins) : NOT_IN_PROFILE,
+      all: segment ? figuresOf(segment.all, answer.gainBins) : NOT_IN_PROFILE,
     });
   }
   return { legs, placed, sameNameOtherIds };
@@ -124,11 +151,17 @@ export function buildProfileLegs(
 export type LegMeasure =
   | {
       readonly status: "known";
+      /** Whose figures the leg shows: this train's, or all trains' where this train has too few runs. */
+      readonly basis: "train" | "all";
+      readonly trainRuns: number;
+      /** Mean change of the shown figures in seconds. */
       readonly trainS: number;
       readonly allS: number;
       readonly differenceMinutes: number;
       readonly gain: GainClass;
       readonly curtainMinutes: number;
+      readonly losing: number;
+      readonly gaining: number;
     }
   | {
       readonly status: "missing";
@@ -137,26 +170,33 @@ export type LegMeasure =
       readonly runs: number;
     };
 
-const quantileOf = (figures: KnownFigures, quantile: Quantile) =>
-  quantile === "median" ? figures.medianGainS : figures.p80GainS;
-
-/** The colour class and curtain height of a leg by the chosen quantile; missing when either side has no figures. */
-export function legMeasure(leg: ProfileLeg, quantile: Quantile): LegMeasure {
-  if (leg.train.status === "missing") {
+/**
+ * The colour class and curtain height of a leg by the mean change, which a median of whole minutes hides. Where this
+ * train has too few runs the leg shows all trains in neutral, so a train of one run still has a profile; missing only
+ * when all trains have no figures either.
+ */
+export function legMeasure(leg: ProfileLeg): LegMeasure {
+  const all = leg.all.status === "known" ? leg.all : null;
+  if (leg.train.status === "missing" && all === null) {
     return { status: "missing", side: "train", reason: leg.train.reason, runs: leg.train.runs };
   }
-  if (leg.all.status === "missing") {
-    return { status: "missing", side: "all", reason: leg.all.reason, runs: leg.all.runs };
+  if (all === null) {
+    const side = leg.all as MissingFigures;
+    return { status: "missing", side: "all", reason: side.reason, runs: side.runs };
   }
-  const trainS = quantileOf(leg.train, quantile);
-  const allS = quantileOf(leg.all, quantile);
-  const differenceMinutes = (trainS - allS) / 60;
+  const own = leg.train.status === "known" ? leg.train : null;
+  const shown = own ?? all;
+  const differenceMinutes = own === null ? 0 : (own.meanGainS - all.meanGainS) / 60;
   return {
     status: "known",
-    trainS,
-    allS,
+    basis: own === null ? "all" : "train",
+    trainRuns: leg.train.runs,
+    trainS: shown.meanGainS,
+    allS: all.meanGainS,
     differenceMinutes,
-    gain: gainClass(differenceMinutes),
-    curtainMinutes: Math.min(CURTAIN_CAP_MINUTES, curtainMinutes(trainS)),
+    gain: own === null ? 0 : gainClass(differenceMinutes),
+    curtainMinutes: Math.min(CURTAIN_CAP_MINUTES, curtainMinutes(shown.meanGainS)),
+    losing: shown.losing,
+    gaining: shown.gaining,
   };
 }

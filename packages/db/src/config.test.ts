@@ -85,6 +85,35 @@ describe("parseDatabaseUrl", () => {
       "?sslmode=require",
     );
   });
+
+  it.each([
+    ["u", "12", "ab", "db:5432/g"],
+    ["gerlines", "2026", "horse-battery-staple", "db:5432/gerlines"],
+  ])(
+    "refuses a password whose unencoded slash moves the @ into the path, naming none of it (%s:%s/%s)",
+    (user, before, after, rest) => {
+      const password = `${before}/${after}`;
+      const url = `postgres://${user}:${password}@${rest}`;
+      const message = (() => {
+        try {
+          parseDatabaseUrl(url);
+          return "";
+        } catch (error) {
+          return String(error);
+        }
+      })();
+
+      expect(message).toBe(
+        "Error: database URL has an @ after its host: write a / or @ in a user name or password as %2F or %40",
+      );
+      expect(() => resolveDatabaseUrl({ DATABASE_URL: url })).toThrow(/an @ after its host/);
+      expect(message).not.toContain(password);
+    },
+  );
+
+  it("accepts an encoded @ in the database name", () => {
+    expect(parseDatabaseUrl("postgres://u@127.0.0.1:5433/a%40b").pathname).toBe("/a%40b");
+  });
 });
 
 describe("withDatabase", () => {

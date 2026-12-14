@@ -25,7 +25,7 @@ describe("reduced motion", () => {
     const block = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(block).toContain("animation-duration: 0.01ms");
     expect(block).toContain("animation-iteration-count: 1");
-    expect(block).toContain("transition-duration: 0.01ms");
+    expect(block).toContain("transition-duration: 0s");
   });
 
   const PREFERENCE = /prefers-reduced-motion: reduce/;
@@ -38,7 +38,7 @@ describe("reduced motion", () => {
     expect(smooth.sort()).toEqual(
       [
         "components/train/card/TrainCard.tsx",
-        "journeys/JourneyList.tsx",
+        "journeys/JourneyResults.tsx",
         "stats/StatsPanel.tsx",
       ].sort(),
     );
@@ -51,15 +51,24 @@ describe("reduced motion", () => {
     const flights = FILES.filter(
       (file) => !MAP_FOLDER.test(file.name) && /\.(easeTo|flyTo|fitBounds)\(/.test(file.text),
     ).map((file) => file.name);
-    expect(flights.sort()).toEqual(["components/SearchMap.tsx", "journeys/JourneyMap.tsx"]);
+    expect(flights.sort()).toEqual(["assistant/screen/map-port.ts", "components/SearchMap.tsx"]);
     for (const name of flights) {
       expect(read(name), name).toMatch(PREFERENCE);
     }
   });
 
-  it("gives the pulsing legend rows a still version", () => {
+  it("gives the pulsing legend rows and the assistant's writing marks a still version", () => {
     const rows = FILES.filter((file) => file.text.includes("animate-pulse"));
-    expect(rows.map((file) => file.name)).toEqual(["components/shell/LegendDelayRows.tsx"]);
-    expect(rows[0]?.text).toContain("motion-reduce:animate-none");
+    expect(rows.map((file) => file.name).toSorted()).toEqual([
+      "assistant/ui/AnswerText.tsx",
+      "assistant/ui/StepTrace.tsx",
+      "components/shell/home/TrainLegend.tsx",
+      "playback/ribbon/DayRibbon.tsx",
+    ]);
+    for (const row of rows) {
+      expect(row.text, row.name).toMatch(
+        /motion-reduce:animate-none|motion-safe:[^\s"]*animate-pulse/,
+      );
+    }
   });
 });

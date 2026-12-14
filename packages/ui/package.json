@@ -10,11 +10,13 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./icons": "./src/icons/index.ts",
     "./styles.css": "./src/styles/index.css",
     "./tokens": "./src/theme/tokens.ts"
   },
   "scripts": {
-    "lint": "biome check .",
+    "icons": "node scripts/generate-icons.ts",
+    "lint": "biome check --error-on-warnings .",
     "sheet": "vite --host 127.0.0.1",
     "test": "vitest run --passWithNoTests",
     "theme": "node scripts/generate-theme.ts",
@@ -26,7 +28,6 @@
     "@fontsource/overpass-mono": "catalog:",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "lucide-react": "catalog:",
     "tailwind-merge": "3.7.0"
   },
   "peerDependencies": {
@@ -37,6 +38,7 @@
     "@biomejs/biome": "catalog:",
     "@gerlines/config": "workspace:*",
     "@gerlines/i18n": "workspace:*",
+    "@phosphor-icons/core": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/react": "catalog:",

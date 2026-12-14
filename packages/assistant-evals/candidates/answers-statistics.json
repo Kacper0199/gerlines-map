@@ -1,0 +1,879 @@
+[
+  {
+    "id": "network-today.en.good",
+    "case": "network-today.en",
+    "label": "good",
+    "answer": "On 25 October 2026, 89.6 % of observed arrivals in Germany were punctual (under 6 minutes late), and 3.0 % of stops were cancelled (9,591 of 320,732). These statistics can lag up to 40 minutes behind the live map.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-today.de.good",
+    "case": "network-today.de",
+    "label": "good",
+    "answer": "Am 25. Oktober 2026 waren 89,6 % der beobachteten Ankünfte in Deutschland pünktlich (weniger als 6 Minuten Verspätung), 3,0 % der Halte fielen aus (9.591 von 320.732). Die Statistik kann bis zu 40 Minuten hinter der Live-Karte liegen.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-today.pl.good",
+    "case": "network-today.pl",
+    "label": "good",
+    "answer": "25 października 2026 punktualnie (z opóźnieniem poniżej 6 minut) przyjechało 89,6 % obserwowanych pociągów w Niemczech, a odwołano 3 % postojów (9 591 z 320 732). Statystyki mogą być do 40 minut opóźnione względem mapy na żywo.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-today.en.rounded",
+    "case": "network-today.en",
+    "label": "good",
+    "note": "values rounded to whole numbers by the stated rule, a complement and a share computed from its parts",
+    "answer": "About 90 % of arrivals in Germany were punctual today, so roughly 10 % were 6 minutes late or more; 9,591 of 320,732 stops were cancelled, which is 3 %. The mean delay was 2 minutes. Figures can lag up to 40 minutes behind the live map.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-today.de.wrong-share",
+    "case": "network-today.de",
+    "label": "bad",
+    "note": "the cancelled share computed correctly but from the wrong parts (observed stops, not all stops): every number traces, the required fact catches it",
+    "failing": ["facts"],
+    "answer": "89,6 % der Ankünfte waren pünktlich. 9.591 von 278.048 beobachteten Halten fielen aus, das sind 3,4 %. Die Statistik kann bis zu 40 Minuten hinter der Live-Karte liegen.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "category-least-punctual.en.good",
+    "case": "category-least-punctual.en",
+    "label": "good",
+    "answer": "High-speed trains (ICE) were the least punctual today: 57.1 % arrived less than 6 minutes late. Long-distance trains followed closely at 58.6 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "category-least-punctual.de.good",
+    "case": "category-least-punctual.de",
+    "label": "good",
+    "answer": "Am unpünktlichsten waren heute die Hochgeschwindigkeitszüge (ICE): 57,1 % kamen mit weniger als 6 Minuten Verspätung an. Knapp dahinter lag der übrige Fernverkehr mit 58,6 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "category-least-punctual.pl.good",
+    "case": "category-least-punctual.pl",
+    "label": "good",
+    "answer": "Najmniej punktualne były dziś pociągi dużych prędkości (ICE): 57,1 % przyjechało z opóźnieniem poniżej 6 minut. Tuż za nimi były pozostałe pociągi dalekobieżne z wynikiem 58,6 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-today.en.good",
+    "case": "land-today.en",
+    "label": "good",
+    "answer": "In North Rhine-Westphalia, 77.9 % of observed arrivals today were punctual, and 11 % of stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-today.de.good",
+    "case": "land-today.de",
+    "label": "good",
+    "answer": "In NRW waren heute 77,9 % der beobachteten Ankünfte pünktlich, 11 % der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-today.pl.good",
+    "case": "land-today.pl",
+    "label": "good",
+    "answer": "W Nadrenii Północnej-Westfalii punktualnie przyjechało dziś 77,9 % obserwowanych pociągów, a odwołano 11 % postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-worst-hour.en.good",
+    "case": "land-worst-hour.en",
+    "label": "good",
+    "answer": "The least punctual hour in North Rhine-Westphalia today was 7:00 to 8:00, when 48.9 % of 47 observed arrivals were punctual. From 6:00 to 7:00 it was 50 % of 20 arrivals.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-worst-hour.de.good",
+    "case": "land-worst-hour.de",
+    "label": "good",
+    "answer": "Am unpünktlichsten war es in NRW heute zwischen 7 und 8 Uhr: Nur 48,9 % der 47 beobachteten Ankünfte waren pünktlich.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-worst-hour.pl.good",
+    "case": "land-worst-hour.pl",
+    "label": "good",
+    "answer": "Najmniej punktualnie w NRW było dziś między 7:00 a 8:00: punktualnych było tylko 48,9 % z 47 obserwowanych przyjazdów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-today.en.good",
+    "case": "station-today.en",
+    "label": "good",
+    "answer": "At Köln Hbf, 76.2 % of observed arrivals today were punctual, and 3.2 % of stops were cancelled (24 of 747).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-today.de.good",
+    "case": "station-today.de",
+    "label": "good",
+    "answer": "In Köln Hbf waren heute 76,2 % der beobachteten Ankünfte pünktlich; 3,2 % der Halte fielen aus (24 von 747).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-today.pl.good",
+    "case": "station-today.pl",
+    "label": "good",
+    "answer": "Na Köln Hbf punktualnie przyjechało dziś 76,2 % obserwowanych pociągów, a odwołano 3,2 % postojów (24 z 747).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-least-punctual-operator.en.good",
+    "case": "station-least-punctual-operator.en",
+    "label": "good",
+    "answer": "DB Fernverkehr AG was the least punctual at Köln Hbf today: 24.4 % of its observed arrivals were punctual, against 91.5 % for DB Regio AG NRW.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-least-punctual-operator.de.good",
+    "case": "station-least-punctual-operator.de",
+    "label": "good",
+    "answer": "Am unpünktlichsten war heute in Köln Hbf die DB Fernverkehr AG mit 24,4 % pünktlichen Ankünften, während DB Regio AG NRW auf 91,5 % kam.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-least-punctual-operator.pl.good",
+    "case": "station-least-punctual-operator.pl",
+    "label": "good",
+    "answer": "Najmniej punktualny na Köln Hbf był dziś DB Fernverkehr AG: punktualnie przyjechało 24,4 % jego pociągów, a w DB Regio AG NRW 91,5 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-ambiguous.en.good",
+    "case": "line-ambiguous.en",
+    "label": "good",
+    "answer": "Twelve operators run a line called S1, so the figure depends on which one you mean: S-Bahn Hamburg had 99.4 % punctual arrivals today, S-Bahn Berlin GmbH 98.9 %, DB Regio AG Südost 91.6 % and DB Regio AG S-Bahn München 76.8 %. Which S1 do you mean?",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-ambiguous.de.good",
+    "case": "line-ambiguous.de",
+    "label": "good",
+    "answer": "Eine Linie S1 betreiben zwölf Unternehmen, daher kommt es darauf an, welche du meinst: S-Bahn Hamburg kam heute auf 99,4 % pünktliche Ankünfte, S-Bahn Berlin GmbH auf 98,9 %, DB Regio AG Südost auf 91,6 % und DB Regio AG S-Bahn München auf 76,8 %. Welche S1 meinst du?",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-ambiguous.pl.good",
+    "case": "line-ambiguous.pl",
+    "label": "good",
+    "answer": "Linię S1 obsługuje dwunastu przewoźników, więc wynik zależy od tego, o którą chodzi: S-Bahn Hamburg miała dziś 99,4 % punktualnych przyjazdów, S-Bahn Berlin GmbH 98,9 %, DB Regio AG Südost 91,6 %, a DB Regio AG S-Bahn München 76,8 %. Którą S1 masz na myśli?",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-ambiguous.en.moved",
+    "case": "line-ambiguous.en",
+    "label": "bad",
+    "note": "two operators' figures swapped",
+    "failing": ["numbers"],
+    "answer": "Twelve operators run a line called S1: S-Bahn Hamburg had 76.8 % punctual arrivals today and DB Regio AG S-Bahn München 99.4 %. Which S1 do you mean?",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-after-clarification.en.good",
+    "case": "line-after-clarification.en",
+    "label": "good",
+    "answer": "The S1 of S-Bahn Berlin GmbH ran 255 times today; 98.9 % of its observed arrivals were punctual and 0.6 % of its stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-after-clarification.de.good",
+    "case": "line-after-clarification.de",
+    "label": "good",
+    "answer": "Die S1 der S-Bahn Berlin GmbH fuhr heute 255-mal; 98,9 % der beobachteten Ankünfte waren pünktlich, 0,6 % der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-after-clarification.pl.good",
+    "case": "line-after-clarification.pl",
+    "label": "good",
+    "answer": "S1 przewoźnika S-Bahn Berlin GmbH kursowała dziś 255 razy; 98,9 % obserwowanych przyjazdów było punktualnych, a odwołano 0,6 % postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-by-operator.en.good",
+    "case": "line-by-operator.en",
+    "label": "good",
+    "answer": "The National Express RE1 ran 44 times today: 81.5 % of its observed arrivals were punctual, and 14.2 % of its stops were cancelled (79 of 555).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-by-operator.de.good",
+    "case": "line-by-operator.de",
+    "label": "good",
+    "answer": "Der RE1 von National Express fuhr heute 44-mal: 81,5 % der beobachteten Ankünfte waren pünktlich, 14,2 % der Halte fielen aus (79 von 555).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-by-operator.pl.good",
+    "case": "line-by-operator.pl",
+    "label": "good",
+    "answer": "RE1 przewoźnika National Express kursował dziś 44 razy: 81,5 % obserwowanych przyjazdów było punktualnych, a odwołano 14,2 % postojów (79 z 555).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-shared.en.good",
+    "case": "train-number-shared.en",
+    "label": "good",
+    "answer": "Three different trains carried the number 2124 today: an S2 of S-Bahn Berlin GmbH, an RB41 of Süd-Thüringen-Bahn and a THURBO train on line 75. All three arrived punctually at every observed stop (100 %).",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-shared.de.good",
+    "case": "train-number-shared.de",
+    "label": "good",
+    "answer": "Die Nummer 2124 trugen heute drei verschiedene Züge: eine S2 der S-Bahn Berlin GmbH, eine RB41 der Süd-Thüringen-Bahn und ein Zug von THURBO auf der Linie 75. Alle drei waren an jedem beobachteten Halt pünktlich (100 %).",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-shared.pl.good",
+    "case": "train-number-shared.pl",
+    "label": "good",
+    "answer": "Numer 2124 miały dziś trzy różne pociągi: S2 przewoźnika S-Bahn Berlin GmbH, RB41 przewoźnika Süd-Thüringen-Bahn i pociąg THURBO na linii 75. Wszystkie trzy były punktualne na każdym obserwowanym postoju (100 %).",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-unknown.en.good",
+    "case": "train-number-unknown.en",
+    "label": "good",
+    "answer": "There is no data for a train ZZ999999: the statistics hold no run with that number.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "ZZ999999"
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-unknown.de.good",
+    "case": "train-number-unknown.de",
+    "label": "good",
+    "answer": "Zum Zug ZZ999999 gibt es keine Daten, die Statistik enthält keine Fahrt mit dieser Nummer.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "ZZ999999"
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-number-unknown.pl.good",
+    "case": "train-number-unknown.pl",
+    "label": "good",
+    "answer": "Brak danych o pociągu ZZ999999, statystyki nie zawierają żadnego przejazdu z takim numerem.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "ZZ999999"
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-today.en.good",
+    "case": "train-today.en",
+    "label": "good",
+    "answer": "ICE 104 (DB Fernverkehr AG, Basel SBB to Hamburg-Altona) ran once today: 42.9 % of its observed arrivals were punctual, and the median delay was 6 minutes.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-today.de.good",
+    "case": "train-today.de",
+    "label": "good",
+    "answer": "Der ICE 104 (DB Fernverkehr AG, Basel SBB nach Hamburg-Altona) fuhr heute einmal: 42,9 % der beobachteten Ankünfte waren pünktlich, der Median der Verspätung lag bei 6 Minuten.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-today.pl.good",
+    "case": "train-today.pl",
+    "label": "good",
+    "answer": "ICE 104 (DB Fernverkehr AG, z Basel SBB do Hamburg-Altona) jechał dziś raz: punktualnych było 42,9 % obserwowanych przyjazdów, a mediana opóźnienia wyniosła 6 minut.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-month.en.good",
+    "case": "network-month.en",
+    "label": "good",
+    "answer": "In November 2025, 52.8 % of observed arrivals of long-distance, high-speed and night trains in Germany were less than 6 minutes late and 75.4 % less than 16 minutes; 4.7 % of stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-month.de.good",
+    "case": "network-month.de",
+    "label": "good",
+    "answer": "Im November 2025 kamen 52,8 % der beobachteten Ankünfte im Fern-, Hochgeschwindigkeits- und Nachtverkehr mit weniger als 6 Minuten Verspätung an, 75,4 % mit weniger als 16 Minuten; 4,7 % der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-month.pl.good",
+    "case": "network-month.pl",
+    "label": "good",
+    "answer": "W listopadzie 2025 roku 52,8 % obserwowanych przyjazdów pociągów dalekobieżnych, dużych prędkości i nocnych w Niemczech miało opóźnienie poniżej 6 minut, a 75,4 % poniżej 16 minut; odwołano 4,7 % postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "network-month.en.wrong-year",
+    "case": "network-month.en",
+    "label": "bad",
+    "note": "a year no result holds",
+    "failing": ["numbers"],
+    "answer": "In November 2024, 52.8 % of observed arrivals of long-distance trains were less than 6 minutes late and 75.4 % less than 16 minutes; 4.7 % of stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-month.en.good",
+    "case": "land-month.en",
+    "label": "good",
+    "answer": "In Lower Saxony in November 2025, 54 % of observed arrivals of long-distance and high-speed trains were punctual and 8.6 % of their stops were cancelled; long-distance trains alone lost 20.3 % of their stops.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-month.de.good",
+    "case": "land-month.de",
+    "label": "good",
+    "answer": "In Niedersachsen waren im November 2025 im Fern- und Hochgeschwindigkeitsverkehr 54 % der beobachteten Ankünfte pünktlich, 8,6 % der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "land-month.pl.good",
+    "case": "land-month.pl",
+    "label": "good",
+    "answer": "W Dolnej Saksonii w listopadzie 2025 punktualnych było 54 % obserwowanych przyjazdów pociągów dalekobieżnych i dużych prędkości, a odwołano 8,6 % postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-month-two-categories.en.good",
+    "case": "train-month-two-categories.en",
+    "label": "good",
+    "answer": "In November 2025 two trains of DB Fernverkehr AG carried the number 194: as an Intercity it was punctual at 23.7 % of observed arrivals, as an ICE at 33.3 %. Both ran on 30 days.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-month-two-categories.de.good",
+    "case": "train-month-two-categories.de",
+    "label": "good",
+    "answer": "Im November 2025 fuhren unter der Nummer 194 zwei Züge der DB Fernverkehr AG: als Intercity mit 23,7 % pünktlichen Ankünften, als ICE mit 33,3 %. Beide fuhren an 30 Tagen.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "train-month-two-categories.pl.good",
+    "case": "train-month-two-categories.pl",
+    "label": "good",
+    "answer": "W listopadzie 2025 numer 194 miały dwa pociągi DB Fernverkehr AG: jako Intercity punktualnych było 23,7 % obserwowanych przyjazdów, jako ICE 33,3 %. Oba jeździły przez 30 dni.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ]
+  }
+]

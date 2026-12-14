@@ -169,3 +169,52 @@ describe("BottomSheet without more to show", () => {
     expect(screen.getByRole("region", { name: "Selected train" }).style.height).toBe("300px");
   });
 });
+
+describe("BottomSheet with a middle detent", () => {
+  function stepped() {
+    render(
+      <BottomSheet label="Train" expandLabel="Expand" collapseLabel="Collapse" halfHeight="50dvh">
+        <button type="button">Inside</button>
+      </BottomSheet>,
+    );
+    return screen.getByRole("region", { name: "Train" });
+  }
+
+  it("steps peek, half and full with the handle and back to the peek", () => {
+    const root = stepped();
+    expect(root.getAttribute("data-detent")).toBe("peek");
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    expect(root.getAttribute("data-detent")).toBe("half");
+    expect(root.getAttribute("data-state")).toBe("expanded");
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    expect(root.getAttribute("data-detent")).toBe("full");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+    expect(root.getAttribute("data-detent")).toBe("peek");
+  });
+
+  it("drops to the peek on Escape from any detent", () => {
+    const root = stepped();
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Inside" }), { key: "Escape" });
+    expect(root.getAttribute("data-detent")).toBe("peek");
+  });
+
+  it("names the step from the middle detent to the full height", () => {
+    render(
+      <BottomSheet
+        label="Planner"
+        expandLabel="Expand"
+        collapseLabel="Collapse"
+        fullLabel="Show at full height"
+        halfHeight="50dvh"
+      >
+        <p>Body</p>
+      </BottomSheet>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    const handle = screen.getByRole("button", { name: "Show at full height" });
+    expect(handle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(handle);
+    expect(screen.getByRole("button", { name: "Collapse" })).toBeTruthy();
+  });
+});

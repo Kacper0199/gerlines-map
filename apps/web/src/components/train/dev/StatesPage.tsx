@@ -5,6 +5,8 @@ import type { ThemeName } from "@gerlines/ui/tokens";
 import { useEffect, useState } from "react";
 import { loadCredits } from "../../../credits/CreditsPage.tsx";
 import { PHONE_QUERY, useMediaQuery } from "../../../hooks/use-media-query.ts";
+import { liveTrainId } from "../../../live/train-ids.ts";
+import { useAppStore } from "../../../state/store.ts";
 import { LiveTrainCard } from "../card/LiveTrainCard.tsx";
 import { TRAIN_FIXTURES } from "../fixtures/index.ts";
 import {
@@ -34,6 +36,31 @@ function useSeriesPhoto(seriesId: string | undefined): TrainPhoto | null | undef
   return seriesId ? photo : null;
 }
 
+const STATE_KEY = 1;
+
+/** The worker's selection update a live page would hold, for a state that names a speed. */
+function useSelectedSpeedOf(spec: CardStateSpec, dataTimeMs: number | null): void {
+  const { speedMps } = spec;
+  useEffect(() => {
+    if (speedMps === undefined || dataTimeMs === null) return;
+    useAppStore.setState({
+      selectedId: liveTrainId(STATE_KEY),
+      liveSelection: {
+        key: STATE_KEY,
+        line: null,
+        trainNumber: null,
+        category: "hsr",
+        foreign: false,
+        realtime: true,
+        delaySeconds: null,
+        dataTimeMs,
+        speedMps,
+      },
+    });
+    return () => useAppStore.setState({ selectedId: null, liveSelection: null });
+  }, [speedMps, dataTimeMs]);
+}
+
 function StateView({
   spec,
   phone,
@@ -45,6 +72,7 @@ function StateView({
 }) {
   const fixture = TRAIN_FIXTURES[spec.fixture];
   const photo = useSeriesPhoto(spec.vehicle?.seriesId);
+  useSelectedSpeedOf(spec, fixture ? Date.parse(fixture.detail.asOf) : null);
   if (!fixture || photo === undefined) {
     return null;
   }

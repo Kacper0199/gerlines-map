@@ -1,6 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
 import type * as React from "react";
+import { CloseIcon } from "../../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "./button.tsx";
 
@@ -42,7 +42,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "card-surface popup-fade fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 p-6 outline-none",
+          "float-surface popup-fade fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 p-6 outline-none",
           className,
         )}
         {...props}
@@ -54,7 +54,7 @@ function DialogContent({
             aria-label={closeLabel}
             render={<Button variant="quiet" size="icon" className="absolute top-2 right-2" />}
           >
-            <XIcon aria-hidden="true" />
+            <CloseIcon aria-hidden="true" />
           </DialogPrimitive.Close>
         ) : null}
       </DialogPrimitive.Popup>

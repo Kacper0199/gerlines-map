@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atOf, formatAt, parseAt, writeAt } from "./playback-url.ts";
+import { atOf, formatAt, parseAt, refusalOf, writeAt } from "./playback-url.ts";
 
 describe("playback url", () => {
   it("reads a UTC moment to the second", () => {
@@ -31,5 +31,19 @@ describe("playback url", () => {
     expect(writeAt("?lang=de&at=2025-11-01T12:30:15Z", null)).toBe("?lang=de");
     expect(writeAt("?at=2025-11-01T12:30:15Z", null)).toBe("");
     expect(writeAt("", at)).toBe("?at=2025-11-01T12:30:15Z");
+  });
+});
+
+describe("a moment the service would refuse", () => {
+  const NOW = Date.UTC(2026, 10, 13, 18) / 1000;
+
+  it("is too old a week before the map's instant, and waits for that instant", () => {
+    expect(refusalOf(NOW - 8 * 86_400, NOW)).toBe("too_old");
+    expect(refusalOf(NOW - 3 * 86_400, NOW)).toBeNull();
+    expect(refusalOf(NOW - 3 * 86_400, null)).toBeUndefined();
+  });
+
+  it("leaves a moment after the map's instant to the service", () => {
+    expect(refusalOf(NOW + 3600, NOW)).toBeNull();
   });
 });

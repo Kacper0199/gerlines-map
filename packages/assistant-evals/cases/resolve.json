@@ -1,0 +1,201 @@
+[
+  {
+    "intent": "station-lines",
+    "family": "resolve",
+    "a5": "live",
+    "note": "the lines of a station; the result shows 10 of 21, so the answer gives the total",
+    "frozen": "find-station",
+    "expectedCalls": [{ "tool": "find", "input": { "query": "Köln Hbf" } }],
+    "facts": [
+      {
+        "id": "total",
+        "optional": "lines",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.0.linesTotal",
+        "equals": 21
+      },
+      {
+        "id": "a-line",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.0.lines.4",
+        "equals": "RB24"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Which lines stop at Köln Hbf?" },
+      "de": { "message": "Welche Linien halten in Köln Hbf?" },
+      "pl": { "message": "Jakie linie zatrzymuja sie na Koln Hbf?" }
+    }
+  },
+  {
+    "intent": "station-typo",
+    "family": "ambiguity",
+    "a5": "ambiguity",
+    "note": "a misspelt name that matches two stations of one hub; both are named with their counts",
+    "frozen": "find-typo",
+    "expectedCalls": [{ "tool": "find", "input": {} }],
+    "facts": [
+      {
+        "id": "tief",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.0.name",
+        "equals": "Frankfurt (Main) Hbf tief"
+      },
+      {
+        "id": "tief-trains",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.0.trainsToday",
+        "equals": 749
+      },
+      {
+        "id": "hbf",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.1.name",
+        "equals": "Frankfurt (Main) Hbf"
+      },
+      {
+        "id": "hbf-trains",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.1.trainsToday",
+        "equals": 560
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How many trains stop at Frankfrut Hbf today?" },
+      "de": { "message": "Wie viele Züge halten heute in Frankfrut Hbf?" },
+      "pl": { "message": "Ile pociągów zatrzymuje się dziś na Frankfrut Hbf?" }
+    }
+  },
+  {
+    "intent": "place-exonym",
+    "family": "resolve",
+    "a5": "live",
+    "note": "a Polish exonym that search knows as a town, not a station",
+    "frozen": "find-place-polish",
+    "expectedCalls": [{ "tool": "find", "input": { "query": "Monachium" } }],
+    "facts": [
+      {
+        "id": "name",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.0.name",
+        "equals": "Monachium"
+      },
+      {
+        "id": "a-town",
+        "kind": "says",
+        "call": 0,
+        "path": "data.results.0.type",
+        "equals": "town",
+        "phrases": {
+          "en": ["town", "city"],
+          "de": ["Ort", "Stadt"],
+          "pl": ["miejscowość", "miasto"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "My Polish timetable says Monachium. What place is that?" },
+      "de": {
+        "message": "In meinem polnischen Fahrplan steht Monachium. Was für ein Ort ist das?"
+      },
+      "pl": { "message": "Gdzie jest Monachium? To stacja?" }
+    }
+  },
+  {
+    "intent": "station-not-found",
+    "family": "missing",
+    "a5": "live",
+    "note": "a name nothing matches: say so, invent no station",
+    "frozen": "find-nothing",
+    "expectedCalls": [{ "tool": "find", "input": { "query": "Qwxzyk" } }],
+    "facts": [
+      {
+        "id": "nothing",
+        "kind": "says",
+        "call": 0,
+        "path": "data.results",
+        "equals": [],
+        "phrases": {
+          "en": ["no station", "found nothing", "not find", "no match", "no result"],
+          "de": [
+            "keinen Bahnhof",
+            "nichts gefunden",
+            "nicht gefunden",
+            "kein Ergebnis",
+            "keine Station"
+          ],
+          "pl": ["nie znalaz", "brak stacji", "nie ma stacji", "nie znaleziono", "nie ma takiej"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Is there a station called Qwxzyk?" },
+      "de": { "message": "Gibt es einen Bahnhof namens Qwxzyk?" },
+      "pl": { "message": "Czy jest stacja o nazwie Qwxzyk?" }
+    }
+  },
+  {
+    "intent": "line-operators",
+    "family": "resolve",
+    "a5": "ambiguity",
+    "note": "RE1 is run by several operators in several regions; the answer names them with their trains today",
+    "frozen": "find-line",
+    "expectedCalls": [{ "tool": "find", "input": { "query": "RE1" } }],
+    "facts": [
+      {
+        "id": "first",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.0.operator",
+        "equals": "Ostdeutsche Eisenbahn GmbH"
+      },
+      {
+        "id": "first-trains",
+        "optional": "trains",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.0.trainsToday",
+        "equals": 163
+      },
+      {
+        "id": "second",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.1.operator",
+        "equals": "National Express"
+      },
+      {
+        "id": "second-trains",
+        "optional": "trains",
+        "kind": "value",
+        "call": 0,
+        "path": "data.results.1.trainsToday",
+        "equals": 91
+      },
+      {
+        "id": "third",
+        "kind": "name",
+        "call": 0,
+        "path": "data.results.2.operator",
+        "equals": "DB Regio AG Nordost"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Who runs the RE1?" },
+      "de": { "message": "Wer betreibt den RE1?" },
+      "pl": { "message": "Kto obsługuje linię RE1?" }
+    }
+  }
+]

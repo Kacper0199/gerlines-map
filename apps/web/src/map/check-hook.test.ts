@@ -28,7 +28,8 @@ function world(options: {
       calls.push(`select ${id}`);
       selected = id;
     },
-    setFollowing: (on) => calls.push(`follow ${on}`),
+    setFollowing: (on, start) => calls.push(`follow ${on}${start ? ` ${start.view}` : ""}`),
+    setAutoFollow: (on) => calls.push(`auto ${on}`),
   };
   const target: CheckTarget = {
     snapshot: () =>
@@ -55,9 +56,10 @@ describe("showTrain", () => {
       w.clock,
     );
     expect(w.calls).toEqual([
+      "auto false",
       "select null",
       "select live:25282264",
-      "follow true",
+      "follow true behind",
       "jump 7.01,51.45 z17 p50 b30",
     ]);
     expect(result).toEqual({
@@ -74,8 +76,8 @@ describe("showTrain", () => {
   it("accepts the live: id and defaults to zoom 17 looking straight down", async () => {
     const w = world({});
     const result = await showTrain(w.store, w.target, "live:42", undefined, w.clock);
-    expect(w.calls[1]).toBe("select live:42");
-    expect(w.calls[3]).toBe("jump 7.01,51.45 z17 p0 b0");
+    expect(w.calls[2]).toBe("select live:42");
+    expect(w.calls[4]).toBe("jump 7.01,51.45 z17 p0 b0");
     expect(result.key).toBe(42);
   });
 

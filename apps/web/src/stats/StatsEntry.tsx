@@ -1,9 +1,5 @@
-import { useCopy } from "@gerlines/i18n/react";
-import { IconButton } from "@gerlines/ui";
-import { ChartColumn } from "lucide-react";
 import { lazy, Suspense } from "react";
-import { PANEL_BUTTON_CLASS } from "../components/shell/panel-button.ts";
-import { usePanelOpen, usePanelStore } from "../state/panel-store.ts";
+import { usePanelStore } from "../state/panel-store.ts";
 import { usePlaceStore } from "../state/place-store.ts";
 import { useAppStore } from "../state/store.ts";
 import { useStatsStore } from "./store.ts";
@@ -20,31 +16,10 @@ export function openStatistics(): void {
   usePanelStore.getState().open("stats");
 }
 
-/** The control in the search row, paired with Plan a journey; the panel itself loads on the first press. */
-export function StatsButton() {
-  const copy = useCopy();
-  const open = usePanelOpen("stats");
-  return (
-    <IconButton
-      label={copy.stats.open}
-      tooltip
-      tooltipSide="bottom"
-      variant="secondary"
-      aria-pressed={open}
-      data-slot="stats-button"
-      onClick={() => {
-        if (open) usePanelStore.getState().close("stats");
-        else openStatistics();
-      }}
-      className={PANEL_BUTTON_CLASS}
-    >
-      <ChartColumn aria-hidden="true" />
-    </IconButton>
-  );
-}
-
-export function useStatsOpen(): boolean {
-  return usePanelOpen("stats");
+/** The Statistics entry: opens the panel, or closes it when it holds the slot. */
+export function toggleStatistics(): void {
+  if (usePanelStore.getState().active === "stats") usePanelStore.getState().close("stats");
+  else openStatistics();
 }
 
 /** The panel in the card slot of the shell, loaded on demand. */

@@ -148,14 +148,52 @@ describe("buildPlan", () => {
     expect(record.firstStop).toBe(0);
   });
 
-  it("refits with a plain plan when the hold rule is off or the train is early", () => {
+  it.each([-60, -20, 20, 120])(
+    "moves the departure of a hold point not reached yet when the arrival moves by %i s",
+    (change) => {
+      const published = plan(build(T, null).outcome);
+      const held = plan(build(T + 300, published, [row(1, 900)]).outcome);
+      const hold = held.stops[1] as LivePlan["stops"][number];
+      const now = T + 400;
+      expect(hold.stopIndex).toBe(-1);
+      expect(hold.arrival).toBeGreaterThan(now);
+
+      const { outcome, run: r } = build(now, held, [row(1, 900 + change)]);
+      const next = plan(outcome);
+      const before = motionOfPlan(held, r);
+      const after = motionOfPlan(next, r);
+      if (!before || !after) throw new Error("no motion");
+
+      expect(next.stops[1]).toEqual({ ...hold, departure: hold.departure + change });
+      expect(next.stops[2]?.arrival).toBe(T + 600 + 900 + change);
+      expect(targetOf(after, now)).toBeCloseTo(targetOf(before, now), 6);
+    },
+  );
+
+  it("gives up a hold point not reached yet when the train has no time left to stand there", () => {
+    const published = plan(build(T, null).outcome);
+    const held = plan(build(T + 300, published, [row(1, 900)]).outcome);
+    const { outcome, stats } = build(T + 400, held, [row(1, 0)]);
+    expect(plan(outcome).stops.map((s) => s.stopIndex)).toEqual([0, 1, 2, 3]);
+    expect(stats.holds.refit).toBe(1);
+  });
+
+  it("keeps the leg and lets the train stand longer at the station when the hold rule is off", () => {
     const published = plan(build(T - 300, null).outcome);
     const off = build(T + 300, published, [row(1, 240)], {}, false);
     expect(plan(off.outcome).stops.map((s) => s.stopIndex)).toEqual([0, 1, 2, 3]);
-    expect(off.stats.holds.refit).toBe(1);
+    expect(plan(off.outcome).stops[1]).toMatchObject({ arrival: T + 600, departure: T + 900 });
+    expect(plan(off.outcome).delay).toBe(240);
+    expect(off.stats).toMatchObject({ legsKept: 1, plansKept: 0 });
+    expect(off.stats.holds.refit).toBe(0);
+  });
+
+  it("refits with a plain plan when the train is early", () => {
+    const published = plan(build(T - 300, null).outcome);
     const early = build(T + 300, published, [row(1, -120)]);
     expect(plan(early.outcome).stops[1]?.arrival).toBe(T + 480);
     expect(early.stats.holds.refit).toBe(1);
+    expect(early.stats.legsKept).toBe(0);
   });
 
   it("keeps the published leg for changes under 15 s", () => {
@@ -430,5 +468,142 @@ describe("mustEmit", () => {
     expect(mustEmit(base, shift(14))).toBe(false);
     expect(mustEmit(base, shift(15))).toBe(true);
     expect(mustEmit(base, { ...base, delay: 20 })).toBe(true);
+  });
+});
+
+describe("legs whose times no train can keep (D-119)", () => {
+  const at = (clock: string) => Date.parse(`2026-11-13T${clock}Z`) / 1000;
+  const RS1: Partial<StaticRun> = {
+    category: "sbahn",
+    categoryCode: "sbahn",
+    line: "RS1",
+    trainNumber: 83_148,
+    arrivals: Float64Array.from(["15:18:00", "15:21:00", "15:24:00", "15:33:00"].map(at)),
+    departures: Float64Array.from(["15:19:00", "15:21:00", "15:30:00", "15:33:00"].map(at)),
+    shape: {
+      shapeNo: 15_842,
+      hash: "ab".repeat(32),
+      length: 63_507.06,
+      stopArcs: Float64Array.from([50_374.6, 51_735.98, 53_139.48, 55_716.55]),
+      qaStatus: "pass",
+    },
+  };
+  const reported = (stopIndex: number, arrival: string, departure: string) =>
+    row(stopIndex, 60, { predictedArrival: at(arrival), predictedDeparture: at(departure) });
+  const REPORT = [
+    reported(0, "15:27:00", "15:28:00"),
+    reported(1, "15:30:00", "15:30:00"),
+    reported(2, "15:29:00", "15:31:00"),
+    reported(3, "15:34:00", "15:34:00"),
+  ];
+
+  it("times the traced leg of trip 27356237 by the train's speed and marks it", () => {
+    const { outcome, stats, run: r } = build(at("15:27:30"), null, REPORT, RS1);
+    const p = plan(outcome);
+    const reversal = p.stops.find((stop) => stop.stopIndex === 2);
+    expect(reversal?.arrival).toBeGreaterThan(at("15:31:00"));
+    expect(p.stops.filter((stop) => stop.retimed).map((stop) => stop.stopIndex)).toEqual([2]);
+    expect(stats.retimed).toBe(1);
+    expect(stats.repairs).toBe(1);
+    expect(motionOfPlan(p, r)?.adjustments).toBe(0);
+  });
+
+  it("drops a stop only once the drawn train has left it, and keeps the train in place", () => {
+    let published = plan(build(at("15:27:30"), null, REPORT, RS1).outcome);
+    const marked = new Set<number>();
+    for (let now = at("15:27:31"); now < at("15:33:30"); now++) {
+      const { outcome, run: r } = build(now, published, REPORT, RS1);
+      const next = plan(outcome);
+      const before = targetOf(motionOfPlan(published, r) as never, now);
+      const after = targetOf(motionOfPlan(next, r) as never, now);
+      expect(next.stops[0]?.s).toBeLessThanOrEqual(before + 0.01);
+      expect(Math.abs(after - before)).toBeLessThan(0.01);
+      for (const stop of next.stops) if (stop.retimed) marked.add(stop.stopIndex);
+      published = next;
+    }
+    expect([...marked]).toEqual([2]);
+  });
+
+  it("leaves a leg the train can keep unmarked", () => {
+    const { outcome, stats } = build(T - 300, null, [row(1, 60)]);
+    expect(plan(outcome).stops.some((stop) => stop.retimed)).toBe(false);
+    expect(stats.retimed).toBe(0);
+  });
+
+  it("counts the leg once, however often the plan is built again", () => {
+    const first = build(at("15:27:30"), null, REPORT, RS1);
+    let published = plan(first.outcome);
+    let counted = first.stats.retimed;
+    let marked = 0;
+    for (let k = 1; k <= 10; k++) {
+      const { outcome, stats } = build(at("15:27:30") + 5 * k, published, REPORT, RS1);
+      const next = plan(outcome);
+      counted += stats.retimed;
+      if (next.stops.some((stop) => stop.stopIndex === 2 && stop.retimed)) marked++;
+      if (mustEmit(published, next)) published = next;
+    }
+    expect(marked).toBe(10);
+    expect(counted).toBe(1);
+  });
+
+  it("counts the leg once when every plan built is published", () => {
+    const first = build(at("15:27:30"), null, REPORT, RS1);
+    let published = plan(first.outcome);
+    let counted = first.stats.retimed;
+    for (let k = 1; k <= 10; k++) {
+      const { outcome, stats } = build(at("15:27:30") + 5 * k, published, REPORT, RS1);
+      published = plan(outcome);
+      counted += stats.retimed;
+    }
+    expect(counted).toBe(1);
+  });
+
+  describe("a leg that turns impossible by a few seconds", () => {
+    const SHORTEST = 382;
+    const reports = (arrival: number, later = 0) => [
+      row(0, 0),
+      row(1, 0, { predictedArrival: T + arrival, predictedDeparture: T + 660 }),
+      row(2, later),
+      row(3, later),
+    ];
+    const published = () => plan(build(T - 300, null, reports(SHORTEST + 8)).outcome);
+
+    it("is not counted while the plan that marks it stays unpublished", () => {
+      const before = published();
+      expect(before.stops[1]).toMatchObject({ arrival: T + SHORTEST + 8 });
+      expect(before.stops.some((stop) => stop.retimed)).toBe(false);
+      let counted = 0;
+      for (let k = 0; k < 10; k++) {
+        const { outcome, stats } = build(T - 200 + k, before, reports(SHORTEST - 4));
+        const next = plan(outcome);
+        expect(next.stops[1]).toMatchObject({ arrival: T + SHORTEST, retimed: true });
+        expect(mustEmit(before, next)).toBe(false);
+        counted += stats.retimed;
+      }
+      expect(counted).toBe(0);
+    });
+
+    it("is counted once when a plan with the mark is published, and not again after it", () => {
+      const before = published();
+      const emitted = build(T - 200, before, reports(SHORTEST - 4, 120));
+      const next = plan(emitted.outcome);
+      expect(mustEmit(before, next)).toBe(true);
+      expect(next.stops[1]).toMatchObject({ arrival: T + SHORTEST, retimed: true });
+      expect(emitted.stats.retimed).toBe(1);
+      const again = build(T - 190, next, reports(SHORTEST - 4, 240));
+      expect(plan(again.outcome).stops[1]).toMatchObject({ retimed: true });
+      expect(again.stats.retimed).toBe(0);
+    });
+
+    it("is counted again when the report made the leg possible in between", () => {
+      const marked = plan(build(T - 200, published(), reports(SHORTEST - 4, 120)).outcome);
+      const cleared = build(T - 190, marked, reports(SHORTEST + 100, 240));
+      const free = plan(cleared.outcome);
+      expect(free.stops.some((stop) => stop.retimed)).toBe(false);
+      expect(cleared.stats.retimed).toBe(0);
+      const back = build(T - 180, free, reports(SHORTEST - 4, 360));
+      expect(plan(back.outcome).stops[1]).toMatchObject({ retimed: true });
+      expect(back.stats.retimed).toBe(1);
+    });
   });
 });

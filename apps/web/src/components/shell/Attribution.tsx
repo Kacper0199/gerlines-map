@@ -1,211 +1,117 @@
 import { useCopy } from "@gerlines/i18n/react";
-import { cn, IconButton } from "@gerlines/ui";
-import { Info, X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { CREDITS_PATH } from "../../credits/path.ts";
+import { cn } from "@gerlines/ui";
+import type { ReactNode } from "react";
 import { IMPRINT_PATH, PRIVACY_PATH, SOURCES_PATH, withLanguage } from "../../legal/path.ts";
-import type { MapStyleKind } from "../../map/style/map-styles.ts";
 import { useAppStore } from "../../state/store.ts";
 
-const BKG_SOURCE_NOTE = "© GeoBasis-DE / BKG (2026)";
-const BKG_LICENCE = "DL-DE BY 2.0";
-const LICENCE_BY = { name: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" };
-const LICENCE_BY_SA = {
-  name: "CC BY-SA 4.0",
-  href: "https://creativecommons.org/licenses/by-sa/4.0/",
-};
+const BKG_NOTE = "© BKG (2026)";
+const BKG_LICENCE = "dl-de/by-2-0";
+const BKG_CHANGED = "(Daten verändert)";
 const VERSATILES = "VersaTiles";
-const STADA_HREF = "https://developers.deutschebahn.com/db-api-marketplace/apis/product/stada";
 const MAPTERHORN = "© Mapterhorn";
-export const ATTRIBUTION_AUTO_COLLAPSE_MS = 5000;
+const CREDIT_LINK =
+  "whitespace-nowrap text-ink-muted no-underline hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline";
+/** Padded to the 24 px a target needs (WCAG 2.5.8) while the line keeps its height; the row gap keeps wrapped rows apart. */
+const SITE_LINK =
+  "-my-1 py-1 whitespace-nowrap font-semibold text-ink no-underline hover:underline focus-visible:underline";
+
+/** The words around the names, and the train sources: shown where the line has the room, from 1536 px wide. */
+const WIDE_ONLY = "hidden min-[1536px]:inline";
+/**
+ * Up to 1100 px wide the free map area is narrow: Privacy and the Impressum are left to the Sources page, which links
+ * both, as on the phone, so the credits keep to two rows above the map.
+ */
+const NARROW_HIDDEN = "flex max-[1100px]:hidden";
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="whitespace-nowrap text-ink underline underline-offset-2"
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={CREDIT_LINK}>
       {children}
     </a>
   );
 }
 
-function InternalLink({ href, children }: { href: string; children: ReactNode }) {
+function SiteLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={withLanguage(href)}
-      className="whitespace-nowrap text-ink underline underline-offset-2"
-    >
+    <a href={withLanguage(href)} className={SITE_LINK}>
       {children}
     </a>
   );
 }
 
-/** What each licence covers: the timetable is CC BY 4.0, the realtime data CC BY-SA 4.0 (docs/data-sources.md). */
-function DelfiLicences() {
-  const text = useCopy().attribution;
-  return (
-    <>
-      {" ("}
-      {text.timetable} <ExternalLink href={LICENCE_BY.href}>{LICENCE_BY.name}</ExternalLink>,{" "}
-      {text.realtime} <ExternalLink href={LICENCE_BY_SA.href}>{LICENCE_BY_SA.name}</ExternalLink>
-      {")"}
-    </>
-  );
-}
-
-function TrainSources() {
-  const text = useCopy().attribution;
-  return (
-    <>
-      <ExternalLink href="https://www.delfi.de">{text.delfi}</ExternalLink>,{" "}
-      <ExternalLink href="https://gtfs.de">{text.gtfsDe}</ExternalLink>
-      <DelfiLicences />
-    </>
-  );
-}
-
-function StyleSources({ style }: { style: MapStyleKind }) {
-  const text = useCopy().attribution;
-  if (style === "satellite") {
-    return (
-      <>
-        {" "}
-        {text.imagery}{" "}
-        <ExternalLink href="https://versatiles.org/sources/">{VERSATILES}</ExternalLink>,{" "}
-        {text.imageryProviders}.
-      </>
-    );
-  }
-  if (style === "terrain") {
-    return (
-      <>
-        {" "}
-        {text.elevation}{" "}
-        <ExternalLink href="https://mapterhorn.com/attribution/">{MAPTERHORN}</ExternalLink>.
-      </>
-    );
-  }
-  return null;
-}
-
-export function AttributionText({ className }: { className?: string }) {
-  const { attribution: text, photos, legal } = useCopy();
+/**
+ * The credit line (DESIGN.md, Attribution), visible from the first paint at every size and never folded away, as the
+ * OpenStreetMap attribution guidelines ask. It always names OpenStreetMap, carries the BKG note in the line itself
+ * (the outline and the mask are BKG data), credits the elevation, or the imagery in the Satellite style, and links
+ * every source and licence. On desktop and tablet OpenMapTiles and OpenFreeMap stand in it at every width, as their
+ * licence asks for a visible credit; from 1536 px wide it names the train sources too. The phone leaves the tiles,
+ * Privacy and Impressum to the Sources page, and its link stands beside the first credit, so the line takes two rows.
+ * A DWD credit belongs to the DWD element itself, never only here.
+ */
+export function Attribution({ phone = false, className }: { phone?: boolean; className?: string }) {
+  const { attribution: text, legal } = useCopy();
   const style = useAppStore((state) => state.mapStyle);
   return (
-    <p className={cn("text-[11px] leading-[1.45] text-ink-muted", className)}>
-      {text.mapData}{" "}
-      <ExternalLink href="https://www.openstreetmap.org/copyright">
-        {text.openStreetMap}
-      </ExternalLink>
-      , <ExternalLink href="https://openfreemap.org">{text.openFreeMap}</ExternalLink>,{" "}
-      <ExternalLink href="https://openmaptiles.org">{text.openMapTiles}</ExternalLink>.
-      <StyleSources style={style} /> {text.trains} <TrainSources />. {text.stationNames}{" "}
-      <ExternalLink href={STADA_HREF}>{text.dbStada}</ExternalLink>
-      {" ("}
-      <ExternalLink href={LICENCE_BY.href}>{LICENCE_BY.name}</ExternalLink>
-      {"). "}
-      {text.borders} <ExternalLink href="https://www.bkg.bund.de">{BKG_SOURCE_NOTE}</ExternalLink>,{" "}
-      <ExternalLink href="https://www.govdata.de/dl-de/by-2-0">{BKG_LICENCE}</ExternalLink>,{" "}
-      {text.licenceChanged},{" "}
-      <ExternalLink href="https://www.naturalearthdata.com">{text.naturalEarth}</ExternalLink>.{" "}
-      <InternalLink href={CREDITS_PATH}>{photos.creditsLink}</InternalLink>,{" "}
-      <InternalLink href={SOURCES_PATH}>{legal.sourcesLink}</InternalLink>,{" "}
-      <InternalLink href={PRIVACY_PATH}>{legal.privacyLink}</InternalLink>,{" "}
-      <InternalLink href={IMPRINT_PATH}>{legal.imprintLink}</InternalLink>.{" "}
-      {legal.notAffiliatedShort}
-    </p>
-  );
-}
-
-export function Attribution({
-  collapsible: collapsibleByScreen = false,
-  fold = false,
-  className,
-}: {
-  collapsible?: boolean;
-  /** True while a panel needs the room of the card: the credits fold to the info button at once. */
-  fold?: boolean;
-  className?: string;
-}) {
-  const copy = useCopy();
-  const [open, setOpen] = useState(true);
-  const [settled, setSettled] = useState(false);
-  const interacted = useAppStore((state) => state.mapInteracted);
-  const root = useRef<HTMLElement>(null);
-  const panelId = useId();
-  const collapsible = collapsibleByScreen || fold;
-  const expanded = !collapsible || open;
-
-  const heldByFocus = useRef(false);
-  useEffect(() => {
-    if (!fold) {
-      heldByFocus.current = false;
-      return;
-    }
-    if (root.current?.contains(document.activeElement)) {
-      heldByFocus.current = true;
-      return;
-    }
-    setSettled(true);
-    setOpen(false);
-  }, [fold]);
-
-  useEffect(() => {
-    if (!collapsible || settled) {
-      return;
-    }
-    const collapse = () => {
-      setSettled(true);
-      if (!root.current?.contains(document.activeElement)) {
-        setOpen(false);
-      }
-    };
-    if (interacted) {
-      collapse();
-      return;
-    }
-    const timer = window.setTimeout(collapse, ATTRIBUTION_AUTO_COLLAPSE_MS);
-    return () => window.clearTimeout(timer);
-  }, [collapsible, interacted, settled]);
-
-  return (
     <aside
-      ref={root}
-      aria-label={copy.attribution.label}
-      className={cn("pointer-events-auto flex flex-col items-end gap-2", className)}
-      onBlur={(event) => {
-        if (!heldByFocus.current || root.current?.contains(event.relatedTarget)) return;
-        heldByFocus.current = false;
-        setSettled(true);
-        setOpen(false);
-      }}
+      aria-label={text.label}
+      data-slot="attribution"
+      className={cn(
+        "pointer-events-auto flex flex-wrap items-center gap-y-1 glass-strip border border-hairline px-3 py-[3px] text-[11px] text-ink-muted leading-4",
+        phone
+          ? "justify-start gap-x-2 rounded-lg"
+          : "justify-end gap-x-3 rounded-[11px] max-[1100px]:gap-x-2 max-[1100px]:px-1.5",
+        className,
+      )}
     >
-      <div
-        id={panelId}
-        hidden={!expanded}
-        className="card-surface w-[min(330px,100%)] max-w-[330px] px-3 py-2"
-      >
-        <AttributionText />
-      </div>
-      {collapsible ? (
-        <IconButton
-          variant="secondary"
-          label={open ? copy.attribution.hide : copy.attribution.show}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="card-surface"
-          onClick={() => {
-            heldByFocus.current = false;
-            setSettled(true);
-            setOpen(!open);
-          }}
-        >
-          {open ? <X aria-hidden="true" /> : <Info aria-hidden="true" />}
-        </IconButton>
-      ) : null}
+      <span className="flex flex-wrap gap-x-1">
+        <span>
+          <span className={phone ? "hidden" : WIDE_ONLY}>{text.mapData} </span>©{" "}
+          <ExternalLink href="https://www.openstreetmap.org/copyright">
+            {text.openStreetMap}
+          </ExternalLink>
+          {phone ? null : ","}
+        </span>
+        {phone ? null : (
+          <span>
+            <ExternalLink href="https://openmaptiles.org">{text.openMapTiles}</ExternalLink>,{" "}
+            <ExternalLink href="https://openfreemap.org">{text.openFreeMap}</ExternalLink>
+          </span>
+        )}
+      </span>
+      <span className={phone ? "hidden" : WIDE_ONLY}>
+        {text.trains} <ExternalLink href="https://www.delfi.de">{text.delfi}</ExternalLink>,{" "}
+        <ExternalLink href="https://gtfs.de">{text.gtfsDe}</ExternalLink>
+      </span>
+      <span className={phone ? "order-2" : undefined}>
+        <ExternalLink href="https://www.bkg.bund.de">{BKG_NOTE}</ExternalLink>{" "}
+        <ExternalLink href="https://www.govdata.de/dl-de/by-2-0">{BKG_LICENCE}</ExternalLink>{" "}
+        {BKG_CHANGED}
+      </span>
+      {style === "satellite" ? (
+        <span className={phone ? "order-3" : undefined}>
+          {text.imagery}{" "}
+          <ExternalLink href="https://versatiles.org/sources/">{VERSATILES}</ExternalLink>,{" "}
+          {text.imageryProviders}
+        </span>
+      ) : (
+        <span className={phone ? "order-3" : undefined}>
+          <span className={phone ? "hidden" : WIDE_ONLY}>{text.elevation} </span>
+          <ExternalLink href="https://mapterhorn.com/attribution/">{MAPTERHORN}</ExternalLink>
+        </span>
+      )}
+      <span className={cn("flex flex-wrap gap-x-3", phone && "order-1")}>
+        <SiteLink href={SOURCES_PATH}>{legal.sourcesLink}</SiteLink>
+        {phone ? null : (
+          <>
+            <span className={NARROW_HIDDEN}>
+              <SiteLink href={PRIVACY_PATH}>{legal.privacyLink}</SiteLink>
+            </span>
+            <span className={NARROW_HIDDEN}>
+              <SiteLink href={IMPRINT_PATH}>{legal.imprintLink}</SiteLink>
+            </span>
+          </>
+        )}
+      </span>
     </aside>
   );
 }

@@ -20,6 +20,11 @@ const SHOW_DELAY_MS = 300;
 const CLOSE_DELAY_MS = 150;
 const GROUP_WINDOW_MS = 600;
 let lastClosedAt = Number.NEGATIVE_INFINITY;
+let openTooltips = 0;
+
+function warm(): boolean {
+  return openTooltips > 0 || performance.now() - lastClosedAt < GROUP_WINDOW_MS;
+}
 
 export interface IconButtonProps extends Omit<ButtonProps, "size" | "aria-label"> {
   readonly label: string;
@@ -69,6 +74,7 @@ export function IconButton({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [requested, setRequested] = useState(false);
   const [open, setOpen] = useState(false);
+  const [instant, setInstant] = useState(false);
   const openRef = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pressing = useRef(false);
@@ -82,7 +88,9 @@ export function IconButton({
   );
 
   const visible = (next: boolean) => {
-    if (openRef.current && !next) lastClosedAt = performance.now();
+    if (openRef.current === next) return;
+    if (!next) lastClosedAt = performance.now();
+    openTooltips += next ? 1 : -1;
     openRef.current = next;
     setOpen(next);
   };
@@ -97,21 +105,46 @@ export function IconButton({
   const show = (immediately: boolean) => {
     setRequested(true);
     clearTimeout(timer.current);
-    const grouped = performance.now() - lastClosedAt < GROUP_WINDOW_MS;
+    const grouped = warm();
+    setInstant(grouped);
     if (immediately || grouped) {
       visible(true);
       return;
     }
     timer.current = setTimeout(() => visible(true), SHOW_DELAY_MS);
   };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      if (openRef.current) {
+        openRef.current = false;
+        openTooltips -= 1;
+        lastClosedAt = performance.now();
+      }
+    },
+    [],
+  );
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") hide();
     };
+    const onPress = (event: PointerEvent) => {
+      if (!(event.target instanceof Node && anchor?.contains(event.target))) hide();
+    };
+    const hidden = () =>
+      anchor === null || !anchor.isConnected || anchor.closest("[inert]") !== null;
+    const watch = new MutationObserver(() => {
+      if (hidden()) hide();
+    });
+    watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ["inert"] });
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress, true);
+    return () => {
+      watch.disconnect();
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress, true);
+    };
   });
 
   const hover = tooltip
@@ -171,6 +204,7 @@ export function IconButton({
             open={open}
             label={label}
             side={tooltipSide}
+            instant={instant}
             onPopupEnter={() => clearTimeout(timer.current)}
             onPopupLeave={hideSoon}
           />

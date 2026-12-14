@@ -942,7 +942,7 @@
   category: hsr
   livery_id: db-ice-verkehrsweiss
   unit_length_m: 200.72
-  formation:
+  formation: &velaro-d-formation
     - car_type: end
     - car_type: transformer
     - car_type: converter
@@ -956,7 +956,7 @@
     - car_type: end
       reversed: true
   source: wikipedia-de-407
-  car_types:
+  car_types: &velaro-d-cars
     - car_type: end
       name: End car with cab
       role: cab
@@ -2013,7 +2013,7 @@
   series_id: db-intercity-2
   generic: false
   category: ld
-  formation:
+  formation: &ic2-formation
     - car_type: locomotive
     - car_type: middle
     - car_type: middle
@@ -2025,14 +2025,15 @@
   source: wikipedia-de-intercity-2
   missing:
     unit_length_m: the article gives 134,50 m without the locomotive and no locomotive length
-  car_types:
-    - car_type: locomotive
+  car_types: &ic2-cars
+    - &traxx-1465-loco
+      car_type: locomotive
       name: Locomotive, class 146.5 (Traxx P160 AC2)
       role: locomotive
       double_deck: false
       bogies: [own, own]
       nose_shape: locomotive
-      front:
+      front: &traxx-1465-front
         source: commons-falk2-146-560-ic2
         length_m: 1.2
         tip_height_m: 1.0
@@ -2087,7 +2088,8 @@
         window_top_m: *unmeasured
         pantograph_count: *no-pantograph-car
         bogie_wheelbase_m: *no-wheelbase
-    - car_type: middle
+    - &ic2-middle
+      car_type: middle
       name: Double-deck middle car (DBpza 682.2, DApza 687.2)
       role: coach
       length_m: 26.8
@@ -2117,7 +2119,8 @@
         bogie_pitch_m: *no-pitch
         wheel_diameter_m: *no-wheel
         bogie_wheelbase_m: *no-wheelbase
-    - car_type: driving-trailer
+    - &ic2-driving-trailer
+      car_type: driving-trailer
       name: Double-deck driving trailer (DBpbzfa 668.2)
       role: driving_trailer
       length_m: 27.27
@@ -2191,7 +2194,7 @@
   generic: false
   category: rfast
   livery_id: db-regio-verkehrsrot
-  formation:
+  formation: &dosto-re-formation
     - car_type: locomotive
     - car_type: middle
     - car_type: middle
@@ -2202,8 +2205,9 @@
   missing:
     unit_length_m: no source of WP-5.1 gives the locomotive length
     formation: three middle cars and a driving trailer is our typical consist, the article names no number
-  car_types:
-    - car_type: locomotive
+  car_types: &dosto-re-cars
+    - &traxx-146-loco
+      car_type: locomotive
       name: Locomotive, class 146 (Traxx P160 AC)
       role: locomotive
       double_deck: false
@@ -2290,7 +2294,8 @@
         window_sill_m: *unmeasured
         window_top_m: *unmeasured
         bogie_wheelbase_m: *no-wheelbase
-    - car_type: driving-trailer
+    - &do2010-driving-trailer
+      car_type: driving-trailer
       name: Double-deck driving trailer with low entrance
       role: driving_trailer
       length_m: 26.8
@@ -3612,8 +3617,9 @@
       reversed: true
   livery_id: s-bahn-berlin-483-484
   source: wikipedia-de-483-484
-  car_types:
-    - car_type: end
+  car_types: &s484-cars
+    - &s484-end
+      car_type: end
       name: End car with cab
       role: cab
       width_m: 3.14
@@ -3948,7 +3954,7 @@
       bogie_wheelbase_m: 1.9
       jacobs_wheelbase_m: 2.7
       nose_shape: rounded
-      front:
+      front: &lint41-old-front
         source: commons-648-774-braunschweig
         view_source: commons-648-luebeck-front
         length_m: 2.5
@@ -5208,3 +5214,1345 @@
         lower_deck_floor_m: *no-floor
         wheel_diameter_m: *no-wheel
         jacobs_wheelbase_m: *no-wheelbase
+
+# ---- FlixTrain (series flixtrain-ld): the typical train of 2026, a Vectron AC (class 193) and seven
+# Interregio coaches rebuilt by Talbot (Bmmz 264, Bmmdz 268, Bmmbz). The class 193 is read from the
+# numbers on licensed photos of 2025 and 2026 (193 424, 193 431, 193 437, 193 449); the coaches and the
+# seven-coach formation from the Flixtrain article. Front and livery fitted to the photos named below.
+
+- model_id: flixtrain-ld
+  name: FlixTrain, Vectron AC and seven rebuilt Interregio coaches
+  series_id: flixtrain-ld
+  generic: false
+  category: ld
+  formation:
+    - car_type: locomotive
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+  livery_id: flixtrain-sampled
+  source: wikipedia-de-flixtrain
+  field_sources:
+    formation: giga-flixtrain-wagenreihung
+  missing:
+    unit_length_m: the sources give the coaches and their number, not the length of the train
+  car_types:
+    - &vectron-ac-loco
+      car_type: locomotive
+      name: Locomotive, Siemens Vectron AC (class 193)
+      role: locomotive
+      length_m: 18.98
+      width_m: 3.01
+      body_bottom_m: 0.9
+      bogie_skirt_m: 1.35
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 9.5
+      bogie_wheelbase_m: 3.0
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      front: &vectron-front
+        source: commons-flixtrain-duesseldorf-flughafen
+        view_source: commons-vectron-193-437-koeln
+        length_m: 1.3
+        tip_height_m: 1.25
+        face_top_m: 2.3
+        bottom_setback_m: 0.05
+        screen_bottom_m: 2.45
+        screen_top_m: 3.8
+        screen_bottom_setback_m: 0.12
+        screen_top_setback_m: 0.85
+        screen_width: 0.92
+        plan: flat
+        plan_widths: [[0, 0.9], [0.12, 0.97], [0.3, 1.0]]
+        straight_m: 0.9
+        lamp_bottom_m: 1.38
+        lamp_top_m: 2.02
+        lamp_inner: 0.74
+        lamp_outer: 0.95
+        skirt_top_m: 1.2
+        stripe: none
+        screen_round: 8.0
+        buffers: true
+        decals:
+          - {slot: mask, bottom_m: 2.4, top_m: 3.86, inner: 0, outer: 0.97, round: 12, under: true}
+          - {slot: accent, bottom_m: 3.86, top_m: 3.98, inner: 0, outer: 0.92, round: 12}
+          - {slot: mask, bottom_m: 1.38, top_m: 2.02, inner: 0.73, outer: 0.95, round: 6}
+          - {slot: light, bottom_m: 1.45, top_m: 1.95, inner: 0.77, outer: 0.92, round: 3, fill: true, tail: 0.3, lens_margin_m: 0.02}
+          - {slot: mask, bottom_m: 1.36, top_m: 1.42, inner: 0.1, outer: 0.69, round: 20}
+          - {slot: mask, bottom_m: 1.53, top_m: 1.59, inner: 0.1, outer: 0.69, round: 20}
+          - {slot: mask, bottom_m: 1.7, top_m: 1.76, inner: 0.1, outer: 0.69, round: 20}
+          - {slot: mask, bottom_m: 1.87, top_m: 1.93, inner: 0.1, outer: 0.69, round: 20}
+          - {slot: mask, bottom_m: 0.75, top_m: 1.15, inner: 0, outer: 0.98, round: 12}
+        estimated: [length_m, straight_m, plan, plan_widths, bottom_setback_m, screen_top_setback_m, screen_round, decals]
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-siemens-vectron
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: commons-flixtrain-duesseldorf-flughafen
+        pantograph_count: commons-flixtrain-duesseldorf-flughafen
+      missing:
+        height_m: the article gives 4,240 mm in the infobox and 4,250 mm in its table and does not say whether over the roof or the lowered pantographs
+        floor_height_m: *no-floor
+        bogie_offset_m: *no-offset
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+    - &uic-x-coach
+      car_type: coach
+      name: Interregio coach rebuilt by Talbot (Bmmz 264, UIC-X body)
+      role: coach
+      length_m: 26.4
+      width_m: 2.825
+      height_m: 4.05
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      bogie_wheelbase_m: 2.5
+      doors_per_side: 2
+      window_sill_m: 2.05
+      window_top_m: 3.15
+      pantograph_count: 0
+      source: wikipedia-de-uic-x-wagen-db
+      field_sources:
+        doors_per_side: commons-flixtrain-mannheim-2026
+        window_sill_m: commons-flixtrain-mannheim-2026
+        window_top_m: commons-flixtrain-mannheim-2026
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        wheel_diameter_m: *no-wheel
+        door_positions_m: *unmeasured
+        door_width_m: *no-door-width
+
+# ---- Models of the series that had none (added 2026-12-08). Every value comes from the article revision named
+# in source; what it does not give stays in missing and the forge uses its stylisation default. A locomotive series
+# is drawn with the coaches it typically hauls: regional locomotives with the Görlitz double-deck cars of the
+# regional double-deck train, the class 101 with InterCity open coaches (Bpmz), the class 146.5 and 147 with the
+# Intercity 2 cars. A series drawn with the cars of a related series says so in its name.
+
+- model_id: db-101
+  name: Class 101 with InterCity open coaches (Bpmz)
+  series_id: db-101
+  generic: false
+  category: ld
+  livery_id: db-long-distance-1996
+  formation:
+    - car_type: locomotive
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+  source: wikipedia-de-101
+  missing:
+    unit_length_m: &hauled-length a locomotive hauls a varying number of coaches, the sources give no train length
+    formation: &typical-coaches the coaches a locomotive of this class typically hauls, five as our typical consist
+  car_types:
+    - car_type: locomotive
+      name: Locomotive, class 101
+      role: locomotive
+      length_m: 19.1
+      double_deck: false
+      bogies: [own, own]
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-101
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing: &loco-101-missing
+        width_m: &art-none the cited article does not give it
+        height_m: &loco-height the article's height, where it gives one, does not say whether over the roof or the lowered pantographs
+        floor_height_m: *no-floor
+        bogie_pitch_m: *art-none
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+        front: *no-front
+    - &bpmz-coach
+      car_type: coach
+      name: InterCity open coach (Bpmz)
+      role: coach
+      length_m: 26.4
+      width_m: 2.825
+      height_m: 4.05
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      bogie_wheelbase_m: 2.5
+      window_width_m: 1.4
+      pantograph_count: 0
+      source: wikipedia-de-bpmz
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+
+- model_id: db-111
+  name: Class 111 with double-deck coaches
+  series_id: db-111
+  generic: false
+  category: rfast
+  livery_id: db-regio-verkehrsrot
+  formation: &loco-dosto-formation
+    - car_type: locomotive
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: driving-trailer
+      reversed: true
+  source: wikipedia-de-111
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - car_type: locomotive
+      name: Locomotive, class 111
+      role: locomotive
+      length_m: 16.75
+      width_m: 3.13
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 7.9
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-111
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing:
+        height_m: *loco-height
+        floor_height_m: *no-floor
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+        front: *no-front
+    - *do2010-middle
+    - *do2010-driving-trailer
+
+- model_id: db-143
+  name: Class 143 with double-deck coaches
+  series_id: db-143
+  generic: false
+  category: rfast
+  livery_id: db-regio-verkehrsrot
+  formation: *loco-dosto-formation
+  source: wikipedia-de-dr-243
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - car_type: locomotive
+      name: Locomotive, class 143 (DR 243)
+      role: locomotive
+      length_m: 16.64
+      width_m: 3.12
+      height_m: 3.98
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 8.5
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-dr-243
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+        front: *no-front
+    - *do2010-middle
+    - *do2010-driving-trailer
+
+- model_id: db-146
+  name: Class 146 with double-deck coaches, the cars of the regional double-deck train
+  series_id: db-146
+  generic: false
+  category: rfast
+  livery_id: db-regio-verkehrsrot
+  formation: *dosto-re-formation
+  source: wikipedia-de-doppelstockwagen
+  missing:
+    unit_length_m: *hauled-length
+  car_types: *dosto-re-cars
+
+- model_id: db-146-5
+  name: Class 146.5 with Intercity 2 cars, the cars of the Intercity 2
+  series_id: db-146-5
+  generic: false
+  category: ld
+  livery_id: db-intercity-2-sampled
+  formation: *ic2-formation
+  source: wikipedia-de-intercity-2
+  missing:
+    unit_length_m: *hauled-length
+  car_types: *ic2-cars
+
+- model_id: db-147
+  name: Class 147 (Traxx AC3) with Intercity 2 cars
+  series_id: db-147
+  generic: false
+  category: ld
+  livery_id: db-intercity-2-sampled
+  formation: *ic2-formation
+  source: wikipedia-de-traxx
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - &traxx-3-loco
+      car_type: locomotive
+      name: Locomotive, class 147 (Traxx AC3), drawn with the Traxx front measured on the 146.5
+      role: locomotive
+      length_m: 18.9
+      width_m: 2.977
+      double_deck: false
+      bogies: [own, own]
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      front: *traxx-1465-front
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-traxx
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing:
+        height_m: *loco-height
+        floor_height_m: *no-floor
+        bogie_pitch_m: *art-none
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+    - *ic2-middle
+    - *ic2-driving-trailer
+
+- model_id: db-245
+  name: Class 245 (Traxx P160 DE ME) with double-deck coaches
+  series_id: db-245
+  generic: false
+  category: rfast
+  livery_id: db-regio-verkehrsrot
+  formation: *loco-dosto-formation
+  source: wikipedia-de-traxx
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - car_type: locomotive
+      name: Diesel locomotive, class 245 (Traxx P160 DE ME), drawn with the Traxx front measured on the 146.5
+      role: locomotive
+      length_m: 18.9
+      width_m: 2.977
+      height_m: 4.256
+      double_deck: false
+      bogies: [own, own]
+      bogie_wheelbase_m: 2.6
+      wheel_diameter_m: 1.25
+      nose_shape: locomotive
+      front: *traxx-1465-front
+      doors_per_side: 0
+      pantograph_count: 0
+      source: wikipedia-de-traxx
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        bogie_pitch_m: the article gives a virtual pivot distance only
+        bogie_offset_m: *no-offset
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+    - *do2010-middle
+    - *do2010-driving-trailer
+
+- model_id: db-182
+  name: Class 182 (Siemens ES64U2 Taurus) with double-deck coaches
+  series_id: db-182
+  generic: false
+  category: rfast
+  livery_id: db-regio-verkehrsrot
+  formation: *loco-dosto-formation
+  source: wikipedia-de-es64u2
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - &taurus-loco
+      car_type: locomotive
+      name: Locomotive, Siemens ES64U2 Taurus
+      role: locomotive
+      length_m: 19.28
+      width_m: 3.0
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 9.9
+      wheel_diameter_m: 1.15
+      nose_shape: rounded
+      doors_per_side: 0
+      pantograph_count: 2
+      source: wikipedia-de-es64u2
+      field_sources:
+        nose_shape: gerlines
+        doors_per_side: gerlines
+        pantograph_count: gerlines
+      missing:
+        height_m: *loco-height
+        floor_height_m: *no-floor
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+        front: *no-front
+    - *do2010-middle
+    - *do2010-driving-trailer
+
+- model_id: siemens-vectron
+  name: Siemens Vectron AC with long-distance coaches of the UIC-X body
+  series_id: siemens-vectron
+  generic: false
+  category: ld
+  livery_id: db-intercity-vectron-sampled
+  formation:
+    - car_type: locomotive
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+  source: wikipedia-de-siemens-vectron
+  missing:
+    unit_length_m: *hauled-length
+    formation: *typical-coaches
+  car_types:
+    - *vectron-ac-loco
+    - *uic-x-coach
+
+- model_id: obb-railjet
+  name: Railjet, a Taurus with six coaches and a driving trailer
+  series_id: obb-railjet
+  generic: false
+  category: ld
+  livery_id: obb-railjet-sampled
+  unit_length_m: 205.08
+  formation:
+    - car_type: locomotive
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: driving-trailer
+      reversed: true
+  source: wikipedia-de-railjet-1
+  car_types:
+    - *taurus-loco
+    - &railjet-coach
+      car_type: coach
+      name: Railjet coach
+      role: coach
+      length_m: 26.5
+      width_m: 2.825
+      height_m: 4.05
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      bogie_wheelbase_m: 2.5
+      pantograph_count: 0
+      source: wikipedia-de-railjet-1
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+    - car_type: driving-trailer
+      name: Railjet driving trailer (Afmpz)
+      role: driving_trailer
+      length_m: 26.85
+      width_m: 2.825
+      height_m: 4.05
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      bogie_wheelbase_m: 2.5
+      nose_shape: cab_car
+      pantograph_count: 0
+      source: wikipedia-de-railjet-1
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: *no-floor
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: obb-railjet-2
+  name: Railjet 2, a Vectron with eight coaches and a driving trailer
+  series_id: obb-railjet-2
+  generic: false
+  category: ld
+  livery_id: obb-railjet-2-sampled
+  formation:
+    - car_type: locomotive
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: coach
+    - car_type: driving-trailer
+      reversed: true
+  source: wikipedia-de-railjet-2
+  missing:
+    unit_length_m: the article gives 258 m with the locomotive, which the coach length of the forge's style does not add up to
+  car_types:
+    - *vectron-ac-loco
+    - car_type: coach
+      name: Railjet 2 coach (Viaggio Comfort)
+      role: coach
+      width_m: 2.85
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      pantograph_count: 0
+      source: wikipedia-de-railjet-2
+      field_sources:
+        pantograph_count: gerlines
+      missing: &rj2-missing
+        length_m: the article gives 258 m with the locomotive and no car length, the forge draws the coach length of its style
+        height_m: *art-none
+        floor_height_m: *no-floor
+        wheel_diameter_m: *art-none
+        bogie_wheelbase_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+    - car_type: driving-trailer
+      name: Railjet 2 driving trailer
+      role: driving_trailer
+      width_m: 2.85
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 19.0
+      nose_shape: cab_car
+      pantograph_count: 0
+      source: wikipedia-de-railjet-2
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        <<: *rj2-missing
+        bogie_offset_m: *no-offset
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: db-ice-l
+  name: ICE L, a Vectron with the Talgo 230 cars
+  series_id: db-ice-l
+  generic: false
+  category: hsr
+  livery_id: db-ice-verkehrsweiss
+  unit_length_m: 255.8
+  length_gap_reason: the cars of the article and the Vectron's 18.98 m add up to 255.08 m against the article's 255.8 m with the locomotive, the forge keeps the car lengths
+  formation:
+    - car_type: locomotive
+    - car_type: end
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: driving-trailer
+      reversed: true
+  source: wikipedia-de-ice-l
+  car_types:
+    - *vectron-ac-loco
+    - car_type: end
+      name: End car at the locomotive
+      role: middle
+      length_m: 18.3
+      width_m: 2.9
+      height_m: 3.8
+      floor_height_m: 0.76
+      double_deck: false
+      bogies: [own, jacobs]
+      pantograph_count: 0
+      source: wikipedia-de-ice-l
+      field_sources:
+        pantograph_count: gerlines
+      missing: &talgo-missing
+        bogie_pitch_m: the Talgo cars run on single axles between the cars, drawn as Jacobs bogies
+        bogie_wheelbase_m: *art-none
+        jacobs_wheelbase_m: the Talgo cars run on single axles between the cars, drawn as Jacobs bogies
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+    - car_type: middle
+      name: Middle car
+      role: middle
+      length_m: 13.3
+      width_m: 2.9
+      height_m: 3.6
+      floor_height_m: 0.76
+      double_deck: false
+      bogies: [jacobs, jacobs]
+      pantograph_count: 0
+      source: wikipedia-de-ice-l
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        jacobs_wheelbase_m: the Talgo cars run on single axles between the cars, drawn as Jacobs bogies
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+    - car_type: driving-trailer
+      name: Driving trailer
+      role: driving_trailer
+      length_m: 18.3
+      width_m: 2.9
+      height_m: 3.8
+      floor_height_m: 0.76
+      double_deck: false
+      bogies: [own, jacobs]
+      nose_shape: wedge
+      pantograph_count: 0
+      source: wikipedia-de-ice-l
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        <<: *talgo-missing
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: sbb-rabe-501
+  name: SBB RABe 501 Giruno, eleven cars
+  series_id: sbb-rabe-501
+  generic: false
+  category: hsr
+  livery_id: sbb-giruno-sampled
+  unit_length_m: 202.0
+  formation:
+    - car_type: end
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-giruno
+  car_types:
+    - car_type: end
+      name: End car with cab
+      role: cab
+      length_m: 18.364
+      width_m: 2.9
+      height_m: 4.255
+      double_deck: false
+      bogies: [own, jacobs]
+      bogie_wheelbase_m: 2.7
+      jacobs_wheelbase_m: 2.75
+      wheel_diameter_m: 0.92
+      nose_shape: streamlined
+      pantograph_count: 0
+      source: wikipedia-de-giruno
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing: &giruno-missing
+        floor_height_m: the article gives several floor heights
+        bogie_pitch_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Middle car
+      role: middle
+      length_m: 18.364
+      width_m: 2.9
+      height_m: 4.255
+      double_deck: false
+      bogies: [jacobs, jacobs]
+      jacobs_wheelbase_m: 2.75
+      wheel_diameter_m: 0.92
+      pantograph_count: 0
+      source: wikipedia-de-giruno
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        floor_height_m: the article gives several floor heights
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+
+- model_id: eurostar-e320
+  name: Eurostar e320, one half of the sixteen cars, drawn with the cars of the Velaro D
+  series_id: eurostar-e320
+  generic: false
+  category: hsr
+  livery_id: eurostar-e320-sampled
+  formation: *velaro-d-formation
+  source: wikipedia-de-eurostar-e320
+  missing:
+    unit_length_m: the forge draws one half of the train with the eight cars of the Velaro D
+  car_types: *velaro-d-cars
+
+- model_id: stadler-flirt
+  name: FLIRT, drawn with the four cars of the 1428 (FLIRT 3)
+  series_id: stadler-flirt
+  generic: false
+  category: reg
+  unit_length_m: 74.7
+  formation: *flirt3-4-formation
+  source: wikipedia-de-flirt-r13
+  missing:
+    livery_id: *mixed-liveries
+  car_types: *flirt3-cars
+
+- model_id: bombardier-twindexx-vario
+  name: Twindexx Vario, drawn with the four cars of the 445
+  series_id: bombardier-twindexx-vario
+  generic: false
+  category: rfast
+  unit_length_m: 105.56
+  formation: *twindexx-4-formation
+  source: wikipedia-de-twindexx-vario
+  missing:
+    livery_id: *mixed-liveries
+  car_types: *twindexx-cars
+
+- model_id: db-425
+  name: Class 425, four cars
+  series_id: db-425
+  generic: false
+  category: reg
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 67.5
+  length_gap_reason: &et425-gap the article gives car lengths that add up to 66.69 m against its unit length over couplers of 67.50 m, the forge keeps the car lengths
+  formation: &et425-formation
+    - car_type: end
+    - car_type: middle
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-425
+  car_types: &et425-cars
+    - &et425-end
+      car_type: end
+      name: End car with cab on an end bogie and the Jacobs bogie
+      role: cab
+      length_m: 17.84
+      width_m: 2.84
+      height_m: 3.75
+      floor_height_m: 0.78
+      double_deck: false
+      bogies: [own, jacobs]
+      bogie_pitch_m: 15.37
+      wheel_diameter_m: 0.85
+      nose_shape: rounded
+      doors_per_side: 2
+      pantograph_count: 0
+      source: wikipedia-de-425
+      field_sources:
+        doors_per_side: wikipedia-de-424
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        bogie_wheelbase_m: *art-none
+        jacobs_wheelbase_m: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Middle car on two Jacobs bogies
+      role: middle
+      length_m: 15.505
+      width_m: 2.84
+      height_m: 3.75
+      floor_height_m: 0.78
+      double_deck: false
+      bogies: [jacobs, jacobs]
+      wheel_diameter_m: 0.85
+      doors_per_side: 2
+      pantograph_count: 1
+      source: wikipedia-de-425
+      field_sources:
+        doors_per_side: wikipedia-de-424
+        pantograph_count: gerlines
+      missing:
+        jacobs_wheelbase_m: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+
+- model_id: db-426
+  name: Class 426, two cars
+  series_id: db-426
+  generic: false
+  category: reg
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 36.49
+  length_gap_reason: the article gives 17,840 mm per car against its unit length of 36,490 mm, the forge keeps the car length
+  formation:
+    - car_type: end
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-425
+  car_types:
+    - *et425-end
+
+- model_id: db-424
+  name: Class 424, drawn with the four cars of the 425
+  series_id: db-424
+  generic: false
+  category: sbahn
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 67.5
+  length_gap_reason: *et425-gap
+  formation: *et425-formation
+  source: wikipedia-de-424
+  car_types: *et425-cars
+
+- model_id: db-420
+  name: Class 420, three cars
+  series_id: db-420
+  generic: false
+  category: sbahn
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 67.4
+  formation:
+    - car_type: end
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-420
+  car_types:
+    - car_type: end
+      name: End car with cab
+      role: cab
+      length_m: 22.467
+      width_m: 3.08
+      height_m: 3.76
+      floor_height_m: 1.03
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 16.5
+      wheel_diameter_m: 0.85
+      nose_shape: blunt
+      pantograph_count: 0
+      source: wikipedia-de-420
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing: &s420-missing
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Middle car
+      role: middle
+      length_m: 22.467
+      width_m: 3.08
+      height_m: 3.76
+      floor_height_m: 1.03
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 14.0
+      wheel_diameter_m: 0.85
+      pantograph_count: 1
+      source: wikipedia-de-420
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        bogie_wheelbase_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+
+- model_id: db-480
+  name: S-Bahn Berlin class 480, two cars
+  series_id: db-480
+  generic: false
+  category: sbahn
+  livery_id: s-bahn-berlin-480-sampled
+  unit_length_m: 36.8
+  formation:
+    - car_type: end
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-480
+  car_types:
+    - car_type: end
+      name: Car with cab
+      role: cab
+      width_m: 3.12
+      height_m: 3.6
+      floor_height_m: 1.1
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 12.1
+      wheel_diameter_m: 0.9
+      nose_shape: blunt
+      pantograph_count: 0
+      source: wikipedia-de-480
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        length_m: &unit-share the source gives the unit length only, the forge shares it among the cars without a length of their own
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: db-483
+  name: S-Bahn Berlin class 483, two cars, drawn with the end cars of the 484
+  series_id: db-483
+  generic: false
+  category: sbahn
+  livery_id: s-bahn-berlin-483-484
+  unit_length_m: 36.8
+  formation:
+    - car_type: end
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-483-484
+  car_types:
+    - *s484-end
+
+- model_id: db-628
+  name: Class 628, two cars
+  series_id: db-628
+  generic: false
+  category: reg
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 44.35
+  formation:
+    - car_type: end
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-628
+  car_types:
+    - car_type: end
+      name: Car with cab (628.0 measures)
+      role: cab
+      width_m: 2.883
+      height_m: 4.154
+      floor_height_m: 1.22
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 15.1
+      wheel_diameter_m: 0.76
+      nose_shape: blunt
+      pantograph_count: 0
+      source: wikipedia-de-628
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        length_m: *unit-share
+        bogie_wheelbase_m: *art-none
+        bogie_offset_m: *no-offset
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: db-640
+  name: Coradia LINT 27 (640), one car
+  series_id: db-640
+  generic: false
+  category: reg
+  livery_id: db-regio-verkehrsrot
+  unit_length_m: 27.26
+  formation:
+    - car_type: railcar
+  source: wikipedia-de-coradia-lint-2026
+  car_types:
+    - car_type: railcar
+      name: Railcar with a cab at each end
+      role: railcar
+      length_m: 27.26
+      width_m: 2.75
+      height_m: 4.34
+      floor_height_m: 0.598
+      double_deck: false
+      bogies: [own, own]
+      nose_shape: rounded
+      pantograph_count: 0
+      source: wikipedia-de-coradia-lint-2026
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        bogie_pitch_m: *art-none
+        bogie_offset_m: *no-offset
+        bogie_wheelbase_m: *art-none
+        wheel_diameter_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+
+- model_id: db-623
+  name: Coradia LINT 41 (623) with the head built from 2011, the cars of the 1648
+  series_id: db-623
+  generic: false
+  category: reg
+  unit_length_m: 42.17
+  formation: *lint41-formation
+  source: wikipedia-de-coradia-lint-r13
+  missing:
+    livery_id: *mixed-liveries
+  car_types: *lint41-new-head-cars
+
+- model_id: alstom-coradia-ilint
+  name: Coradia iLint, drawn with the cars of the LINT 54 it is built on, without its roof tanks
+  series_id: alstom-coradia-ilint
+  generic: false
+  category: reg
+  formation:
+    - car_type: end
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-coradia-lint-r13
+  missing:
+    unit_length_m: *art-none
+    livery_id: *mixed-liveries
+  car_types:
+    - *lint54-end
+
+- model_id: db-644
+  name: Talent 644, drawn with the three cars of the 643, each of which is one window pier shorter
+  series_id: db-644
+  generic: false
+  category: reg
+  unit_length_m: 48.36
+  formation: *talent-3-formation
+  source: wikipedia-de-talent-r14
+  missing:
+    livery_id: *mixed-liveries
+  car_types: *talent-3-cars
+
+- model_id: siemens-desiro-ml
+  name: Desiro ML, three cars
+  series_id: siemens-desiro-ml
+  generic: false
+  category: reg
+  livery_id: trans-regio-desiro-ml-sampled
+  unit_length_m: 70.93
+  formation:
+    - car_type: end
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-tdr-460
+  car_types:
+    - car_type: end
+      name: End car with cab
+      role: cab
+      length_m: 23.643
+      width_m: 2.84
+      height_m: 4.25
+      floor_height_m: 0.8
+      double_deck: false
+      bogies: [own, own]
+      bogie_wheelbase_m: 2.3
+      wheel_diameter_m: 0.85
+      nose_shape: rounded
+      pantograph_count: 0
+      source: wikipedia-de-tdr-460
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        bogie_pitch_m: the article gives 15 m and 16 m for the end bogies without saying which car
+        bogie_offset_m: *no-offset
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Middle car
+      role: middle
+      length_m: 23.643
+      width_m: 2.84
+      height_m: 4.25
+      floor_height_m: 0.8
+      double_deck: false
+      bogies: [own, own]
+      bogie_pitch_m: 15.0
+      bogie_wheelbase_m: 2.3
+      wheel_diameter_m: 0.85
+      pantograph_count: 1
+      source: wikipedia-de-tdr-460
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+
+- model_id: stadler-kiss
+  name: Stadler KISS, four double-deck cars (ODEG measures)
+  series_id: stadler-kiss
+  generic: false
+  category: rfast
+  unit_length_m: 105.22
+  formation: &kiss-4-formation
+    - car_type: end
+    - car_type: middle
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-stadler-kiss
+  missing:
+    livery_id: *mixed-liveries
+  car_types: &kiss-cars
+    - car_type: end
+      name: Double-deck end car with cab
+      role: cab
+      width_m: 2.8
+      height_m: 4.63
+      double_deck: true
+      bogies: [own, own]
+      bogie_wheelbase_m: 2.5
+      wheel_diameter_m: 0.92
+      nose_shape: rounded
+      pantograph_count: 0
+      source: wikipedia-de-stadler-kiss
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        length_m: *unit-share
+        floor_height_m: *no-floor
+        lower_deck_floor_m: *no-floor
+        bogie_pitch_m: *art-none
+        bogie_offset_m: *no-offset
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Double-deck middle car
+      role: middle
+      width_m: 2.8
+      height_m: 4.63
+      double_deck: true
+      bogies: [own, own]
+      bogie_wheelbase_m: 2.5
+      wheel_diameter_m: 0.92
+      pantograph_count: 1
+      source: wikipedia-de-stadler-kiss
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        length_m: *unit-share
+        floor_height_m: *no-floor
+        lower_deck_floor_m: *no-floor
+        bogie_pitch_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place
+
+- model_id: db-4110
+  name: Intercity 2 KISS (4110), drawn with the four KISS cars of the ODEG measures
+  series_id: db-4110
+  generic: false
+  category: ld
+  livery_id: db-intercity-2-sampled
+  unit_length_m: 105.22
+  formation: *kiss-4-formation
+  source: wikipedia-de-stadler-kiss
+  car_types: *kiss-cars
+
+- model_id: avg-gt8-100d-2s-m
+  name: Karlsruhe tram-train GT8-100D/2S-M, three articulated sections
+  series_id: avg-gt8-100d-2s-m
+  generic: false
+  category: sbahn
+  livery_id: avg-gt8-100d-sampled
+  unit_length_m: 37.61
+  formation:
+    - car_type: end
+    - car_type: middle
+    - car_type: end
+      reversed: true
+  source: wikipedia-de-gt8-100d
+  car_types:
+    - car_type: end
+      name: End section with cab
+      role: cab
+      length_m: 12.537
+      width_m: 2.65
+      height_m: 3.3
+      floor_height_m: 0.63
+      double_deck: false
+      bogies: [own, jacobs]
+      bogie_pitch_m: 10.1
+      wheel_diameter_m: 0.74
+      nose_shape: rounded
+      pantograph_count: 0
+      source: wikipedia-de-gt8-100d
+      field_sources:
+        nose_shape: gerlines
+        pantograph_count: gerlines
+      missing:
+        bogie_wheelbase_m: *art-none
+        jacobs_wheelbase_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        nose_length_m: *unmeasured
+        front: *no-front
+    - car_type: middle
+      name: Middle section
+      role: middle
+      length_m: 12.537
+      width_m: 2.65
+      height_m: 3.3
+      floor_height_m: 0.63
+      double_deck: false
+      bogies: [jacobs, jacobs]
+      wheel_diameter_m: 0.74
+      pantograph_count: 1
+      source: wikipedia-de-gt8-100d
+      field_sources:
+        pantograph_count: gerlines
+      missing:
+        jacobs_wheelbase_m: *art-none
+        doors_per_side: *art-none
+        door_width_m: *no-door-width
+        door_positions_m: *unmeasured
+        window_sill_m: *unmeasured
+        window_top_m: *unmeasured
+        pantograph_positions_m: *no-pantograph-place

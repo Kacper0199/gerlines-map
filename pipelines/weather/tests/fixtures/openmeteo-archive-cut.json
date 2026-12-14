@@ -1,0 +1,49 @@
+[
+  {
+    "latitude": 52.54833,
+    "longitude": 13.407822,
+    "generationtime_ms": 0.08296966552734375,
+    "utc_offset_seconds": 0,
+    "timezone": "GMT",
+    "timezone_abbreviation": "GMT",
+    "elevation": 37.0,
+    "hourly_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "precipitation": "mm",
+      "wind_gusts_10m": "m/s",
+      "snow_depth": "m"
+    },
+    "hourly": {
+      "time": ["2025-11-18T06:00", "2025-11-18T07:00", "2025-11-18T08:00", "2025-11-18T09:00"],
+      "temperature_2m": [1.7, 1.8, 2.6, 3.7],
+      "precipitation": [0.0, 0.0, 0.0, 0.0],
+      "wind_gusts_10m": [8.7, 8.3, 9.0, 10.0],
+      "snow_depth": [0.01, 0.01, 0.01, 0.0]
+    }
+  },
+  {
+    "latitude": 53.532513,
+    "longitude": 9.980879,
+    "generationtime_ms": 0.08404254913330078,
+    "utc_offset_seconds": 0,
+    "timezone": "GMT",
+    "timezone_abbreviation": "GMT",
+    "elevation": 25.0,
+    "location_id": 1,
+    "hourly_units": {
+      "time": "iso8601",
+      "temperature_2m": "°C",
+      "precipitation": "mm",
+      "wind_gusts_10m": "m/s",
+      "snow_depth": "m"
+    },
+    "hourly": {
+      "time": ["2025-11-18T06:00", "2025-11-18T07:00", "2025-11-18T08:00", "2025-11-18T09:00"],
+      "temperature_2m": [3.0, 2.7, 3.1, 3.7],
+      "precipitation": [0.0, 0.0, 0.1, 0.2],
+      "wind_gusts_10m": [9.4, 9.5, 8.6, 9.2],
+      "snow_depth": [0.0, 0.0, 0.0, 0.0]
+    }
+  }
+]

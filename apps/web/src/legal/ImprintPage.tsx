@@ -1,6 +1,6 @@
 import { useLegalCopy } from "@gerlines/i18n/legal";
 import { Notice } from "@gerlines/ui";
-import { FilePen } from "lucide-react";
+import { DraftIcon } from "@gerlines/ui/icons";
 import { LegalLayout, Missing } from "./LegalLayout.tsx";
 import { NotAffiliated } from "./NotAffiliated.tsx";
 
@@ -20,7 +20,7 @@ export function ImprintPage() {
       title={text.imprintTitle}
       intro={<p className="type-body text-ink-muted">{text.imprintIntro}</p>}
     >
-      <Notice icon={<FilePen />} role="status" className="max-w-[65ch]">
+      <Notice icon={<DraftIcon />} role="status" className="max-w-[65ch]">
         <p className="type-body-strong">{text.draftTitle}</p>
         <p>{text.imprintDraft}</p>
       </Notice>

@@ -1,0 +1,26 @@
+{
+  "description": "MOTIS 2.11.4 /api/v6/plan over the DELFI GTFS of 2026-11-02 (enriched), run rail-2026-11-02b, recorded 2026-11-12 for WP-15.1",
+  "request": "/api/v6/plan?fromPlace=de-DELFI_de:11000:900003201&toPlace=de-DELFI_de:09162:100&time=2026-11-17T06:00:00.000Z&arriveBy=false&directModes=&numItineraries=5&detailedLegs=false&joinInterlinedLegs=false&requireBikeTransport=true",
+  "response": {
+    "requestParameters": {},
+    "from": {
+      "name": "S+U Berlin Hauptbahnhof",
+      "stopId": "de-DELFI_de:11000:900003201",
+      "lat": 52.525605000000006,
+      "lon": 13.369075,
+      "level": 0,
+      "vertexType": "TRANSIT"
+    },
+    "to": {
+      "name": "München Hbf",
+      "stopId": "de-DELFI_de:09162:100",
+      "lat": 48.140291,
+      "lon": 11.559602000000002,
+      "level": 0,
+      "vertexType": "TRANSIT"
+    },
+    "itineraries": [],
+    "previousPageCursor": "EARLIER|1794895200",
+    "nextPageCursor": "LATER|1794895200"
+  }
+}

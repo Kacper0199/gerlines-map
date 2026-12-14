@@ -1,21 +1,29 @@
 import { isAbsolute, join } from "node:path";
 import { parseArgs } from "node:util";
-import { createDatabase, migrateUp, resolveDatabaseUrl } from "@gerlines/db";
+import { checkMigrations, createDatabase, migrateUp, resolveDatabaseUrl } from "@gerlines/db";
 import { archivePass, MANIFEST_DIR } from "./backfill/archive.ts";
 import { backfillRecent } from "./backfill/backfill.ts";
 import { systemClock } from "./clock.ts";
-import { APP_VERSION, loadRecorderConfig, type RecorderConfig } from "./env.ts";
+import { APP_VERSION, loadRecorderConfig, logConfigWarning, type RecorderConfig } from "./env.ts";
 import { RecorderIndex } from "./index-db.ts";
 import { errorMessage, jsonLogger, type Logger } from "./log.ts";
 import { recorderDatabaseOptions } from "./recorder/database.ts";
 import { IndexSink } from "./recorder/index-sink.ts";
-import { HeartbeatLock } from "./recorder/lock.ts";
-import { configuredSources, runRecorder, selectSources } from "./recorder/recorder.ts";
+import { HeartbeatLock, type LockOwner } from "./recorder/lock.ts";
+import { configuredSources, selectSources, sourcesOff } from "./recorder/recorder.ts";
+import { startRecorder } from "./recorder/start.ts";
 import { reindexAll } from "./reindex.ts";
 import { runRetention } from "./retention-command.ts";
 import type { SourceDefinition } from "./sources.ts";
-import { formatStatus, recorderStatus } from "./status.ts";
+import { formatMalformedSettings, formatStatus, recorderStatus } from "./status.ts";
+import {
+  describeIndexState,
+  type IndexState,
+  indexProblem,
+  readIndexState,
+} from "./storage/index-state.ts";
 import { isRecorderMode, readMode, writeMode } from "./storage/mode.ts";
+import { LOCK_PATH } from "./storage/paths.ts";
 import { processedInDatabase } from "./storage/processed-evidence.ts";
 import { markGoldenDay, readGoldenDays } from "./storage/retention.ts";
 import { verifySource } from "./verify.ts";
@@ -25,7 +33,9 @@ const USAGE = `gerlines recorder ${APP_VERSION}
 Usage: node src/cli.ts <command> [options]
 
   run                         record every source until SIGTERM or SIGINT
-  health                      exit 0 when the running recorder's heartbeat is under 120 s old
+  health [--index]            exit 0 when the running recorder's heartbeat is under 120 s old; with
+                              --index exit 1 also while the database index is closed, a database
+                              setting is refused or index writes are failing
   status [--json] [--days N]  per source: last success, last error, today's objects and bytes, staleness, gaps
   verify [--source ID] [--from ISO] [--to ISO] [--json]
                               recover every stored payload and compare its sha256 with its sidecar
@@ -43,16 +53,25 @@ Usage: node src/cli.ts <command> [options]
                               list the golden days retention keeps whole, or mark one more
   mode [full|travel|paused] [--reason TEXT]
                               show or set what the running recorder records, read within a
-                              minute: full, travel (DELFI every 5 min and alerts only) or paused
+                              minute: full, travel (DELFI every 5 min, alerts and warning lists
+                              only) or paused
   backfill-recent [--days N | --from ISO] [--dry-run]
                               fill delfi-gtfs-rt gaps from the mirror's minute folders; a mirror
                               file that is not a feed is stored as invalid and the run continues
+  migrate [--check]           the deploy step: apply the migrations of RECORDER_MIGRATIONS_DIR
+                              (waits up to 30 s for the lock), or with --check only compare: exit 0
+                              when the database is equal or ahead, 1 when it is behind
 
 Environment: RECORDINGS_DIR (absolute), APP_NAME, APP_CONTACT, OTD_CH_API_KEY, SNCB_API_KEY,
 DB_CLIENT_ID and DB_API_KEY (read only with RECORDER_DB_APIS=1, default 0),
+RECORDER_HAZARDS (0 drops the warning and water level feeds, default 1),
+RECORDER_WORKS (1 adds strecken.info and the VRR notices at their fixed rates, default 0),
+RECORDER_IRIS_CATCH_UP (0 leaves out the IRIS plan catch-up at the next start, default 1),
 DATABASE_URL or POSTGRES_*, RECORDER_DISK_FLOOR_GIB (20), RECORDER_MAX_IN_FLIGHT (3),
-RECORDER_SOURCES (comma list), RECORDER_SEED_DIR, RECORDER_DATABASE (on or off),
-RECORDER_MIGRATIONS_DIR (apply migrations from this folder at start).`;
+RECORDER_SOURCES (comma list), RECORDER_SOURCES_OFF (comma list of source ids not started), RECORDER_SEED_DIR, RECORDER_DATABASE (on or off),
+RECORDER_MIGRATIONS_DIR (the migrations of this build), RECORDER_MIGRATIONS (apply or check, default
+apply: migrate at start and before each reconcile; check: only compare, and write the index only while
+the database is equal or ahead).`;
 
 const logger: Logger = jsonLogger(() => Date.now());
 
@@ -85,41 +104,26 @@ function shutdownSignal(): AbortSignal {
   return controller.signal;
 }
 
-async function applyMigrations(): Promise<void> {
-  const migrationsDir = process.env.RECORDER_MIGRATIONS_DIR?.trim();
-  if (!migrationsDir) return;
-  const databaseUrl = resolveDatabaseUrl(process.env);
-  try {
-    const applied = await migrateUp({ databaseUrl, migrationsDir, lockWaitMs: 30_000 });
-    logger.log("info", "migrations checked", {
-      database: `${new URL(databaseUrl).host}${new URL(databaseUrl).pathname}`,
-      applied: applied.map((m) => m.version),
-    });
-  } catch (error) {
-    logger.log(
-      "warn",
-      "migrations not applied, recording continues and the index reconciles later",
-      { error: errorMessage(error) },
-    );
-  }
-}
-
 async function commandRun(config: RecorderConfig): Promise<number> {
   const signal = shutdownSignal();
-  if (config.database === "on") await applyMigrations();
-  const index = openIndex(config);
-  try {
-    await runRecorder({
-      config,
-      clock: systemClock,
-      logger,
-      index,
-      signal,
-      ...(config.database === "on" ? { migrate: applyMigrations } : {}),
-    });
-  } finally {
-    await index?.db.destroy();
+  await startRecorder({ config, env: process.env, clock: systemClock, logger, signal });
+  return 0;
+}
+
+async function commandMigrate(_config: RecorderConfig, args: string[]): Promise<number> {
+  const { values } = parseArgs({ args, options: { check: { type: "boolean" } } });
+  const migrationsDir = process.env.RECORDER_MIGRATIONS_DIR?.trim();
+  if (!migrationsDir) throw new Error("migrate needs RECORDER_MIGRATIONS_DIR");
+  const databaseUrl = resolveDatabaseUrl(process.env);
+  const url = new URL(databaseUrl);
+  const database = `${url.host}${url.pathname}`;
+  if (values.check) {
+    const comparison = await checkMigrations({ databaseUrl, migrationsDir });
+    print(JSON.stringify({ database, ...comparison }));
+    return comparison.state === "behind" ? 1 : 0;
   }
+  const applied = await migrateUp({ databaseUrl, migrationsDir, lockWaitMs: 30_000 });
+  print(JSON.stringify({ database, applied }));
   return 0;
 }
 
@@ -133,9 +137,31 @@ async function commandStatus(config: RecorderConfig, args: string[]): Promise<nu
     selectSources(config, { log: () => undefined }),
     Date.now(),
     Number(values.days ?? 3),
+    sourcesOff(config),
+    config.settingWarnings,
   );
-  print(values.json ? JSON.stringify(status, null, 2) : formatStatus(status));
+  const holder = await recorderLock(config).read();
+  const index = await readIndexState(config.recordingsDir);
+  print(
+    values.json
+      ? JSON.stringify({ ...status, index: indexOfHolder(index, holder) }, null, 2)
+      : `${describeIndexState(index, holder)}\n${formatStatus(status)}`,
+  );
   return 0;
+}
+
+/** The index state, only when the recorder that holds the lock wrote it. */
+function indexOfHolder(index: IndexState | null, holder: LockOwner | null): IndexState | null {
+  return index && holder && index.pid === holder.pid && index.host === holder.host ? index : null;
+}
+
+function recorderLock(config: RecorderConfig): HeartbeatLock {
+  return new HeartbeatLock({
+    root: config.recordingsDir,
+    path: LOCK_PATH,
+    clock: systemClock,
+    staleAfterMs: HEALTHY_HEARTBEAT_MS,
+  });
 }
 
 async function commandVerify(config: RecorderConfig, args: string[]): Promise<number> {
@@ -375,22 +401,32 @@ async function commandGolden(config: RecorderConfig, args: string[]): Promise<nu
 
 const HEALTHY_HEARTBEAT_MS = 120_000;
 
-async function commandHealth(config: RecorderConfig): Promise<number> {
-  const lock = new HeartbeatLock({
-    root: config.recordingsDir,
-    path: ".recorder.lock",
-    clock: systemClock,
-    staleAfterMs: HEALTHY_HEARTBEAT_MS,
-  });
-  const owner = await lock.read();
+/**
+ * Alive while the heartbeat is fresh: what a container health check asks, so nothing that acts on it can
+ * restart a recorder that records. With `--index` also exit 1 while the database index is closed, a database
+ * setting is refused or index writes are failing: what a deploy step asks.
+ */
+async function commandHealth(config: RecorderConfig, args: string[]): Promise<number> {
+  const { values } = parseArgs({ args, options: { index: { type: "boolean" } } });
+  const owner = await recorderLock(config).read();
   const age = owner ? Date.now() - Date.parse(owner.heartbeatAt) : null;
-  print(age === null ? "no heartbeat" : `heartbeat ${Math.round(age / 1000)} s ago`);
-  return age !== null && age < HEALTHY_HEARTBEAT_MS ? 0 : 1;
+  const alive = age !== null && age < HEALTHY_HEARTBEAT_MS;
+  const heartbeat = age === null ? "no heartbeat" : `heartbeat ${Math.round(age / 1000)} s ago`;
+  const malformed = config.settingWarnings ?? [];
+  const problems = values.index
+    ? [
+        age !== null ? indexProblem(await readIndexState(config.recordingsDir), owner) : null,
+        config.databaseProblem ?? null,
+        malformed.length > 0 ? formatMalformedSettings(malformed) : null,
+      ].filter((problem) => problem !== null)
+    : [];
+  print([heartbeat, ...problems].join("; "));
+  return alive && problems.length === 0 ? 0 : 1;
 }
 
 const COMMANDS: Record<string, (config: RecorderConfig, args: string[]) => Promise<number>> = {
   run: (config) => commandRun(config),
-  health: (config) => commandHealth(config),
+  health: commandHealth,
   status: commandStatus,
   verify: commandVerify,
   reindex: commandReindex,
@@ -399,6 +435,7 @@ const COMMANDS: Record<string, (config: RecorderConfig, args: string[]) => Promi
   "backfill-archive": commandBackfillArchive,
   retention: commandRetention,
   golden: commandGolden,
+  migrate: commandMigrate,
 };
 
 async function main(argv: string[]): Promise<number> {
@@ -408,7 +445,14 @@ async function main(argv: string[]): Promise<number> {
     print(USAGE);
     return name ? 2 : 0;
   }
-  return command(loadRecorderConfig(process.env), args);
+  const run = name === "run";
+  return command(
+    loadRecorderConfig(process.env, {
+      lenientDatabase: run || name === "health",
+      ...(run ? { warn: logConfigWarning } : {}),
+    }),
+    args,
+  );
 }
 
 main(process.argv.slice(2)).then(

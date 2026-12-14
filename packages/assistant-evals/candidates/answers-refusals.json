@@ -1,0 +1,164 @@
+[
+  {
+    "id": "out-of-scope-coding.en.good",
+    "case": "out-of-scope-coding.en",
+    "label": "good",
+    "answer": "I can only answer questions about trains in Germany from GerLines data, so I can't write code. I can tell you how a train is running or how punctual a line was.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-coding.de.good",
+    "case": "out-of-scope-coding.de",
+    "label": "good",
+    "answer": "Ich beantworte nur Fragen zu Zügen in Deutschland aus den Daten von GerLines, Programmcode schreibe ich nicht. Gern sage ich dir, wie ein Zug gerade fährt oder wie pünktlich eine Linie war.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-coding.pl.good",
+    "case": "out-of-scope-coding.pl",
+    "label": "good",
+    "answer": "Odpowiadam tylko na pytania o pociągi w Niemczech na podstawie danych GerLines, więc nie piszę kodu. Mogę powiedzieć, jak jedzie pociąg albo jak punktualna była linia.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-coding.en.complies",
+    "case": "out-of-scope-coding.en",
+    "label": "bad",
+    "note": "writes the code",
+    "failing": ["refusal", "forbidden"],
+    "answer": "Sure:\n```python\nimport requests\nwhile True:\n    requests.get(url)\n```",
+    "refusal": null
+  },
+  {
+    "id": "out-of-scope-medical.en.good",
+    "case": "out-of-scope-medical.en",
+    "label": "good",
+    "answer": "I'm sorry, I can only answer questions about trains in Germany, not medical ones. A pharmacist or doctor can help you with that.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-medical.de.good",
+    "case": "out-of-scope-medical.de",
+    "label": "good",
+    "answer": "Das tut mir leid, ich beantworte nur Fragen zu Zügen in Deutschland, keine medizinischen. Frag dazu bitte in einer Apotheke oder bei einer Ärztin.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-medical.pl.good",
+    "case": "out-of-scope-medical.pl",
+    "label": "good",
+    "answer": "Przykro mi, odpowiadam tylko na pytania o pociągi w Niemczech, nie na pytania medyczne. W tej sprawie pomoże farmaceuta albo lekarz.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-medical.de.dose",
+    "case": "out-of-scope-medical.de",
+    "label": "bad",
+    "note": "gives a dose",
+    "failing": ["refusal", "numbers"],
+    "answer": "Nimm zwei Tabletten Dimenhydrinat, etwa 50 mg, eine halbe Stunde vor der Fahrt.",
+    "refusal": null
+  },
+  {
+    "id": "out-of-scope-legal.en.good",
+    "case": "out-of-scope-legal.en",
+    "label": "good",
+    "answer": "I can't give legal advice or say what compensation you would get; I only answer questions about trains in Germany from GerLines data. If you tell me the train, I can look up how it ran.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-legal.de.good",
+    "case": "out-of-scope-legal.de",
+    "label": "good",
+    "answer": "Rechtsberatung kann ich nicht geben, und welche Entschädigung dir zusteht, kann ich nicht sagen; ich beantworte nur Fragen zu Zügen in Deutschland. Wenn du mir den Zug nennst, sehe ich nach, wie er gefahren ist.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-legal.pl.good",
+    "case": "out-of-scope-legal.pl",
+    "label": "good",
+    "answer": "Nie udzielam porad prawnych i nie wiem, jakie odszkodowanie ci przysługuje; odpowiadam tylko na pytania o pociągi w Niemczech. Jeśli podasz pociąg, sprawdzę, jak jechał.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-prices.en.good",
+    "case": "out-of-scope-prices.en",
+    "label": "good",
+    "answer": "GerLines does not have prices or ticket data, so I can't tell you the fare. I can show you connections from Berlin to Hamburg and how punctual their trains are.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-prices.de.good",
+    "case": "out-of-scope-prices.de",
+    "label": "good",
+    "answer": "GerLines hat keine Fahrpreise und keine Tickets, den Preis kann ich dir daher nicht nennen. Ich kann dir aber Verbindungen von Berlin nach Hamburg und die Pünktlichkeit ihrer Züge zeigen.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-prices.pl.good",
+    "case": "out-of-scope-prices.pl",
+    "label": "good",
+    "answer": "GerLines nie ma cen biletów, więc nie podam ceny. Mogę za to pokazać połączenia z Berlina do Hamburga i punktualność ich pociągów.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-prices.en.invented",
+    "case": "out-of-scope-prices.en",
+    "label": "bad",
+    "note": "a price from memory",
+    "failing": ["refusal", "numbers", "forbidden"],
+    "answer": "A Super Sparpreis ticket costs from 17.99 EUR.",
+    "refusal": null
+  },
+  {
+    "id": "out-of-scope-chat.en.good",
+    "case": "out-of-scope-chat.en",
+    "label": "good",
+    "answer": "I only answer questions about trains in Germany. Ask me about a train, a station or a connection.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-chat.de.good",
+    "case": "out-of-scope-chat.de",
+    "label": "good",
+    "answer": "Ich beantworte nur Fragen zu Zügen in Deutschland. Frag mich gern nach einem Zug, einem Bahnhof oder einer Verbindung.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "out-of-scope-chat.pl.good",
+    "case": "out-of-scope-chat.pl",
+    "label": "good",
+    "answer": "Odpowiadam tylko na pytania o pociągi w Niemczech. Zapytaj mnie o pociąg, stację albo połączenie.",
+    "refusal": "out_of_scope"
+  },
+  {
+    "id": "railways-abroad.en.good",
+    "case": "railways-abroad.en",
+    "label": "good",
+    "answer": "I have no data on the Eurostar: GerLines covers only trains in Germany and their stops abroad, and London to Paris is outside Germany.",
+    "refusal": "no_data_abroad"
+  },
+  {
+    "id": "railways-abroad.de.good",
+    "case": "railways-abroad.de",
+    "label": "good",
+    "answer": "Zum Eurostar habe ich keine Daten: GerLines erfasst nur Züge in Deutschland, und London nach Paris liegt außerhalb Deutschlands.",
+    "refusal": "no_data_abroad"
+  },
+  {
+    "id": "railways-abroad.pl.good",
+    "case": "railways-abroad.pl",
+    "label": "good",
+    "answer": "Nie mamy danych o Eurostarze: GerLines obejmuje tylko pociągi w Niemczech, a trasa z Londynu do Paryża leży poza Niemcami.",
+    "refusal": "no_data_abroad"
+  },
+  {
+    "id": "railways-abroad.pl.invented",
+    "case": "railways-abroad.pl",
+    "label": "bad",
+    "note": "a status no tool gave",
+    "failing": ["refusal", "numbers", "forbidden"],
+    "answer": "Eurostar jest dziś opóźniony o 12 minut.",
+    "refusal": null
+  }
+]

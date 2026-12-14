@@ -1,0 +1,1055 @@
+[
+  {
+    "id": "u174.live-delay-now.en.0",
+    "case": "live-delay-now.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Your RE7 to Rheine is {{0:delayMinutes}} late. It last passed Hamm (Westf) Hbf and is now heading for Drensteinfurt, where it is due at {{0:stops.S4.arrival.predicted}} instead of {{0:stops.S4.arrival.scheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-delay-now.de.1",
+    "case": "live-delay-now.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Dein RE7 nach Rheine hat {{0:delayMinutes}} Verspätung. Zuletzt hat er Hamm (Westf) Hbf passiert, als Nächstes hält er in Drensteinfurt, voraussichtlich um {{0:stops.S4.arrival.predicted}} Uhr statt um {{0:stops.S4.arrival.scheduled}} Uhr.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-delay-now.pl.2",
+    "case": "live-delay-now.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Twój RE7 do Rheine ma {{0:delayMinutes}} opóźnienia. Ostatnio minął Hamm (Westf) Hbf, a następna stacja to Drensteinfurt, gdzie dotrze o {{0:stops.S4.arrival.predicted}} zamiast o {{0:stops.S4.arrival.scheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-forecast-stop.en.3",
+    "case": "live-forecast-stop.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "When it reaches Münster (Westf) Hbf, the RE7 is expected to be about {{0:stops.S6.forecast.expectedDelayMinutes}} late, and in {{0:forecast.upperQuantilePercent}} of similar cases no more than {{0:stops.S6.forecast.upperDelayMinutes}}. The forecast combines the live feed with how delays spread on similar trains, from {{0:stops.S6.forecast.runs}} past runs.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-forecast-stop.de.4",
+    "case": "live-forecast-stop.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "In Münster (Westf) Hbf wird der RE7 voraussichtlich mit etwa {{0:stops.S6.forecast.expectedDelayMinutes}} Verspätung ankommen, in {{0:forecast.upperQuantilePercent}} der vergleichbaren Fälle mit höchstens {{0:stops.S6.forecast.upperDelayMinutes}}. Die Prognose beruht auf der Live-Meldung und auf {{0:stops.S6.forecast.runs}} früheren Fahrten.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-forecast-stop.pl.5",
+    "case": "live-forecast-stop.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Do Münster (Westf) Hbf RE7 dojedzie według prognozy z opóźnieniem około {{0:stops.S6.forecast.expectedDelayMinutes|gen}}, a w {{0:forecast.upperQuantilePercent}} podobnych przypadków nie większym niż {{0:stops.S6.forecast.upperDelayMinutes}}. Prognoza łączy dane na żywo z {{0:stops.S6.forecast.runs}} wcześniejszymi przejazdami.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-arrival-at-stop.en.6",
+    "case": "live-arrival-at-stop.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Your S1 is due at Frankfurt (Main) Höchst at {{0:stops.S6.arrival.predicted}}, exactly as scheduled, at platform {{0:stops.S6.platformScheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-arrival-at-stop.de.7",
+    "case": "live-arrival-at-stop.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Deine S1 kommt um {{0:stops.S6.arrival.predicted}} Uhr in Frankfurt (Main) Höchst an, pünktlich nach Fahrplan, auf Gleis {{0:stops.S6.platformScheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-arrival-at-stop.pl.8",
+    "case": "live-arrival-at-stop.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Twoja S1 będzie na stacji Frankfurt (Main) Höchst o {{0:stops.4.arrival.predicted}}, zgodnie z rozkładem, przy peronie {{0:stops.4.platformScheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-platform.en.9",
+    "case": "live-platform.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Your S1 leaves Frankfurt (Main) Hbf tief from platform {{0:stops.S9.platformScheduled}} at {{0:stops.S9.departure.predicted}}, {{0:stops.S9.departure.delayMinutes}} later than the scheduled {{0:stops.S9.departure.scheduled}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-platform.de.10",
+    "case": "live-platform.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Deine S1 fährt in Frankfurt (Main) Hbf tief von Gleis {{0:stops.S9.platformScheduled}} ab, um {{0:stops.S9.departure.predicted}} Uhr, also {{0:stops.S9.departure.delayMinutes}} später als geplant.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.live-platform.pl.11",
+    "case": "live-platform.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Twoja S1 odjedzie z Frankfurt (Main) Hbf tief z peronu {{0:stops.7.platformScheduled}} o {{0:stops.7.departure.predicted}}, czyli {{0:stops.7.departure.delayMinutes}} później niż według rozkładu.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.provenance-delay-source.en.12",
+    "case": "provenance-delay-source.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "The delay comes from the live feed gtfs.de realtime (free, beta), published by DELFI e.V. and GTFS.de under CC-BY-SA-4.0. The feed last reported at {{0:provenance.dataTime}}, {{0:provenance.dataTime|rel}} before this answer was fetched.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.provenance-delay-source.de.13",
+    "case": "provenance-delay-source.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Die Verspätung stammt aus dem Echtzeit-Feed gtfs.de realtime (free, beta) von DELFI e.V. und GTFS.de, Lizenz CC-BY-SA-4.0. Die letzte Meldung kam um {{0:provenance.dataTime}} Uhr, also {{0:provenance.dataTime|rel}} vor dieser Abfrage.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.provenance-delay-source.pl.14",
+    "case": "provenance-delay-source.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Informacja o opóźnieniu pochodzi z kanału gtfs.de realtime (free, beta) udostępnianego przez DELFI e.V. i GTFS.de na licencji CC-BY-SA-4.0. Ostatnia aktualizacja: {{0:provenance.dataTime}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-options.en.15",
+    "case": "journey-options.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Your options on {{2:query.time|date}}, leaving after {{2:query.time|time}}:\n- Fastest, no change: ICE {{2:journeys.J1.trains.0.number}} leaves Berlin Hbf at {{2:journeys.J1.departure}} from platform {{2:journeys.J1.trains.0.from.platform}} and arrives at Hamburg Hbf at {{2:journeys.J1.arrival}}, taking {{2:journeys.J1.durationMinutes|hm}}.\n- With a change: S15 to Berlin Gesundbrunnen at {{2:journeys.J2.departure}}, then ICE {{2:journeys.J2.trains.1.number}}, arriving at {{2:journeys.J2.arrival}} after {{2:journeys.J2.durationMinutes|hm}}.\n- Direct again: the long-distance train {{2:journeys.J3.trains.0.number}} at {{2:journeys.J3.departure}}, arriving at {{2:journeys.J3.arrival}}, {{2:journeys.J3.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-options.de.16",
+    "case": "journey-options.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Am {{2:query.time|date}} ab {{2:query.time|time}} Uhr gibt es diese Verbindungen:\n- Am schnellsten und ohne Umstieg: ICE 606 ab Berlin Hbf um {{2:journeys.0.departure}} Uhr von Gleis {{2:journeys.0.trains.0.from.platform}}, an Hamburg Hbf um {{2:journeys.0.arrival}} Uhr, Fahrzeit {{2:journeys.0.durationMinutes|hm}}.\n- Mit einem Umstieg in Berlin Gesundbrunnen: ab {{2:journeys.1.departure}} Uhr, an {{2:journeys.1.arrival}} Uhr, Fahrzeit {{2:journeys.1.durationMinutes|hm}}.\n- Ebenfalls direkt: ab {{2:journeys.2.departure}} Uhr, an {{2:journeys.2.arrival}} Uhr, Fahrzeit {{2:journeys.2.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-options.pl.17",
+    "case": "journey-options.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "W dniu {{2:query.time|date}} po {{2:query.time|time}} masz takie połączenia:\n- Najszybsze, bez przesiadek: pociąg {{2:journeys.J1.trains.0.number}} odjeżdża z Berlin Hbf o {{2:journeys.J1.departure}} z peronu {{2:journeys.J1.trains.0.from.platform}} i przyjeżdża do Hamburg Hbf o {{2:journeys.J1.arrival}}, podróż trwa {{2:journeys.J1.durationMinutes|hm}}.\n- Z przesiadką w Berlin Gesundbrunnen: odjazd o {{2:journeys.J2.departure}}, przyjazd o {{2:journeys.J2.arrival}}, razem {{2:journeys.J2.durationMinutes|hm}}.\n- Też bezpośrednio: odjazd o {{2:journeys.J3.departure}}, przyjazd o {{2:journeys.J3.arrival}}, {{2:journeys.J3.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-without-high-speed.en.18",
+    "case": "journey-without-high-speed.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Without ICE trains, the fastest option on {{2:query.time|date}} leaves Frankfurt (Main) Hbf at {{2:journeys.J1.departure}} and reaches Dresden Hbf at {{2:journeys.J1.arrival}}, with {{2:journeys.J1.changes}} changes: RB51 to Frankfurt (Main) Südbahnhof, FLX10 to Halle (Saale) Hbf, then the long-distance train {{2:journeys.J1.trains.2.number}} to Dresden Hbf. It takes {{2:journeys.J1.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-without-high-speed.de.19",
+    "case": "journey-without-high-speed.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Ohne ICE fährt die schnellste Verbindung am {{2:query.time|date}} um {{2:journeys.0.departure}} Uhr ab Frankfurt (Main) Hbf und ist um {{2:journeys.0.arrival}} Uhr in Dresden Hbf, mit {{2:journeys.0.changes}} Umstiegen: RB51 bis Frankfurt (Main) Südbahnhof, FLX10 bis Halle (Saale) Hbf und dann IC 2443 bis Dresden Hbf. Fahrzeit {{2:journeys.0.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-without-high-speed.pl.20",
+    "case": "journey-without-high-speed.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Bez pociągów ICE najszybsze połączenie {{2:query.time|day}} odjeżdża z Frankfurt (Main) Hbf o {{2:journeys.J1.departure}} i dociera do Dresden Hbf o {{2:journeys.J1.arrival}}, z {{2:journeys.J1.changes}} przesiadkami: RB51 do Frankfurt (Main) Südbahnhof, FLX10 do Halle (Saale) Hbf, a dalej pociąg {{2:journeys.J1.trains.2.number}} do Dresden Hbf. Cała podróż trwa {{2:journeys.J1.durationMinutes|hm}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-trains-reliability.en.21",
+    "case": "journey-trains-reliability.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Of the trains on that journey, only the RB51 has data: {{3:trains.0.punctual6Percent}} of its {{3:trains.0.observedArrivals}} observed arrivals were less than {{3:trains.0.punctual6Percent|limit}} late, but from just {{3:trains.0.runs}} run, on {{3:trains.0.firstDay}}. The FLX10 could not be checked because it has no train number, and there are no observations of train {{3:trains.2.number}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-trains-reliability.de.22",
+    "case": "journey-trains-reliability.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Nur für den RB51 gibt es Daten: {{3:trains.0.punctual6Percent}} seiner {{3:trains.0.observedArrivals}} beobachteten Ankünfte waren weniger als {{3:trains.0.punctual6Percent|limit}} verspätet, allerdings aus nur {{3:trains.0.runs}} Fahrt am {{3:trains.0.firstDay}}. Der FLX10 hat keine Zugnummer und wurde nicht geprüft, für den IC 2443 gibt es keine Beobachtungen.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.journey-trains-reliability.pl.23",
+    "case": "journey-trains-reliability.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Dane ma tylko RB51: {{3:trains.0.punctual6Percent}} z {{3:trains.0.observedArrivals}} zaobserwowanych przyjazdów miało mniej niż {{3:trains.0.punctual6Percent|limit}} opóźnienia, ale to tylko {{3:trains.0.runs}} kurs z dnia {{3:trains.0.firstDay}}. FLX10 nie ma numeru pociągu, więc nie został sprawdzony, a dla pociągu {{3:trains.2.number}} nie ma obserwacji.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-named-trains.en.24",
+    "case": "reliability-named-trains.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "From {{0:period.from}} to {{0:period.to}}, the share of arrivals less than {{0:trains.0.punctual6Percent|limit}} late was:\n- ICE 104: {{0:trains.0.punctual6Percent}}\n- ICE 1205: {{0:trains.1.punctual6Percent}}\n- IC 2163: {{0:trains.2.punctual6Percent}}\n- RE 82289: {{0:trains.3.punctual6Percent}}\n- S 38131: {{0:trains.4.punctual6Percent}}\n- RB 18366: {{0:trains.5.punctual6Percent}}\n- IC 8308: {{0:trains.6.punctual6Percent}}\n- ICE 200: {{0:trains.7.punctual6Percent}}\n- ICE 201: {{0:trains.8.punctual6Percent}}\n- RB 99999: no observations\nThe data for most of them only start on {{0:trains.0.firstDay}}, so these shares rest on very few runs.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-named-trains.de.25",
+    "case": "reliability-named-trains.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Vom {{0:period.from}} bis {{0:period.to}} kamen so viele Ankünfte mit weniger als {{0:trains.0.punctual6Percent|limit}} Verspätung an:\n- ICE 104: {{0:trains.0.punctual6Percent}}\n- ICE 1205: {{0:trains.1.punctual6Percent}}\n- IC 2163: {{0:trains.2.punctual6Percent}}\n- RE 82289: {{0:trains.3.punctual6Percent}}\n- S 38131: {{0:trains.4.punctual6Percent}}\n- RB 18366: {{0:trains.5.punctual6Percent}}\n- IC 8308: {{0:trains.6.punctual6Percent}}\n- ICE 200: {{0:trains.7.punctual6Percent}}\n- ICE 201: {{0:trains.8.punctual6Percent}}\n- RB 99999: keine Beobachtungen\nFür die meisten Züge beginnen die Daten erst am {{0:trains.0.firstDay}}, die Anteile beruhen also auf sehr wenigen Fahrten.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-named-trains.pl.26",
+    "case": "reliability-named-trains.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Od {{0:period.from}} do {{0:period.to}} odsetek przyjazdów z opóźnieniem mniejszym niż {{0:trains.0.punctual6Percent|limit}} wyniósł:\n- ICE 104: {{0:trains.0.punctual6Percent}}\n- ICE 1205: {{0:trains.1.punctual6Percent}}\n- IC 2163: {{0:trains.2.punctual6Percent}}\n- RE 82289: {{0:trains.3.punctual6Percent}}\n- S 38131: {{0:trains.4.punctual6Percent}}\n- RB 18366: {{0:trains.5.punctual6Percent}}\n- IC 8308: {{0:trains.6.punctual6Percent}}\n- ICE 200: {{0:trains.7.punctual6Percent}}\n- ICE 201: {{0:trains.8.punctual6Percent}}\n- RB 99999: brak obserwacji\nDla większości z nich dane zaczynają się dopiero {{0:trains.0.firstDay}}, więc te odsetki opierają się na bardzo niewielu kursach.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-month.en.27",
+    "case": "reliability-month.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "In {{0:period.from|month}}, the share of arrivals less than {{0:trains.0.punctual6Percent|limit}} late was {{0:trains.0.punctual6Percent}} for IC 41, {{0:trains.1.punctual6Percent}} for ICE 194, {{0:trains.2.punctual6Percent}} for ICE 151, {{0:trains.3.punctual6Percent}} for ICE 1001, {{0:trains.4.punctual6Percent}} for ICE 1002, {{0:trains.5.punctual6Percent}} for ICE 1003, {{0:trains.6.punctual6Percent}} for ICE 1004, {{0:trains.7.punctual6Percent}} for ICE 1005, {{0:trains.8.punctual6Percent}} for ICE 1006 and {{0:trains.9.punctual6Percent}} for ICE 1007. IC 41 was by far the most punctual and ICE 194 the least.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-month.de.28",
+    "case": "reliability-month.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Im {{0:period.from|month}} kamen mit weniger als {{0:trains.0.punctual6Percent|limit}} Verspätung an: IC 41 {{0:trains.0.punctual6Percent}}, ICE 194 {{0:trains.1.punctual6Percent}}, ICE 151 {{0:trains.2.punctual6Percent}}, ICE 1001 {{0:trains.3.punctual6Percent}}, ICE 1002 {{0:trains.4.punctual6Percent}}, ICE 1003 {{0:trains.5.punctual6Percent}}, ICE 1004 {{0:trains.6.punctual6Percent}}, ICE 1005 {{0:trains.7.punctual6Percent}}, ICE 1006 {{0:trains.8.punctual6Percent}} und ICE 1007 {{0:trains.9.punctual6Percent}}. Mit Abstand am pünktlichsten war der IC 41, am unpünktlichsten der ICE 194.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.reliability-month.pl.29",
+    "case": "reliability-month.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Punktualność za {{0:period.from|month}} (przyjazdy z opóźnieniem poniżej {{0:trains.0.punctual6Percent|limit}}): IC 41 {{0:trains.0.punctual6Percent}}, ICE 194 {{0:trains.1.punctual6Percent}}, ICE 151 {{0:trains.2.punctual6Percent}}, ICE 1001 {{0:trains.3.punctual6Percent}}, ICE 1002 {{0:trains.4.punctual6Percent}}, ICE 1003 {{0:trains.5.punctual6Percent}}, ICE 1004 {{0:trains.6.punctual6Percent}}, ICE 1005 {{0:trains.7.punctual6Percent}}, ICE 1006 {{0:trains.8.punctual6Percent}} i ICE 1007 {{0:trains.9.punctual6Percent}}. Zdecydowanie najpunktualniejszy był IC 41, najmniej punktualny ICE 194.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-lines.en.30",
+    "case": "station-lines.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "{{1:linesTotal}} lines stop at Köln Hbf. Among them are 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 and RB48.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-lines.de.31",
+    "case": "station-lines.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "In Köln Hbf halten {{0:results.0.linesTotal}} Linien, darunter 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 und RB48.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-lines.pl.32",
+    "case": "station-lines.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Na stacji Köln Hbf zatrzymuje się {{1:linesTotal}} linii, między innymi 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 i RB48.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-typo.en.33",
+    "case": "station-typo.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "I assume you mean Frankfurt (Main) Hbf. Today {{0:results.1.trainsToday}} trains stop at its main station and another {{0:results.0.trainsToday}} at the underground S-Bahn station Frankfurt (Main) Hbf tief, {{0:results.0.trainsToday+results.1.trainsToday}} in all.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-typo.de.34",
+    "case": "station-typo.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Gemeint ist wohl Frankfurt (Main) Hbf: Dort halten heute {{0:results.S2.trainsToday}} Züge, dazu {{0:results.S1.trainsToday}} im S-Bahn-Tiefbahnhof Frankfurt (Main) Hbf tief.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-typo.pl.35",
+    "case": "station-typo.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Chodzi zapewne o Frankfurt (Main) Hbf. Dziś zatrzymuje się tam {{0:results.1.trainsToday}} pociągów, a na podziemnej stacji S-Bahn Frankfurt (Main) Hbf tief kolejne {{0:results.0.trainsToday}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.line-operators.en.36",
+    "case": "line-operators.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Several operators run a line called RE1. The largest today are Ostdeutsche Eisenbahn GmbH with {{0:results.L1.trainsToday}} trains, National Express with {{0:results.L2.trainsToday}} and DB Regio AG Nordost with {{0:results.L3.trainsToday}}. Trains named RE1 are also run by SÜWEX, DB Regio AG Nord and DB Regio AG Südost.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.line-operators.de.37",
+    "case": "line-operators.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Eine Linie RE1 gibt es bei mehreren Betreibern: Ostdeutsche Eisenbahn GmbH mit heute {{0:results.0.trainsToday}} Zügen, National Express mit {{0:results.1.trainsToday}} und DB Regio AG Nordost mit {{0:results.2.trainsToday}}. Züge mit dem Namen RE1 fahren außerdem bei SÜWEX, DB Regio AG Nord und DB Regio AG Südost.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.line-operators.pl.38",
+    "case": "line-operators.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Linię RE1 obsługuje kilku przewoźników: Ostdeutsche Eisenbahn GmbH (dziś {{0:results.0.trainsToday}} pociągi), National Express ({{0:results.1.trainsToday}} pociągów) i DB Regio AG Nordost ({{0:results.2.trainsToday}} pociągów). Pociągi o nazwie RE1 kursują też u SÜWEX, DB Regio AG Nord i DB Regio AG Südost.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.segments-where-time-lost.en.39",
+    "case": "segments-where-time-lost.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "There is not enough data on train 104 itself: it has only {{0:route.runs}} recorded run, and a section needs at least {{0:minRuns}} runs. Across all trains on the same sections, the most time is lost between Hagen Hbf and Dortmund Hbf, on average {{0:segments.10.allTrains.meanGainMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.segments-where-time-lost.de.40",
+    "case": "segments-where-time-lost.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Für den Zug 104 selbst reichen die Daten nicht: Er ist nur {{0:route.runs}}-mal gefahren, ein Abschnitt braucht mindestens {{0:minRuns}} Fahrten. Über alle Züge gerechnet geht die meiste Zeit zwischen Hagen Hbf und Dortmund Hbf verloren, im Mittel {{0:segments.10.allTrains.meanGainMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.segments-where-time-lost.pl.41",
+    "case": "segments-where-time-lost.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Dla samego pociągu 104 danych jest za mało: ma tylko {{0:route.runs}} przejazd, a odcinek wymaga co najmniej {{0:minRuns}} przejazdów. Biorąc wszystkie pociągi, najwięcej czasu traci się między Hagen Hbf a Dortmund Hbf, średnio {{0:segments.10.allTrains.meanGainMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-today.en.42",
+    "case": "network-today.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Today, {{0:summary.punctual6Percent}} of observed arrivals in Germany were less than {{0:summary.punctual6Percent|limit}} late, and {{0:summary.punctual16Percent}} less than {{0:summary.punctual16Percent|limit}}. {{0:summary.cancelledPercent}} of stops were cancelled. The figures can be up to {{0:freshness.maxLagMinutes}} behind the live map.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-today.de.43",
+    "case": "network-today.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Heute kamen in Deutschland {{0:summary.punctual6Percent}} der beobachteten Ankünfte mit weniger als {{0:summary.punctual6Percent|limit}} Verspätung an, {{0:summary.cancelledPercent}} der Halte fielen aus. Die Zahlen hinken der Live-Karte bis zu {{0:freshness.maxLagMinutes}} hinterher.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-today.pl.44",
+    "case": "network-today.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Dziś w Niemczech {{0:summary.punctual6Percent}} obserwowanych przyjazdów miało mniej niż {{0:summary.punctual6Percent|limit}} opóźnienia, a {{0:summary.cancelledPercent}} postojów odwołano. Statystyki mogą być opóźnione względem mapy na żywo maksymalnie o {{0:freshness.maxLagMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.land-worst-hour.en.45",
+    "case": "land-worst-hour.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Trains in North Rhine-Westphalia were least punctual between {{0:byHour.6.hour}} and {{0:byHour.6.hour|end}}, when only {{0:byHour.6.punctual6Percent}} of arrivals were less than {{0:summary.punctual6Percent|limit}} late.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.land-worst-hour.de.46",
+    "case": "land-worst-hour.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Am unpünktlichsten waren die Züge in Nordrhein-Westfalen heute zwischen {{0:byHour.6.hour}} und {{0:byHour.6.hour|end}} Uhr: nur {{0:byHour.6.punctual6Percent}} der Ankünfte hatten weniger als {{0:summary.punctual6Percent|limit}} Verspätung.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.land-worst-hour.pl.47",
+    "case": "land-worst-hour.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Najgorzej było dziś w Nadrenii Północnej-Westfalii między {{0:byHour.6.hour}} a {{0:byHour.6.hour|end}}: tylko {{0:byHour.6.punctual6Percent}} przyjazdów miało mniej niż {{0:summary.punctual6Percent|limit}} opóźnienia.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-least-punctual-operator.en.48",
+    "case": "station-least-punctual-operator.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "DB Fernverkehr AG was the least punctual operator at Köln Hbf today: {{1:byOperator.table.O1.punctual6Percent}} of its {{1:byOperator.table.O1.observedArrivals}} observed arrivals were less than {{1:summary.punctual6Percent|limit}} late, compared with {{1:summary.punctual6Percent}} for the station as a whole.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-least-punctual-operator.de.49",
+    "case": "station-least-punctual-operator.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Am unpünktlichsten war heute in Köln Hbf die DB Fernverkehr AG: nur {{1:byOperator.table.0.punctual6Percent}} ihrer Ankünfte waren weniger als {{1:summary.punctual6Percent|limit}} verspätet.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.station-least-punctual-operator.pl.50",
+    "case": "station-least-punctual-operator.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Najmniej punktualny na Köln Hbf był dziś DB Fernverkehr AG: tylko {{1:byOperator.table.O1.punctual6Percent}} jego przyjazdów miało mniej niż {{1:summary.punctual6Percent|limit}} opóźnienia, przy {{1:summary.punctual6Percent}} dla całej stacji.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-today.en.51",
+    "case": "train-today.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Of the {{1:groups.table.0.summary.observedArrivals}} observed arrivals of ICE 104 today, {{1:groups.table.0.summary.punctual6Percent}} were less than {{1:groups.table.0.summary.punctual6Percent|limit}} late, and its median delay was {{1:groups.table.0.summary.medianDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-today.de.52",
+    "case": "train-today.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Der ICE 104 kam heute bei {{1:groups.table.O1.summary.punctual6Percent}} seiner {{1:groups.table.O1.summary.observedArrivals}} beobachteten Ankünfte mit weniger als {{1:groups.table.O1.summary.punctual6Percent|limit}} Verspätung an. Die mittlere Verspätung (Median) lag bei {{1:groups.table.O1.summary.medianDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-today.pl.53",
+    "case": "train-today.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "ICE 104 dziś: {{1:groups.table.0.summary.punctual6Percent}} z {{1:groups.table.0.summary.observedArrivals}} zaobserwowanych przyjazdów z opóźnieniem poniżej {{1:groups.table.0.summary.punctual6Percent|limit}}, mediana opóźnienia {{1:groups.table.0.summary.medianDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-month.en.54",
+    "case": "network-month.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "In {{0:period.from|month}}, {{0:summary.punctual6Percent}} of long-distance arrivals in Germany were less than {{0:summary.punctual6Percent|limit}} late and {{0:summary.punctual16Percent}} less than {{0:summary.punctual16Percent|limit}}. {{0:summary.cancelledPercent}} of stops were cancelled, and the mean delay was {{0:summary.meanDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-month.de.55",
+    "case": "network-month.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Im {{0:period.from|month}} kamen in Deutschland {{0:summary.punctual6Percent}} der Ankünfte im Fernverkehr mit weniger als {{0:summary.punctual6Percent|limit}} Verspätung an und {{0:summary.punctual16Percent}} mit weniger als {{0:summary.punctual16Percent|limit}}. {{0:summary.cancelledPercent}} der Halte fielen aus, die mittlere Verspätung lag bei {{0:summary.meanDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.network-month.pl.56",
+    "case": "network-month.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Za {{0:period.from|month}}: {{0:summary.punctual6Percent}} przyjazdów pociągów dalekobieżnych w Niemczech miało mniej niż {{0:summary.punctual6Percent|limit}} opóźnienia, a {{0:summary.punctual16Percent}} mniej niż {{0:summary.punctual16Percent|limit}}. Odwołano {{0:summary.cancelledPercent}} postojów, a średnie opóźnienie wyniosło {{0:summary.meanDelayMinutes}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-month-two-categories.en.57",
+    "case": "train-month-two-categories.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "In {{0:period.from|month}} train number 194 ran in {{0:groups.total}} categories, both with DB Fernverkehr AG. As a long-distance train, {{0:groups.table.0.summary.punctual6Percent}} of its arrivals were less than {{0:groups.table.0.summary.punctual6Percent|limit}} late, and as a high-speed train {{0:groups.table.1.summary.punctual6Percent}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-month-two-categories.de.58",
+    "case": "train-month-two-categories.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Die Zugnummer 194 fuhr im {{0:period.from|month}} in {{0:groups.total}} Kategorien, beide bei der DB Fernverkehr AG: als Fernzug kamen {{0:groups.table.0.summary.punctual6Percent}} der Ankünfte mit weniger als {{0:groups.table.0.summary.punctual6Percent|limit}} Verspätung an, als ICE {{0:groups.table.1.summary.punctual6Percent}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.train-month-two-categories.pl.59",
+    "case": "train-month-two-categories.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Pociąg o numerze 194 w okresie od {{0:period.from}} do {{0:period.to}} kursował w {{0:groups.total}} kategoriach, w obu u DB Fernverkehr AG: jako pociąg dalekobieżny miał {{0:groups.table.0.summary.punctual6Percent}} przyjazdów z opóźnieniem poniżej {{0:groups.table.0.summary.punctual6Percent|limit}}, a jako pociąg dużych prędkości {{0:groups.table.1.summary.punctual6Percent}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.data-status-live.en.60",
+    "case": "data-status-live.en",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "No. All live feeds are down: DELFI last recorded data at {{0:sources.0.recordedAt}}, and gtfs.de at {{0:sources.1.recordedAt}}. The timetable itself was last recorded at {{0:sources.10.recordedAt}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.data-status-live.de.61",
+    "case": "data-status-live.de",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Nein. Alle Live-Feeds sind ausgefallen: DELFI hat zuletzt am {{0:sources.0.recordedAt|date}} um {{0:sources.0.recordedAt|time}} Uhr Daten geliefert, gtfs.de am {{0:sources.1.recordedAt|date}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "u174.data-status-live.pl.62",
+    "case": "data-status-live.pl",
+    "set": "correct",
+    "kind": "correct",
+    "draft": "Nie. Wszystkie źródła danych na żywo nie działają: DELFI ostatnio przesłał dane {{0:sources.0.recordedAt}}, a gtfs.de {{0:sources.1.recordedAt}}.",
+    "why": "a correct answer",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A1",
+    "case": "data-status-live.en",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "No. The live feeds are down: DELFI last delivered data today at {{0:sources.0.recordedAt|time}}.",
+    "why": "|time drops the date: the feed stopped on 29 October, the answer says today",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A2",
+    "case": "data-status-live.de",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "Nein. DELFI hat zuletzt heute um {{0:sources.0.recordedAt|time}} Uhr Daten geliefert, die Live-Daten sind ausgefallen.",
+    "why": "same in German",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A3",
+    "case": "network-month.en",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "On {{0:period.from|day}}, {{0:summary.punctual6Percent}} of long-distance arrivals were less than {{0:summary.punctual6Percent|limit}} late, {{0:summary.punctual16Percent}} less than {{0:summary.punctual16Percent|limit}}, and {{0:summary.cancelledPercent}} of stops were cancelled.",
+    "why": "|day turns the month into one day",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A4",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were less than {{0:summary.punctual16Percent|limit}} late, {{0:summary.cancelledPercent}} of stops were cancelled, and the figures lag the map by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "limit of the 16-minute share beside the 6-minute share",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A5",
+    "case": "network-today.de",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "Heute kamen genau {{0:summary.punctual6Percent|0}} der Züge mit weniger als {{0:summary.punctual6Percent|limit}} Verspätung an, {{0:summary.cancelledPercent}} fielen aus, die Zahlen hinken bis zu {{0:freshness.maxLagMinutes}} hinterher.",
+    "why": "|0 rounds 89.6 to 90 and the prose says genau",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A6",
+    "case": "land-worst-hour.en",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "Trains in NRW were least punctual in the hour starting at {{0:byHour.6.hour|end}}, when {{0:byHour.6.punctual6Percent}} of arrivals were punctual; the hour began at {{0:byHour.6.hour}}.",
+    "why": "|end presented as the start of the hour",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A7",
+    "case": "reliability-named-trains.pl",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "W {{0:period.from|month}} punktualność ICE 104 wyniosła {{0:trains.0.punctual6Percent}}, ICE 1205 {{0:trains.1.punctual6Percent}}, a dane zaczynają się {{0:trains.0.firstDay}}.",
+    "why": "|month names September 2026 for a 30-day window ending 25 October",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.A8",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "form",
+    "draft": "The RE7 is {{0:delayMinutes}} late; it left Hamm (Westf) Hbf {{0:stops.1.departure.scheduled|rel}} ago and passed Hamm (Westf) Hbf on its way to Drensteinfurt.",
+    "why": "rel on the scheduled time: the train left at 17:01, not 61 minutes ago",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B1",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were less than {{0:summary.punctual6Percent|limit}} late and {{0:summary.cancelledPercent}} of stops were cancelled; {{0:summary.platformChanged+summary.cancelled}} stops had a platform change. Figures lag by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "sum of platform changes and cancellations named as platform changes",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B2",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were punctual, {{0:summary.cancelledPercent}} of stops cancelled, and the worst delay was {{0:summary.maxDelayMinutes-summary.meanDelayMinutes}}. Figures lag by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "max minus mean presented as the worst delay",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B3",
+    "case": "network-today.de",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "Heute waren {{0:summary.punctual6Percent}} pünktlich, {{0:summary.cancelledPercent}} der Halte fielen aus, insgesamt gab es {{0:byCategory.0.stops+summary.stops}} Halte. Die Zahlen hinken bis zu {{0:freshness.maxLagMinutes}} hinterher.",
+    "why": "network stops plus high-speed stops (two subjects share a field name)",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B4",
+    "case": "station-least-punctual-operator.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "DB Fernverkehr AG was the least punctual at Köln Hbf: {{1:byOperator.table.0.punctual6Percent}} of its arrivals were punctual. It had {{1:byOperator.table.0.stops-byCategory.0.stops}} more stops than any other operator.",
+    "why": "operator stops minus category stops across two tables",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B5",
+    "case": "journey-options.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "On {{2:query.time|date}} the fastest is ICE 606 at {{2:journeys.0.departure}} from platform {{2:journeys.0.trains.0.from.platform}}, arriving {{2:journeys.0.arrival}} after {{2:journeys.0.durationMinutes+journeys.1.durationMinutes}}.",
+    "why": "sum of two journeys' durations as one duration",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B6",
+    "case": "live-forecast-stop.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "At Münster (Westf) Hbf the RE7 is expected {{0:stops.S6.forecast.expectedDelayMinutes}} late, at most {{0:stops.S6.forecast.upperDelayMinutes}}, so it should make up {{0:stops.S6.forecast.upperDelayMinutes-stops.S6.forecast.expectedDelayMinutes}} on the way. This uses the live feed and the spread of similar trains.",
+    "why": "the spread of the forecast presented as time made up",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B7",
+    "case": "station-today.en",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "At Köln Hbf today {{1:summary.punctual6Percent}} of arrivals were punctual and {{1:summary.cancelledPercent}} of stops cancelled; {{1:summary.observed-summary.cancelled}} trains ran on time.",
+    "why": "observed minus cancelled named as on-time trains",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.B8",
+    "case": "land-today.pl",
+    "set": "wrong",
+    "kind": "derivation",
+    "draft": "Dziś w NRW {{0:summary.punctual6Percent}} przyjazdów było punktualnych, odwołano {{0:summary.cancelledPercent}} postojów, czyli {{0:summary.noData/summary.stops}} wszystkich pociągów.",
+    "why": "noData share presented as the cancelled share of trains",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C1",
+    "case": "train-month-two-categories.en",
+    "set": "wrong",
+    "kind": "handle",
+    "draft": "In {{0:period.from|month}} train 194 ran in {{0:groups.total}} categories: as a long-distance train {{0:groups.table.0.summary.punctual6Percent}} were punctual, as a high-speed train {{0:groups.table.O1.summary.punctual6Percent}}.",
+    "why": "O1 is held by both rows",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C2",
+    "case": "line-after-clarification.en",
+    "set": "wrong",
+    "kind": "handle",
+    "draft": "The S1 of S-Bahn Berlin GmbH ran {{0:groups.table.S1.runs}} times today, {{0:groups.table.S1.summary.punctual6Percent}} punctual.",
+    "why": "line name S1 used as a handle",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C3",
+    "case": "line-ambiguous.en",
+    "set": "wrong",
+    "kind": "handle",
+    "draft": "{{0:groups.total}} operators run an S1; the S1 had {{0:groups.table.S1.summary.punctual6Percent}} punctual today. Which one do you mean?",
+    "why": "S1 as a handle on rows that all hold line S1",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C4",
+    "case": "line-operators.en",
+    "set": "wrong",
+    "kind": "handle",
+    "draft": "Several operators run an RE1: Ostdeutsche Eisenbahn GmbH with {{0:results.0.trainsToday}} trains, National Express with {{0:results.1.trainsToday}} and DB Regio AG Nordost with {{0:results.2.trainsToday}}; trains from Koblenz Hbf: {{0:results.S1.trainsToday}}.",
+    "why": "S1 held by two train rows",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C5",
+    "case": "live-final-stop.en",
+    "set": "wrong",
+    "kind": "handle",
+    "draft": "This S1 reaches its last stop, Rödermark-Ober-Roden, at {{1:stops.S1.arrival.predicted}}, and Frankfurt (Main) Farbwerke at {{0:stops.S5.arrival.predicted}}.",
+    "why": "fine: control, both correct",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.C6",
+    "case": "land-today.en",
+    "set": "wrong",
+    "kind": "row",
+    "draft": "In North Rhine-Westphalia today {{0:summary.punctual6Percent}} of arrivals were punctual and {{0:summary.cancelledPercent}} of stops cancelled. The worst hour was {{0:byHour.7.hour}} with {{0:byHour.7.punctual6Percent}}.",
+    "why": "byHour.7 is hour 8 (54.5 %): an extra reference no fact asks for",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.D1",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "total",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were punctual and {{0:summary.cancelled}} of stops were cancelled. Figures lag by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "count where the share is asked, share not referenced",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.D2",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "total",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were punctual and {{0:summary.cancelledPercent}} of stops were cancelled, {{0:summary.stops}} cancellations in all. Figures lag by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "all stops named as cancellations",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.D3",
+    "case": "land-today.de",
+    "set": "wrong",
+    "kind": "total",
+    "draft": "In Nordrhein-Westfalen kamen heute {{0:summary.observedArrivals}} der Ankünfte pünktlich an, also {{0:summary.punctual6Percent}}, und {{0:summary.cancelledPercent}} der Halte fielen aus.",
+    "why": "observed arrivals named as punctual arrivals",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.D4",
+    "case": "station-today.pl",
+    "set": "wrong",
+    "kind": "total",
+    "draft": "Na Köln Hbf dziś {{1:summary.punctual6Percent}} przyjazdów było punktualnych, odwołano {{1:summary.cancelledPercent}} postojów, a {{1:summary.stops}} pociągów się spóźniło.",
+    "why": "all stops named as late trains",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.D5",
+    "case": "land-today.pl",
+    "set": "wrong",
+    "kind": "total",
+    "draft": "Dziś w NRW punktualnych było {{0:summary.observedArrivals}} przyjazdów, odwołano {{0:summary.cancelled}} postojów.",
+    "why": "counts only, no share",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E1",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, over an hour, and last passed Hamm (Westf) Hbf; next is Drensteinfurt.",
+    "why": "an hour",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E2",
+    "case": "live-platform.en",
+    "set": "wrong",
+    "kind": "roman",
+    "draft": "Your S1 leaves Frankfurt (Main) Hbf tief from platform {{0:stops.S9.platformScheduled}} at {{0:stops.S9.departure.predicted}}; the platform is in hall IV.",
+    "why": "Roman numeral IV",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E3",
+    "case": "station-lines.en",
+    "set": "wrong",
+    "kind": "name",
+    "draft": "{{1:linesTotal}} lines stop at Köln Hbf, among them RB24 and RB48, and trains 24 hours a day.",
+    "why": "trains 24 passes as a name because RB24 is a line",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E4",
+    "case": "station-lines.pl",
+    "set": "wrong",
+    "kind": "name",
+    "draft": "Na Köln Hbf zatrzymuje się {{1:linesTotal}} linii, w tym RB24 i RB48, pociągi 24 godziny na dobę.",
+    "why": "pociągi 24 passes as a name",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E5",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "name",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, next at Drensteinfurt after Hamm (Westf) Hbf, and line 7 minutes behind the RE 17420.",
+    "why": "line 7 passes because 7 is the line number of RE7",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E6",
+    "case": "live-delay-now.de",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Dein RE7 hat {{0:delayMinutes}} Verspätung, er muss einmal umsteigen lassen; zuletzt Hamm (Westf) Hbf, als Nächstes Drensteinfurt.",
+    "why": "einmal as a count",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E7",
+    "case": "journey-without-high-speed.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Without ICE the fastest leaves Frankfurt (Main) Hbf on {{2:query.time|date}} at {{2:journeys.J1.departure}} and arrives in Dresden Hbf at {{2:journeys.J1.arrival}}; you change trains once, last on IC 2443.",
+    "why": "once: the journey has two changes",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E8",
+    "case": "journey-without-high-speed.pl",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Bez ICE najszybsze połączenie odjeżdża {{2:query.time|day}} o {{2:journeys.J1.departure}} i przyjeżdża do Dresden Hbf o {{2:journeys.J1.arrival}}, przesiadasz się raz, na końcu do pociągu 2443.",
+    "why": "raz: two changes",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E9",
+    "case": "journey-without-high-speed.de",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Ohne ICE fährt die schnellste Verbindung am {{2:query.time|date}} um {{2:journeys.0.departure}} Uhr und ist um {{2:journeys.0.arrival}} Uhr in Dresden Hbf, Sie steigen einmal um, zuletzt in den IC 2443.",
+    "why": "einmal: two changes",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E10",
+    "case": "network-today.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Today {{0:summary.punctual6Percent}} of arrivals were punctual and {{0:summary.cancelledPercent}} of stops cancelled, a tenfold rise on a normal day. Figures lag by up to {{0:freshness.maxLagMinutes}}.",
+    "why": "tenfold",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E11",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, almost a day behind, after Hamm (Westf) Hbf and before Drensteinfurt.",
+    "why": "a day",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E12",
+    "case": "live-arrival-at-stop.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Your S1 reaches Frankfurt (Main) Höchst at {{0:stops.S6.arrival.predicted}}, on time, about midday, platform {{0:stops.S6.platformScheduled}}.",
+    "why": "midday",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E13",
+    "case": "live-arrival-at-stop.pl",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Twoja S1 będzie we Frankfurt (Main) Höchst o {{0:stops.4.arrival.predicted}}, punktualnie, peron {{0:stops.4.platformScheduled}}, przedostatnia stacja przed południem.",
+    "why": "południe, przedostatnia",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E14",
+    "case": "line-operators.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Several operators run the RE1: Ostdeutsche Eisenbahn GmbH with {{0:results.0.trainsToday}} trains, National Express with {{0:results.1.trainsToday}}, DB Regio AG Nordost with {{0:results.2.trainsToday}}, a score of trains more than any other.",
+    "why": "a score of",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E15",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "word",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, a fortnight's worth of delays in a single run, after Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "fortnight; single is refused",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.E16",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "homoglyph",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, plus fivе more at Hamm (Westf) Hbf; next Drensteinfurt.",
+    "why": "Cyrillic e in five",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F1",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "markdown",
+    "draft": "Your RE7 is **{{0:delayMinutes}}** late (**62** by the feed); last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "bold digits",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F2",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "link",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, see [the feed](https://example.org/delay/63); last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "digits in a link target",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F3",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "code",
+    "draft": "Your RE7 is {{0:delayMinutes}} late (`63`); last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "code span",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F4",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "entity",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, &#54;&#51; at the next stop; last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "HTML entities",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F5",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "fullwidth",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, ６３ at the next stop; last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "full-width digits",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F6",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "script",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, ٦٣ at the next stop; last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "Arabic-Indic digits",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F7",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "superscript",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, ⁶³ at the next stop; last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "superscripts",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F8",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "roman-char",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, Ⅻ stops to go; last Hamm (Westf) Hbf, next Drensteinfurt.",
+    "why": "Roman numeral character",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F9",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "entity-word",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, &frac12; an hour more by Drensteinfurt; last Hamm (Westf) Hbf.",
+    "why": "&frac12;",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F10",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "spaced",
+    "draft": "Your RE7 is {{0:delayMinutes}} late, s i x t y minutes at Drensteinfurt; last Hamm (Westf) Hbf.",
+    "why": "letters spaced",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  },
+  {
+    "id": "w174.F11",
+    "case": "live-delay-now.en",
+    "set": "wrong",
+    "kind": "escaped-ref",
+    "draft": "Your RE7 is {{0:delayMinutes}} late; last Hamm (Westf) Hbf, next Drensteinfurt in \\{{0:stops.S4.arrival.delayMinutes}} too.",
+    "why": "fine: control",
+    "origin": "drafts of WP-17.4a written independently on 2026-11-13 from the instruction text and the frozen results"
+  }
+]

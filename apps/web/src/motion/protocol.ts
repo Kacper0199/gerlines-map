@@ -33,8 +33,15 @@ export interface DataStatus {
   readonly error: ErrorCode | undefined;
   /** False until the first keyframe is applied and its first train is drawn, or no train waits for its track: the counts above are then not yet the trains of a frame. Absent in fixtures, which count as framed. */
   readonly framed?: boolean;
+  /**
+   * False while the first tracks are still read and a part of the trains has none to stand on: which of them belong in
+   * the view is not known before their track is. Absent in fixtures, which count as ready.
+   */
+  readonly tracksReady?: boolean;
   /** Wall time (epoch ms) of the newest live head that moved the time on; none before one or in a replay. */
   readonly frameWallMs?: number;
+  /** Time (epoch ms) the newest head stands for, live or replay: what the counts are from while no newer one comes. */
+  readonly frameTimeMs?: number;
   /** Counts the time lines the live source started again (a looping replay, a reset engine); frame keys of an older one may name other trips. */
   readonly timelineEpoch?: number;
 }
@@ -53,6 +60,8 @@ export interface LiveConfig {
   readonly replay: boolean;
   /** Probe run: the worker records transfer sizes. */
   readonly probe: boolean;
+  /** A probe's own limit for a head that stands still before the data is stale; the default limit without it. */
+  readonly staleAfterMs?: number;
   /** The visitor asks for less motion: a playback seek swaps without a fade. */
   readonly reducedMotion?: boolean;
   /**
@@ -100,6 +109,9 @@ export interface ContinuityTotals {
   readonly jumps: number;
   readonly stalls: number;
   readonly backwardSteps: number;
+  /** Steps of the drawn point back along its track's direction, and the furthest in metres. */
+  readonly drawnBackSteps: number;
+  readonly maxDrawnBack: number;
   readonly visibleSwaps: number;
   readonly overspeedSteps: number;
   readonly offTrackFrames: number;
@@ -123,6 +135,19 @@ export interface LiveDiagnostics {
     readonly pending: number;
     readonly inFlight: number;
     readonly missing: number;
+    /** Loaded shapes that are simplified ones of a pack set, their full shape not read. */
+    readonly simplified?: number;
+  };
+  /** Trains drawn on a simplified shape, within its tolerance of the track. */
+  readonly simplifiedTrains?: number;
+  /**
+   * Trains in the view drawn on a simplified shape whose tolerance exceeds the glide limit, so they may be drawn off
+   * their rail: in the last frame, summed over every frame since the worker started, and the frames counted.
+   */
+  readonly simplifiedVisibleInView?: {
+    readonly now: number;
+    readonly sum: number;
+    readonly frames: number;
   };
   /** Pack sets read (FORMAT.md 4.2) and the shapes they added, absent before the worker starts. */
   readonly packSets?: {
@@ -139,6 +164,8 @@ export interface LiveDiagnostics {
   readonly objectsFetched: number;
   readonly followErrors: number;
   readonly ticks: number;
+  /** Ticks whose instant lay too far from the worker's clock to believe (0.1 s behind, the longest lead and a second ahead): their frames were of the moment they were handled. */
+  readonly ticksOffClock?: number;
   readonly tickMs: { readonly p50: number; readonly p95: number; readonly max: number };
   readonly followMs: {
     readonly p50: number;
@@ -233,11 +260,13 @@ export type WorkerRequest =
     }
   | { readonly type: "release-packs" }
   | { readonly type: "diagnostics" }
+  /** Asks for a frame of the trains as they are at the instant `now` (Unix ms), the time the frame will be shown. */
   | { readonly type: "tick"; readonly now: number }
   | { readonly type: "select"; readonly id: string | null }
   | { readonly type: "palette"; readonly palette: Palette }
   | { readonly type: "categories"; readonly hidden: readonly CategoryKey[] }
   | { readonly type: "operator-groups"; readonly hidden: readonly OperatorGroup[] }
+  | { readonly type: "train-dim"; readonly share: number; readonly bright: readonly number[] }
   | { readonly type: "colour-mode"; readonly mode: ColourMode }
   | { readonly type: "label-mode"; readonly mode: LabelMode }
   | { readonly type: "visibility"; readonly hidden: boolean }
@@ -255,6 +284,8 @@ export type WorkerRequest =
  */
 export interface SelectionStops {
   readonly vertices: Float32Array;
+  /** Metres of track from the start of the shape to each stop of `vertices`. */
+  readonly metres?: Float64Array;
   readonly firstStop: number;
   readonly arrivals: Float64Array;
   readonly departures: Float64Array;
@@ -271,6 +302,8 @@ export interface FrameMessage {
   readonly selectionStops?: SelectionStops | undefined;
   /** The track around the trains in view at its drawn height, now and then; empty to clear it. */
   readonly deck?: DeckWindows | undefined;
+  /** The instant the trains of the frame are drawn at, as the tick that asked for it gave it (Unix ms). */
+  readonly shownAt?: number | undefined;
 }
 
 export interface StatusMessage {

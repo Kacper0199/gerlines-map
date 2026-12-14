@@ -5,7 +5,15 @@ import { readTrustedProxies } from "./client-address.ts";
 import { OPENAPI_PATH } from "./openapi.ts";
 import { fixedWindowLimiter } from "./rate-limit.ts";
 import { SearchService } from "./service.ts";
-import { ICE_693, KOELN_HBF, SEARCH_NOW_MS, SZCZECIN_GLOWNY, testData } from "./test-data.ts";
+import {
+  ICE_693,
+  KOELN_HBF,
+  RE1_EARLY,
+  RE1_NOW,
+  SEARCH_NOW_MS,
+  SZCZECIN_GLOWNY,
+  testData,
+} from "./test-data.ts";
 
 const silent = { error: () => undefined };
 
@@ -39,6 +47,17 @@ describe("GET /api/v1/search", () => {
     const body = SearchResponse.parse(await response.json());
     expect(body.results[0]?.id).toBe(ICE_693.id);
     expect(body).toMatchObject({ query: "ICE 693", serviceDate: "2026-11-07" });
+  });
+
+  it("ranks the trains for the asked instant and refuses one it cannot read", async () => {
+    const app = await appWith();
+    const first = async (at: string) =>
+      SearchResponse.parse(
+        await (await app.request(`/api/v1/search?q=RE%201&kinds=train&at=${at}`)).json(),
+      ).results[0]?.id;
+    expect(await first("2026-11-07T05:30:00Z")).toBe(RE1_EARLY.id);
+    expect(await first("2026-11-07T12:00:00Z")).toBe(RE1_NOW.id);
+    expect((await app.request("/api/v1/search?q=RE%201&at=soon")).status).toBe(400);
   });
 
   it("names places in the asked language and keeps to the asked kinds", async () => {
@@ -228,6 +247,115 @@ describe("GET /api/v1/stations/{id}", () => {
     expect((await app.request(`/api/v1/stations/${ICE_693.id}`)).status).toBe(404);
     expect((await app.request("/api/v1/stations/koeln")).status).toBe(400);
   });
+
+  it("names the id as the issue of a 400, as the other routes name theirs", async () => {
+    const app = await appWith();
+    const response = await app.request("/api/v1/stations/42");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(await response.json()).toEqual({
+      error: "invalid_request",
+      issues: [{ path: "id", message: "The station id must be a UUID." }],
+    });
+  });
+});
+
+type JsonSchema = {
+  type?: string | string[];
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  additionalProperties?: boolean;
+  items?: JsonSchema;
+  anyOf?: JsonSchema[];
+  enum?: unknown[];
+  const?: unknown;
+};
+
+function typeOf(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "array";
+  if (Number.isInteger(value)) return "integer";
+  return typeof value;
+}
+
+/** Where `value` breaks `schema`, for the keywords the API's error bodies use; empty when it conforms. */
+function breaches(schema: JsonSchema, value: unknown, at = ""): string[] {
+  if (schema.anyOf) {
+    return schema.anyOf.some((option) => breaches(option, value, at).length === 0)
+      ? []
+      : [`${at} matches no option`];
+  }
+  const found = typeOf(value);
+  const types = schema.type === undefined ? [] : [schema.type].flat();
+  if (
+    types.length > 0 &&
+    !types.some((type) => type === found || (type === "number" && found === "integer"))
+  ) {
+    return [`${at} is ${found}, not ${types.join(" or ")}`];
+  }
+  if (schema.const !== undefined && value !== schema.const) return [`${at} is not the constant`];
+  if (schema.enum && !schema.enum.includes(value)) return [`${at} is not one of the values`];
+  if (found === "array" && schema.items) {
+    const items = schema.items;
+    return (value as unknown[]).flatMap((item, n) => breaches(items, item, `${at}/${n}`));
+  }
+  if (found !== "object") return [];
+  const record = value as Record<string, unknown>;
+  const properties = schema.properties ?? {};
+  return [
+    ...(schema.required ?? [])
+      .filter((key) => !(key in record))
+      .map((key) => `${at}/${key} is missing`),
+    ...Object.keys(record)
+      .filter((key) => schema.additionalProperties === false && !(key in properties))
+      .map((key) => `${at}/${key} is not allowed`),
+    ...Object.entries(record).flatMap(([key, item]) => {
+      const property = properties[key];
+      return property ? breaches(property, item, `${at}/${key}`) : [];
+    }),
+  ];
+}
+
+describe("the station route against its OpenAPI document", () => {
+  it.each([
+    { name: "a number", id: "42", status: 400 },
+    { name: "a name", id: "koeln", status: 400 },
+    { name: "an id of 10,000 characters", id: "x".repeat(10_000), status: 400 },
+    { name: "an unknown station", id: ICE_693.id, status: 404 },
+  ])("answers $name with the documented $status body", async ({ id, status }) => {
+    const app = await appWith();
+    const document = (await (await app.request(OPENAPI_PATH)).json()) as {
+      paths: Record<
+        string,
+        {
+          get: {
+            responses: Record<string, { content: { "application/json": { schema: JsonSchema } } }>;
+          };
+        }
+      >;
+    };
+    const schema =
+      document.paths["/api/v1/stations/{id}"]?.get.responses[String(status)]?.content[
+        "application/json"
+      ].schema;
+    expect(schema?.additionalProperties).toBe(false);
+    const response = await app.request(`/api/v1/stations/${id}`);
+    expect(response.status).toBe(status);
+    expect(breaches(schema ?? {}, await response.json())).toEqual([]);
+  });
+
+  it("finds a body the document does not allow", () => {
+    const schema: JsonSchema = {
+      type: "object",
+      properties: { error: { type: "string" } },
+      required: ["error"],
+      additionalProperties: false,
+    };
+    expect(breaches(schema, { error: "invalid_request", message: "no" })).toEqual([
+      "/message is not allowed",
+    ]);
+    expect(breaches(schema, {})).toEqual(["/error is missing"]);
+    expect(breaches(schema, { error: true })).toEqual(["/error is boolean, not string"]);
+  });
 });
 
 describe("SearchService", () => {
@@ -238,6 +366,7 @@ describe("SearchService", () => {
       timetable: { load },
       places: async () => [],
       now: () => now,
+      elapsed: () => now,
       logger: silent,
     });
     await service.ready();
@@ -256,6 +385,7 @@ describe("SearchService", () => {
       timetable: { load },
       places: async () => [],
       now: () => now,
+      elapsed: () => now,
       logger: { error: (line) => errors.push(line) },
     });
     await service.ready();
@@ -283,6 +413,7 @@ describe("GET /api/v1/openapi.json", () => {
       ["limit", false],
       ["kinds", false],
       ["lang", false],
+      ["at", false],
     ]);
   });
 

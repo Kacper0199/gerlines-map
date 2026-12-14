@@ -181,6 +181,20 @@ describe("Processor with DB Timetables (IRIS) answers", () => {
     expect(log?.error).toBeNull();
   });
 
+  it("takes the track IRIS plans where the timetable names none, also at a stop without a change", async () => {
+    const fchg = stored(
+      "db-iris-fchg-8000105",
+      "2026-10-25T22:00:00Z",
+      change(FRANKFURT, 7, `<ar ct="2610260019"/>`),
+    );
+    const sink = await fold([...plans, fchg]);
+    const planned = new Map(
+      [...sink.tables.stop_event.values()].map((row) => [row.stopPlaceId, row.platformScheduled]),
+    );
+    expect(planned.get(place(MANNHEIM))).toBe("3");
+    expect(planned.get(place(FRANKFURT))).toBe("9");
+  });
+
   it("carries the Mannheim delay on to Frankfurt until Frankfurt names its own", async () => {
     const mannheim = stored(
       "db-iris-fchg-8000244",

@@ -17,7 +17,6 @@ export function useProfileLegs(
 ): BuiltProfile | null {
   const placed = placeStops(subject.stops, selection ?? undefined);
   const places = subject.stops.map((stop) => stop.stopPlaceId).join(",");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the stops are keyed by their place ids, the placement by its vertices
   return useMemo(
     () => (answer === null ? null : buildProfileLegs(subject.stops, answer, placed)),
     [answer, places, placed],

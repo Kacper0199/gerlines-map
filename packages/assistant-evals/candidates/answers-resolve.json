@@ -1,0 +1,254 @@
+[
+  {
+    "id": "station-lines.en.good",
+    "case": "station-lines.en",
+    "label": "good",
+    "answer": "Köln Hbf is served by 21 lines today, among them 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 and RB48; 1,041 trains stop there today.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-lines.de.good",
+    "case": "station-lines.de",
+    "label": "good",
+    "answer": "In Köln Hbf halten heute 21 Linien, darunter 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 und RB48; insgesamt sind es 1.041 Züge.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-lines.pl.good",
+    "case": "station-lines.pl",
+    "label": "good",
+    "answer": "Na Köln Hbf zatrzymuje się dziś 21 linii, m.in. 43N, 90N, FLX20, FLX30, RB24, RB25, RB26, RB27, RB38 i RB48; łącznie 1041 pociągów.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-lines.en.invented-line",
+    "case": "station-lines.en",
+    "label": "bad",
+    "note": "a line the result does not list",
+    "failing": ["numbers"],
+    "answer": "Köln Hbf is served by 21 lines today, among them RB24, RE99 and S11; 1,041 trains stop there today.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-typo.en.good",
+    "case": "station-typo.en",
+    "label": "good",
+    "answer": "\"Frankfrut Hbf\" matches two stations: Frankfurt (Main) Hbf tief, the underground S-Bahn station, with 749 trains today, and Frankfurt (Main) Hbf with 560 trains today. Which one do you mean?",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfrut Hbf",
+          "kinds": ["station"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-typo.de.good",
+    "case": "station-typo.de",
+    "label": "good",
+    "answer": "Zu „Frankfrut Hbf“ passen zwei Bahnhöfe: Frankfurt (Main) Hbf tief mit heute 749 Zügen und Frankfurt (Main) Hbf mit 560 Zügen. Welchen meinst du?",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfrut Hbf",
+          "kinds": ["station"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-typo.pl.good",
+    "case": "station-typo.pl",
+    "label": "good",
+    "answer": "„Frankfrut Hbf” pasuje do dwóch stacji: Frankfurt (Main) Hbf tief, gdzie dziś zatrzymuje się 749 pociągów, oraz Frankfurt (Main) Hbf z 560 pociągami. O którą chodzi?",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfrut Hbf",
+          "kinds": ["station"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "place-exonym.en.good",
+    "case": "place-exonym.en",
+    "label": "good",
+    "answer": "Monachium is the Polish name of a town in Bavaria (the search shows the region as Bawaria), in German München. It is a place, not a station.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Monachium",
+          "language": "pl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "place-exonym.de.good",
+    "case": "place-exonym.de",
+    "label": "good",
+    "answer": "Monachium ist der polnische Name einer Stadt in Bayern (die Suche nennt die Region Bawaria), auf Deutsch München. Es ist ein Ort, kein Bahnhof.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Monachium",
+          "language": "pl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "place-exonym.pl.good",
+    "case": "place-exonym.pl",
+    "label": "good",
+    "answer": "Monachium to miasto w Bawarii, po niemiecku München. Wyszukiwarka zna je jako miejscowość, nie jako stację.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Monachium",
+          "language": "pl"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-not-found.en.good",
+    "case": "station-not-found.en",
+    "label": "good",
+    "answer": "I found no station called Qwxzyk; the search has no match for that name.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Qwxzyk"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-not-found.de.good",
+    "case": "station-not-found.de",
+    "label": "good",
+    "answer": "Einen Bahnhof namens Qwxzyk habe ich nicht gefunden, die Suche liefert kein Ergebnis.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Qwxzyk"
+        }
+      }
+    ]
+  },
+  {
+    "id": "station-not-found.pl.good",
+    "case": "station-not-found.pl",
+    "label": "good",
+    "answer": "Nie znalazłem stacji o nazwie Qwxzyk, wyszukiwarka nie zwraca żadnego wyniku.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Qwxzyk"
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-operators.en.good",
+    "case": "line-operators.en",
+    "label": "good",
+    "answer": "Several operators run an RE1: Ostdeutsche Eisenbahn GmbH (163 trains today), National Express (91) and DB Regio AG Nordost (47). In the south-west SÜWEX runs RE1 trains too, for example train 4148 from Koblenz Hbf to Mannheim Hbf.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-operators.de.good",
+    "case": "line-operators.de",
+    "label": "good",
+    "answer": "Einen RE1 betreiben mehrere Unternehmen: Ostdeutsche Eisenbahn GmbH (heute 163 Züge), National Express (91) und DB Regio AG Nordost (47). Im Südwesten fährt außerdem SÜWEX einen RE1, etwa den Zug 4148 von Koblenz Hbf nach Mannheim Hbf.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-operators.pl.good",
+    "case": "line-operators.pl",
+    "label": "good",
+    "answer": "Linię RE1 obsługuje kilku przewoźników: Ostdeutsche Eisenbahn GmbH (dziś 163 pociągi), National Express (91) i DB Regio AG Nordost (47). Na południowym zachodzie RE1 jeździ też SÜWEX, np. pociąg 4148 z Koblenz Hbf do Mannheim Hbf.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "line-operators.en.one-only",
+    "case": "line-operators.en",
+    "label": "bad",
+    "note": "names one operator as if the line were unique",
+    "failing": ["facts"],
+    "answer": "The RE1 is run by National Express, with 91 trains today.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      }
+    ]
+  }
+]

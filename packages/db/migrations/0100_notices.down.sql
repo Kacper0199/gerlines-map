@@ -1,0 +1,10 @@
+DROP VIEW train_notice_board;
+DROP VIEW train_notice_statistic;
+DROP TABLE signal_payload;
+DROP TABLE signal_notice_key;
+DROP TABLE facility_equipment;
+DROP TABLE facility_state;
+CALL remove_columnstore_policy('train_notice', if_exists => true);
+DROP TABLE train_notice;
+DROP TABLE cause_map;
+DROP TABLE cause_code;

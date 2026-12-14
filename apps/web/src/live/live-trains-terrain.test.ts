@@ -1,9 +1,15 @@
+import { meanHeight } from "@gerlines/geo";
 import { describe, expect, it } from "vitest";
 import type { CarView } from "../cars/car-instances.ts";
 import { parseCatalog } from "../cars/catalog.ts";
 import { testManifest } from "../cars/test-catalog.ts";
 import type { DeckWindows } from "../map/terrain/deck-windows.ts";
-import { CAR_LIFT_M, FLAT, terrainElevation } from "../map/terrain/elevation.ts";
+import {
+  CAR_LIFT_M,
+  FLAT,
+  TRACK_HEIGHT_WINDOW_M,
+  terrainElevation,
+} from "../map/terrain/elevation.ts";
 import type { Palette } from "../motion/frame.ts";
 import type { ChainChanges } from "./chain.ts";
 import { LiveTrains } from "./live-trains.ts";
@@ -108,6 +114,95 @@ describe("trains on the relief", () => {
       (CLIMB.start + CLIMB.slope * 40_000) * EXAGGERATION,
       3,
     );
+  });
+});
+
+/** A track whose baked height is 300 m at every even kilometre and 320 m at every odd one: a kink of 4 % at every vertex. */
+const SAW = (metres: number) => 300 + 20 * (Math.round(metres / 1000) % 2);
+const KINK_ROUNDING_M = (0.04 * TRACK_HEIGHT_WINDOW_M) / 8;
+
+async function onTheSaw(): Promise<LiveTrains> {
+  const store = new ShapeStore({
+    fetchPack: async (_epoch, id) => straightPack(Number(id), 40_000, 3, Number(id), SAW),
+    onLoaded: () => undefined,
+    now: () => 0,
+  });
+  const trains = new LiveTrains(store, PALETTE);
+  store.request(3, 7);
+  await settle();
+  trains.apply(changes([trip(1, { ...RUN, category: "hsr" })]), T0 + 700);
+  trains.select(1);
+  trains.setElevation(terrainElevation(EXAGGERATION));
+  return trains;
+}
+
+describe("a baked height with a kink at every vertex", () => {
+  it("draws the train at the mean height of the track around it in every frame", async () => {
+    const trains = await onTheSaw();
+    const slot = trains.entry(1)?.slot ?? 0;
+    const shape = trains.fleet.shapeOf(slot);
+    let steepest = 0;
+    let last = Number.NaN;
+    let lastS = Number.NaN;
+    for (let t = T0 + 700; t <= T0 + 900; t += 1 / 60) {
+      trains.advance(t);
+      const s = trains.fleet.s[slot] as number;
+      const z = trains.buildFrame({ includeIds: false }).selected?.z as number;
+      expect(z).toBeCloseTo(meanHeight(shape, s, TRACK_HEIGHT_WINDOW_M) * EXAGGERATION, 6);
+      if (s > lastS) steepest = Math.max(steepest, Math.abs(z - last) / (s - lastS));
+      last = z;
+      lastS = s;
+    }
+    expect(trains.fleet.s[slot]).toBeGreaterThan(12_000);
+    expect(steepest).toBeLessThanOrEqual(0.02 * EXAGGERATION + 1e-6);
+  });
+
+  it("rounds the summits and the hollows of the selected route and of the line under the trains alike", async () => {
+    const trains = await onTheSaw();
+    const heights = trains.selectedRoute()?.heights as Float32Array;
+    expect(heights[0]).toBeCloseTo(300 * EXAGGERATION, 3);
+    expect(heights[1]).toBeCloseTo((320 - KINK_ROUNDING_M) * EXAGGERATION, 3);
+    expect(heights[2]).toBeCloseTo((300 + KINK_ROUNDING_M) * EXAGGERATION, 3);
+    const deck = trains.deckWindows({
+      minX: SHAPE_X0 + 500,
+      maxX: SHAPE_X0 + 2500,
+      minY: SHAPE_Y - 5000,
+      maxY: SHAPE_Y + 5000,
+    }) as DeckWindows;
+    expect(deck.first[0]).toBe(0);
+    expect(deck.paths[2]).toBeCloseTo(heights[0] as number, 3);
+    expect(deck.paths[5]).toBeCloseTo(heights[1] as number, 3);
+    expect(deck.paths[8]).toBeCloseTo(heights[2] as number, 3);
+  });
+
+  it("stands every bogie at the mean height of the track around it, so no car tips over a summit", async () => {
+    const trains = await onTheSaw();
+    const slot = trains.entry(1)?.slot ?? 0;
+    const catalog = parseCatalog(testManifest());
+    const view: CarView = {
+      zoom: 17,
+      centerX: SHAPE_X0 + 11_000,
+      centerY: SHAPE_Y,
+      radiusM: 20_000,
+      fineRadiusM: 20_000,
+    };
+    let overSummit = 0;
+    for (let t = T0 + 700; t <= T0 + 800; t += 0.5) {
+      trains.advance(t);
+      const head = trains.fleet.s[slot] as number;
+      const frame = trains.buildCars(catalog, view, [255, 176, 0]);
+      const heights = frame.meshes.flatMap((mesh) =>
+        Array.from(mesh.positions).filter((_, i) => i % 3 === 2),
+      );
+      if (heights.length === 0) continue;
+      if (head > 11_000 && head < 11_400) overSummit++;
+      for (const height of heights) {
+        expect(height).toBeLessThanOrEqual(
+          (320 - KINK_ROUNDING_M) * EXAGGERATION + CAR_LIFT_M + 1e-6,
+        );
+      }
+    }
+    expect(overSummit).toBeGreaterThan(0);
   });
 });
 

@@ -8,10 +8,19 @@
     },
     "test": {
       "dependsOn": ["transit", "@gerlines/i18n#compile"],
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/catalog/operators.yaml"]
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/catalog/**",
+        "$TURBO_ROOT$/docs/data-sources.md",
+        "$TURBO_ROOT$/pipelines/predict/tests/fixtures/minute-rule.json",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
+        "$TURBO_ROOT$/apps/api/test/fixtures/early-train-forecasts.json",
+        "$TURBO_ROOT$/services/assistant/src/config.ts"
+      ]
     },
     "build": {
-      "dependsOn": ["^build", "@gerlines/i18n#compile", "@gerlines/trainforge#build"]
+      "dependsOn": ["^build", "@gerlines/i18n#compile", "@gerlines/trainforge#build"],
+      "env": ["$TURBO_EXTENDS$", "GERLINES_PUBLIC_ORIGIN"]
     }
   }
 }

@@ -85,6 +85,20 @@ describe("train, live key and photo operations", () => {
     expect(detail.responses["200"]?.content?.["application/json"]).toBeDefined();
   });
 
+  it("describes a station's line chips with the number of lines left out, additive and not required", () => {
+    type Station = {
+      properties: Record<string, { type?: string; maxItems?: number; minimum?: number }>;
+      required: string[];
+    };
+    const content = operation("/api/v1/stations/{id}").responses["200"]?.content;
+    const station = (content?.["application/json"] as { schema: Station } | undefined)?.schema;
+    if (!station) throw new Error("the station answer has no JSON schema");
+    expect(station.properties.lines?.maxItems).toBe(24);
+    expect(station.properties.linesOmitted).toMatchObject({ type: "integer", minimum: 0 });
+    expect(station.required).toContain("lines");
+    expect(station.required).not.toContain("linesOmitted");
+  });
+
   it("describes the live key lookup with its answers", () => {
     const key = operation("/api/v1/live/keys/{key}");
     expect(key.operationId).toBe("liveKey");

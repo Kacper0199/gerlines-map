@@ -7,14 +7,26 @@ import {
   SearchKind,
   SearchLocale,
   type SearchResponse,
+  type SearchResult,
+  type StationAnswer,
 } from "@gerlines/schema/search";
 import type { Context, Hono } from "hono";
 import { z } from "zod";
-import { clientKeyOf, refuseOverLimit } from "../client-limit.ts";
+import {
+  type ClientClasses,
+  classedLimiter,
+  clientKeyOf,
+  refuseOverLimit,
+} from "../client-limit.ts";
 import { SEARCH_RATE_LIMIT } from "../limits.ts";
+import { monotonicNow } from "../monotonic.ts";
+import { readAt } from "../signals/http.ts";
+import { throttledLog } from "../throttled-log.ts";
 import type { TrustedProxies } from "./client-address.ts";
 import { fixedWindowLimiter, type RateLimiter } from "./rate-limit.ts";
+import type { SearchIndex } from "./search-index.ts";
 import type { SearchService } from "./service.ts";
+import { searchSources } from "./sources.ts";
 
 export { SEARCH_RATE_LIMIT } from "../limits.ts";
 
@@ -45,15 +57,23 @@ export const searchQuerySchema = z.object({
     .optional()
     .describe("Comma list of station, train, line, place; all when left out"),
   lang: SearchLocale.default("en").describe("Language of place names"),
+  at: z
+    .string()
+    .optional()
+    .describe(
+      "ISO 8601 instant with its offset that running and coming trains are ranked for, now when left out",
+    ),
 });
 
 export interface SearchRouteDependencies {
   readonly service: SearchService | undefined;
   readonly logger: { error(line: string): void };
   readonly now?: () => number;
+  readonly elapsed?: () => number;
   readonly limiter?: RateLimiter;
   readonly trustedProxies?: TrustedProxies;
   readonly peerAddress?: (context: Context) => string;
+  readonly classes?: ClientClasses | null | undefined;
 }
 
 export { remoteAddress } from "../client-limit.ts";
@@ -66,18 +86,39 @@ export function registerSearchRoutes(
   app: Hono,
   {
     service,
+    logger,
     now = Date.now,
+    elapsed = monotonicNow,
     limiter = fixedWindowLimiter({
       limit: SEARCH_RATE_LIMIT,
       windowMs: SEARCH_RATE_WINDOW_MS,
-      now,
+      now: elapsed,
     }),
     trustedProxies,
     peerAddress,
+    classes,
   }: SearchRouteDependencies,
 ): void {
-  const clientKey = clientKeyOf({ trustedProxies, peerAddress });
-  const limited = (context: Context) => refuseOverLimit(context, limiter, clientKey(context));
+  const clientKey = clientKeyOf({ trustedProxies, peerAddress, classes });
+  const budget = classedLimiter(limiter, classes, "search", SEARCH_RATE_WINDOW_MS, elapsed);
+  const limited = (context: Context) => refuseOverLimit(context, budget, clientKey(context));
+  const logSources = throttledLog((line) => logger.error(line), elapsed);
+  /** The block of an answer from `index`; none, and a line in the log, when a source cannot be named. */
+  const blockOf = (results: readonly SearchResult[], index: SearchIndex, locale: SearchLocale) => {
+    try {
+      return searchSources(results, service?.sourcesOf(index) ?? null, {
+        serviceDate: index.serviceDate,
+        locale,
+        place: (id) => index.place(id),
+        lineSources: (id) => index.lineSourcesOf(id),
+      });
+    } catch (error) {
+      logSources(
+        `search sources block failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return undefined;
+    }
+  };
   const unavailable = (context: Context) => {
     context.header("Cache-Control", "no-store");
     if (!service) return context.json({ error: "not_configured" }, 503);
@@ -92,7 +133,10 @@ export function registerSearchRoutes(
     if (!id.success) {
       context.header("Cache-Control", "no-store");
       return context.json(
-        { error: "invalid_request", message: "The station id must be a UUID." },
+        {
+          error: "invalid_request",
+          issues: [{ path: "id", message: "The station id must be a UUID." }],
+        },
         400,
       );
     }
@@ -100,7 +144,10 @@ export function registerSearchRoutes(
     if (!index) return unavailable(context);
     const station = index.station(id.data);
     context.header("Cache-Control", STATION_CACHE);
-    return station ? context.json(station) : context.json({ error: "not_found" }, 404);
+    if (!station) return context.json({ error: "not_found" }, 404);
+    const sources = blockOf([station], index, "de");
+    const body: StationAnswer = { ...station, ...(sources ? { sources } : {}) };
+    return context.json(body);
   });
 
   app.get(SEARCH_PATH, (context) => {
@@ -123,16 +170,24 @@ export function registerSearchRoutes(
     const index = service?.current();
     if (!index) return unavailable(context);
     const { q, limit, kinds, lang } = parsed.data;
+    const at = readAt(parsed.data.at, now());
+    if (Array.isArray(at)) {
+      context.header("Cache-Control", "no-store");
+      return context.json({ error: "invalid_request", issues: at }, 400);
+    }
+    const results = index.search(q, {
+      limit,
+      locale: lang,
+      nowMs: at.getTime(),
+      ...(kinds ? { kinds } : {}),
+    });
+    const sources = blockOf(results, index, lang);
     const body: SearchResponse = {
       query: q,
       serviceDate: index.serviceDate,
       timetableVersion: index.timetableVersion,
-      results: index.search(q, {
-        limit,
-        locale: lang,
-        nowMs: now(),
-        ...(kinds ? { kinds } : {}),
-      }),
+      results,
+      ...(sources ? { sources } : {}),
     };
     context.header("Cache-Control", RESULT_CACHE);
     return context.json(body);

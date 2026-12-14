@@ -1,0 +1,114 @@
+<timetable station="Köln Hbf" eva="8000207">
+
+<s id="-1739595645994651322-2611121833-10" eva="8000207">
+    <m id="6e0b04b3-0ba3-4793-934f-e932a1fcb3d3" t="h" from="2610220837" to="2612042100" cat="BAUARBEITEN" ts="2611121509" ts-tts="26-11-12 15:09:39.294" pr="3"/>
+    <m id="636cdada-630e-4ca6-8656-72d4f4c39f04" t="h" from="2608191244" to="2612042100" cat="BAUARBEITEN" ts="2611121509" ts-tts="26-11-12 15:09:39.294" pr="3"/>
+    <ar cpth="Köln-Worringen|Köln-Blumenberg|Köln-Chorweiler Nord|Köln-Chorweiler|Köln Volkhovener Weg|Köln-Longerich|Köln Geldernstr./Parkgürtel|Köln-Nippes|Köln Hansaring" ct="2611121858" l="S6">
+        <m id="8828403746909942331-3567684240521706904" t="d" c="39" ts="2611121836" ts-tts="26-11-12 18:36:14.863"/>
+    </ar>
+    <dp cpth="Köln Messe/Deutz|Köln-Buchforst|Köln-Mülheim|Köln-Holweide|Köln-Dellbrück|Duckterath|Bergisch Gladbach" ct="2611121859" l="S6">
+        <m id="8828403746909942331-3567684240521706904" t="d" c="39" ts="2611121836" ts-tts="26-11-12 18:36:14.863"/>
+    </dp>
+</s>
+
+
+<s id="-9999000000000000006-2611120857-26" eva="8000207">
+    <ar cpth="Beispielstadt Ost|Testhausen Mitte|Probstadt Ost|Musterberg Nord|Fiktivburg Nord|Platzhalterfeld Hbf|Musterberg Süd|Mustertal Süd|Neudorf am Beispiel Bf|Platzhalterfeld Bf|Fiktivburg Hbf|Beispielheim Mitte|Probstadt Nord|Platzhalterfeld Nord|Probstadt Hbf|Fiktivburg Süd|Neudorf am Beispiel Ost|Mustertal West|Musterstadt Süd" ppth="Beispielstadt Ost|Testhausen Mitte|Probstadt Ost|Musterberg Nord|Fiktivburg Nord|Platzhalterfeld Hbf|Musterberg Süd|Mustertal Süd|Neudorf am Beispiel Bf|Platzhalterfeld Bf|Fiktivburg Hbf|Beispielheim Mitte|Probstadt Nord|Platzhalterfeld Nord|Probstadt Hbf|Fiktivburg Süd|Neudorf am Beispiel Ost|Mustertal West|Musterstadt Süd" pp="6" ct="2611121840" pt="2611121642" fb="IC 996862">
+        <m id="invented-message-15" t="f" c="0" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-16" t="d" c="7" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-17" t="f" c="0" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-18" t="f" c="0" ts="2611121318" ts-tts="26-11-12 13:18:00.000"/>
+        <m id="invented-message-19" t="d" c="40" ts="2611121335" ts-tts="26-11-12 13:35:00.000"/>
+        <m id="invented-message-20" t="f" c="0" ts="2611121549" ts-tts="26-11-12 15:49:00.000"/>
+    </ar>
+    <dp cpth="" ppth="Testhausen Süd|Exempelhafen Bf|Mustertal Ost|Beispielheim Bf|Erfundenau West|Beispielheim Süd|Beispielstadt Nord" pp="6" ct="2611121837" pt="2611121650" cs="c" clt="2611121547" fb="IC 996862">
+        <m id="invented-message-15" t="f" c="0" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-16" t="d" c="7" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-17" t="f" c="0" ts="2611121307" ts-tts="26-11-12 13:07:00.000"/>
+        <m id="invented-message-18" t="f" c="0" ts="2611121318" ts-tts="26-11-12 13:18:00.000"/>
+        <m id="invented-message-19" t="d" c="40" ts="2611121335" ts-tts="26-11-12 13:35:00.000"/>
+        <m id="invented-message-21" t="f" c="0" ts="2611121518" ts-tts="26-11-12 15:18:00.000"/>
+    </dp>
+    <tl f="F" t="p" o="80" c="IC" n="996862"/>
+</s>
+
+
+<s id="-6088731707356939215-2611121815-2" eva="8000207">
+    <ar ct="2611121823" l="RE22">
+        <m id="-8868310838520201386-" t="f" c="2000" ts="2611121834" ts-tts="26-11-12 18:34:32.757"/>
+    </ar>
+    <dp ct="2611121826" l="RE22">
+        <m id="-6349535771161694049-" t="f" c="0" ts="2611121807" ts-tts="26-11-12 18:07:25.414"/>
+        <m id="-8868310838520201386-" t="f" c="2000" ts="2611121834" ts-tts="26-11-12 18:34:32.757"/>
+    </dp>
+</s>
+
+
+<s id="9999000000000000007-2611122053-10" eva="8000207">
+    <ar cp="16" ct="2611122304">
+        <m id="invented-message-22" t="d" c="2" ts="2611122151" ts-tts="26-11-12 21:51:00.000"/>
+        <m id="invented-message-23" t="f" c="0" ts="2611122236" ts-tts="26-11-12 22:36:00.000"/>
+        <m id="invented-message-24" t="f" c="0" ts="2611122236" ts-tts="26-11-12 22:36:00.000"/>
+    </ar>
+    <dp cp="16" ct="2611122308">
+        <m id="invented-message-22" t="d" c="2" ts="2611122151" ts-tts="26-11-12 21:51:00.000"/>
+    </dp>
+</s>
+
+
+<s id="-8932280174819851842-2611121541-6" eva="8000207">
+    <ar cp="4 A-C" ct="2611121816">
+        <m id="4143816647225830197-" t="f" c="0" ts="2611121510" ts-tts="26-11-12 15:10:21.501"/>
+        <m id="4104860033853863511--449475059815150593" t="d" c="51" ts="2611121510" ts-tts="26-11-12 15:10:21.501"/>
+        <m id="4165038421182944563-" t="f" c="0" ts="2611121532" ts-tts="26-11-12 15:32:29.416"/>
+    </ar>
+    <dp cp="4 A-C" ct="2611121820">
+        <m id="4143816647225830197-" t="f" c="0" ts="2611121510" ts-tts="26-11-12 15:10:21.501"/>
+        <m id="4104860033853863511--449475059815150593" t="d" c="51" ts="2611121510" ts-tts="26-11-12 15:10:21.501"/>
+        <m id="4165038421182944563-" t="f" c="0" ts="2611121532" ts-tts="26-11-12 15:32:29.416"/>
+        <m id="4826824344783165254-" t="f" c="0" ts="2611121730" ts-tts="26-11-12 17:30:18.761"/>
+        <m id="5808723562071247092-" t="f" c="0" ts="2611121745" ts-tts="26-11-12 17:45:22.689"/>
+    </dp>
+</s>
+
+
+<s id="8163619317220085532-2611121705-14" eva="8000207">
+    <ar ct="2611121813" l="RB24"/>
+    <dp ct="2611121816" l="RB24"/>
+</s>
+
+
+<s id="-3205199237433997691-2611121636-4" eva="8000207">
+    <ar cpth="Dortmund Hbf|Bochum Hbf|Essen Hbf|Duisburg Hbf|Düsseldorf Hbf" ppth="Dortmund Hbf|Bochum Hbf|Düsseldorf Hbf" cp="7 D-G" pp="7" ct="2611121807" pt="2611121750" wings="8428028954903351107-2611121636" l="" fb="ICE 2909">
+        <m id="-1440322827204964573-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="7210496739472881560-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="8924927923341523515-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="-2095207644282900375-978707813260060085" t="d" c="47" ts="2611121633" ts-tts="26-11-12 16:33:37.461"/>
+        <m id="-3269218451240040715-" t="f" c="0" ts="2611121741" ts-tts="26-11-12 17:41:07.075"/>
+        <m id="-882590040516274898-" t="f" c="0" ts="2611121800" ts-tts="26-11-12 18:00:56.817"/>
+    </ar>
+    <dp cpth="Bonn Hbf|Koblenz Hbf|Mainz Hbf|Frankfurt(M) Flughafen Fernbf|Frankfurt(Main)Hbf" ppth="Bonn Hbf|Koblenz Hbf|Mainz Hbf|Frankfurt(M) Flughafen Fernbf|Frankfurt(Main)Hbf" cp="7 D-G" pp="7" ct="2611121812" pt="2611121753" wings="8428028954903351107-2611121636" l="" fb="ICE 2909">
+        <m id="-1440322827204964573-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="7210496739472881560-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="8924927923341523515-" t="f" c="0" ts="2611121605" ts-tts="26-11-12 16:05:03.568"/>
+        <m id="-2095207644282900375-978707813260060085" t="d" c="47" ts="2611121633" ts-tts="26-11-12 16:33:37.461"/>
+        <m id="-882590040516274898-" t="f" c="0" ts="2611121800" ts-tts="26-11-12 18:00:56.817"/>
+    </dp>
+    <tl f="F" t="s" o="NZ" c="ICE" n="2909"/>
+</s>
+
+
+<s id="805572946089679034-2611121723-12" eva="8000207">
+    <m id="90e3db6a-c11c-413b-9b29-7c7e709e2dba" t="h" from="2606112100" to="2611160400" cat="BAUARBEITEN" ts="2611121509" ts-tts="26-11-12 15:09:38.235" pr="3"/>
+    <ar ct="2611121800" l="S19"/>
+    <dp ct="2611121802" l="S19"/>
+</s>
+
+
+<s id="7063061437792056255-2611121732-8" eva="8000207">
+    <m id="90e3db6a-c11c-413b-9b29-7c7e709e2dba" t="h" from="2606112100" to="2611160400" cat="BAUARBEITEN" ts="2611121509" ts-tts="26-11-12 15:09:38.468" pr="3"/>
+    <ar ct="2611121800" l="S19"/>
+    <dp ct="2611121801" l="S19"/>
+</s>
+
+</timetable>

@@ -4,8 +4,11 @@ The train card shows, for the stops ahead of a running train, the arrival delay 
 likely, labelled as a forecast and never as a measurement. This page defines the models, the
 backtest that decides where they ship, its results and the served table. Code:
 [pipelines/predict](../pipelines/predict/README.md), `apps/api/src/predictions`,
-`apps/web/src/components/train/forecast`. Architecture section 10: B0 and B1 ship with statistics,
-B2 (gradient boosting) later and only when it beats B0 at every horizon.
+`apps/web/src/components/train/forecast`. Architecture section 10: B0 and B1 ship with statistics.
+What follows them is designed in [forecasting.md](forecasting.md): the scorer (section Scorer below), the feed's
+error table E1, and boosted models later and only where they beat E1; weather against delay is
+[weather-delay.md](weather-delay.md). Every model around the feed is judged against the feed plus one error table
+per minutes-ahead bucket (D-096), not against B0.
 
 ## Question and decision
 
@@ -33,7 +36,7 @@ delay a train has when it leaves its current stop, and at which horizons does th
   3. category.
   A level answers when its key holds at least 20 **runs** in the training window: distinct service
   days and runs, not pairs, as one run gives a key up to 23 pairs at 8 or more stops ahead (the
-  category level answers with any count). The horizon bucket is added to the brief's keys at every level because
+  category level answers with any count). The horizon bucket is part of the keys at every level because
   the change from the current delay grows with distance; without it the train level pooled
   1-stop and 10-stop changes and lost to B0 one stop ahead in the first trial (smoke run on two days,
   MAE 0.64 against 0.61).
@@ -72,7 +75,7 @@ for `change` on the common folds 2026-08 to 2026-10), and every shipped horizon 
 the nine months by 0.13 to 0.32 minutes with intervals a few hundredths wide. The settings were not
 tuned on these folds: the horizon buckets came from the smoke run on 2025-12, outside the test
 months, and the window, the minimum of 20 and the bands were fixed before the run (the minimum
-counted pairs at first and counts runs since the review, a correction of what is counted, not a
+counted pairs at first and counts runs since, a correction of what is counted, not a
 value tuned on the results). A month held out from
 both choices (for example 2026-11 once converted) would remove the bias entirely.
 
@@ -203,7 +206,9 @@ Deutsche Bahn", and the card names the source in the reader's language (message
 ## In the API and on the card
 
 `TrainDetail.forecast` (additive, nullable): from the last passed stop (`progress.lastPassedIndex`)
-and its delay (departure, else arrival, rounded down to whole minutes), for each later served stop
+and its delay (departure, else arrival, in whole minutes truncated toward zero as the card counts them,
+D-092; the change variant adds its change to that minute, D-145, and only the table's band lookup keeps the
+minute rounded down the table was trained on), for each later served stop
 with a planned arrival and an EVA number (from the search index) at a shipped horizon: the stop
 index, stops ahead, expected delay, upper delay (p80), the level and its run count. Null when the train
 has passed no stop, has no delay there, has no numeric train number, a category the table does not
@@ -216,7 +221,7 @@ not with the entry.
 
 **Anchored on the feed (D-065).** Where the train's realtime feed predicts the stop's
 arrival (`predictedArrival` and `arrivalDelaySeconds` set, provenance `realtime`), the expected
-delay is the feed's, rounded down to whole minutes, and the upper delay adds B1's spread for that
+delay is the feed's in whole minutes truncated toward zero, and the upper delay adds B1's spread for that
 stop's key and horizon (p80 minus median of the same lookup, whose level and runs the stop keeps).
 Each stop carries `basis`: `feed_plus_spread` there, `b1` where the feed has no prediction and
 both values are B1's as above; a stop without `basis` predates the rule and is `b1`. The card then
@@ -315,7 +320,9 @@ B1 -0.38 to -0.63 minutes, the feed -0.23 at 1 stop ahead to -1.46 at 11 to 20).
 same at every horizon (MAE B1 1.04 against the feed 0.49 at 1 stop ahead, 2.01 against 1.86 at 21 to
 30); the B1 p80 cover drops to 76.0, 80.4, 76.8, 81.2, 82.3, 83.8 and 80.3 % because a final a few
 seconds into the minute above the bound now counts as over it, and the feed-anchored bound covers
-86.4 to 78.7 %. Scored against the other source's live final for the same stop (161,021 pairs where
+88.1 to 80.5 % (corrected 2026-11-12: the figures first published here, 86.4 to 78.7 %, came from a
+floating-point comparison in the check that dropped pairs lying exactly on the bound, 668 of them at
+1 stop ahead; whole seconds give the corrected figures, see section Scorer). Scored against the other source's live final for the same stop (161,021 pairs where
 both sources reported), the feed still wins at every horizon (0.47 against B1 0.89 at 1 stop ahead,
 1.50 against 1.68 at 21 to 30) and the B1 p80 cover is 81.0 to 87.6 %.
 
@@ -370,10 +377,13 @@ minus feed 0.000 in every bin).
 | 1 | 39,435 | 0.49 | 0.49 | 1.00 | -0.51 (-0.56 to -0.47) | 88.6 | 81.7 | 0.53 |
 | 2 | 35,340 | 0.85 | 0.85 | 1.26 | -0.41 (-0.46 to -0.37) | 86.3 | 84.2 | 1.10 |
 | 3 | 31,501 | 1.08 | 1.08 | 1.40 | -0.32 (-0.36 to -0.29) | 81.8 | 80.7 | 1.03 |
-| 4 to 5 | 52,105 | 1.33 | 1.33 | 1.58 | -0.25 (-0.29 to -0.22) | 83.8 | 84.5 | 1.74 |
-| 6 to 10 | 83,406 | 1.62 | 1.62 | 1.79 | -0.17 (-0.21 to -0.14) | 82.1 | 85.2 | 2.13 |
+| 4 to 5 | 52,105 | 1.33 | 1.33 | 1.58 | -0.25 (-0.28 to -0.22) | 83.8 | 84.5 | 1.74 |
+| 6 to 10 | 83,406 | 1.62 | 1.62 | 1.79 | -0.17 (-0.21 to -0.13) | 82.1 | 85.2 | 2.13 |
 | 11 to 20 | 60,270 | 1.82 | 1.82 | 1.89 | -0.07 (-0.12 to -0.02) | 82.0 | 86.9 | 2.50 |
 | 21 to 30 | 11,806 | 1.83 | 1.83 | 1.93 | -0.10 (-0.21 to +0.02) | 81.7 | 86.1 | 2.25 |
+
+Two intervals of this table (4 to 5 and 6 to 10 stops) were printed rounded twice until 2026-11-12,
+as -0.29 and -0.14; the check's JSON gives -0.2845 and -0.1349, which round to -0.28 and -0.13.
 
 On every pair the card answers (feed or not, 39,460 at 1 stop to 11,810 at 21 to 30) the MAE is
 0.49, 0.85, 1.08, 1.33, 1.62, 1.83 and 1.83 and the bound covers 88.5, 86.3, 81.8, 83.8, 82.1, 82.0
@@ -383,14 +393,14 @@ to 6.5, cover 59 to 85 %). By minutes ahead the bound covers 86.3 % (0 to 15), 8
 in whole minutes as shown) it covers 74.0 to 81.9 %; against the other source's finals 82.1 to
 89.0 %, with the card's MAE equal to the feed's there too.
 
-### Proposal for the card (built, D-065)
+### How the card uses this (D-065)
 
 - Where the feed has a prediction for the stop (99.9 % of pairs here), the forecast
   block should not offer B1's expected delay as the forecast, because at every horizon the feed's
   own predicted delay, which the stop list already shows, is as close or closer. Keep the block as
   a range from history anchored on the feed: expected = the feed's predicted delay in whole minutes,
   8 in 10 under = that plus B1's spread (p80 minus median). Measured here, that bound covers 88.6 %
-  at 1 stop ahead, 86.3 % at 2 and 81.7 to 83.8 % from 3 to 30 (78.7 to 86.4 % in seconds, 82.1 to
+  at 1 stop ahead, 86.3 % at 2 and 81.7 to 83.8 % from 3 to 30 (80.5 to 88.1 % in seconds, 82.1 to
   89.0 % against the other source's finals). It is as tight as B1's own bound (the same spread),
   wider than needed at 1 and 2 stops (88.6 and 86.3 against 81.7 and 84.2 %) and closer to 80 %
   than B1's own bound from 4 stops on. Where the feed has no prediction for a stop, keep B1 as it is. Copy and
@@ -410,6 +420,258 @@ in whole minutes as shown) it covers 74.0 to 81.9 %; against the other source's 
 - Progress offline comes from predicted times, not the engine's tick; the live card's last passed
   stop can differ by one stop around departures.
 
+## Scorer (WP-16.1)
+
+One scorer that every later forecast passes before a number reaches a user ([forecasting.md](forecasting.md)
+sections 2, 3, 5, 7 and 10). Code: `pipelines/predict/src/gerlines_predict/scorer/`; commands in the
+[package README](../pipelines/predict/README.md). It scores what the serving code answered, against references, with
+proper scores, slices, intervals from whole service days and a manifest.
+
+**Input.** Examples: one row per question asked at one as-of instant, under a binding column contract
+(`scorer/examples.py`): service day, trip, stop, category, `as_of`, planned arrival, the feed's forecast delay with
+the time it was known, the final delay and actual arrival, cancellation and the time it was known; optionally EVA
+number, train number, stops
+ahead, the current delay with its known time, source and Land, whether the feed already showed the stop cancelled,
+when the final became known, the feed or plan value with its flag, whether `as_of` falls in a gap of the crawl and the
+Berlin service date. A stop the feed shows cancelled is a certain yes for the feed's chance of 6 and 16
+minutes under the default rule. Every report also slices by whether the final was already known at `as_of`, alone
+and by minutes ahead: where it was, the feed's value in force is the final itself and the feed is scored against
+itself (a quarter of the rows at 5 minutes ahead in the archive sample, 4 % at 180). The forecast-history sample
+(WP-16.2) writes this form; the shadow driver's output (`score-shadow`) and the converted piebro days
+(`score-piebro`) are adapted to it.
+
+**Questions as code** (`scorer/questions.py`). A question is asked only while open: the stop's final arrival is after
+`as_of`, and a cancellation was not yet known (`cancelled_known_at` after `as_of` or unknown; a cancellation known
+earlier resolves the example before the forecast). The rule is DB's own: late by 6 minutes means a final delay of 360
+seconds or more, late by 16 minutes 960 seconds or more. The late rules are decided on the seconds and do not depend
+on how minutes are rounded. Whole minutes are the seconds truncated toward zero, (D-092: -30 s is 0, -90 s is -1, 359 s is 5, 360 s is 6); until then the scorer rounded down, which
+gave -1 for -30 s and moved the point errors of early stops. The consequence for every display: a card that shows
+minutes must round the same way, or a stop at 330 to 359 seconds reads "+6" while it is not late by 6 minutes. The
+table `pipelines/predict/tests/fixtures/minute-rule.json` (seconds, the minute shown, the two late answers, negative
+values and the boundaries 359, 360, 959 and 960) is the parity fixture: `wholeDelayMinutes` in `@gerlines/schema/minutes`
+is the one function every delay in whole minutes goes through (the card, the boards, the map, the assistant and the
+API's forecast), and tests in the schema, the API and the web read the fixture. The API's forecast sends truncated
+minutes, adds the change to the truncated start (D-145) and picks the table's band with the current delay rounded
+down (`trainedDelayMinutes`), the minute the table was trained on. The scorer's `card` reference reproduces what is
+served (truncated start and feed, change on the truncated start); its `b1` stays the method as trained, on the start
+rounded down, so the two differ by a minute for an early start that is not a whole number of minutes.
+
+**Changed 2026-12-11 (D-092, D-145), for readers of the API and the assistant.** `TrainForecast.fromDelayMinutes`,
+the feed-anchored `expectedDelayMinutes` and the B1 values of the change variant used to round the seconds down, so a
+start at -30 s was -1 and the stops ahead were a minute lower; they are now truncated toward zero (-30 s is 0) with
+the change added to that start. The assistant's `delayMinutes` used to round half away from zero (90 s was 2,
+330 s was 6) and now truncates too (90 s is 1, 330 s is 5). Late trains read the same as before except where the
+assistant rounded up; early trains read a minute closer to on time. Recorded answers and scores from before this
+date used the old rules. The shadow profile keeps the
+rounding down of the frozen check it reproduces. How late (Q1m) resolves to the final arrival delay and is void for a
+cancelled or unobserved stop. Late by 6 or 16 minutes (Q1) resolves to yes at 360 or 960 seconds; a cancelled stop
+counts by the switch `--cancelled`: `late` (default, the traveller's view) or `void` (DB's punctuality rule). Voids are counted by reason in the manifest, never scored. Delays are
+scored in whole minutes truncated toward zero (default; the truth, the feed, feed or plan, B0 and the climatology) or
+in seconds.
+
+**Known time** (`scorer/knowntime.py`). Every value must carry a known time at or before `as_of`. A climatology is
+known at the latest final arrival in the data it was fitted on; the B1 table, whose file does not record that time,
+at the end of the day after its last day, Europe/Berlin (a service day's arrivals ran until 12:55 UTC the next day in
+the converted months, so 04:00 the next day was too early, corrected 2026-11-12). A value known later, or a value
+without a known time, stops the run with the offending rows; there is no skipping. Times are compared in
+milliseconds, the stored precision: a timestamp without a time zone, or one with a part below the millisecond, is
+refused. The check only sees the times producers write. A file whose feed values all carry `as_of` as their known
+time is refused (the contract asks for the time the value was observed), and every manifest says per column whether
+the check proved anything: it proves nothing for the shadow profile (the driver writes the instant as the known time
+of every value) and for the current delay of piebro windows (the adapter derives `as_of` from it). As a check on the
+values themselves, every report carries a leak alarm: per minutes-ahead bucket, among open questions whose final is
+6 minutes or more late and that hold a feed value, the share where the feed equals the final to the second, flagged
+from 100 rows above a threshold per bucket. Near the stop a high share is expected, far ahead
+it is not, so one threshold of 60 % for every bucket let a partial copy through. The thresholds are twice the share in
+the 38 scored days of the WP-16.2 window plus 2 points, rounded up to a whole percent: 21, 10, 6, 3 and 3 % for 0 to
+15, 16 to 30, 31 to 60, 61 to 120 and over 120 minutes (the window's shares 9.19, 3.55, 1.53, 0.49 and 0.13 %, no
+single day above 10.2, 4.2, 2.0, 0.8 and 0.4 %). A copy of 30 % of the finals 180 minutes ahead is flagged (tested); a
+copied final gives nearly 100 %.
+
+**The feed bracket**. The feed is scored against IRIS's last word, so no single figure is its error. Over
+all pairs, a stop whose final was received by `as_of` counts the feed's own last value as a hit (error 0 by
+construction); over the pairs whose final came later, the pairs are selected on a later change. Every report that
+scores the feed therefore prints both ends, per minutes-ahead bucket and overall, with their pair counts and the
+pairs whose final time is missing (`feed_bracket` in report.json, which adds the Brier score of 6 minutes). On the
+33 days of the first WP-16.2 sample (minutes rounded down): MAE 2.57 (2.44 to 2.70) on all
+96,350,349 pairs and 3.10 (2.98 to 3.22) on the 79,999,676 whose final came later; the other 16,350,673 score 0.00.
+
+**References** (`scorer/references.py`). B0 (the current delay in whole minutes truncated toward zero; as a chance, the hard event that it is
+already at the threshold), the feed (its value, and its hard event), B1 from the served table with the API's lookup,
+the card rule D-065, the feed plus B1's spread, and a climatology by category and local hour of the planned arrival
+(lower empirical quantiles 0.1, 0.5, 0.8, 0.9 and the shares at 6 and 16 minutes, from days before the window, the
+category's all-hours cell below 200 arrivals). Feed or plan is the feed's value where it has one, else 0,
+the plan (`feed_or_plan_delay_s` and `feed_from_plan` when the examples carry them, else derived from `feed_delay_s`;
+the scorer refuses values that disagree with the feed). It answers every open question, so a model can be compared
+with it on all examples, not only on the stops the feed already shows. On the 33 days of the WP-16.2 sample the feed
+has a value for 97.6 % of the open questions 0 to 15 minutes ahead, 57.1 % at 61 to 120 and 41.7 % beyond 120, and
+the stops it covers are the later ones: beyond 120 minutes feed or plan scores MAE 3.52 on all stops and the feed 4.44
+on its own, two figures on different examples, not a comparison. Every report that
+scores the feed therefore also scores every open question in two blocks, `feed_coverage` and
+`feed_coverage_chances` (feed or plan on all of them, with the count of those where the feed has a value; the point
+block also scores the feed on those; neither block has medians or trip counts), counts the examples where the plan
+stands in, and prints the feed's coverage, the share of the cell's open questions where the feed has a
+value, beside every feed score. Each block states its example set in report.json and in the report's first section:
+the differences of a block are paired on its rows, and a block holds only rows every one of its models answers. The Python lookup equals the API's own B1 value, 80th percentile,
+level, card value, card bound and basis on all 439,369 stops of the shadow replay (feature parity, measured); the
+check found one difference in the first build, now fixed and tested.
+
+**Scores** (`scorer/scores.py`). Point: mean absolute error, mean and median error, median absolute error, shares
+within 2 and 5 minutes (reported, never decisive). Range: pinball loss per quantile, the share at or under it, its
+width from the point, central interval cover and the weighted interval score. Chances: Brier score with reliability,
+resolution and uncertainty over ten fixed bins (and the within-bin rest, so the terms add up), log loss (lower is
+better) with forecasts clipped to a floor of 0.5 % and to 99.5 %, and a calibration table with counts, intervals
+and a verdict. B0 and the feed give chances of exactly 0 or 1, so their log loss is set by the floor (a wrong
+answer costs 5.3 at a floor of 0.5 %, 6.9 at 0.1 %, 3.9 at 2 %): no log-loss difference or skill is computed or
+gated against them, only Brier. Every score
+is a function of integer sums per slice cell and service day, so days add up and reruns give the same bits.
+
+**Slices and minimum samples.** Stops ahead, minutes ahead, current delay band, the feed's delay band, category and
+category group (long-distance, regional, S-Bahn), source, local hour, weekday and Land (other dimensions for the
+shadow profile). Also the age of the feed's value at `as_of` (`as_of` minus `feed_known_at`: 0 to 1,
+1 to 5, 5 to 15, 15 to 30, 30 to 60 and over 60 minutes, each bin up to but not including its upper bound; the
+archive stores a row only on a change, so this is the time since the value last changed, not since the last poll)
+and whether `as_of` falls in a gap of the crawl (`crawl_gap`, written by the producer). `score --exclude-crawl-gaps`
+leaves the examples in a gap out; the manifest counts those in a gap, those not marked and those left out, and the
+first lines of every report say how many. The scorer trusts this per-row flag, not the producer's list of gaps in its
+manifest: the flag is inside the hashed example files and decided once, by the producer's own rule, at the
+example's `as_of`; a second membership test on time ranges could disagree at a boundary. Degraded days remain the
+producer's decision, applied by the files it lists to score, and the scorer's manifest lists the days it scored. A row
+without a label (no Land, no feed value) is counted in an `unknown` cell of that slice, and a
+slice without rows is printed as missing. A cell shows scores only from 400 pairs with an outcome (30 in
+the shadow profile, which reproduces the check's printed cells), intervals only from 5 clusters, a calibration bin
+only from 100 pairs; below that the cell keeps its counts and says below minimum.
+
+**Intervals.** Service days are not independent: the daily late share has a lag-1 autocorrelation of 0.40 inside a
+30-day window and 0.78 from June to October. The interval that decides is therefore a Newey-West
+interval across days: each day's delete-one-day pseudo-value of the score, their long-run variance with Bartlett
+weights 1 - j/4 up to lag 3 (each autocovariance over C, no small-sample factor), and since 2026-11-13 fixed-b critical
+values at b = 4/C for C days (Kiefer and Vogelsang), which also give the p-values; the t quantile on C - 1
+degrees of freedom used before covered only 89.8 % with 20 independent days. The second view, printed beside it, is
+a bootstrap of circular 7-day blocks (2,000 draws, seed 20261108). Intervals need 20 days. Both cover less than 95 %
+when days are correlated, and the reader must know it: on 2,000 simulated 30-day windows the Newey-West interval
+covers 95.2 % with independent days, 90.7 % at a lag-1 autocorrelation of 0.4 and 70.3 % at 0.8 (the block bootstrap
+86.5, 82.4 and 64.3 %; figures for 20 and 60 days, the critical values and their check against the published table
+in [forecasting.md](forecasting.md) section 10). Scores, paired differences and skill of a cell share the same days, so
+the comparison is paired. The one-morning shadow replay resamples trip instances instead, as the shadow check did,
+and its intervals say nothing about days. The calibration verdict tests each shown bin's gap (observed minus mean
+forecast) with the same day-clustered interval at a 5 % family level split over the bins; it is reported and never
+gated on, as it raises more false alarms when days are correlated (13 % of calibrated forecasts at lag-1 0.4, 34 % at
+0.8, simulated). The gates of forecasting.md section 10 decide instead.
+
+**Many comparisons** (`scorer/multiplicity.py`). A 30-day run holds about a hundred cells and thousands of paired
+differences, so some intervals exclude zero by chance. The primary cells are those of the slices with hard gates in
+[forecasting.md](forecasting.md) section 10.7 (category group, minutes ahead, the feed's delay band, source); per
+comparison their p-values carry Holm's correction, every other difference a Benjamini-Hochberg flag at 5 %, and the
+first line of every report says how many comparisons it holds.
+
+**Named days** (`scorer/calendar.py`). Excluded by default and listed with their reasons in every manifest: the
+timetable change week (the Saturday before to the Saturday after the change, 2026-12-13), the Christmas and New Year
+weeks (24 December to 6 January) and the nationwide public holidays. Holidays of single Länder and school holidays are
+not listed yet.
+
+**The service day**. The WP-16.2 sample writes `service_date` as the UTC date of the trip's first
+departure, while the operating day, the timetable, the named-day calendar, piebro and the rollups use the Berlin date;
+the UTC date moves trips that leave between midnight and 01:00 Berlin time (02:00 in summer) to the previous day.
+Where the examples carry `service_date_berlin`, it is the scorer's service day: the cluster of the intervals, the day
+of the named-day exclusions and of the weekday slice. Files are still read by the date they were written with, and a
+Berlin day spread over two files is summed across them. A Berlin day is scored only when the examples hold its own
+date; rows of another Berlin day (the morning sliver of a day whose own file is left out, or a named day) are left
+out and counted, and a scored day whose previous file is missing, the first of the window for one, lacks its first
+hour and is listed in the manifest. The duplicate key keeps `service_date` as written.
+
+**Manifest.** Each run writes `manifest.json` (package version, git commit, whether the package's files differ from
+it, Python, Polars and numpy versions, every input file with bytes and sha256, artefacts with their known time, the
+window with its named and excluded days, question rules, minimum samples, bootstrap seed, draws and cluster, row
+counts and voids), `report.json` and a markdown summary, without clock time. A rerun of the same manifest writes the
+same bytes (measured on the shadow profile and a piebro window, and tested). A value a cell cannot compute is written
+as null with its reason, never as an infinite number: a skill against a reference that scores 0 in the cell (the feed
+on the stops whose final it already showed) is null, its reason is in `skill_missing` and the report lists
+it under "Values not computed"; the writer stops, naming the cell and field, if a number that is not finite ever
+reaches it. The sums of a run are written to `<out>/sums` before any table is rendered, so a failure in rendering is
+rerun with `--from-sums <out>/sums` in seconds instead of from the examples (the same command and files only; the
+manifest says which code made the sums). The sums are checked before they are read: every file's sha256
+and a digest of each of its columns are written into the folder's fingerprint, every count column must be a 64-bit
+integer without nulls, and a changed, missing, extra or non-integer file stops the run naming the file and column.
+
+### Reproduction of the shadow check (measured)
+
+The driver output of the shadow check was regenerated from a development database (read only): the same sha256 and the
+same 519,980 finals.
+`gerlines-predict score-shadow` then compared every score field of the existing check's JSON on the same inputs:
+2,084 of 2,095 fields are equal, 150 fields of rows under 30 pairs are withheld by the minimum, and 11 differ, all in
+the seconds sensitivity for the feed. There the existing check compares `final / 60` with `feed / 60 + spread` in
+floating point, so a final equal to the feed's forecast (common one stop ahead, where the live final is frozen at the
+feed's last prediction) fails, for example `-0.6 <= -0.6000000000000001`; the scorer compares whole seconds. The
+feed-anchored bound in seconds therefore covers 88.1, 85.9, 81.3, 83.4, 81.7, 81.5 and 80.5 % from 1 to 30 stops
+ahead; the sensitivity paragraph above printed 86.4 to 78.7 % until 2026-11-12 and now gives these figures, and the
+shares within 2 minutes move in the fifth decimal. Of the 37 table rows the scorer renders in the layout of this
+page, 35 appeared verbatim. The two others were rows 4 to 5 and 6 to 10 of the card table, whose intervals
+of card minus B1 the check's own JSON gives as -0.2845 to -0.2202 and -0.2125 to -0.1349: they round to -0.28 and
+-0.13, while the table printed -0.29 and -0.14 (rounded twice); the table is corrected. The run takes 20 to 27 s at 1.24 to 1.43 GB peak RSS with the climatology and the parity check.
+
+The scorer's Brier decomposition was also checked against an earlier analysis (30 days of long-distance
+trains): on the same 63,994 test pairs it gives that analysis's Brier score, reliability, resolution and
+uncertainty for the category rate, the hierarchical base rate, persistence and the band frequency to four decimals.
+
+### A four-week window (measured)
+
+`gerlines-predict score-piebro` over the service days 2026-09-02 to 2026-09-29 (four whole weeks, no named day), with
+B1 from a table in the served format trained on 2026-06 to 2026-08 (known at the end of 2026-09-01), a climatology of
+2026-08 fitted with DB's rule, as these examples hold no cancelled stop (known at its latest final arrival,
+2026-09-01 12:55 UTC), and 2026-05 declared as the month untouched by any choice. A window that starts on 2026-09-01
+fails the known-time check, as trains of that service day leave before the table's data are complete. The adapter
+builds the backtest's pairs (3,926,610 on 2026-09-02, the backtest's count): 109,286,573 examples, 109,140,653 open
+questions (145,920 resolved before their forecast in piebro's data), every cell above the minimum, the Land slice
+one unknown cell (piebro has no Land). Intervals are Newey-West t across the 28 days; the 7-day block bootstrap gives
+-0.250 to -0.220 for the first row's difference:
+
+| stops ahead | pairs | MAE B0 | MAE B1 | B1 minus B0, 95 % | B1 p80 cover | climatology p80 cover |
+| --- | --- | --- | --- | --- | --- | --- |
+| all | 109,140,653 | 1.89 | 1.65 | -0.236 (-0.256 to -0.215) | 86.5 | 77.6 |
+| 1 | 11,811,358 | 0.61 | 0.47 | -0.141 (-0.147 to -0.135) | 92.9 | 81.1 |
+| 6 to 10 | 29,559,632 | 2.17 | 1.92 | -0.254 (-0.280 to -0.228) | 85.4 | 77.0 |
+| 21 to 30 | 5,249,294 | 3.14 | 2.86 | -0.274 (-0.301 to -0.248) | 78.9 | 73.4 |
+
+They agree with the backtest's September (MAE 1.900 and 1.665 over 2026-09-01 to 09-30). B1 passes the gate
+"beats the reference" against B0 on MAE in "all" and in all 10 primary cells (skill 12.5 %, 11.8 to 13.2 %); so does
+B0 against the climatology, while the climatology and B0 fail against B1. For the chance of 6 minutes or more,
+persistence as a hard event has the lower Brier score (0.098 against the climatology's 0.145; the difference
+climatology minus B0 is 0.047, 0.042 to 0.051) and the higher log loss (0.524 against 0.462, floor 0.5 %): a wrong yes
+or no costs the floor's log, which is why log loss is never compared with a hard event. Both fail the calibration
+gate: B0 by construction (of the stops whose train is already 6 or more minutes late, 81 % arrive that late, and 8 %
+of the others do), the climatology of August read in September in most of its bins, 2 to 10 points too low (September
+was later than August) and 24 points in a bin of 812 pairs. The run took 522 s at 1.86 GB peak RSS (four shards a day,
+`POLARS_MAX_THREADS=3`, under `nice` while a replay ran); an earlier 30-day run of the same window
+plus 2026-09-30 and 10-01 took 403 to 417 s at 1.63 to 1.73 GB. A 3-day window run twice wrote identical bytes, and
+the same command for 2026-09-01 stopped with the known-time error. Since 2026-11-13 the intervals use
+fixed-b critical values and whole minutes are truncated toward zero; this window was not rerun, so its intervals
+above are about 15 % too narrow by today's rule (multiplier 2.36 instead of 2.05 at 28 days), and the gate results
+above predate the rule that a failing gate shows no cell.
+
+### The feed against persistence on 38 days (measured; not a gate result)
+
+`gerlines-predict score --models feed,b0 --exclude-crawl-gaps` on the 38 scored days of the rebuilt WP-16.2 window
+(2025-10-27 to 12-07 without the degraded days 11-02, 11-09, 11-12 and 11-30;
+499 s, 1.22 GB peak RSS). The comparison does **not** pass the beats gate, for three separate reasons: 38 days are not
+whole weeks (Sunday appears 3 times, the other days 5 or 6) and no untouched month is declared; the primary cell where
+the feed shows the train on time fails, as there the feed is the farther of the two (difference +0.025 minutes, 0.011
+to 0.039); and 12.6 million of the pairs score the feed against its own last word. The wording
+that may be used, with the figures of this run:
+
+"Over 38 service days from 27 October to 7 December 2025, on 65.8 million stop forecasts where both answered (48 % of
+open questions with a final; the feed answers 81 %), DB's IRIS arrival forecast, as crawled by Bahn-Vorhersage, was on
+average 2.34 minutes (95 % interval across days 2.21 to 2.46) from IRIS's own last reported arrival, and the current
+delay carried forward was 2.55 minutes (2.42 to 2.68) from it. Where the final came after the forecast time, the
+figures are 2.89 and 3.03 minutes. Where the feed showed the train on time, it was the farther of the two. These are
+distances to IRIS's own last word, not errors against independently observed arrivals and not the error of the
+GerLines card. The comparison has not passed the forecast gate."
+
+On the 53.1 million pairs whose final came after the forecast time the difference is -0.137 minutes (-0.151 to
+-0.123), skill 4.5 % (4.1 to 4.9 %); an earlier run, before the current delay counted a stop as passed only
+once its reported minute had ended and with minutes rounded down, gave 2.89 against 3.02 minutes and 4.4 %. Intervals
+are Newey-West with fixed-b critical values across the 38 Berlin service days.
+
 ## Limits
 
 - **No comparison with DB's own forecast in the backtest.** piebro keeps final values only (no
@@ -419,7 +681,7 @@ in whole minutes as shown) it covers 74.0 to 81.9 %; against the other source's 
   forecast block is an additional, historical view.
 - **An unchanged stop looks on time** in piebro (a missing change time is filled with the planned
   time), which pulls targets and current delays towards 0 for stops without realtime.
-- **Whole minutes.** IRIS minutes; the live feed gives seconds, rounded down to match.
+- **Whole minutes.** IRIS minutes; the live feed gives seconds, truncated toward zero.
 - **DB stations only.** Stops abroad have no EVA row and no forecast.
 - **Timetable changes.** A train number that changed at the timetable change (2025-12-14) or later
   falls back to the stop and category levels until the table is rebuilt.

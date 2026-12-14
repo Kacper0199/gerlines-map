@@ -363,12 +363,12 @@ export class LiveRunner {
     const current = processor.matcher.foreign.get("gtfsde-rt");
     const loaded = current instanceof GtfsdeTimetable ? current.files : [];
     if (files.length === 0 || files.join("\n") === loaded.join("\n")) return;
-    const foreign = new Map<string, ForeignTimetable>([
-      ["gtfsde-rt", await GtfsdeTimetable.load(files, processor.matcher.timetable)],
-    ]);
+    const statics = await GtfsdeTimetable.load(files, processor.matcher.timetable);
+    const foreign = new Map<string, ForeignTimetable>([["gtfsde-rt", statics]]);
     processor.matcher.replaceForeign(foreign);
     logger.log("info", current ? "gtfs.de statics reloaded" : "gtfs.de statics loaded", {
       files: files.length,
+      refusedTimes: statics.refusedTimes,
     });
   }
 

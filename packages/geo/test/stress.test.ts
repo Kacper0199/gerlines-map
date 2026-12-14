@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { PROPERTY_SEED } from "./arbitraries.ts";
+import { PROPERTY_SEED, propertyRuns } from "./arbitraries.ts";
 import { runStress } from "./stress-scenario.ts";
 
 describe("controller under realistic realtime (curved 120 km shapes, 24 to 120 fps with jitter, updates every 20 to 60 s, epoch 1.8e9)", () => {
@@ -29,7 +29,7 @@ describe("controller under realistic realtime (curved 120 km shapes, 24 to 120 f
         });
         expect(result.updates).toBeGreaterThan(15);
       }),
-      { seed: PROPERTY_SEED, numRuns: 40 },
+      { seed: PROPERTY_SEED, numRuns: propertyRuns({ full: 40, quick: 10 }) },
     );
   });
 });

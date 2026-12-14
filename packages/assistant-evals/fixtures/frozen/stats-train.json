@@ -1,0 +1,15 @@
+{
+ "id": "stats-train",
+ "recording": "stats-train",
+ "note": "train number 2124, shared by three trains",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"stats","input":{"scope":"train","number":"2124","include":["delayHistogram"]},"result":{"ok":true,"tool":"stats","data":{"scope":"train","period":{"from":"2026-10-25","to":"2026-10-25","days":1},"categories":null,"included":["delayHistogram"],"freshness":{"refreshedAt":null,"maxLagMinutes":40,"note":"Statistics are up to about 40 minutes behind the live map, because they are read from rollups refreshed every 30 minutes."},"subject":{"number":"2124","operator":null},"summary":null,"groups":{"total":3,"table":{"columns":["operator.operator","operator.name","category","line","runs","summary.stops","summary.cancelled","summary.additional","summary.noData","summary.observed","summary.observedArrivals","summary.punctual6Percent","summary.punctual16Percent","summary.cancelledPercent","summary.meanDelayMinutes","summary.medianDelayMinutes","summary.p90DelayMinutes","summary.maxDelayMinutes","summary.platformChanged","summary.observedCarried","summary.observedPropagated"],"rows":[["O1","S-Bahn Berlin GmbH","sbahn","S2",1,28,0,0,13,15,14,100,100,0,-0.6,-3,-1,-0.1,0,0,1],["O2","Süd-Thüringen-Bahn","reg","RB41",1,12,0,0,0,12,11,100,100,0,1.9,2,3,3,0,0,5],["O3","THURBO","rfast","75",1,2,0,0,0,2,1,100,100,0,0,0,0,0,0,0,1]]}},"delayHistogram":{"columns":["fromMinutes","toMinutes","count"],"rows":[[-30,-5,0],[-5,0,15],[0,1,0],[1,2,0],[2,3,0],[3,4,0],[4,5,0],[5,6,0],[6,7,0],[7,8,0],[8,9,0],[9,10,0],[10,11,0],[11,12,0],[12,13,0],[13,14,0],[14,15,0],[15,16,0],[16,20,0],[20,25,0],[25,30,0],[30,35,0],[35,40,0],[40,45,0],[45,50,0],[50,55,0],[55,60,0],[60,90,0],[90,120,0],[120,null,0]]}},"provenance":{"routes":["/api/v1/stats/trains/{number}"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null},{"role":"observations","name":"DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror","attribution":"DELFI e.V., mirrored by traines.eu","licence":"LicenseRef-dcat-ap-de-cc-by-sa","licenceUrl":null,"holders":[],"version":null,"from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

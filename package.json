@@ -12,9 +12,15 @@
   "scripts": {
     "build": "turbo run build",
     "check": "turbo run lint typecheck test",
+    "check:e2e": "node scripts/check.mjs e2e",
+    "check:full": "node scripts/check.mjs full",
+    "check:merge": "node scripts/check.mjs merge",
+    "check:quarantine": "node scripts/quarantine.mjs run",
+    "check:quick": "node scripts/check.mjs quick",
     "db:migrate": "pnpm --filter @gerlines/db db:migrate",
     "db:reset": "pnpm --filter @gerlines/db db:reset",
     "db:rollback": "pnpm --filter @gerlines/db db:rollback",
+    "db:smoke-previous": "node scripts/smoke-previous-schema.mjs",
     "db:status": "pnpm --filter @gerlines/db db:status",
     "db:test": "pnpm --filter @gerlines/db test:integration",
     "db:types": "pnpm --filter @gerlines/db db:types",
@@ -30,7 +36,8 @@
     "live:packs": "bash infra/compose.sh --profile live run --rm live packs build --out /live",
     "live:up": "bash infra/compose.sh --profile live up -d live",
     "lint:copy": "node scripts/lint-copy.ts",
-    "lint:root": "biome check --files-ignore-unknown=true --no-errors-on-unmatched package.json turbo.json biome.json .secretlintrc.json .gitleaks.toml .vscode scripts",
+    "lint:migrations": "node scripts/lint-migrations.mjs",
+    "lint:root": "biome check --error-on-warnings --files-ignore-unknown=true --no-errors-on-unmatched package.json turbo.json biome.json .secretlintrc.json .gitleaks.toml .vscode scripts",
     "recorder:logs": "bash infra/compose.sh --profile recorder logs --follow --tail=200 recorder",
     "recorder:status": "docker exec gerlines-recorder-1 node /app/recorder.mjs status",
     "recorder:up": "bash infra/compose.sh --profile recorder up -d --build --wait recorder",
@@ -39,7 +46,10 @@
     "secrets:staged": "bash scripts/scan-staged-secrets.sh",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "deploy:check": "bash scripts/check-deploy.sh"
+    "deploy:check": "bash scripts/check-deploy.sh",
+    "world:down": "node --env-file-if-exists=.env scripts/world/world.mjs down",
+    "world:status": "node --env-file-if-exists=.env scripts/world/world.mjs status",
+    "world:up": "node --env-file-if-exists=.env scripts/world/world.mjs up"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

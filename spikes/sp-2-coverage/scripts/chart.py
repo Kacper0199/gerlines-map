@@ -1,8 +1,8 @@
 """Chart of live coverage by category: all runs (DELFI, gtfs.de) and runs at the IRIS stations (plus IRIS).
 
 Usage: python -I chart.py <results-dir> <window label>
-Writes ``coverage-by-category.png`` (300 dpi) into the results directory. Palette: dataviz reference slots 1 to 3,
-validated all-pairs in light mode; values are labelled on every bar because slot 3 is below 3:1 contrast.
+Writes ``coverage-by-category.png`` (300 dpi) into the results directory. The three colours
+stay apart under colour-blind simulation; values are labelled on every bar because the third is below 3:1 contrast.
 """
 
 import csv

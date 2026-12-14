@@ -1,0 +1,45 @@
+{
+  "offset": 0,
+  "limit": 3,
+  "total": 3,
+  "result": [
+    {
+      "number": 1,
+      "name": "Aachen Hbf",
+      "federalState": "Nordrhein-Westfalen",
+      "evaNumbers": [
+        {
+          "number": 8000001,
+          "geographicCoordinates": {
+            "type": "Point",
+            "coordinates": [6.091499, 50.7678]
+          },
+          "isMain": true
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "name": "Ahrensfelde",
+      "federalState": "Berlin",
+      "evaNumbers": [
+        {
+          "number": 8011003,
+          "geographicCoordinates": {
+            "type": "Point",
+            "coordinates": [13.565154, 52.571375]
+          },
+          "isMain": true
+        },
+        {
+          "number": 8089188,
+          "geographicCoordinates": {
+            "type": "Point",
+            "coordinates": [13.565551, 52.5712445]
+          },
+          "isMain": false
+        }
+      ]
+    }
+  ]
+}

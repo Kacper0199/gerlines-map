@@ -44,6 +44,7 @@ const E = "7eda9b92-2ddf-5610-b59b-ed665a8b2610";
 const T1 = "0190f000-0000-7000-8000-0000000000c1";
 const T2 = "0190f000-0000-7000-8000-0000000000c2";
 const T3 = "0190f000-0000-7000-8000-0000000000c3";
+const NIGHT = "0190f000-0000-7000-8000-0000000000c4";
 
 const SEED = `
 INSERT INTO source (source_id, name, licence, attribution) VALUES
@@ -174,6 +175,14 @@ describe.skipIf(!online)(
       await sql.raw(instance(T1, D1, "reg", "op-a", "100", "k100")).execute(db);
       await sql.raw(instance(T2, D1, "hsr", "op-b", "200", null)).execute(db);
       await sql.raw(instance(T3, D2, "reg", "op-a", "100", "k100")).execute(db);
+      await sql.raw(instance(NIGHT, "2026-10-20", "reg", "op-a", "777", null)).execute(db);
+      await sql`UPDATE trip_instance SET origin_departure = '2026-10-20T21:30:00Z'
+                 WHERE trip_instance_id = ${NIGHT}`.execute(db);
+      for (const [index, minute] of [870, 930, 1050].entries()) {
+        const place = [A, B, A][index] ?? A;
+        const night = { trip: NIGHT, day: "2026-10-20", index, place, minute, delay: 0 };
+        await sql.raw(stop(night)).execute(db);
+      }
       for (const row of STOPS) await sql.raw(stop(row)).execute(db);
       for (const rollup of ROLLUPS) {
         await sql.raw(`CALL refresh_continuous_aggregate('${rollup}', NULL, NULL)`).execute(db);
@@ -235,6 +244,33 @@ describe.skipIf(!online)(
         observedArrivals: 0,
         punctual6: null,
       });
+    });
+
+    it("counts only the stops planned before the asked hour, and all the stored ones after the last", async () => {
+      const bare = (answer: object | null) => ({ ...answer, before: undefined, generatedAt: "" });
+      const whole = await stats.network({ from: D1, to: D1 });
+      const cut = await stats.network({ from: D1, to: D2, before: { day: D1, hour: 9 } });
+      expect(cut.summary.stops).toBe(3);
+      expect(cut.byHour.map((hour) => hour.hour)).toEqual([8]);
+      expect(cut.byDay.map((row) => row.day)).toEqual([D1]);
+      const late = await stats.network({ from: D1, to: D1, before: { day: D1, hour: 23 } });
+      expect(bare(late)).toEqual(bare(whole));
+      const range = { from: D1, to: D2 };
+      const counted = await stats.station(A, { ...range, before: { day: D2, hour: 23 } });
+      expect(bare(counted)).toEqual(bare(await stats.station(A, range)));
+      const train = await stats.train("100", null, { ...range, before: { day: D2, hour: 9 } });
+      expect(train.groups[0]?.summary.stops).toBe(5);
+      expect(train.groups[0]?.runs).toBe(2);
+    });
+
+    it("leaves out the stops after midnight of the day before that are planned after the hour", async () => {
+      const stops = async (hour: number) => {
+        const range = { from: "2026-10-20", to: "2026-10-20", before: { day: "2026-10-21", hour } };
+        return (await stats.train("777", null, range)).groups[0]?.summary.stops;
+      };
+      expect(await stops(0)).toBe(1);
+      expect(await stops(1)).toBe(2);
+      expect(await stops(3)).toBe(3);
     });
 
     it("reads a train and its line across days with runs and the line from the timetable", async () => {
@@ -329,7 +365,9 @@ describe.skipIf(!online)(
         SELECT percentile_disc(0.5) WITHIN GROUP (ORDER BY stop_delay_s) AS q50,
                percentile_disc(0.9) WITHIN GROUP (ORDER BY stop_delay_s) AS q90
           FROM stat_stop
-         WHERE stop_place_id IN (${A}::uuid, ${B}::uuid) AND stop_delay_s IS NOT NULL`.execute(db);
+         WHERE day >= ${D1}::date AND stop_place_id IN (${A}::uuid, ${B}::uuid) AND stop_delay_s IS NOT NULL`.execute(
+        db,
+      );
       const q50 = Number(exact.rows[0]?.q50);
       const q90 = Number(exact.rows[0]?.q90);
       expect(q50).toBe(120);
@@ -338,6 +376,55 @@ describe.skipIf(!online)(
       expect(period.delayHistogram.reduce((sum, bin) => sum + bin.count, 0)).toBe(
         period.summary.observed,
       );
+    });
+
+    const named = (
+      sources:
+        | {
+            role: string;
+            id: string;
+            version: string | null;
+            from: string | null;
+            to: string | null;
+          }[]
+        | undefined,
+    ) => sources?.map(({ role, id, version, from, to }) => [role, id, version, from, to]);
+
+    it("names the sources of the rows each statistic counts, with their first and last day", async () => {
+      const range = { from: D1, to: D2 };
+      const both = [
+        ["timetable", "delfi-gtfs", "2026-10-01", D1, D2],
+        ["observations", "delfi-gtfs-rt", null, D1, D2],
+      ];
+      expect(named((await stats.network(range)).sources)).toEqual(both);
+      expect(named((await stats.land("DE-BW", range)).sources)).toEqual(both);
+      expect(named((await stats.train("100", "op-a", range)).sources)).toEqual(both);
+      expect(named((await stats.line("RE5", "op-a", range)).sources)).toEqual(both);
+      expect(named((await stats.network({ ...range, categories: ["hsr"] })).sources)).toEqual([
+        ["observations", "delfi-gtfs-rt", null, D1, D1],
+      ]);
+      expect(named((await stats.station(E, range))?.sources)).toEqual([
+        ["observations", "delfi-gtfs-rt", null, D1, D1],
+      ]);
+      expect(named((await stats.land("DE-BY", { from: D2, to: D2 })).sources)).toEqual([
+        ["timetable", "delfi-gtfs", "2026-10-01", D2, D2],
+        ["observations", "delfi-gtfs-rt", null, D2, D2],
+      ]);
+      expect((await stats.land("DE-HB", range)).sources).toEqual([]);
+      const segments = await stats.trainSegments("100", null, range);
+      expect(segments.segments).toEqual([]);
+      expect(segments.sources).toEqual([]);
+    });
+
+    it("names the licence and attribution of each source as the source table holds them", async () => {
+      const [timetable, observations] = (await stats.network({ from: D1, to: D2 })).sources ?? [];
+      expect(timetable).toMatchObject({
+        name: "DELFI test feed",
+        attribution: "Test",
+        licence: { id: "CC-BY-4.0", url: null },
+        link: null,
+      });
+      expect(observations?.name).toBe("DELFI realtime");
     });
 
     it("answers every route the same once every rollup chunk is in the columnstore", async () => {

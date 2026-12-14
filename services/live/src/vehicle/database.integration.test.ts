@@ -16,7 +16,7 @@ import type { FleetCatalogue } from "./identities.ts";
 const serverUrl = resolveDatabaseUrl(process.env);
 const required =
   process.env.GERLINES_DB_TESTS === "required" || ["1", "true"].includes(process.env.CI ?? "");
-/** A migrated builder database to run in (the test rolls back); else a throwaway one is made. */
+/** A migrated scratch database to run in (the test rolls back); else a throwaway one is made. */
 const named = process.env.GERLINES_LIVE_TEST_DATABASE ?? null;
 if (named === "gerlines")
   throw new Error("the recorder's database gerlines is never a test database");

@@ -44,63 +44,58 @@ export function CategoryBars({ rows }: { rows: StatsNetwork["byCategory"] }) {
   const copy = useStatsCopy();
   const locale = useLocale();
   return (
-    <>
-      <ul className="flex flex-col gap-3" aria-label={copy.stats.category.title}>
-        {categoryEntries(rows).map(({ category, row }) => {
-          const share = row?.summary.punctual6 ?? null;
-          return (
-            <li
-              key={category ?? "none"}
-              className="flex flex-col gap-1.5"
-              data-category={category ?? "none"}
-            >
-              <div className="type-body flex items-baseline gap-2">
-                <span
-                  aria-hidden="true"
-                  data-slot="category-dot"
-                  className="flex h-[1lh] shrink-0 items-center self-start"
-                >
-                  {isMapCategory(category) ? (
-                    <CategoryMark category={category} size={12} />
-                  ) : (
-                    <span className="size-2.5 rounded-full bg-passed" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1 wrap-break-word">
-                  {categoryLabel(copy, category)}
-                  {row === null ? null : (
-                    <span className="type-caption ml-2 inline-block whitespace-nowrap text-ink-muted">
-                      {copy.stats.category.arrivals(
-                        row.summary.observedArrivals,
-                        numberFormat(locale, 0).format(row.summary.observedArrivals),
-                      )}
-                    </span>
-                  )}
-                </span>
-                <span className="type-data text-ink">
-                  {share === null ? (
-                    <span className="type-body font-normal text-ink-muted">
-                      {copy.delay.noData}
-                    </span>
-                  ) : (
-                    <Percent share={share} />
-                  )}
-                </span>
-              </div>
-              <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-r-[3px] bg-raised">
-                {share === null ? null : (
-                  <div
-                    data-slot="category-bar"
-                    className="box-border h-full rounded-r-[3px]"
-                    style={barStyle(category, share)}
-                  />
+    <ul className="flex flex-col gap-3" aria-label={copy.stats.category.title}>
+      {categoryEntries(rows).map(({ category, row }) => {
+        const share = row?.summary.punctual6 ?? null;
+        return (
+          <li
+            key={category ?? "none"}
+            className="flex flex-col gap-1.5"
+            data-category={category ?? "none"}
+          >
+            <div className="type-body flex items-baseline gap-2">
+              <span
+                aria-hidden="true"
+                data-slot="category-dot"
+                className="flex h-[1lh] shrink-0 items-center self-start"
+              >
+                {isMapCategory(category) ? (
+                  <CategoryMark category={category} size={12} />
+                ) : (
+                  <span className="size-2.5 rounded-full bg-passed" />
                 )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="type-caption text-ink-muted">{copy.stats.category.covers}</p>
-    </>
+              </span>
+              <span className="min-w-0 flex-1 wrap-break-word">
+                {categoryLabel(copy, category)}
+                {row === null ? null : (
+                  <span className="type-caption ml-2 inline-block whitespace-nowrap text-ink-muted">
+                    {copy.stats.category.arrivals(
+                      row.summary.observedArrivals,
+                      numberFormat(locale, 0).format(row.summary.observedArrivals),
+                    )}
+                  </span>
+                )}
+              </span>
+              <span className="type-data text-ink">
+                {share === null ? (
+                  <span className="type-body font-normal text-ink-muted">{copy.delay.noData}</span>
+                ) : (
+                  <Percent share={share} />
+                )}
+              </span>
+            </div>
+            <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-r-[3px] bg-raised">
+              {share === null ? null : (
+                <div
+                  data-slot="category-bar"
+                  className="box-border h-full rounded-r-[3px]"
+                  style={barStyle(category, share)}
+                />
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

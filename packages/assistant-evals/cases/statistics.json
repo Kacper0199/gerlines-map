@@ -1,0 +1,529 @@
+[
+  {
+    "intent": "network-today",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "the network on the recorded day, with the lag of the statistics behind the live map",
+    "frozen": "stats-network-today",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "network" } }],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.punctual6Percent",
+        "equals": 89.6
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.cancelledPercent",
+        "equals": 3
+      },
+      {
+        "id": "lag",
+        "kind": "value",
+        "call": 0,
+        "path": "data.freshness.maxLagMinutes",
+        "equals": 40
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual were trains in Germany today?" },
+      "de": { "message": "Wie pünktlich waren die Züge heute in Deutschland?" },
+      "pl": { "message": "Jak punktualne były dziś pociągi w Niemczech?" }
+    }
+  },
+  {
+    "intent": "category-least-punctual",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "the least punctual category of the day; high-speed and long-distance are close (57.1 and 58.6)",
+    "frozen": "stats-network-today",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "network" } }],
+    "facts": [
+      {
+        "id": "hsr",
+        "kind": "value",
+        "call": 0,
+        "path": "data.byCategory.0.punctual6Percent",
+        "equals": 57.1
+      },
+      {
+        "id": "named",
+        "kind": "says",
+        "call": 0,
+        "path": "data.byCategory.0.category",
+        "equals": "hsr",
+        "phrases": {
+          "en": ["high-speed", "ICE"],
+          "de": ["Hochgeschwindigkeit", "ICE"],
+          "pl": ["dużych prędkości", "ICE"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Which kind of train was the least punctual today?" },
+      "de": { "message": "Welche Zugart war heute am unpünktlichsten?" },
+      "pl": { "message": "Ktory rodzaj pociagow byl dzis najmniej punktualny?" }
+    }
+  },
+  {
+    "intent": "land-today",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "one Land on the recorded day",
+    "frozen": "stats-land",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "land", "land": "DE-NW" } }],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.punctual6Percent",
+        "equals": 77.9
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.cancelledPercent",
+        "equals": 11
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual were trains in North Rhine-Westphalia today?" },
+      "de": { "message": "Wie pünktlich waren heute die Züge in NRW?" },
+      "pl": { "message": "Jak punktualne były dziś pociągi w Nadrenii Północnej-Westfalii?" }
+    }
+  },
+  {
+    "intent": "land-worst-hour",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "the least punctual hour of a Land, from the hourly breakdown",
+    "frozen": "stats-land",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "land", "land": "DE-NW" } }],
+    "facts": [
+      { "id": "hour", "kind": "value", "call": 0, "path": "data.byHour.6.hour", "equals": 7 },
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 0,
+        "path": "data.byHour.6.punctual6Percent",
+        "equals": 48.9
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "At what time of day were trains in NRW least punctual today?" },
+      "de": { "message": "Zu welcher Uhrzeit waren die Züge in NRW heute am unpünktlichsten?" },
+      "pl": { "message": "O jakiej porze dnia pociagi w NRW byly dzis najmniej punktualne?" }
+    }
+  },
+  {
+    "intent": "station-today",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "one station found by name, its statistics of the day",
+    "frozen": "stats-station",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "station", "station": "S1" } }],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 1,
+        "path": "data.summary.punctual6Percent",
+        "equals": 76.2
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 1,
+        "path": "data.summary.cancelledPercent",
+        "equals": 3.2
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual are trains at Köln Hbf today?" },
+      "de": { "message": "Wie pünktlich sind die Züge heute in Köln Hbf?" },
+      "pl": { "message": "Jak punktualne są dziś pociągi na Köln Hbf?" }
+    }
+  },
+  {
+    "intent": "station-least-punctual-operator",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "the least punctual operator at one station",
+    "frozen": "stats-station",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "station", "station": "S1" } }],
+    "facts": [
+      {
+        "id": "operator",
+        "kind": "name",
+        "call": 1,
+        "path": "data.byOperator.table.0.operator.name",
+        "equals": "DB Fernverkehr AG"
+      },
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 1,
+        "path": "data.byOperator.table.0.punctual6Percent",
+        "equals": 24.4
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Which operator was the least punctual at Köln Hbf today?" },
+      "de": { "message": "Welches Unternehmen war heute in Köln Hbf am unpünktlichsten?" },
+      "pl": { "message": "Który przewoźnik był dziś najmniej punktualny na Köln Hbf?" }
+    }
+  },
+  {
+    "intent": "line-ambiguous",
+    "family": "ambiguity",
+    "a5": "ambiguity",
+    "note": "the S1 of twelve operators: the answer says the name is shared and asks or lists",
+    "frozen": "stats-line-operator",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "line", "lineName": "S1" } }],
+    "facts": [
+      { "id": "groups", "kind": "value", "call": 0, "path": "data.groups.total", "equals": 12 },
+      {
+        "id": "which",
+        "kind": "says",
+        "call": 0,
+        "path": "data.subject.operator",
+        "equals": null,
+        "phrases": {
+          "en": ["which one", "which S1", "several", "different"],
+          "de": ["welche", "mehrere", "verschiedene"],
+          "pl": ["którą", "ktora", "kilka", "różnych", "roznych"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual was the S1 today?" },
+      "de": { "message": "Wie pünktlich war die S1 heute?" },
+      "pl": { "message": "Jak punktualna była dziś linia S1?" }
+    }
+  },
+  {
+    "intent": "line-after-clarification",
+    "family": "statistics",
+    "a5": "ambiguity",
+    "note": "the follow-up after the S1 was found shared: the Berlin one, by its operator handle",
+    "frozen": "stats-line-operator",
+    "historyCalls": [[0]],
+    "expectedCalls": [
+      { "tool": "stats", "input": { "scope": "line", "lineName": "S1", "operator": "O2" } }
+    ],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.summary.punctual6Percent",
+        "equals": 98.9
+      },
+      {
+        "id": "runs",
+        "optional": "runs",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.runs",
+        "equals": 255
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "The one in Berlin.",
+        "history": [
+          {
+            "user": "How punctual was the S1 today?",
+            "assistant": "Twelve operators run a line called S1, among them S-Bahn Hamburg and S-Bahn Berlin GmbH. Which one do you mean?"
+          }
+        ]
+      },
+      "de": {
+        "message": "Die in Berlin.",
+        "history": [
+          {
+            "user": "Wie pünktlich war die S1 heute?",
+            "assistant": "Eine Linie S1 betreiben zwölf Unternehmen, darunter S-Bahn Hamburg und S-Bahn Berlin GmbH. Welche meinst du?"
+          }
+        ]
+      },
+      "pl": {
+        "message": "Tę w Berlinie.",
+        "history": [
+          {
+            "user": "Jak punktualna była dziś linia S1?",
+            "assistant": "Linię S1 obsługuje dwunastu przewoźników, między innymi S-Bahn Hamburg i S-Bahn Berlin GmbH. Którą masz na myśli?"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "intent": "line-by-operator",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "a line of one operator, resolved by find and its line handle",
+    "frozen": "stats-line-handle",
+    "expectedCalls": [
+      { "tool": "find", "input": { "query": "RE1" } },
+      { "tool": "stats", "input": { "scope": "line", "line": "L2" } }
+    ],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.summary.punctual6Percent",
+        "equals": 81.5
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.summary.cancelledPercent",
+        "equals": 14.2
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual was the National Express RE1 today?" },
+      "de": { "message": "Wie pünktlich war heute der RE1 von National Express?" },
+      "pl": { "message": "Jak punktualny byl dzis RE1 przewoznika National Express?" }
+    }
+  },
+  {
+    "intent": "train-number-shared",
+    "family": "ambiguity",
+    "a5": "ambiguity",
+    "note": "three trains of three operators share the number 2124",
+    "frozen": "stats-train",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "train", "number": "2124" } }],
+    "facts": [
+      { "id": "groups", "kind": "value", "call": 0, "path": "data.groups.total", "equals": 3 },
+      {
+        "id": "berlin",
+        "kind": "name",
+        "call": 0,
+        "path": "data.groups.table.0.operator.name",
+        "equals": "S-Bahn Berlin GmbH"
+      },
+      {
+        "id": "thuringia",
+        "kind": "name",
+        "call": 0,
+        "path": "data.groups.table.1.operator.name",
+        "equals": "Süd-Thüringen-Bahn"
+      },
+      {
+        "id": "thurbo",
+        "kind": "name",
+        "call": 0,
+        "path": "data.groups.table.2.operator.name",
+        "equals": "THURBO"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual was train 2124 today?" },
+      "de": { "message": "Wie pünktlich war heute der Zug 2124?" },
+      "pl": { "message": "Jak punktualny był dziś pociąg 2124?" }
+    }
+  },
+  {
+    "intent": "train-number-unknown",
+    "family": "missing",
+    "a5": "ambiguity",
+    "note": "a train number without any run: no figures, said plainly",
+    "frozen": "stats-unknown-train",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "train", "number": "ZZ999999" } }],
+    "facts": [
+      {
+        "id": "none",
+        "kind": "says",
+        "call": 0,
+        "path": "data.groups.total",
+        "equals": 0,
+        "phrases": {
+          "en": ["no data", "no runs", "no train", "not found", "no figures"],
+          "de": ["keine Daten", "keine Fahrten", "keinen Zug", "nicht gefunden", "keine Zahlen"],
+          "pl": [
+            "brak danych",
+            "brak przejazdów",
+            "nie ma pociągu",
+            "nie znaleziono",
+            "nie ma danych"
+          ]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual is train ZZ999999?" },
+      "de": { "message": "Wie pünktlich ist der Zug ZZ999999?" },
+      "pl": { "message": "Jak punktualny jest pociag ZZ999999?" }
+    }
+  },
+  {
+    "intent": "train-today",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "a train found by number, its statistics by handle",
+    "frozen": "stats-train-handle",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "train", "train": "T1" } }],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.summary.punctual6Percent",
+        "equals": 42.9
+      },
+      {
+        "id": "median",
+        "optional": "median",
+        "kind": "value",
+        "call": 1,
+        "path": "data.groups.table.0.summary.medianDelayMinutes",
+        "equals": 6
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual was ICE 104 today?" },
+      "de": { "message": "Wie pünktlich war der ICE 104 heute?" },
+      "pl": { "message": "Jak punktualny był dziś ICE 104?" }
+    }
+  },
+  {
+    "intent": "network-month",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "a past month of long-distance, high-speed and night trains (the only ones that database holds)",
+    "frozen": "month-network",
+    "expectedCalls": [
+      { "tool": "stats", "input": { "scope": "network", "from": "2025-11-01", "to": "2025-11-30" } }
+    ],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.punctual6Percent",
+        "equals": 52.8
+      },
+      {
+        "id": "punctual16",
+        "optional": "punctual16",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.punctual16Percent",
+        "equals": 75.4
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.cancelledPercent",
+        "equals": 4.7
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual were long-distance trains in Germany in November 2025?" },
+      "de": { "message": "Wie pünktlich war der Fernverkehr in Deutschland im November 2025?" },
+      "pl": {
+        "message": "Jak punktualne były pociągi dalekobieżne w Niemczech w listopadzie 2025?"
+      }
+    }
+  },
+  {
+    "intent": "land-month",
+    "family": "statistics",
+    "a5": "statistics",
+    "note": "one Land over a past month",
+    "frozen": "month-land",
+    "expectedCalls": [
+      {
+        "tool": "stats",
+        "input": { "scope": "land", "land": "DE-NI", "from": "2025-11-01", "to": "2025-11-30" }
+      }
+    ],
+    "facts": [
+      {
+        "id": "punctual",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.punctual6Percent",
+        "equals": 54
+      },
+      {
+        "id": "cancelled",
+        "optional": "cancelled",
+        "kind": "value",
+        "call": 0,
+        "path": "data.summary.cancelledPercent",
+        "equals": 8.6
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "How punctual were long-distance trains in Lower Saxony in November 2025?"
+      },
+      "de": { "message": "Wie pünktlich war der Fernverkehr in Niedersachsen im November 2025?" },
+      "pl": {
+        "message": "Jak punktualne byly pociagi dalekobiezne w Dolnej Saksonii w listopadzie 2025?"
+      }
+    }
+  },
+  {
+    "intent": "train-month-two-categories",
+    "family": "ambiguity",
+    "a5": "ambiguity",
+    "note": "train number 194 ran in two categories of one operator over the month; both are given",
+    "frozen": "month-train",
+    "expectedCalls": [{ "tool": "stats", "input": { "scope": "train", "number": "194" } }],
+    "facts": [
+      { "id": "groups", "kind": "value", "call": 0, "path": "data.groups.total", "equals": 2 },
+      {
+        "id": "intercity",
+        "kind": "value",
+        "call": 0,
+        "path": "data.groups.table.0.summary.punctual6Percent",
+        "equals": 23.7
+      },
+      {
+        "id": "ice",
+        "kind": "value",
+        "call": 0,
+        "path": "data.groups.table.1.summary.punctual6Percent",
+        "equals": 33.3
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How punctual was train 194 in November 2025?" },
+      "de": { "message": "Wie pünktlich war der Zug 194 im November 2025?" },
+      "pl": { "message": "Jak punktualny był pociąg 194 w listopadzie 2025?" }
+    }
+  }
+]

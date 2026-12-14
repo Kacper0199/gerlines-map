@@ -287,6 +287,31 @@ describe.skipIf(!online)(
       expect(cut.rows.map((row) => [row.from_stop_place_id, row.route_index])).toEqual([[A, 0]]);
     });
 
+    it("names the sources of every leg on the shown pairs, as the comparison with all trains reads them", async () => {
+      const answer = await stats.trainSegments("596", null, { ...NOVEMBER, categories: ["hsr"] });
+      const pairs = answer.segments.map((segment) => [segment.from.id, segment.to.id]);
+      expect(pairs.length).toBeGreaterThan(0);
+      const expected = await sql<{ first: string; last: string }>`
+        SELECT min(service_date)::text AS first, max(service_date)::text AS last FROM segment_obs
+         WHERE service_date BETWEEN ${NOVEMBER.from}::date AND ${NOVEMBER.to}::date
+           AND (from_stop_place_id::text, to_stop_place_id::text) IN (${sql.join(
+             pairs.map(([from, to]) => sql`(${from}, ${to})`),
+           )})`.execute(db);
+      expect(answer.sources).toEqual([
+        {
+          id: "test-rt",
+          role: "observations",
+          name: "Test realtime",
+          attribution: "Test",
+          licence: { id: "CC-BY-4.0", url: null },
+          link: null,
+          version: null,
+          from: expected.rows[0]?.first,
+          to: expected.rows[0]?.last,
+        },
+      ]);
+    });
+
     it("profiles the same legs once stat_segment and segment_day are in the columnstore", async () => {
       const read = async () => [
         await stats.trainSegments("596", null, { ...NOVEMBER, categories: ["hsr"] }),

@@ -1,13 +1,13 @@
 import { useLocale } from "@gerlines/i18n/react";
 import { useStatsCopy } from "@gerlines/i18n/stats";
-import { IconButton, Input, Tabs, TabsContent, TabsList, TabsTrigger } from "@gerlines/ui";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconButton, Input } from "@gerlines/ui";
+import { ChevronLeftIcon, ChevronRightIcon } from "@gerlines/ui/icons";
 import { useEffect, useRef, useState } from "react";
+import { ChoiceMenu } from "./ChoiceMenu.tsx";
 import { Field } from "./Field.tsx";
 import { formatMonth } from "./format.ts";
 import {
   addDays,
-  berlinDay,
   clampRange,
   FIRST_DAY,
   FIRST_MONTH,
@@ -17,6 +17,7 @@ import {
   shiftMonth,
   validateRange,
 } from "./periods.ts";
+import { shownDayNow, useShownDay } from "./shown-day.ts";
 import { useStatsStore } from "./store.ts";
 
 const COMMIT_DELAY_MS = 400;
@@ -28,8 +29,10 @@ function tabOf(period: PeriodChoice): Tab {
   return period.kind;
 }
 
+const TABS: readonly Tab[] = ["today", "days7", "days30", "month", "custom"];
+
 function isTab(value: unknown): value is Tab {
-  return ["today", "days7", "days30", "month", "custom"].includes(String(value));
+  return TABS.some((tab) => tab === value);
 }
 
 function periodForTab(tab: Tab, today: string): PeriodChoice {
@@ -51,7 +54,7 @@ function MonthStepper({ month }: { month: MonthRef }) {
   const copy = useStatsCopy();
   const locale = useLocale();
   const setPeriod = useStatsStore((state) => state.setPeriod);
-  const current = monthOf(berlinDay(Date.now()));
+  const current = monthOf(useShownDay());
   const index = (ref: MonthRef) => ref.year * 12 + ref.month;
   const go = (delta: number) => setPeriod({ kind: "month", ...shiftMonth(month, delta) });
   return (
@@ -61,7 +64,7 @@ function MonthStepper({ month }: { month: MonthRef }) {
         disabled={index(month) <= index(FIRST_MONTH)}
         onClick={() => go(-1)}
       >
-        <ChevronLeft aria-hidden="true" />
+        <ChevronLeftIcon aria-hidden="true" />
       </IconButton>
       <span className="type-body-strong" aria-live="polite">
         {formatMonth(month.year, month.month, locale)}
@@ -71,7 +74,7 @@ function MonthStepper({ month }: { month: MonthRef }) {
         disabled={index(month) >= index(current)}
         onClick={() => go(1)}
       >
-        <ChevronRight aria-hidden="true" />
+        <ChevronRightIcon aria-hidden="true" />
       </IconButton>
     </div>
   );
@@ -85,7 +88,7 @@ function MonthStepper({ month }: { month: MonthRef }) {
 function CustomRange({ from, to }: { from: string; to: string }) {
   const copy = useStatsCopy();
   const setPeriod = useStatsStore((state) => state.setPeriod);
-  const today = berlinDay(Date.now());
+  const today = useShownDay();
   const [draft, setDraft] = useState({ from, to });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const check = validateRange(draft.from, draft.to);
@@ -103,7 +106,7 @@ function CustomRange({ from, to }: { from: string; to: string }) {
   const commit = (range: { from: string; to: string }) => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
-    const clamped = clampRange(range, berlinDay(Date.now()));
+    const clamped = clampRange(range, shownDayNow());
     setDraft(clamped);
     setPeriod({ kind: "custom", ...clamped });
   };
@@ -152,11 +155,12 @@ function CustomRange({ from, to }: { from: string; to: string }) {
   );
 }
 
-export function PeriodPicker() {
+/** The period as a menu: today, the last 7 or 30 days, a month, or two days of one's own. */
+export function PeriodMenu({ className }: { className?: string }) {
   const copy = useStatsCopy();
   const period = useStatsStore((state) => state.period);
   const setPeriod = useStatsStore((state) => state.setPeriod);
-  const today = berlinDay(Date.now());
+  const today = useShownDay();
   const labels: Record<Tab, string> = {
     today: copy.stats.period.today,
     days7: copy.stats.period.days7,
@@ -164,38 +168,25 @@ export function PeriodPicker() {
     month: copy.stats.period.month,
     custom: copy.stats.period.custom,
   };
+  const tab = tabOf(period);
   return (
-    <div className="flex flex-col gap-2" data-slot="period-picker">
-      <Tabs
-        value={tabOf(period)}
-        onValueChange={(value) => {
-          if (isTab(value)) setPeriod(periodForTab(value, today));
-        }}
-      >
-        <TabsList
-          aria-label={copy.stats.period.label}
-          className="flex-wrap gap-x-1 gap-y-0 overflow-visible"
-        >
-          {(Object.keys(labels) as Tab[]).map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="px-1.5">
-              {labels[tab]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {(Object.keys(labels) as Tab[]).map((tab) => (
-          <TabsContent
-            key={tab}
-            value={tab}
-            tabIndex={-1}
-            className="flex-none text-base outline-none"
-          >
-            {period.kind === "month" && tab === "month" ? <MonthStepper month={period} /> : null}
-            {period.kind === "custom" && tab === "custom" ? (
-              <CustomRange from={period.from} to={period.to} />
-            ) : null}
-          </TabsContent>
-        ))}
-      </Tabs>
-    </div>
+    <ChoiceMenu
+      slot="period-menu"
+      name={copy.stats.ui.periodChoice(labels[tab])}
+      value={tab}
+      choices={TABS.map((entry) => ({ value: entry, label: labels[entry] }))}
+      onChoose={(value) => {
+        if (isTab(value)) setPeriod(periodForTab(value, today));
+      }}
+      {...(className === undefined ? {} : { className })}
+    />
   );
+}
+
+/** The month stepper or the two day fields, when the chosen period needs them. */
+export function PeriodFields() {
+  const period = useStatsStore((state) => state.period);
+  if (period.kind === "month") return <MonthStepper month={period} />;
+  if (period.kind === "custom") return <CustomRange from={period.from} to={period.to} />;
+  return null;
 }

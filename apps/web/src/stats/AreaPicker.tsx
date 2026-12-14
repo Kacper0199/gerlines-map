@@ -1,17 +1,19 @@
 import { useA11yCopy } from "@gerlines/i18n/a11y";
 import { useLocale } from "@gerlines/i18n/react";
 import { useStatsCopy } from "@gerlines/i18n/stats";
+import { searchLocaleFor } from "@gerlines/schema/constants";
 import {
   STATS_LAND_CODES,
   StatsLandCode,
   StatsLineName,
   StatsTrainNumber,
 } from "@gerlines/schema/stats";
-import { Button, cn, Input, Tabs, TabsContent, TabsList, TabsTrigger } from "@gerlines/ui";
+import { Button, Input } from "@gerlines/ui";
 import { type FormEvent, useEffect, useId, useState } from "react";
-import { createPortal } from "react-dom";
+import { apiFetch } from "../api-fetch.ts";
 import { type FetchLike, fetchSearch, searchQueryOf } from "../search/search-client.ts";
 import { AREA_KINDS, type AreaKind, type StatsArea } from "./area.ts";
+import { ChoiceMenu } from "./ChoiceMenu.tsx";
 import { Field } from "./Field.tsx";
 import { useStatsStore } from "./store.ts";
 import { useLaender } from "./use-laender.ts";
@@ -23,9 +25,6 @@ function isKind(value: unknown): value is AreaKind {
   return AREA_KINDS.some((kind) => kind === value);
 }
 
-const SELECT_CLASS =
-  "focus-ring h-target w-full min-w-0 rounded-lg border border-hairline bg-raised px-3 text-ink hover:border-passed max-[640px]:h-11 max-[640px]:text-base";
-
 function LandSelect({ code }: { code: StatsLandCode | null }) {
   const copy = useStatsCopy();
   const locale = useLocale();
@@ -34,27 +33,27 @@ function LandSelect({ code }: { code: StatsLandCode | null }) {
   const names = new Map(laender.map((land) => [land.code, land.names[locale]]));
   const options = STATS_LAND_CODES.map((value) => ({
     value,
-    name: names.get(value) ?? value,
-  })).sort((a, b) => a.name.localeCompare(b.name, locale));
+    label: names.get(value) ?? value,
+  })).sort((a, b) => a.label.localeCompare(b.label, locale));
+  const chosen = options.find((option) => option.value === code)?.label;
   return (
-    <label className="type-label flex flex-col gap-1">
-      {copy.stats.landLabel}
-      <select
-        className={cn(SELECT_CLASS, "type-body")}
-        value={code ?? ""}
-        onChange={(event) => {
-          const parsed = StatsLandCode.safeParse(event.target.value);
+    <div className="flex flex-col gap-1">
+      <span aria-hidden="true" className="type-label">
+        {copy.stats.landLabel}
+      </span>
+      <ChoiceMenu
+        slot="land-menu"
+        name={copy.stats.ui.namedChoice(copy.stats.landLabel, chosen ?? copy.stats.landPlaceholder)}
+        value={code}
+        placeholder={copy.stats.landPlaceholder}
+        choices={options}
+        onChoose={(value) => {
+          const parsed = StatsLandCode.safeParse(value);
           if (parsed.success) setArea({ kind: "land", code: parsed.data });
         }}
-      >
-        {code === null ? <option value="">{copy.stats.landPlaceholder}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-    </label>
+        className="w-full"
+      />
+    </div>
   );
 }
 
@@ -80,7 +79,7 @@ function useStationHits(text: string, fetch: FetchLike) {
     setState({ kind: "loading" });
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      fetchSearch(query, locale, { fetch, signal: controller.signal }).then(
+      fetchSearch(query, searchLocaleFor(locale), { fetch, signal: controller.signal }).then(
         (answer) =>
           setState(
             answer.kind === "ok"
@@ -103,7 +102,7 @@ function useStationHits(text: string, fetch: FetchLike) {
   return state;
 }
 
-const browserFetch: FetchLike = (input, init) => globalThis.fetch(input, init);
+const browserFetch: FetchLike = (input, init) => apiFetch(input, init);
 
 function StationSearch() {
   const copy = useStatsCopy();
@@ -231,48 +230,33 @@ function AreaFields({ kind, area }: { kind: AreaKind; area: StatsArea | null }) 
   }
 }
 
-/**
- * The area tabs and the field of the chosen area. On the desktop panel the tabs go into the
- * sticky head through `tabsHost`, so they stay in reach while the results scroll: `null` while
- * that host is not mounted yet, `undefined` to keep them in place (phone sheet).
- */
-export function AreaPicker({ tabsHost }: { tabsHost?: HTMLElement | null | undefined }) {
+/** The area as a menu: Germany, a state, a station, a line or a train. */
+export function AreaMenu({ className }: { className?: string }) {
   const copy = useStatsCopy();
   const kind = useStatsStore((state) => state.kind);
-  const area = useStatsStore((state) => state.area);
   const setKind = useStatsStore((state) => state.setKind);
-  const list = (
-    <TabsList
-      aria-label={copy.stats.area.label}
-      className="flex-wrap gap-x-1 gap-y-0 overflow-visible"
-    >
-      {AREA_KINDS.map((entry) => (
-        <TabsTrigger key={entry} value={entry} className="px-1.5">
-          {copy.stats.area[entry]}
-        </TabsTrigger>
-      ))}
-    </TabsList>
-  );
   return (
-    <div className="flex flex-col gap-2" data-slot="area-picker">
-      <Tabs
-        value={kind}
-        onValueChange={(value) => {
-          if (isKind(value)) setKind(value);
-        }}
-      >
-        {tabsHost === undefined ? list : tabsHost === null ? null : createPortal(list, tabsHost)}
-        {AREA_KINDS.map((entry) => (
-          <TabsContent
-            key={entry}
-            value={entry}
-            tabIndex={-1}
-            className="flex-none text-base outline-none"
-          >
-            <AreaFields kind={entry} area={area} />
-          </TabsContent>
-        ))}
-      </Tabs>
+    <ChoiceMenu
+      slot="area-menu"
+      name={copy.stats.ui.areaChoice(copy.stats.area[kind])}
+      value={kind}
+      choices={AREA_KINDS.map((entry) => ({ value: entry, label: copy.stats.area[entry] }))}
+      onChoose={(value) => {
+        if (isKind(value)) setKind(value);
+      }}
+      {...(className === undefined ? {} : { className })}
+    />
+  );
+}
+
+/** The field the chosen kind of area needs: the state, a station search, or the line or train name. */
+export function AreaField() {
+  const kind = useStatsStore((state) => state.kind);
+  const area = useStatsStore((state) => state.area);
+  if (kind === "network") return null;
+  return (
+    <div className="flex flex-col gap-2 text-base" data-slot="area-field">
+      <AreaFields key={kind} kind={kind} area={area} />
     </div>
   );
 }

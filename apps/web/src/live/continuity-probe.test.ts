@@ -3,7 +3,7 @@ import type { Palette } from "../motion/frame.ts";
 import { ContinuityProbe } from "./continuity-probe.ts";
 import { LiveTrains } from "./live-trains.ts";
 import { ShapeStore } from "./shape-store.ts";
-import { stop, straightPack, TIME_BASE, trip } from "./test-frames.ts";
+import { bowedPack, simplifiedSet, stop, straightPack, TIME_BASE, trip } from "./test-frames.ts";
 
 const PALETTE: Palette = {
   fill: {
@@ -107,5 +107,44 @@ describe("ContinuityProbe", () => {
     probe.observe(trains, T0 + 30);
     expect(probe.report().frames).toBeGreaterThan(800);
     expect(probe.report().measuredTrains).toBe(1);
+  });
+
+  it("judges a train through the change from its simplified shape to the full one as one run without a jump", async () => {
+    let trains: LiveTrains | undefined;
+    const store = new ShapeStore({
+      fetchPack: async (_e, id) => bowedPack(Number(id)),
+      onLoaded: () => undefined,
+      onRefined: (id) => trains?.onShapeRefined(id),
+      now: () => 0,
+    });
+    await store.loadSets(3, [async () => simplifiedSet([7], bowedPack)]);
+    trains = new LiveTrains(store, PALETTE);
+    trains.apply(step([trip(1, { stops: RUN }), trip(2, { stops: RUN })]), T0 - 20);
+    const probe = new ContinuityProbe(1);
+    let asked = false;
+    for (let t = T0 - 20; t < T0 + 700; t += 1 / 30) {
+      if (!asked && t > T0 + 200) {
+        asked = true;
+        store.refine("3/7");
+        for (let i = 0; i < 20; i++) await Promise.resolve();
+        expect(trains.entry(1)?.exact).toBe(true);
+        expect(trains.fleet.settling(trains.entry(1)?.slot as number)).toBe(true);
+      }
+      trains.advance(t);
+      probe.observe(trains, t);
+    }
+    const report = probe.report();
+    expect(asked).toBe(true);
+    expect(report.measuredTrains).toBe(2);
+    expect(report).toMatchObject({
+      jumps: 0,
+      stalls: 0,
+      backwardSteps: 0,
+      drawnBackSteps: 0,
+      visibleSwaps: 0,
+      offTrackFrames: 0,
+    });
+    expect(report.maxDrawnBack).toBeLessThan(0.001);
+    expect(report.maxTrackDistance).toBeLessThan(0.01);
   });
 });

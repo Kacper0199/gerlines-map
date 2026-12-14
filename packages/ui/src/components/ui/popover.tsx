@@ -37,7 +37,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "card-surface popup-fade type-body flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 outline-none",
+            "popup-surface popup-fade type-body flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 outline-none",
             className,
           )}
           {...props}

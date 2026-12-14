@@ -1,0 +1,515 @@
+{
+  "lineId": "re1.ostdeutsche-eisenbahn-gmbh",
+  "name": "RE 1",
+  "at": "2026-11-13T05:30:00.000Z",
+  "serviceDate": "2026-11-13",
+  "dayStart": "2026-11-12T23:00:00.000Z",
+  "axisKind": "measured",
+  "axis": [
+    {
+      "stopPlaceId": "84892393-d4a0-58f6-8ebf-ffc0ea51c474",
+      "name": "Magdeburg Hbf",
+      "distanceM": 0
+    },
+    {
+      "stopPlaceId": "59d8d662-afe2-574a-bd61-fd06c6d1875c",
+      "name": "Magdeburg-Neustadt",
+      "distanceM": 2331
+    },
+    {
+      "stopPlaceId": "cab2354b-3392-5f4c-bc1a-e7bfc473e638",
+      "name": "Burg (Magdeburg)",
+      "distanceM": 24176
+    },
+    {
+      "stopPlaceId": "d21be51d-8a61-57b6-b416-de65e903b5e9",
+      "name": "Güsen (Kr Genthin)",
+      "distanceM": 35600
+    },
+    {
+      "stopPlaceId": "03c77d96-2e80-5730-90ce-d048b242f804",
+      "name": "Genthin",
+      "distanceM": 50350
+    },
+    {
+      "stopPlaceId": "6d344e42-8ad9-5088-a41f-d046702bd9a5",
+      "name": "Wusterwitz",
+      "distanceM": 65313
+    },
+    {
+      "stopPlaceId": "b26a371d-5f72-5976-bbaf-bc13fcf2f13f",
+      "name": "Brandenburg Kirchmöser Bhf",
+      "distanceM": 68764
+    },
+    {
+      "stopPlaceId": "ff29c0f7-2ef6-586e-8324-858a2c36bc90",
+      "name": "Brandenburg an der Havel Hbf",
+      "distanceM": 80425
+    },
+    {
+      "stopPlaceId": "f71cae4e-85d7-55d9-b285-0a354f74dcc0",
+      "name": "Götz",
+      "distanceM": 91586
+    },
+    {
+      "stopPlaceId": "8c35e60c-af9f-5a79-8f9c-5f190eea4722",
+      "name": "Groß Kreutz",
+      "distanceM": 95115
+    },
+    {
+      "stopPlaceId": "ee939373-5107-5f8b-ab09-91db7be05a76",
+      "name": "Werder (Havel)",
+      "distanceM": 105893
+    },
+    {
+      "stopPlaceId": "fa3f9ad2-5625-5d5d-bdb2-2f39ffa8eede",
+      "name": "Potsdam Hbf",
+      "distanceM": 115735
+    },
+    {
+      "stopPlaceId": "a2282836-427f-5c86-ad91-5e88185b2aba",
+      "name": "Berlin Wannsee",
+      "distanceM": 124763
+    },
+    {
+      "stopPlaceId": "841f6ccf-d28e-5b67-a0ab-0802e56f4c1d",
+      "name": "Berlin Charlottenburg",
+      "distanceM": 137537
+    }
+  ],
+  "total": 212,
+  "trips": [
+    {
+      "tripInstanceId": "45851d0f-a9c0-5908-beb3-745e0a0e592b",
+      "title": "RE1",
+      "trainNumber": "73794",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 13,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 360,
+          "arrivalS": null,
+          "departureS": 360,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 840,
+          "scheduledDepartureS": 960,
+          "arrivalS": 840,
+          "departureS": 960,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 1380,
+          "scheduledDepartureS": 1500,
+          "arrivalS": 1500,
+          "departureS": 1620,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 2100,
+          "scheduledDepartureS": 2220,
+          "arrivalS": 2160,
+          "departureS": 2280,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 9,
+          "scheduledArrivalS": 2580,
+          "scheduledDepartureS": 2640,
+          "arrivalS": 2640,
+          "departureS": 2640,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 8,
+          "scheduledArrivalS": 2820,
+          "scheduledDepartureS": 2880,
+          "arrivalS": 2820,
+          "departureS": 2880,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 7,
+          "scheduledArrivalS": 3300,
+          "scheduledDepartureS": null,
+          "arrivalS": 3300,
+          "departureS": null,
+          "kind": "happened",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "f7bf94ce-03bd-5655-961e-0bf74e6cbd6f",
+      "title": "RE1",
+      "trainNumber": "73756",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 13,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 17340,
+          "arrivalS": null,
+          "departureS": 17340,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 17820,
+          "scheduledDepartureS": 17880,
+          "arrivalS": 17820,
+          "departureS": 17880,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 18300,
+          "scheduledDepartureS": 18420,
+          "arrivalS": 18300,
+          "departureS": 18420,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 19080,
+          "scheduledDepartureS": 19140,
+          "arrivalS": 19080,
+          "departureS": 19140,
+          "kind": "happened",
+          "cancelled": false
+        },
+        {
+          "stop": 7,
+          "scheduledArrivalS": 19980,
+          "scheduledDepartureS": null,
+          "arrivalS": 19980,
+          "departureS": null,
+          "kind": "happened",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "b97386c4-d22b-5924-b3e6-773096076f07",
+      "title": "RE1",
+      "trainNumber": "33720",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 12
+    },
+    {
+      "tripInstanceId": "4c7a68f6-052d-589e-b498-66c41ab8590b",
+      "title": "RE1",
+      "trainNumber": "75851",
+      "direction": 0,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 4
+    },
+    {
+      "tripInstanceId": "bf0866f7-3af8-5a5a-929b-97a0dd6bffcf",
+      "title": "RE1",
+      "trainNumber": "33757",
+      "direction": 0,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 6
+    },
+    {
+      "tripInstanceId": "67a74016-21bd-50bc-a7d3-e2019b2a2fec",
+      "title": "RE1",
+      "trainNumber": "33726",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 12
+    },
+    {
+      "tripInstanceId": "5151a178-537d-5c00-ba24-733bfe7f3878",
+      "title": "RE1",
+      "trainNumber": "73763",
+      "direction": 0,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 7,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 35040,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 35880,
+          "scheduledDepartureS": 35940,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 36480,
+          "scheduledDepartureS": 36600,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 36960,
+          "scheduledDepartureS": 37020,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 13,
+          "scheduledArrivalS": 37560,
+          "scheduledDepartureS": null,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "8bc52eff-12ad-53a1-b032-975ca29d4158",
+      "title": "RE1",
+      "trainNumber": "33772",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 6
+    },
+    {
+      "tripInstanceId": "b46d00c0-5584-5d12-ac84-143f6d4ba5eb",
+      "title": "RE1",
+      "trainNumber": "73772",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 13,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 45240,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 45720,
+          "scheduledDepartureS": 45780,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 46260,
+          "scheduledDepartureS": 46380,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 47100,
+          "scheduledDepartureS": 47160,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 7,
+          "scheduledArrivalS": 48240,
+          "scheduledDepartureS": null,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "e1216660-5336-5e2c-8e1c-7318c2e965dd",
+      "title": "RE1",
+      "trainNumber": "73771",
+      "direction": 0,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 7,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 49440,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 50280,
+          "scheduledDepartureS": 50340,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 50880,
+          "scheduledDepartureS": 51000,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 51360,
+          "scheduledDepartureS": 51420,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 13,
+          "scheduledArrivalS": 51900,
+          "scheduledDepartureS": null,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "39061725-dfa3-54e8-be36-ff9bfc7820bb",
+      "title": "RE1",
+      "trainNumber": "73773",
+      "direction": 0,
+      "cancelled": false,
+      "calls": [
+        {
+          "stop": 7,
+          "scheduledArrivalS": null,
+          "scheduledDepartureS": 53040,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 10,
+          "scheduledArrivalS": 53880,
+          "scheduledDepartureS": 53940,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 11,
+          "scheduledArrivalS": 54480,
+          "scheduledDepartureS": 54600,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 12,
+          "scheduledArrivalS": 54960,
+          "scheduledDepartureS": 55020,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        },
+        {
+          "stop": 13,
+          "scheduledArrivalS": 55560,
+          "scheduledDepartureS": null,
+          "arrivalS": null,
+          "departureS": null,
+          "kind": "none",
+          "cancelled": false
+        }
+      ],
+      "offAxis": 2
+    },
+    {
+      "tripInstanceId": "321a3ee5-2600-5b0f-b209-753888f4bd46",
+      "title": "RE1",
+      "trainNumber": "33740",
+      "direction": 1,
+      "cancelled": false,
+      "calls": [],
+      "offAxis": 12
+    }
+  ],
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "gtfsde-rt",
+      "role": "observations",
+      "name": "gtfs.de realtime (free, beta)",
+      "attribution": "DELFI e.V. and GTFS.de",
+      "licence": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "link": "https://gtfs.de/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

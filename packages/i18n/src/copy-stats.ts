@@ -45,6 +45,8 @@ export function createStatsCopy(locale: Locale) {
       from: m.stats_custom_from({}, o),
       to: m.stats_custom_to({}, o),
       days: (count: number) => m.stats_period_days({ count }, o),
+      daysWithData: (known: number, total: number) =>
+        m.stats_period_days_with_data({ known: String(known), total: String(total) }, o),
       range: (from: string, to: string) => m.stats_period_range({ from, to }, o),
       problem: {
         order: m.stats_range_order({}, o),
@@ -77,13 +79,23 @@ export function createStatsCopy(locale: Locale) {
     },
     delay: {
       title: m.stats_delay_title({}, o),
-      note: m.stats_delay_note({}, o),
       axis: m.stats_delay_axis({}, o),
       binRange: (from: string, to: string) => m.stats_delay_bin_range({ from, to }, o),
       binOpen: (from: string) => m.stats_delay_bin_open({ from }, o),
       binBelow: (to: string) => m.stats_delay_bin_below({ to }, o),
-      perMinute: m.stats_delay_per_minute({}, o),
       share: m.stats_share_of_observed({}, o),
+      band: {
+        caption: (count: number, formatted: string) =>
+          m.stats_delay_band_caption({ count, formatted }, o),
+        few: (count: number, formatted: string) => m.stats_delay_band_few({ count, formatted }, o),
+        stops: (count: number, formatted: string) =>
+          m.stats_delay_band_stops({ count, formatted }, o),
+        axis: m.stats_delay_band_axis({}, o),
+        early: m.stats_delay_band_early({}, o),
+        none: m.stats_delay_band_none({}, o),
+        infoLabel: m.stats_delay_band_info_label({}, o),
+        info: m.stats_delay_band_info({}, o),
+      },
     },
     category: {
       title: m.stats_category_title({}, o),
@@ -115,6 +127,7 @@ export function createStatsCopy(locale: Locale) {
     loading: m.stats_loading({}, o),
     retryIn: (seconds: number) => m.stats_retry_in({ seconds }, o),
     updating: m.stats_updating({}, o),
+    before: (time: string) => m.stats_before({ time }, o),
     errors: {
       "not-configured": m.stats_error_not_configured({}, o),
       "rate-limited": m.stats_error_rate_limited({}, o),
@@ -122,6 +135,7 @@ export function createStatsCopy(locale: Locale) {
       "not-found": m.stats_error_not_found({}, o),
       unavailable: m.stats_error_unavailable({}, o),
       unreachable: m.stats_error_unreachable({}, o),
+      timeout: m.outage_stats_timeout({}, o),
       unreadable: m.stats_error_unreadable({}, o),
     },
     empty: {
@@ -146,6 +160,18 @@ export function createStatsCopy(locale: Locale) {
       outsideForeign: (foreign: string) => m.stats_outside_foreign({ foreign }, o),
       outsideUnassigned: (unassigned: string) => m.stats_outside_unassigned({ unassigned }, o),
       estimated: (count: string) => m.stats_estimated({ count }, o),
+    },
+    ui: {
+      about: (title: string) => m.stats_ui_about({ title }, o),
+      sourcesLabel: m.stats_ui_sources_label({}, o),
+      range: (low: string, high: string) => m.stats_ui_range({ low, high }, o),
+      transferAnswer: (needs: string, pairs: string) =>
+        m.stats_ui_transfer_answer({ needs, pairs }, o),
+      areaChoice: (name: string) => m.stats_ui_area_choice({ name }, o),
+      periodChoice: (name: string) => m.stats_ui_period_choice({ name }, o),
+      failedTitle: m.stats_ui_failed_title({}, o),
+      thirdShort: (share: string) => m.stats_ui_third_short({ share }, o),
+      namedChoice: (label: string, name: string) => m.stats_ui_named_choice({ label, name }, o),
     },
   };
 }

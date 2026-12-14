@@ -89,80 +89,80 @@
       "gzip_bytes": 27356
     },
     "germany-outline.geojson": {
-      "bytes": 95352,
-      "gzip_bytes": 27383
+      "bytes": 95685,
+      "gzip_bytes": 27614
     },
     "laender-masks/DE-BB.geojson": {
-      "bytes": 62599,
-      "gzip_bytes": 18992
+      "bytes": 63169,
+      "gzip_bytes": 19362
     },
     "laender-masks/DE-BE.geojson": {
-      "bytes": 8493,
-      "gzip_bytes": 2809
+      "bytes": 9037,
+      "gzip_bytes": 3116
     },
     "laender-masks/DE-BW.geojson": {
-      "bytes": 70740,
-      "gzip_bytes": 21561
+      "bytes": 71353,
+      "gzip_bytes": 21943
     },
     "laender-masks/DE-BY.geojson": {
-      "bytes": 114015,
-      "gzip_bytes": 34039
+      "bytes": 114562,
+      "gzip_bytes": 34423
     },
     "laender-masks/DE-HB.geojson": {
-      "bytes": 8707,
-      "gzip_bytes": 2927
+      "bytes": 9246,
+      "gzip_bytes": 3228
     },
     "laender-masks/DE-HE.geojson": {
-      "bytes": 57407,
-      "gzip_bytes": 17891
+      "bytes": 57946,
+      "gzip_bytes": 18259
     },
     "laender-masks/DE-HH.geojson": {
-      "bytes": 10145,
-      "gzip_bytes": 3356
+      "bytes": 10693,
+      "gzip_bytes": 3668
     },
     "laender-masks/DE-MV.geojson": {
-      "bytes": 99453,
-      "gzip_bytes": 29469
+      "bytes": 100136,
+      "gzip_bytes": 29928
     },
     "laender-masks/DE-NI.geojson": {
-      "bytes": 86857,
-      "gzip_bytes": 27000
+      "bytes": 87433,
+      "gzip_bytes": 27395
     },
     "laender-masks/DE-NW.geojson": {
-      "bytes": 62383,
-      "gzip_bytes": 19616
+      "bytes": 63041,
+      "gzip_bytes": 20072
     },
     "laender-masks/DE-RP.geojson": {
-      "bytes": 46541,
-      "gzip_bytes": 14766
+      "bytes": 47142,
+      "gzip_bytes": 15169
     },
     "laender-masks/DE-SH.geojson": {
-      "bytes": 63143,
-      "gzip_bytes": 19591
+      "bytes": 63757,
+      "gzip_bytes": 19994
     },
     "laender-masks/DE-SL.geojson": {
-      "bytes": 16455,
-      "gzip_bytes": 5245
+      "bytes": 17006,
+      "gzip_bytes": 5587
     },
     "laender-masks/DE-SN.geojson": {
-      "bytes": 59795,
-      "gzip_bytes": 17898
+      "bytes": 60336,
+      "gzip_bytes": 18265
     },
     "laender-masks/DE-ST.geojson": {
-      "bytes": 50412,
-      "gzip_bytes": 15214
+      "bytes": 50998,
+      "gzip_bytes": 15584
     },
     "laender-masks/DE-TH.geojson": {
-      "bytes": 62195,
-      "gzip_bytes": 18537
+      "bytes": 62751,
+      "gzip_bytes": 18904
     },
     "laender.geojson": {
-      "bytes": 298536,
-      "gzip_bytes": 81546
+      "bytes": 301412,
+      "gzip_bytes": 82764
     },
     "neighbours.geojson": {
-      "bytes": 2797,
-      "gzip_bytes": 781
+      "bytes": 4411,
+      "gzip_bytes": 1299
     }
   }
 }

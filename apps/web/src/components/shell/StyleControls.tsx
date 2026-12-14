@@ -1,41 +1,19 @@
-import { useA11yCopy } from "@gerlines/i18n/a11y";
 import { useCopy } from "@gerlines/i18n/react";
 import { useSignatureCopy } from "@gerlines/i18n/signature";
 import { cn, StyleThumb, Switch } from "@gerlines/ui";
-import { ChevronDown } from "lucide-react";
 import { useId } from "react";
-import { useShortcutsStore } from "../../a11y/shortcuts.ts";
+import { useMediaQuery } from "../../hooks/use-media-query.ts";
 import { MAP_STYLES, type MapStyleKind } from "../../map/style/map-styles.ts";
 import {
   BUILDINGS_STORAGE_KEY,
   storeToggle,
   TERRAIN_STORAGE_KEY,
 } from "../../map/terrain/policy.ts";
+import { storeAutoFollow } from "../../signature/follow-policy.ts";
 import { storeSelectionTilt } from "../../signature/tilt-policy.ts";
+import { chooseFollowView } from "../../state/follow-choice.ts";
 import { useAppStore } from "../../state/store.ts";
 import { storeMapStyle } from "../../theme/preference.ts";
-
-export const FOLD_TRIGGER_CLASS =
-  "focus-ring type-label flex min-h-target w-full items-center justify-between gap-2 px-4 focus-visible:outline-offset-[-2px]!";
-
-/** The words of the folded style row: the label and the chosen style with a chevron that turns when the popover is open. */
-export function FoldLabel({ open }: { open: boolean }) {
-  const { style: copy } = useCopy();
-  const mapStyle = useAppStore((state) => state.mapStyle);
-  return (
-    <>
-      <span>{copy.label}</span>
-      <span className="flex items-center gap-2 text-ink-muted">
-        {copy[mapStyle]}
-        <ChevronDown
-          aria-hidden="true"
-          className="size-[18px] shrink-0 transition-transform data-[open=true]:rotate-180"
-          data-open={open}
-        />
-      </span>
-    </>
-  );
-}
 
 function chooseTerrain3d(on: boolean): void {
   useAppStore.getState().setTerrain3d(on);
@@ -80,7 +58,7 @@ export function StyleThumbs({ wide }: { wide: boolean }) {
   );
 }
 
-function SwitchRow({
+export function SwitchRow({
   id,
   label,
   hint,
@@ -114,6 +92,42 @@ function SwitchRow({
   );
 }
 
+function chooseAutoFollow(on: boolean): void {
+  useAppStore.getState().setAutoFollow(on);
+  storeAutoFollow(window.localStorage, on);
+}
+
+/**
+ * How the camera behaves around a selected train: whether the map stays with one the reader zoomed in on, and the
+ * stored view of Follow as a switch. Under reduced motion the map neither travels by itself nor circles.
+ */
+function CameraSwitches() {
+  const { camera } = useSignatureCopy();
+  const autoFollow = useAppStore((state) => state.autoFollow);
+  const around = useAppStore((state) => state.followViewChoice === "around");
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const autoId = useId();
+  const aroundId = useId();
+  if (reduced) return null;
+  return (
+    <>
+      <SwitchRow
+        id={autoId}
+        label={camera.autoFollow}
+        hint={camera.autoFollowHint}
+        checked={autoFollow}
+        onChange={chooseAutoFollow}
+      />
+      <SwitchRow
+        id={aroundId}
+        label={camera.aroundDefault}
+        checked={around}
+        onChange={(on) => chooseFollowView(on ? "around" : "behind")}
+      />
+    </>
+  );
+}
+
 export function StyleSwitches() {
   const { style: copy, terrain: terrainCopy } = useCopy();
   const { tilt: tiltLabel } = useSignatureCopy();
@@ -122,10 +136,6 @@ export function StyleSwitches() {
   const buildings = useAppStore((state) => state.buildings);
   const selectionTilt = useAppStore((state) => state.selectionTilt);
   const gpuTier = useAppStore((state) => state.gpuTier);
-  const a11y = useA11yCopy();
-  const shortcuts = useShortcutsStore((state) => state.enabled);
-  const setShortcuts = useShortcutsStore((state) => state.setEnabled);
-  const shortcutsId = useId();
   const terrainId = useId();
   const buildingsId = useId();
   const tiltId = useId();
@@ -148,18 +158,12 @@ export function StyleSwitches() {
         />
       ) : null}
       <SwitchRow
-        id={shortcutsId}
-        label={a11y.shortcuts}
-        hint={a11y.shortcutsHint}
-        checked={shortcuts}
-        onChange={setShortcuts}
-      />
-      <SwitchRow
         id={tiltId}
         label={tiltLabel}
         checked={selectionTilt}
         onChange={chooseSelectionTilt}
       />
+      <CameraSwitches />
       {gpuTier === "low" && terrain3d ? (
         <p className="type-label px-3 text-ink-muted">{terrainCopy.slowHint}</p>
       ) : null}

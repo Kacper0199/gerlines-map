@@ -1,0 +1,33 @@
+[project]
+name = "gerlines-weather"
+version = "0.1.0"
+description = "GerLines weather: DWD station observations per stop place in the database, and weather against delay from files"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.13"
+dependencies = [
+  "gerlines-backfill",
+  "gerlines-common",
+  "numpy==2.5.4",
+  "polars==1.44.2",
+  "psycopg[binary]==3.3.6",
+]
+
+[project.optional-dependencies]
+figures = ["matplotlib==3.11.2"]
+
+[project.scripts]
+gerlines-weather = "gerlines_weather.cli:main"
+
+[tool.uv.sources]
+gerlines-backfill = { workspace = true }
+gerlines-common = { workspace = true }
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S608"]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"

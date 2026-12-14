@@ -9,7 +9,7 @@ prediction. No source provides per-segment history. Public archives exist: piebr
 all DB stations since 2025-11, final values only) and Bahn-Vorhersage (ODbL, since 2021, with forecast evolution).
 
 ## Decision
-- Record from the first wave: `stop_event` (final values), `stop_event_forecast` (every change of prediction),
+- Record from the start: `stop_event` (final values), `stop_event_forecast` (every change of prediction),
   `segment_obs` (written when a train reaches the next stop), all TimescaleDB hypertables with columnstore
   compression after 7 days.
 - Rollups as continuous aggregates per segment, train, line, station and Land and day, with fixed-bin delay

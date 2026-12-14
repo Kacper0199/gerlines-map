@@ -5,6 +5,7 @@ import type {
   LiveConfig,
   LiveSelectionMessage,
   PlaybackMessage,
+  SelectionDrawnMessage,
   StatusMessage,
   WorkerMessage,
 } from "../motion/protocol.ts";
@@ -16,6 +17,8 @@ import {
   head,
   keyframe,
   ObjectStore,
+  packSet,
+  simplifiedSet,
   stop,
   straightPack,
   TIME_BASE,
@@ -54,20 +57,40 @@ function bodyOf(bytes: Uint8Array): ArrayBuffer {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }
 
-function window(sequences = 360): { store: ObjectStore; index: unknown } {
+/** The base set the live head names when a test serves one (FORMAT.md 4.2). */
+const SET_ID = 2_995_000;
+
+interface Packs {
+  /** The live head names pack sets of this shape epoch; its base set holds shape 7. */
+  readonly setEpoch?: number;
+  /** Shapes that base set names as without a pack. */
+  readonly setAbsent?: readonly number[];
+  /** Shapes the server has no pack for. */
+  readonly missing?: readonly number[];
+  /** The shapes of the hour's first trips, keys 1 and on, before one more trip on shape 7. */
+  readonly leadShapes?: readonly number[];
+  /** The hour's last trip is in its frames only from this sequence on: before, it has not started. */
+  readonly lastFrom?: number;
+  /** The window has its own pack set of this many parts; part 0 holds these shapes, the others are empty. */
+  readonly windowSet?: { readonly parts: number; readonly shapes: readonly number[] };
+  /** A part of the window's set the server does not have. */
+  readonly windowSetLacks?: number;
+}
+
+function window(sequences = 360, leadShapes: readonly number[] = [7], lastFrom = 1) {
   const store = new ObjectStore();
   const heads: number[][] = [];
+  const lead = leadShapes.map((shapeId, index) => trip(index + 1, { stops: RUN, shapeId }));
+  const last = trip(leadShapes.length + 1, { stops: RUN });
   for (let sequence = 1; sequence <= sequences; sequence++) {
     const time = START + 10 * sequence;
     const base = Math.floor((sequence - 1) / 6) * 6 + 1;
     if (sequence === base) {
-      store.putKeyframe({
-        ...keyframe(sequence, [trip(1, { stops: RUN }), trip(2, { stops: RUN })]),
-        timeBase: time,
-      });
+      const trips = sequence >= lastFrom ? [...lead, last] : lead;
+      store.putKeyframe({ ...keyframe(sequence, trips), timeBase: time });
     }
     if (sequence > 1) {
-      store.putDelta({ ...delta(sequence, [trip(1, { stops: RUN })]), timeBase: time });
+      store.putDelta({ ...delta(sequence, lead.slice(0, 1)), timeBase: time });
     }
     heads.push([time, sequence, base, Math.max(2, base - 5), 1]);
   }
@@ -86,21 +109,50 @@ function window(sequences = 360): { store: ObjectStore; index: unknown } {
   };
 }
 
-async function serveUrl(url: string, rendered: ReturnType<typeof window>, live: ObjectStore) {
+/** The window's index, with its pack set when the test serves one, and the parts of that set. */
+function windowReply(url: string, rendered: ReturnType<typeof window>, packs: Packs) {
+  const { windowSet } = packs;
+  if (url === `/playback/v1/w/${START}`) {
+    const data = windowSet
+      ? { ...rendered.index.data, shapeSet: { parts: windowSet.parts } }
+      : rendered.index.data;
+    return new Response(JSON.stringify({ data }), { status: 200 });
+  }
+  const part = new RegExp(`^/playback/v1/w/${START}/${REVISION}/s/(\\d+)\\.bin$`).exec(url);
+  if (!part) return null;
+  const number = Number(part[1]);
+  if (!windowSet || number === packs.windowSetLacks) return new Response(null, { status: 404 });
+  return new Response(bodyOf(simplifiedSet(number === 0 ? windowSet.shapes : [])), { status: 200 });
+}
+
+async function serveUrl(
+  url: string,
+  rendered: ReturnType<typeof window>,
+  live: ObjectStore,
+  packs: Packs,
+) {
   const none = () => new Response(null, { status: 404 });
   const object = async (store: ObjectStore, path: string) => {
     const bytes = await store.read(path);
     return bytes ? new Response(bodyOf(bytes), { status: 200 }) : none();
   };
+  const { setEpoch } = packs;
   if (url === "/live/v1/head") {
-    return new Response(bodyOf(encodeHead(head(10, 10, 11))), { status: 200 });
+    const sets =
+      setEpoch === undefined
+        ? {}
+        : { packSets: { epoch: setEpoch, latest: SET_ID, first: SET_ID, parts: 1 } };
+    return new Response(bodyOf(encodeHead({ ...head(10, 10, 11), ...sets })), { status: 200 });
   }
+  if (setEpoch !== undefined && url === `/live/v1/sets/${setEpoch}/b/${SET_ID}/0.bin`) {
+    return new Response(bodyOf(packSet([7], packs.setAbsent ?? [])), { status: 200 });
+  }
+  if ((packs.missing ?? []).some((number) => url === `/live/v1/s/3/${number}.bin`)) return none();
   if (url.startsWith("/live/v1/s/")) {
     return new Response(bodyOf(straightPack(7, 40_000, 3, 7)), { status: 200 });
   }
-  if (url === `/playback/v1/w/${START}`) {
-    return new Response(JSON.stringify(rendered.index), { status: 200 });
-  }
+  const ofWindow = windowReply(url, rendered, packs);
+  if (ofWindow) return ofWindow;
   if (url.startsWith("/playback/v1/w/")) {
     return object(rendered.store, url.replace(`/playback/v1/w/${START}/${REVISION}/`, ""));
   }
@@ -110,13 +162,14 @@ async function serveUrl(url: string, rendered: ReturnType<typeof window>, live: 
   return none();
 }
 
-function setup() {
+function setup(packs: Packs = {}) {
   let wall = (START + 100) * 1000;
   const posted: WorkerMessage[] = [];
   const requests: string[] = [];
+  const headRequests: string[] = [];
   const timers = new Map<number, { callback: () => void; atMs: number }>();
   let nextTimer = 1;
-  const rendered = window();
+  const rendered = window(360, packs.leadShapes, packs.lastFrom);
   const live = new ObjectStore();
   live.putKeyframe(keyframe(10, [trip(5, { stops: RUN })]));
   const environment: LiveEnvironment = {
@@ -125,9 +178,10 @@ function setup() {
     post: (message, transfer) => {
       posted.push(structuredClone(message, { transfer }));
     },
-    fetch: async (url) => {
+    fetch: async (url, init) => {
       requests.push(url);
-      return serveUrl(url, rendered, live);
+      if (init?.method === "HEAD") headRequests.push(url);
+      return serveUrl(url, rendered, live, packs);
     },
     setTimeout: (callback, ms) => {
       const id = nextTimer++;
@@ -164,6 +218,7 @@ function setup() {
     sockets,
     posted,
     requests,
+    headRequests,
     settle,
     advance: (ms: number) => {
       wall += ms;
@@ -192,8 +247,8 @@ function setup() {
   };
 }
 
-async function started(speed = 1, config: LiveConfig = CONFIG) {
-  const t = setup();
+async function started(speed = 1, config: LiveConfig = CONFIG, packs: Packs = {}) {
+  const t = setup(packs);
   t.runtime.handle({ type: "init-live", palette: PALETTE, config });
   await t.settle();
   t.advance(1000);
@@ -221,6 +276,80 @@ describe("playback in the live runtime", () => {
     expect(t.requests.some((url) => url.includes(`/playback/v1/w/${START}/${REVISION}/k/`))).toBe(
       true,
     );
+  });
+
+  it("reads the tracks of an hour from the window's pack set, each time the hour is opened: a few parts, no pack per shape", async () => {
+    const t = await started(1, CONFIG, {
+      leadShapes: [8, 9],
+      windowSet: { parts: 2, shapes: [7, 8, 9] },
+    });
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(3);
+    const base = `/playback/v1/w/${START}/${REVISION}/s`;
+    expect(t.requests.filter((url) => url.startsWith(base))).toEqual([
+      `${base}/0.bin`,
+      `${base}/1.bin`,
+    ]);
+    expect(t.requests.filter((url) => /\/live\/v1\/s\/3\/[89]\.bin/.test(url))).toEqual([]);
+    expect(t.headRequests).toEqual([]);
+    t.runtime.handle({ type: "playback", command: { action: "seek", at: START + 900 } });
+    await t.tick(100, 12);
+    expect(t.requests.filter((url) => url.startsWith(base))).toEqual([
+      `${base}/0.bin`,
+      `${base}/1.bin`,
+      `${base}/0.bin`,
+      `${base}/1.bin`,
+    ]);
+    expect(t.requests.filter((url) => /\/live\/v1\/s\/3\/[89]\.bin/.test(url))).toEqual([]);
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(3);
+  });
+
+  it("falls back to a pack per shape for what a window's set did not bring, and asks for the set again at the next seek", async () => {
+    const t = await started(1, CONFIG, {
+      leadShapes: [8],
+      windowSet: { parts: 2, shapes: [8] },
+      windowSetLacks: 1,
+    });
+    const base = `/playback/v1/w/${START}/${REVISION}/s`;
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(2);
+    expect(t.requests.filter((url) => url === "/live/v1/s/3/7.bin")).toHaveLength(1);
+    expect(t.requests.filter((url) => url === "/live/v1/s/3/8.bin")).toHaveLength(0);
+    t.runtime.handle({ type: "playback", command: { action: "seek", at: START + 7200 } });
+    await t.tick(100, 12);
+    t.runtime.handle({ type: "playback", command: { action: "seek", at: START + 900 } });
+    await t.tick(100, 12);
+    expect(t.requests.filter((url) => url === `${base}/0.bin`).length).toBeGreaterThan(1);
+  });
+
+  it("asks for no shape the pack set names as without a pack and checks no pack when the set is of the hour's epoch", async () => {
+    const t = await started(1, CONFIG, {
+      setEpoch: 3,
+      setAbsent: [9],
+      missing: [9],
+      leadShapes: [9],
+    });
+    expect(t.requests).toContain(`/live/v1/sets/3/b/${SET_ID}/0.bin`);
+    expect(t.requests.filter((url) => url.endsWith("/s/3/9.bin"))).toEqual([]);
+    expect(t.headRequests).toEqual([]);
+    expect(t.playbackStates().at(-1)).toMatchObject({ phase: "playing", error: null });
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(1);
+  });
+
+  it("plays an hour whose first two shapes have no pack the client knows of, as a third shape has one", async () => {
+    const t = await started(1, CONFIG, { missing: [9, 10], leadShapes: [9, 10] });
+    expect(t.headRequests).toEqual([
+      "/live/v1/s/3/9.bin",
+      "/live/v1/s/3/10.bin",
+      "/live/v1/s/3/7.bin",
+    ]);
+    expect(t.playbackStates().at(-1)).toMatchObject({ phase: "playing", error: null });
+    expect(t.frames().at(-1)?.frame.groups[0]?.count).toBe(1);
+  });
+
+  it("refuses an hour of another epoch than the live pack sets whose shapes the store found without a pack", async () => {
+    const t = await started(1, CONFIG, { setEpoch: 4, missing: [7] });
+    expect(t.requests).toContain("/live/v1/s/3/7.bin");
+    expect(t.headRequests).toEqual([]);
+    expect(t.playbackStates().at(-1)).toMatchObject({ phase: "error", error: "epoch_mismatch" });
   });
 
   it("stops asking the live source while it plays", async () => {
@@ -468,5 +597,54 @@ describe("the speed of the selected train in a playback", () => {
     await t.tick(1000, 4);
     expect(held).toBeGreaterThan(5);
     expect(speeds(t).at(-1)).toBe(held);
+  });
+});
+
+describe("a selection across a playback hour that does not hold the train", () => {
+  it("comes back drawn and published when a seek returns to a time the train runs", async () => {
+    const t = await started(1, CONFIG, { lastFrom: 181 });
+    t.runtime.handle({ type: "select", id: "live:2" });
+    t.runtime.handle({ type: "playback", command: { action: "seek", at: START + 300 } });
+    await t.tick(100, 40);
+    expect(t.frames().at(-1)?.frame.selected).toBeNull();
+    const ended = t.posted.filter((m): m is LiveSelectionMessage => m.type === "live-selection");
+    expect(ended.at(-1)?.info).toBeNull();
+    const before = t.posted.length;
+    t.runtime.handle({ type: "playback", command: { action: "seek", at: START + 1900 } });
+    await t.tick(100, 40);
+    expect(t.frames().at(-1)?.frame.selected?.id).toBe("live:2");
+    const after = t.posted.slice(before);
+    const drawn = after.filter((m): m is SelectionDrawnMessage => m.type === "selection-drawn");
+    expect(drawn.at(-1)).toMatchObject({ key: 2, drawn: true });
+    const info = after.filter((m): m is LiveSelectionMessage => m.type === "live-selection");
+    expect(info.at(-1)?.info?.key).toBe(2);
+  });
+
+  it("is drawn and published again once the live trains are back", async () => {
+    const t = setup();
+    t.runtime.handle({ type: "init-live", palette: PALETTE, config: CONFIG });
+    await t.settle();
+    t.advance(1000);
+    t.runtime.handle({ type: "select", id: "live:5" });
+    await t.tick(100, 12);
+    expect(t.frames().at(-1)?.frame.selected?.id).toBe("live:5");
+    t.runtime.handle({
+      type: "playback",
+      command: { action: "start", at: START + 100, speed: 1, playing: true },
+    });
+    await t.settle();
+    await t.tick(100, 40);
+    expect(t.frames().at(-1)?.frame.selected).toBeNull();
+    const before = t.posted.length;
+    t.runtime.handle({ type: "playback", command: { action: "stop" } });
+    await t.tick(100, 10);
+    await t.fireTimers();
+    await t.tick(100, 30);
+    expect(t.frames().at(-1)?.frame.selected?.id).toBe("live:5");
+    const after = t.posted.slice(before);
+    const drawn = after.filter((m): m is SelectionDrawnMessage => m.type === "selection-drawn");
+    expect(drawn.at(-1)).toMatchObject({ key: 5, drawn: true });
+    const info = after.filter((m): m is LiveSelectionMessage => m.type === "live-selection");
+    expect(info.at(-1)?.info?.key).toBe(5);
   });
 });

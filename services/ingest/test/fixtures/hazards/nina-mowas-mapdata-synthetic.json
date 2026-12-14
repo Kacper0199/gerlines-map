@@ -1,0 +1,30 @@
+[
+  {
+    "id": "mow.DE-XX-TEST-W001-20261112-000",
+    "version": 3,
+    "startDate": "2026-11-12T16:32:36+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": {
+      "de": "Synthetische Testmeldung eins",
+      "en": "Synthetic test message one",
+      "pl": "Syntetyczny komunikat testowy jeden"
+    },
+    "transKeys": { "event": "BBK-EVC-069" }
+  },
+  {
+    "id": "mow.DE-XX-TEST-W002-20261112-000",
+    "version": 1,
+    "startDate": "2026-11-12T17:04:19+01:00",
+    "severity": "Severe",
+    "urgency": "Immediate",
+    "type": "Update",
+    "i18nTitle": {
+      "de": "Synthetische Testmeldung zwei",
+      "en": "Synthetic test message two",
+      "pl": "Syntetyczny komunikat testowy dwa"
+    },
+    "transKeys": { "event": "BBK-EVC-001" }
+  }
+]

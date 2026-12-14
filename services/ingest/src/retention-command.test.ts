@@ -84,7 +84,7 @@ describe("retention command guards", () => {
   it("counts processed payloads only from the shared database", async () => {
     let opened = false;
     const ctx = context({
-      databaseName: "gerlines_wp23",
+      databaseName: "gerlines_test23",
       openProcessed: () => {
         opened = true;
         return nothing;

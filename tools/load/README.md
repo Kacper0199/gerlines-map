@@ -40,7 +40,7 @@ and kills k6 under 25 % free memory or 41.0 GiB free disk; later stages are then
 `LOAD_DIR/results/<run>.txt` (summary), `<run>.json` (all metrics), `<run>.resources.csv` (CPU and memory of
 Centrifugo, Valkey, k6, the engine and the API every 5 s).
 
-From a worktree without `.env`, `infra/compose.sh` gives Centrifugo the placeholder keys of `compose.yaml`; the
+Without a root `.env`, `infra/compose.sh` gives Centrifugo the placeholder keys of `compose.yaml`; the
 runner passes `CENTRIFUGO_HTTP_API_KEY` to k6 by name only, never in a command line.
 
 On Linux `host-gateway` is the address of the host on the Docker bridge, while the engine and the API listen on
@@ -51,7 +51,7 @@ default `LOAD_TRUSTED_PROXIES` names Docker Desktop's host range.
 
 Setup: `live run` on `gerlines_replay` read only (Sunday 2026-10-25, replay clock from 15:00Z at 1x, 2,125 trains in
 frames, packs `data/live/packs-t102/v1`), Valkey and Centrifugo from `compose.yaml` (Centrifugo memory limit 256 MiB),
-the API from `api-replay.ts`. Memory free on the laptop stayed between 35 % and 46 %, disk 45.2 GiB.
+the API from `api-replay.ts`. Memory free on the laptop stayed between 35 % and 46 %.
 
 ### Push fan-out through Centrifugo
 

@@ -1,5 +1,6 @@
 import type { DataStatus } from "@gerlines/schema/status";
 import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "../api-fetch.ts";
 import type { FetchLike, StatsFailed } from "../stats/stats-client.ts";
 import { fetchStatus } from "./status-client.ts";
 
@@ -16,7 +17,7 @@ export type StatusLoad =
     }
   | ({ readonly state: "failed" } & StatsFailed);
 
-const browserFetch: FetchLike = (input, init) => globalThis.fetch(input, init);
+const browserFetch: FetchLike = (input, init) => apiFetch(input, init);
 
 /**
  * Reads the data status while the popover is open: at once, then every 30 s (the server's own
@@ -35,7 +36,6 @@ export function useDataStatus(
     setLoad({ state: "loading" });
     setAttempt((value) => value + 1);
   }, []);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt restarts the reads
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;

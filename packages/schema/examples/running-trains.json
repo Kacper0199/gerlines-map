@@ -1,0 +1,746 @@
+{
+  "at": "2026-11-13T05:30:00.000Z",
+  "timetableVersion": "2026-11-07T14:45:40",
+  "total": 2424,
+  "trains": [
+    {
+      "train": {
+        "tripInstanceId": "cae96e13-5608-5fd0-a513-b024ccb85092",
+        "serviceDate": "2026-11-13",
+        "title": "4",
+        "productName": null,
+        "line": "4",
+        "trainNumber": "1126",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "4.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+        "name": "Frankfurt (Main) Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "a45b2786-2b2e-580d-ba0c-63eae78d5310",
+        "name": "Flensburg"
+      },
+      "scheduledDeparture": "2026-11-13T05:02:00.000Z",
+      "scheduledArrival": "2026-11-13T10:25:00.000Z",
+      "delaySeconds": 240,
+      "next": {
+        "stopPlaceId": "5e4a53f0-9b76-5097-b3f6-25f2ef7987c6",
+        "name": "Hannover Messe/Laatzen",
+        "arrival": "2026-11-13T07:14:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "af3d8e35-2342-53c0-854b-3da3e9653255",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 11",
+        "productName": "ICE",
+        "line": "79",
+        "trainNumber": "11",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "79.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "ee982a49-1cbb-5c28-8af6-025bc7dff9b8",
+        "name": "Bruxelles Midi"
+      },
+      "destination": {
+        "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+        "name": "Frankfurt (Main) Hbf"
+      },
+      "scheduledDeparture": "2026-11-13T05:23:00.000Z",
+      "scheduledArrival": "2026-11-13T08:27:00.000Z",
+      "delaySeconds": 0,
+      "next": {
+        "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+        "name": "Köln Hbf",
+        "arrival": "2026-11-13T07:16:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "61619bb1-e0d8-5d30-bb50-b0fae4cf79a2",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 23",
+        "productName": "ICE",
+        "line": "91",
+        "trainNumber": "23",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "91.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16",
+        "name": "Dortmund Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "30a23232-6791-5f12-b051-9eeb831b14e8",
+        "name": "Frankfurt (Main) Hbf"
+      },
+      "scheduledDeparture": "2026-11-13T03:35:00.000Z",
+      "scheduledArrival": "2026-11-13T07:13:00.000Z",
+      "delaySeconds": 1260,
+      "next": {
+        "stopPlaceId": "b7b2833b-3928-50d1-afbd-2da5421fa199",
+        "name": "Bonn Hbf",
+        "arrival": "2026-11-13T05:32:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "ed350bc8-7798-5f14-9bed-a5590426000b",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 71",
+        "productName": "ICE",
+        "line": "20",
+        "trainNumber": "71",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "20.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "d9306f74-e0a3-5894-8011-7e5d8304ca7a",
+        "name": "Hamburg Dammtor"
+      },
+      "destination": {
+        "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+        "name": "Basel SBB"
+      },
+      "scheduledDeparture": "2026-11-13T05:21:00.000Z",
+      "scheduledArrival": "2026-11-13T12:21:00.000Z",
+      "delaySeconds": 0,
+      "next": {
+        "stopPlaceId": "735f06fb-0944-5060-84ce-c1791537bc21",
+        "name": "Uelzen",
+        "arrival": "2026-11-13T06:08:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "e0fb24a9-501e-5aca-ab2d-63a16ee9543c",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 78",
+        "productName": "ICE",
+        "line": "20",
+        "trainNumber": "78",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "20.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "957d8773-f348-5918-a011-0a02e96fcd07",
+        "name": "Wiesbaden Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "efa75307-7081-52d9-90a7-49ccda1ff516",
+        "name": "Hamburg Hbf"
+      },
+      "scheduledDeparture": "2026-11-13T03:45:00.000Z",
+      "scheduledArrival": "2026-11-13T08:29:00.000Z",
+      "delaySeconds": 0,
+      "next": {
+        "stopPlaceId": "a2925feb-0064-5105-a1d9-3e6f0b5510ac",
+        "name": "Kassel Wilhelmshöhe",
+        "arrival": "2026-11-13T06:09:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "f28f71e1-3568-5b7c-ab6c-7c6ca37b9a09",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 101",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "101",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16",
+        "name": "Dortmund Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+        "name": "Basel SBB"
+      },
+      "scheduledDeparture": "2026-11-13T04:34:00.000Z",
+      "scheduledArrival": "2026-11-13T09:48:00.000Z",
+      "delaySeconds": 660,
+      "next": {
+        "stopPlaceId": "baceaeaf-9887-57ab-80b5-689d5e43c391",
+        "name": "Essen Hbf",
+        "arrival": "2026-11-13T05:44:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "7642c4fe-d15d-5522-a101-e029273388a3",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 103",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "103",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+        "name": "Hamburg-Altona"
+      },
+      "destination": {
+        "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+        "name": "Basel SBB"
+      },
+      "scheduledDeparture": "2026-11-13T03:26:00.000Z",
+      "scheduledArrival": "2026-11-13T11:48:00.000Z",
+      "delaySeconds": 1140,
+      "next": {
+        "stopPlaceId": "5eb5ce58-ca54-5fb5-aa4a-3a1766e73138",
+        "name": "Osnabrück Hbf",
+        "arrival": "2026-11-13T05:49:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "2b4c1ff9-f374-51e3-aa17-7276cf7092fb",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 105",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "105",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+        "name": "Hamburg-Altona"
+      },
+      "destination": {
+        "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+        "name": "Basel SBB"
+      },
+      "scheduledDeparture": "2026-11-13T05:26:00.000Z",
+      "scheduledArrival": "2026-11-13T13:48:00.000Z",
+      "delaySeconds": 0,
+      "next": {
+        "stopPlaceId": "d9306f74-e0a3-5894-8011-7e5d8304ca7a",
+        "name": "Hamburg Dammtor",
+        "arrival": "2026-11-13T05:33:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "461add05-3c96-5cf9-ab7f-3cb19fb48b37",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 141",
+        "productName": "ICE",
+        "line": null,
+        "trainNumber": "141",
+        "category": "hsr",
+        "foreign": true,
+        "operator": {
+          "id": "nederlandse-spoorwegen",
+          "name": "Nederlandse Spoorwegen"
+        },
+        "lineId": null
+      },
+      "origin": {
+        "stopPlaceId": "b3f316dd-29e5-5f28-99f3-922e6efd1661",
+        "name": "Amsterdam Centraal"
+      },
+      "destination": {
+        "stopPlaceId": "aa1aa2ad-4cbb-5f51-981e-b62817419f5d",
+        "name": "Hengelo"
+      },
+      "scheduledDeparture": "2026-11-13T05:00:00.000Z",
+      "scheduledArrival": "2026-11-13T06:51:00.000Z",
+      "delaySeconds": null,
+      "next": {
+        "stopPlaceId": "9d47bfe1-01dd-5729-9aa6-045757418a02",
+        "name": "Amersfoort Centraal",
+        "arrival": "2026-11-13T05:33:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "2cd4103c-b28f-5039-babb-9089ebe560be",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 204",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "204",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "7d062e86-a7af-5199-98c3-b2b62cd9b516",
+        "name": "Basel SBB"
+      },
+      "destination": {
+        "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+        "name": "Hamburg-Altona"
+      },
+      "scheduledDeparture": "2026-11-13T04:16:00.000Z",
+      "scheduledArrival": "2026-11-13T12:34:00.000Z",
+      "delaySeconds": 0,
+      "next": {
+        "stopPlaceId": "08bf4c40-4f22-544b-ac0f-7bd18a9f7577",
+        "name": "Baden-Baden",
+        "arrival": "2026-11-13T05:38:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "7b77731c-8aec-5689-961d-7a6549c9c973",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 208",
+        "productName": "ICE",
+        "line": "43",
+        "trainNumber": "208",
+        "category": "hsr",
+        "foreign": false,
+        "operator": {
+          "id": "db-fernverkehr-ag",
+          "name": "DB Fernverkehr"
+        },
+        "lineId": "43.db-fernverkehr-ag"
+      },
+      "origin": {
+        "stopPlaceId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+        "name": "Köln Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "07d45fba-4bcb-58e1-8162-11a19164dbac",
+        "name": "Hamburg-Altona"
+      },
+      "scheduledDeparture": "2026-11-13T04:11:00.000Z",
+      "scheduledArrival": "2026-11-13T08:34:00.000Z",
+      "delaySeconds": 240,
+      "next": {
+        "stopPlaceId": "f37ffebe-f972-549b-9f61-f0eec8846c16",
+        "name": "Dortmund Hbf",
+        "arrival": "2026-11-13T05:34:00.000Z"
+      },
+      "onMap": true
+    },
+    {
+      "train": {
+        "tripInstanceId": "61a6be9c-0faf-5c90-b386-2fc50953468e",
+        "serviceDate": "2026-11-13",
+        "title": "ICE 210",
+        "productName": "ICE",
+        "line": null,
+        "trainNumber": "210",
+        "category": "hsr",
+        "foreign": true,
+        "operator": {
+          "id": "oesterreichische-bundesbahnen",
+          "name": "Österreichische Bundesbahnen"
+        },
+        "lineId": null
+      },
+      "origin": {
+        "stopPlaceId": "5b47975e-a94c-5ad3-bcd1-476efc32a426",
+        "name": "Graz Hbf"
+      },
+      "destination": {
+        "stopPlaceId": "aec7b7fd-46bd-5a56-8c49-63ac38525921",
+        "name": "Salzburg Hbf"
+      },
+      "scheduledDeparture": "2026-11-13T05:03:00.000Z",
+      "scheduledArrival": "2026-11-13T08:53:00.000Z",
+      "delaySeconds": null,
+      "next": {
+        "stopPlaceId": "26850029-9d53-5055-b890-8f1f12070a24",
+        "name": "St. Paul im Lavanttal",
+        "arrival": "2026-11-13T05:35:00.000Z"
+      },
+      "onMap": true
+    }
+  ],
+  "nextCursor": "WW5RVzMyU21RVXwxMnw2MWE2YmU5Yy0wZmFmLTVjOTAtYjM4Ni0yZmM1MDk1MzQ2OGU",
+  "facets": {
+    "categories": [
+      {
+        "category": "hsr",
+        "trains": 118
+      },
+      {
+        "category": "ld",
+        "trains": 45
+      },
+      {
+        "category": "night",
+        "trains": 47
+      },
+      {
+        "category": "rfast",
+        "trains": 590
+      },
+      {
+        "category": "reg",
+        "trains": 894
+      },
+      {
+        "category": "sbahn",
+        "trains": 730
+      }
+    ],
+    "operators": [
+      {
+        "id": "db-regio-ag-nrw",
+        "name": "DB Regio NRW",
+        "trains": 167
+      },
+      {
+        "id": "s-bahn-berlin-gmbh",
+        "name": "S-Bahn Berlin GmbH",
+        "trains": 143
+      },
+      {
+        "id": "db-fernverkehr-ag",
+        "name": "DB Fernverkehr",
+        "trains": 140
+      },
+      {
+        "id": "db-regio-ag-suedost",
+        "name": "DB Regio Südost",
+        "trains": 134
+      },
+      {
+        "id": "db-regio-ag-bayern",
+        "name": "DB Regio Bayern",
+        "trains": 133
+      },
+      {
+        "id": "db-regio-ag-nordost",
+        "name": "DB Regio Nordost",
+        "trains": 109
+      },
+      {
+        "id": "db-regio-ag-baden-wuerttemberg",
+        "name": "DB Regio Baden-Württemberg",
+        "trains": 94
+      },
+      {
+        "id": "db-regio-ag-mitte-region-suedwest",
+        "name": "DB Regio Mitte",
+        "trains": 81
+      },
+      {
+        "id": "db-regio-ag-s-bahn-muenchen",
+        "name": "S-Bahn München",
+        "trains": 67
+      },
+      {
+        "id": "albtal-verkehrs-gesellschaft",
+        "name": "Albtal-Verkehrs-Gesellschaft",
+        "trains": 66
+      },
+      {
+        "id": "db-regio-ag-nord",
+        "name": "DB Regio Nord",
+        "trains": 63
+      },
+      {
+        "id": "hessische-landesbahn-gmbh",
+        "name": "Hessische Landesbahn",
+        "trains": 62
+      },
+      {
+        "id": "s-bahn-hamburg",
+        "name": "S-Bahn Hamburg GmbH",
+        "trains": 51
+      },
+      {
+        "id": "bayerische-regiobahn",
+        "name": "Bayerische Regiobahn",
+        "trains": 50
+      },
+      {
+        "id": "nordwestbahn",
+        "name": "NordWestBahn",
+        "trains": 49
+      },
+      {
+        "id": "cd",
+        "name": "České dráhy",
+        "trains": 48
+      },
+      {
+        "id": "db-regio-ag-s-bahn-rhein-main",
+        "name": "S-Bahn Rhein-Main",
+        "trains": 46
+      },
+      {
+        "id": "oesterreichische-bundesbahnen",
+        "name": "Österreichische Bundesbahnen",
+        "trains": 46
+      },
+      {
+        "id": "national-express",
+        "name": "National Express",
+        "trains": 45
+      },
+      {
+        "id": "db-regio-ag-mitte-region-hessen",
+        "name": "DB Regio Mitte",
+        "trains": 44
+      },
+      {
+        "id": "eurobahn",
+        "name": "Eurobahn",
+        "trains": 44
+      },
+      {
+        "id": "db-regio-ag-s-bahn-stuttgart",
+        "name": "S-Bahn Stuttgart",
+        "trains": 42
+      },
+      {
+        "id": "ostdeutsche-eisenbahn-gmbh",
+        "name": "Ostdeutsche Eisenbahn",
+        "trains": 42
+      },
+      {
+        "id": "agilis",
+        "name": "Agilis",
+        "trains": 35
+      },
+      {
+        "id": "db-regio-ag-mitte",
+        "name": "DB Regio Mitte",
+        "trains": 34
+      },
+      {
+        "id": "suedwestdeutsche-verkehrs-ag",
+        "name": "SWEG Südwestdeutsche Landesverkehrs-GmbH",
+        "trains": 34
+      },
+      {
+        "id": "vlexx",
+        "name": "vlexx",
+        "trains": 29
+      },
+      {
+        "id": "arverio-bayern-gmbh",
+        "name": "Arverio Bayern",
+        "trains": 24
+      },
+      {
+        "id": "mitteldeutsche-regiobahn",
+        "name": "Mitteldeutsche Regiobahn",
+        "trains": 21
+      },
+      {
+        "id": "s-bahn-hannover",
+        "name": "Transdev Hannover GmbH",
+        "trains": 21
+      },
+      {
+        "id": "arverio-baden-wuerttemberg-gmbh",
+        "name": "Arverio Baden-Württemberg",
+        "trains": 20
+      },
+      {
+        "id": "vias-rail-gmbh",
+        "name": "Vias",
+        "trains": 20
+      },
+      {
+        "id": "db-regionetz-verkehrs-gmbh-suedostbayernbahn",
+        "name": "Südostbayernbahn",
+        "trains": 19
+      },
+      {
+        "id": "erfurter-bahn",
+        "name": "Erfurter Bahn",
+        "trains": 18
+      },
+      {
+        "id": "rheinruhrbahn",
+        "name": "RheinRuhrBahn",
+        "trains": 17
+      },
+      {
+        "id": "abellio-rail-mitteldeutschland-gmbh",
+        "name": "Abellio Rail Mitteldeutschland",
+        "trains": 16
+      },
+      {
+        "id": "neb-niederbarnimer-eisenbahn",
+        "name": "Niederbarnimer Eisenbahn",
+        "trains": 16
+      },
+      {
+        "id": "sbb",
+        "name": "Schweizerische Bundesbahnen",
+        "trains": 16
+      },
+      {
+        "id": "db-regionetz-verkehrs-gmbh-westfrankenbahn",
+        "name": "Westfrankenbahn",
+        "trains": 15
+      },
+      {
+        "id": "nordbahn-eisenbahngesellschaft",
+        "name": "NBE nordbahn Eisenbahngesellschaft mbH & Co. KG",
+        "trains": 15
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "delfi-gtfs",
+      "role": "timetable",
+      "name": "DELFI national GTFS timetable",
+      "attribution": "DELFI e.V.",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      "version": "2026-11-07T14:45:40",
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "cz-czptt-gtfs-rt",
+      "role": "observations",
+      "name": "Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz",
+      "attribution": "Správa železnic, via motis.obehy.cz",
+      "licence": {
+        "id": "LicenseRef-unstated",
+        "url": null
+      },
+      "link": "https://motis.obehy.cz/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "db-iris",
+      "role": "observations",
+      "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+      "attribution": "Deutsche Bahn AG",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "link": "https://developers.deutschebahn.com/db-api-marketplace/apis/product/timetables",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "delfi-gtfs-rt",
+      "role": "observations",
+      "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      "attribution": "DELFI e.V., mirrored by traines.eu",
+      "licence": {
+        "id": "LicenseRef-dcat-ap-de-cc-by-sa",
+        "url": null
+      },
+      "link": "https://mobilithek.info/offers/858688352316981248",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "fr-sncf-gtfs-rt",
+      "role": "observations",
+      "name": "SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy",
+      "attribution": "SNCF, via transport.data.gouv.fr",
+      "licence": {
+        "id": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "link": "https://transport.data.gouv.fr/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "gtfsde-rt",
+      "role": "observations",
+      "name": "gtfs.de realtime (free, beta)",
+      "attribution": "DELFI e.V. and GTFS.de",
+      "licence": {
+        "id": "CC-BY-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "link": "https://gtfs.de/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    },
+    {
+      "id": "pl-pkpic-gtfs-rt",
+      "role": "observations",
+      "name": "PKP Intercity GTFS-RT shim (gtfs.kasznia.net)",
+      "attribution": "PKP Intercity and PKP Polskie Linie Kolejowe S.A. (data via mkuran.pl), via gtfs.kasznia.net",
+      "licence": {
+        "id": "CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse",
+        "url": "https://bip.plk-sa.pl/ponowne-wykorzystywanie"
+      },
+      "link": "https://gtfs.kasznia.net/",
+      "version": null,
+      "from": "2026-11-13",
+      "to": "2026-11-13"
+    }
+  ]
+}

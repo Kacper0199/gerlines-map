@@ -15,6 +15,7 @@ import {
   packSetDue,
   WorkerRunner,
 } from "./sets.ts";
+import { PACK_SET_LIMITS, packSetLimits } from "./simplify.ts";
 
 const FIXTURE = new URL("../../../../apps/web/e2e/fixture/data/live/s/3/", import.meta.url);
 const EPOCH = 3;
@@ -71,8 +72,8 @@ describe("PackSetPublisher", () => {
     expect(packSetDue(start - PACK_SET_LEAD_S)).toBe(id);
   });
 
-  it("publishes a base set whose shapes decode to the same positions as their packs", async () => {
-    const sets = new PackSetPublisher(root, EPOCH);
+  it("publishes a base set of full shapes that decode to the same positions as their packs", async () => {
+    const sets = new PackSetPublisher(root, EPOCH, { simplify: null });
     expect(sets.current()).toBeNull();
     const id = sets.due(2_995_000 * PACK_SET_WINDOW_S) as number;
     let asked = 0;
@@ -86,6 +87,7 @@ describe("PackSetPublisher", () => {
     );
     expect(asked).toBe((id + 1) * PACK_SET_WINDOW_S);
     expect(report).toMatchObject({ id, shapes: 4, parts: 1, increment: 0, absent: 1 });
+    expect(report.vertices).toBe(report.fullVertices);
     expect(report.adopted).toBe(false);
     expect(sets.current()).toEqual({ epoch: EPOCH, latest: id, first: id, parts: 1 });
     expect(sets.due(2_995_000 * PACK_SET_WINDOW_S)).toBeNull();
@@ -98,6 +100,58 @@ describe("PackSetPublisher", () => {
       expect(shapePolyline(set, i)).toEqual(shapePolyline(single, 0));
     }
     expect(await listed(`sets/${EPOCH}`)).toEqual(["b"]);
+  });
+
+  it("simplifies the shapes of a set by default and keeps their arc lengths, stops and marks", async () => {
+    const sets = new PackSetPublisher(root, EPOCH);
+    const report = await sets.build(100, upTo(6), 2);
+    expect(report.vertices).toBeLessThan(report.fullVertices / 2);
+    await sets.build(101, () => numbers, 2);
+    for (const set of [await base(100), await base(101)]) {
+      expect(set.header.versionMinor).toBe(5);
+      expect(Array.from(set.tolerance ?? [])).toEqual([500, 200]);
+      for (let i = 0; i < set.count; i++) {
+        const lite = shapePolyline(set, i);
+        const full = shapePolyline(await packAt(`s/${EPOCH}/${set.number?.[i]}.bin`), 0);
+        expect(lite.simplified).toEqual({ distance: 5, height: 2 });
+        expect(lite.s.length).toBeLessThan(full.s.length);
+        expect(lite).toMatchObject({
+          hash: full.hash,
+          number: full.number,
+          length: full.length,
+          stops: full.stops,
+          tunnels: full.tunnels,
+        });
+        expect(lite.stubBefore).toEqual(full.stubBefore);
+        expect(lite.stubAfter).toEqual(full.stubAfter);
+        let from = 0;
+        lite.s.forEach((arc, k) => {
+          const at = full.s.indexOf(arc, from);
+          expect(at).toBeGreaterThanOrEqual(from);
+          expect([lite.x[k], lite.y[k], lite.z?.[k]]).toEqual([
+            full.x[at],
+            full.y[at],
+            full.z?.[at],
+          ]);
+          from = at + 1;
+        });
+      }
+    }
+  });
+
+  it("reads the limits of a set from LIVE_PACK_SET_TOLERANCE_M", () => {
+    expect(packSetLimits({})).toEqual(PACK_SET_LIMITS);
+    expect(PACK_SET_LIMITS).toEqual({ tolerance: 5, heightTolerance: 2, minChordShare: 0.97 });
+    for (const value of ["0", "false", "OFF", " no "]) {
+      expect(packSetLimits({ LIVE_PACK_SET_TOLERANCE_M: value })).toBeNull();
+    }
+    expect(packSetLimits({ LIVE_PACK_SET_TOLERANCE_M: "2.5" })).toEqual({
+      ...PACK_SET_LIMITS,
+      tolerance: 2.5,
+    });
+    for (const value of ["", "x", "0.1", "500", "-3"]) {
+      expect(packSetLimits({ LIVE_PACK_SET_TOLERANCE_M: value })).toEqual(PACK_SET_LIMITS);
+    }
   });
 
   it("cuts a large base set into parts of nearby shapes", async () => {
@@ -211,6 +265,15 @@ describe("PackSetPublisher", () => {
       "103.bin",
       "104.bin",
     ]);
+  });
+
+  it("leaves the sets of other epochs when told to, as a replay does", async () => {
+    await mkdir(join(root, "sets", "2", "b", "9"), { recursive: true });
+    const sets = new PackSetPublisher(root, EPOCH, { kept: 1, keepOtherEpochs: true });
+    for (let id = 100; id <= 102; id++) await sets.build(id, upTo(2), 2);
+    expect(await listed("sets")).toEqual(["2", String(EPOCH)]);
+    expect(await listed("sets/2/b")).toEqual(["9"]);
+    expect(await listed(`sets/${EPOCH}/b`)).toEqual(["101", "102"]);
   });
 
   it("builds on a worker thread", async () => {

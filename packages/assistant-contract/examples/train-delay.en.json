@@ -1,0 +1,268 @@
+{
+  "id": "train-delay.en",
+  "origin": "composed",
+  "locale": "en",
+  "question": "How late is the train I have open, and where is it right now?",
+  "questionId": null,
+  "note": "The train the viewer has open: one tool call, values as facts, a fly-to that is applied and a card that is offered",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "example-train-delay.en",
+      "messageMetadata": {
+        "turnId": "example-train-delay.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": null,
+        "at": "2026-10-25T16:00:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 240
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the status of RE7",
+        "tool": "train_status",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the status of RE7",
+        "tool": "train_status",
+        "call": 0,
+        "ms": 90
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-0"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "The RE7 (train 17420, National Express) "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "is 62 minutes late. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "It has passed Hamm (Westf) Hbf, and its next stop "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "is Drensteinfurt, expected at 17:09"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": " instead of 16:07"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-0"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 1100
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 43,
+            "end": 53,
+            "text": "62 minutes",
+            "status": "value",
+            "call": 0,
+            "tool": "train_status",
+            "field": "delayMinutes",
+            "path": "data.delayMinutes"
+          },
+          {
+            "start": 140,
+            "end": 145,
+            "text": "17:09",
+            "status": "value",
+            "call": 0,
+            "tool": "train_status",
+            "field": "predicted",
+            "path": "data.stops.2.arrival.predicted"
+          },
+          {
+            "start": 157,
+            "end": 162,
+            "text": "16:07",
+            "status": "value",
+            "call": 0,
+            "tool": "train_status",
+            "field": "scheduled",
+            "path": "data.stops.2.arrival.scheduled"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "train",
+            "trainId": "0f6c2f0e-5b1c-4c58-9d55-3a8f8a2b7c11"
+          }
+        },
+        "label": "Show RE7 on the map",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-1",
+      "data": {
+        "action": {
+          "type": "setColourMode",
+          "mode": "delay"
+        },
+        "label": "Colour trains by delay",
+        "apply": false
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "data",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "role": "forecast",
+            "name": "piebro/deutsche-bahn-data",
+            "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": ["2026-10-25T16:59:36+01:00"],
+        "text": "Sources: gtfs.de realtime (free, beta) (CC-BY-SA-4.0), piebro/deutsche-bahn-data (CC-BY-4.0). Data as of 16:59."
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Where does this train lose its time?",
+            "questionId": null
+          },
+          {
+            "text": "How punctual is this train usually?",
+            "questionId": null
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        }
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "example-train-delay.en",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": null,
+        "at": "2026-10-25T16:00:00Z",
+        "timing": {
+          "firstTextMs": 1400,
+          "totalMs": 2600
+        }
+      }
+    }
+  ]
+}

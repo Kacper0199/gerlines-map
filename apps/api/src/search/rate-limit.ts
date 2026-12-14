@@ -1,3 +1,4 @@
+import { monotonicNow } from "../monotonic.ts";
 import { aggregateKey, networkKey } from "./client-address.ts";
 
 export interface RateDecision {
@@ -43,7 +44,7 @@ const NETWORK_TABLE_SHARE = 5;
 export function fixedWindowLimiter({
   limit,
   windowMs,
-  now = Date.now,
+  now = monotonicNow,
   maxKeys = 50_000,
   overflowLimit = limit * OVERFLOW_LIMIT_FACTOR,
   maxOverflowKeys = maxKeys,
@@ -56,7 +57,7 @@ export function fixedWindowLimiter({
   const networks = new Map<string, Window>();
   const sweep = (table: Map<string, Window>, at: number) => {
     for (const [key, window] of table) {
-      if (at - window.start < windowMs) return;
+      if (at >= window.start && at - window.start < windowMs) return;
       table.delete(key);
     }
   };

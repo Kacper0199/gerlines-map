@@ -9,10 +9,12 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/config/package.json packages/config/
 COPY packages/db/package.json packages/db/
 COPY packages/schema/package.json packages/schema/
+COPY services/ingest/package.json services/ingest/
 COPY apps/api/package.json apps/api/
 RUN pnpm install --frozen-lockfile --prod --filter "@gerlines/api..." && rm -rf /root/.cache /root/.local/share/pnpm
 COPY packages/db/src packages/db/src
 COPY packages/schema/src packages/schema/src
+COPY services/ingest/src services/ingest/src
 COPY apps/api/src apps/api/src
 USER node
 WORKDIR /repo/apps/api

@@ -20,5 +20,5 @@
 
 - [ ] Trains move only along their matched shape (no straight lines, no jumps, no backwards motion)
 - [ ] Every number, photo or logo shown has a named source with its licence, recorded in `REUSE.toml` and `docs/data-sources.md`
-- [ ] New interface text exists in English, German and Polish and passes `pnpm lint:copy`
+- [ ] New interface text exists in all nine languages (`packages/i18n/README.md`) and passes `pnpm lint:copy`
 - [ ] No `.env`, keys, recordings or files from `raw/` and `data/`

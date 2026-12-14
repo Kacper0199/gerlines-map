@@ -7,10 +7,12 @@ import type {
   TransitLeg,
   WalkLeg,
 } from "@gerlines/schema/journeys";
+import { wholeDelayMinutes } from "../modes/delay.ts";
 import { reliabilityKeyOf } from "./journeys-client.ts";
 
 const LETTER = /\p{L}/u;
-const MINUTE_MS = 60_000;
+const SECOND_MS = 1000;
+const LONG_DISTANCE: ReadonlySet<TransitLeg["category"]> = new Set(["hsr", "ld", "night"]);
 
 /** DELFI pads trip numbers with zeros (001028); people read them without (1028). */
 export function displayNumber(number: string): string {
@@ -27,17 +29,28 @@ export interface LegName {
   readonly detail: string | null;
 }
 
+type NamedLeg = Pick<TransitLeg, "line" | "tripNumber" | "product"> & {
+  readonly category?: TransitLeg["category"];
+};
+
+/** ICE 1103 with Line 29 under it for a long-distance leg that names its product, else null. */
+function productName(leg: NamedLeg, number: string, copy: LegNameCopy): LegName | null {
+  const product = leg.product ?? null;
+  if (!(product && leg.category && LONG_DISTANCE.has(leg.category))) return null;
+  const line = leg.line && leg.line !== product ? leg.line : null;
+  return { title: `${product} ${number}`, detail: line ? copy.line(line) : null };
+}
+
 /**
- * A line written with its product (RE4, S1, FLX10) is the title, with the train number under it;
- * a bare line number (an ICE line such as 42) never stands alone: the title is Train 1028 with
- * Line 42 under it (DESIGN.md train card rules).
+ * A long-distance train whose leg names its product reads as the train card does: product and number (ICE 1103)
+ * with its line under it unless the line is the product (IC). Otherwise a line written with its product (RE4, S1,
+ * FLX10) is the title, with the train number under it; a bare line number (an ICE line such as 42) never stands
+ * alone: the title is Train 1028 with Line 42 under it (DESIGN.md train card rules).
  */
-export function legName(
-  leg: Pick<TransitLeg, "line" | "tripNumber">,
-  copy: LegNameCopy,
-  fallback: string,
-): LegName {
+export function legName(leg: NamedLeg, copy: LegNameCopy, fallback: string): LegName {
   const number = leg.tripNumber ? displayNumber(leg.tripNumber) : null;
+  const byProduct = number ? productName(leg, number, copy) : null;
+  if (byProduct) return byProduct;
   if (leg.line && LETTER.test(leg.line)) {
     return { title: leg.line, detail: number ? copy.trainNumber(number) : null };
   }
@@ -54,10 +67,13 @@ export function durationParts(seconds: number): { hours: number; minutes: number
   return { hours: Math.floor(total / 60), minutes: total % 60 };
 }
 
-/** Whole minutes late (negative when early); null without a realtime time or when on the minute. */
+/**
+ * Whole minutes late (negative when early), truncated toward zero as every delay shown (D-092); null without a
+ * realtime time or within the minute.
+ */
 export function delayMinutes(time: string | null, scheduled: string | null): number | null {
   if (!(time && scheduled)) return null;
-  const minutes = Math.round((Date.parse(time) - Date.parse(scheduled)) / MINUTE_MS);
+  const minutes = wholeDelayMinutes((Date.parse(time) - Date.parse(scheduled)) / SECOND_MS);
   return minutes === 0 ? null : minutes;
 }
 
@@ -73,7 +89,7 @@ export function liveRunOf(leg: TransitLeg, nowMs: number): LegRun | null {
   return runs ? run : null;
 }
 
-export function transitLegs(journey: Journey): TransitLeg[] {
+export function transitLegs(journey: Pick<Journey, "legs">): TransitLeg[] {
   return journey.legs.filter((leg): leg is TransitLeg => leg.kind === "transit");
 }
 
@@ -114,7 +130,7 @@ type KnownEntry = Extract<TrainReliability, { status: "known" }>;
  * missing with the first leg's reason when no train has any.
  */
 export function journeyReliability(
-  journey: Journey,
+  journey: Pick<Journey, "legs">,
   entries: ReadonlyMap<string, ReliabilityEntry>,
 ): JourneyReliability {
   const legs = transitLegs(journey);
@@ -163,8 +179,8 @@ export type DetailItem =
   | {
       readonly kind: "transit";
       readonly leg: TransitLeg;
-      readonly from: boolean;
-      readonly to: boolean;
+      /** Its place among all legs, walks included. */
+      readonly index: number;
     }
   | { readonly kind: "walk"; readonly leg: WalkLeg }
   | {
@@ -181,10 +197,7 @@ function transitBefore(legs: readonly JourneyLeg[], index: number): TransitLeg |
   return before?.kind === "walk" && earlier?.kind === "transit" ? earlier : null;
 }
 
-/**
- * The rows of the shown journey: each train with its ends, and between two trains one change row
- * that holds the arrival, the next departure and any walk, so a station never appears twice.
- */
+/** The rows of the shown journey: each train, and between two trains one change with any walk in it. */
 export function detailItems(legs: readonly JourneyLeg[]): DetailItem[] {
   const items: DetailItem[] = [];
   legs.forEach((leg, index) => {
@@ -203,14 +216,7 @@ export function detailItems(legs: readonly JourneyLeg[]): DetailItem[] {
         walk: between?.kind === "walk" ? between : null,
       });
     }
-    const after = legs.slice(index + 1).find((next) => next.kind === "transit");
-    const nextIndex = after ? legs.indexOf(after) : -1;
-    items.push({
-      kind: "transit",
-      leg,
-      from: before === null,
-      to: nextIndex === -1 || transitBefore(legs, nextIndex) !== leg,
-    });
+    items.push({ kind: "transit", leg, index });
   });
   return items;
 }

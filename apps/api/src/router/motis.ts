@@ -4,6 +4,8 @@ import { nodeHttpFetch } from "./http-fetch.ts";
 const placeSchema = z.object({
   name: z.string(),
   stopId: z.string().optional(),
+  /** Read for via stops only; a malformed one is dropped rather than failing the answer. */
+  parentId: z.string().optional().catch(undefined),
   lat: z.number(),
   lon: z.number(),
   arrival: z.string().optional(),
@@ -14,6 +16,23 @@ const placeSchema = z.object({
   scheduledTrack: z.string().optional(),
   cancelled: z.boolean().optional(),
 });
+
+/**
+ * The stops a train calls at within a leg, read only to place a via stop: a stop that does not
+ * parse is left out and a list that is not one reads as none, so no v1 answer fails on them.
+ */
+const lenientStops = z
+  .array(z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((stops) =>
+    stops == null
+      ? stops
+      : stops.flatMap((stop) => {
+          const parsed = placeSchema.safeParse(stop);
+          return parsed.success ? [parsed.data] : [];
+        }),
+  );
 
 const legSchema = z.object({
   mode: z.string(),
@@ -37,6 +56,7 @@ const legSchema = z.object({
   cancelled: z.boolean().optional(),
   interlineWithPreviousLeg: z.boolean().optional(),
   distance: z.number().optional(),
+  intermediateStops: lenientStops.optional(),
   legGeometry: z
     .object({ points: z.string(), precision: z.number().int(), length: z.number().int() })
     .optional(),
@@ -56,6 +76,18 @@ export const planResponseSchema = z.object({
   nextPageCursor: z.string().optional(),
 });
 
+/** Only what the reach answer uses of each of the tens of thousands of places. */
+const reachableSchema = z.object({
+  all: z.array(
+    z.object({
+      place: z.object({ stopId: z.string().optional() }),
+      duration: z.number().int(),
+      k: z.number().int(),
+    }),
+  ),
+});
+
+export type MotisReachable = z.infer<typeof reachableSchema>;
 export type MotisPlace = z.infer<typeof placeSchema>;
 export type MotisLeg = z.infer<typeof legSchema>;
 export type MotisItinerary = z.infer<typeof itinerarySchema>;
@@ -72,10 +104,26 @@ export interface PlanRequest {
   readonly pageCursor?: string | undefined;
   /** Asks MOTIS for each transit leg's line on the track; transfer lines stay empty. */
   readonly detailedLegs?: boolean | undefined;
+  /** Stops the journey must pass, in order, at most two, each with its stay in minutes. */
+  readonly via?: readonly string[] | undefined;
+  readonly viaMinimumStay?: readonly number[] | undefined;
+  /** Minutes added to every change. */
+  readonly additionalTransferTime?: number | undefined;
+  readonly pedestrianProfile?: "FOOT" | "WHEELCHAIR" | undefined;
+  readonly requireBikeTransport?: boolean | undefined;
   /** Gives up sooner than the client's plan timeout; never sent to MOTIS. */
   readonly timeoutMs?: number | undefined;
   /** Aborts the call when the caller goes away, beside the timeout; never sent to MOTIS. */
   readonly signal?: AbortSignal | undefined;
+}
+
+export interface ReachRequest {
+  readonly place: string;
+  readonly time: string;
+  readonly maxMinutes: number;
+  readonly transitModes: readonly string[];
+  /** Gives up sooner than REACH_TIMEOUT_MS; never sent to MOTIS. */
+  readonly timeoutMs?: number | undefined;
 }
 
 export interface RouterHealth {
@@ -85,6 +133,8 @@ export interface RouterHealth {
 
 export interface RouterClient {
   plan(request: PlanRequest): Promise<PlanResponse>;
+  /** Every stop reached from one place within a time (MOTIS one-to-all); a client without it answers no reach. */
+  reach?(request: ReachRequest): Promise<MotisReachable>;
   health(): Promise<RouterHealth>;
 }
 
@@ -115,6 +165,11 @@ export interface RouterClientOptions {
   readonly now?: () => number;
 }
 
+/** How long the router may take for one reach in all (every call it makes), one plan and one health check. */
+export const REACH_TIMEOUT_MS = 10_000;
+export const PLAN_TIMEOUT_MS = 20_000;
+export const HEALTH_TIMEOUT_MS = 3_000;
+
 const errorBodySchema = z.object({ error: z.string() });
 
 function planUrl(baseUrl: string, request: PlanRequest): URL {
@@ -140,6 +195,28 @@ function planUrl(baseUrl: string, request: PlanRequest): URL {
   if (request.pageCursor) {
     params.set("pageCursor", request.pageCursor);
   }
+  if (request.via && request.via.length > 0) {
+    params.set("via", request.via.join(","));
+    params.set("viaMinimumStay", (request.viaMinimumStay ?? request.via.map(() => 0)).join(","));
+  }
+  if (request.additionalTransferTime !== undefined) {
+    params.set("additionalTransferTime", String(request.additionalTransferTime));
+  }
+  if (request.pedestrianProfile !== undefined) {
+    params.set("pedestrianProfile", request.pedestrianProfile);
+  }
+  if (request.requireBikeTransport !== undefined) {
+    params.set("requireBikeTransport", String(request.requireBikeTransport));
+  }
+  return url;
+}
+
+function reachUrl(baseUrl: string, request: ReachRequest): URL {
+  const url = new URL("/api/v1/one-to-all", baseUrl);
+  url.searchParams.set("one", request.place);
+  url.searchParams.set("time", request.time);
+  url.searchParams.set("maxTravelTime", String(request.maxMinutes));
+  url.searchParams.set("transitModes", request.transitModes.join(","));
   return url;
 }
 
@@ -162,8 +239,8 @@ export function createRouterClient({
   baseUrl,
   userAgent,
   fetch: fetchImpl = nodeHttpFetch as typeof fetch,
-  planTimeoutMs = 20_000,
-  healthTimeoutMs = 3_000,
+  planTimeoutMs = PLAN_TIMEOUT_MS,
+  healthTimeoutMs = HEALTH_TIMEOUT_MS,
   now = performance.now.bind(performance),
 }: RouterClientOptions): RouterClient {
   const headers = { Accept: "application/json", "User-Agent": userAgent };
@@ -178,24 +255,40 @@ export function createRouterClient({
     }
   }
 
+  async function read<T>(
+    url: URL,
+    schema: z.ZodType<T>,
+    timeoutMs: number,
+    caller?: AbortSignal,
+  ): Promise<T> {
+    const response = await get(url, timeoutMs, caller);
+    if (response.status >= 400 && response.status < 500) {
+      throw await rejection(response);
+    }
+    if (!response.ok) {
+      throw new RouterUnavailableError(`MOTIS answered ${response.status}`);
+    }
+    const parsed = schema.safeParse(await response.json().catch(() => undefined));
+    if (!parsed.success) {
+      throw new RouterUnavailableError(
+        `MOTIS ${url.pathname.split("/").at(-1)} answer has an unexpected shape: ${parsed.error.message}`,
+      );
+    }
+    return parsed.data;
+  }
+
   return {
-    async plan(request) {
+    plan(request) {
       const timeoutMs = Math.min(request.timeoutMs ?? planTimeoutMs, planTimeoutMs);
-      const response = await get(planUrl(baseUrl, request), timeoutMs, request.signal);
-      if (response.status >= 400 && response.status < 500) {
-        throw await rejection(response);
-      }
-      if (!response.ok) {
-        throw new RouterUnavailableError(`MOTIS answered ${response.status}`);
-      }
-      const parsed = planResponseSchema.safeParse(await response.json().catch(() => undefined));
-      if (!parsed.success) {
-        throw new RouterUnavailableError(
-          `MOTIS plan answer has an unexpected shape: ${parsed.error.message}`,
-        );
-      }
-      return parsed.data;
+      return read(planUrl(baseUrl, request), planResponseSchema, timeoutMs, request.signal);
     },
+
+    reach: (request) =>
+      read(
+        reachUrl(baseUrl, request),
+        reachableSchema,
+        Math.min(request.timeoutMs ?? REACH_TIMEOUT_MS, REACH_TIMEOUT_MS),
+      ),
 
     async health() {
       const started = now();
@@ -210,22 +303,43 @@ export function createRouterClient({
   };
 }
 
+export const MAX_REACH_CALLS_IN_FLIGHT = 2;
+
+/** Reach calls take the slots of the plan calls, at most two of them at once. */
 export function limitPlansInFlight(client: RouterClient, maxInFlight: number): RouterClient {
   let inFlight = 0;
+  let reaching = 0;
+  async function inSlot<T>(call: () => Promise<T>): Promise<T> {
+    if (inFlight >= maxInFlight) {
+      throw new RouterBusyError(
+        `${inFlight} MOTIS plan calls in flight, the limit is ${maxInFlight}`,
+      );
+    }
+    inFlight += 1;
+    try {
+      return await call();
+    } finally {
+      inFlight -= 1;
+    }
+  }
+  const limited: RouterClient = {
+    plan: (request) => inSlot(() => client.plan(request)),
+    health: () => client.health(),
+  };
+  const { reach } = client;
+  if (!reach) return limited;
   return {
-    async plan(request) {
-      if (inFlight >= maxInFlight) {
-        throw new RouterBusyError(
-          `${inFlight} MOTIS plan calls in flight, the limit is ${maxInFlight}`,
-        );
+    ...limited,
+    async reach(request) {
+      if (reaching >= MAX_REACH_CALLS_IN_FLIGHT) {
+        throw new RouterBusyError(`${reaching} MOTIS reach calls in flight`);
       }
-      inFlight += 1;
+      reaching += 1;
       try {
-        return await client.plan(request);
+        return await inSlot(() => reach(request));
       } finally {
-        inFlight -= 1;
+        reaching -= 1;
       }
     },
-    health: () => client.health(),
   };
 }

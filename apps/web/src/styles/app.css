@@ -14,7 +14,121 @@
   }
 
   .maplibregl-canvas:focus-visible {
-    outline: 2px solid var(--gl-focus);
+    /* biome-ignore lint/complexity/noImportantStyles: deck's event manager writes outline: none on the canvas itself */
+    outline: 2px solid var(--gl-focus) !important;
     outline-offset: -2px;
+  }
+}
+
+@keyframes gl-view-forward {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+@keyframes gl-view-back {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+@keyframes gl-live-breathe {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--gl-live) 8%, transparent);
+  }
+}
+
+@layer components {
+  .live-dot {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--gl-live) 28%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .live-dot {
+      animation: gl-live-breathe 2.4s ease-in-out infinite;
+    }
+  }
+
+  [data-view-move="forward"] {
+    animation: gl-view-forward var(--gl-duration-panel) var(--gl-ease-out) both;
+  }
+
+  [data-view-move="back"] {
+    animation: gl-view-back var(--gl-duration-panel) var(--gl-ease-out) both;
+  }
+}
+
+@keyframes gl-flap-top {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes gl-flap-bottom {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+@keyframes gl-hall-roll {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+}
+
+@layer components {
+  .gl-flap-top {
+    animation: gl-flap-top 45ms ease-in both;
+  }
+
+  .gl-flap-bottom {
+    animation: gl-flap-bottom 45ms 45ms ease-out both;
+  }
+
+  .gl-hall-roll {
+    animation: gl-hall-roll 320ms var(--gl-ease-out) both;
+  }
+}
+
+@layer utilities {
+  [data-slot="side-panel"] {
+    --gl-surface: var(--gl-panel-tint);
+  }
+
+  :root:not([data-glass="on"]) [data-slot="side-panel"] {
+    --gl-popover-fill: var(--gl-panel-tint);
+  }
+
+  [data-slot="panel-view"] > .card-surface {
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    padding-top: 0;
+    transition: none;
+  }
+
+  [data-slot="panel-view"] > :not([data-slot="panel-nav"]) {
+    transition: opacity var(--gl-duration-section) var(--gl-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+@layer utilities {
+  [data-slot="phone-sheet"]:not([data-detent="full"])
+    :is([data-slot="sheet-body"], [data-slot="sheet-body"] *),
+  [data-slot="phone-sheet"] [data-slot="panel-nav"] {
+    touch-action: none;
+  }
+
+  [data-slot="phone-sheet"][data-detent="half"] :is([data-sheet-scroll], [data-sheet-scroll] *) {
+    touch-action: pan-y;
   }
 }

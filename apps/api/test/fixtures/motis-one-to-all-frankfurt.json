@@ -1,0 +1,345 @@
+{
+  "description": "MOTIS 2.11.4 /api/v1/one-to-all over the DELFI GTFS of 2026-11-02 (enriched), run rail-2026-11-02b with onetoall_max_travel_minutes 360; cut to at most four stops of six stations",
+  "request": "/api/v1/one-to-all?one=de-DELFI_de%3A06412%3A10&time=2026-11-13T15%3A30%3A00.000Z&maxTravelTime=360&transitModes=HIGHSPEED_RAIL%2CLONG_DISTANCE%2CNIGHT_RAIL%2CREGIONAL_RAIL%2CSUBURBAN",
+  "response": {
+    "one": {
+      "name": "Frankfurt (Main) Hauptbahnhof",
+      "stopId": "de-DELFI_de:06412:10",
+      "lat": 50.106815000000005,
+      "lon": 8.662661,
+      "level": 0,
+      "departure": "2026-11-13T15:30:00Z",
+      "vertexType": "TRANSIT"
+    },
+    "all": [
+      {
+        "place": {
+          "name": "S+U Berlin Hauptbahnhof",
+          "stopId": "de-DELFI_de:11000:900003201::9",
+          "lat": 52.52621500000001,
+          "lon": 13.369173,
+          "level": 0,
+          "arrival": "2026-11-13T20:23:00Z",
+          "scheduledTrack": "Pos. 6",
+          "track": "Pos. 6",
+          "description": "Bushalt Invalidenstr. vor Friedrich-List-U. Pos. 6",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 293,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "S+U Berlin Hauptbahnhof",
+          "stopId": "de-DELFI_de:11000:900003201:3:54",
+          "parentId": "de-DELFI_de:11000:900003201",
+          "lat": 52.525147000000004,
+          "lon": 13.369354000000001,
+          "level": 2,
+          "arrival": "2026-11-13T20:19:00Z",
+          "scheduledTrack": "15",
+          "track": "15",
+          "description": "S-Bahnsteig Gleis 15",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 289,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "S+U Berlin Hauptbahnhof",
+          "stopId": "de-DELFI_de:11000:900003201",
+          "lat": 52.525605000000006,
+          "lon": 13.369075,
+          "level": 0,
+          "arrival": "2026-11-13T20:19:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 289,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "S+U Berlin Hauptbahnhof",
+          "stopId": "de-DELFI_de:11000:900003201:3:55",
+          "parentId": "de-DELFI_de:11000:900003201",
+          "lat": 52.525261,
+          "lon": 13.369313,
+          "level": 2,
+          "arrival": "2026-11-13T20:19:00Z",
+          "scheduledTrack": "16",
+          "track": "16",
+          "description": "S-Bahnsteig Gleis 16",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 289,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "München Hbf",
+          "stopId": "de-DELFI_de:09162:100",
+          "lat": 48.140291,
+          "lon": 11.559602000000002,
+          "level": 0,
+          "arrival": "2026-11-13T19:34:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 244,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "München Hbf",
+          "stopId": "de-DELFI_de:09162:100:1:1",
+          "lat": 48.141304,
+          "lon": 11.559126000000001,
+          "level": 0,
+          "arrival": "2026-11-13T19:35:00Z",
+          "scheduledTrack": "1",
+          "track": "1",
+          "description": "Bussteige HBN 1-3",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 245,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "Frankfurt (Main) Hauptbahnhof",
+          "stopId": "de-DELFI_de:06412:10",
+          "lat": 50.106815000000005,
+          "lon": 8.662661,
+          "level": 0,
+          "arrival": "2026-11-13T15:30:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 0,
+        "k": 0
+      },
+      {
+        "place": {
+          "name": "Frankfurt (Main) Hauptbahnhof",
+          "stopId": "de-DELFI_de:06412:10:20:1",
+          "parentId": "de-DELFI_de:06412:10",
+          "lat": 50.10685,
+          "lon": 8.661401,
+          "level": 0,
+          "arrival": "2026-11-13T15:30:00Z",
+          "scheduledTrack": "19",
+          "track": "19",
+          "description": "Gleis 19",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 0,
+        "k": 0
+      },
+      {
+        "place": {
+          "name": "Frankfurt (Main) Hauptbahnhof",
+          "stopId": "de-DELFI_de:06412:10:15:2",
+          "parentId": "de-DELFI_de:06412:10",
+          "lat": 50.106109000000004,
+          "lon": 8.662083,
+          "level": 0,
+          "arrival": "2026-11-13T15:30:00Z",
+          "scheduledTrack": "9",
+          "track": "9",
+          "description": "Gleis 9",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 0,
+        "k": 0
+      },
+      {
+        "place": {
+          "name": "Frankfurt (Main) Hauptbahnhof",
+          "stopId": "de-DELFI_de:06412:10:15:3",
+          "parentId": "de-DELFI_de:06412:10",
+          "lat": 50.106038000000005,
+          "lon": 8.662147000000001,
+          "level": 0,
+          "arrival": "2026-11-13T15:30:00Z",
+          "scheduledTrack": "8",
+          "track": "8",
+          "description": "Gleis 8",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 0,
+        "k": 0
+      },
+      {
+        "place": {
+          "name": "Köln Hbf",
+          "stopId": "de-DELFI_de:05315:11201",
+          "lat": 50.94303,
+          "lon": 6.958729000000001,
+          "level": 1,
+          "arrival": "2026-11-13T16:45:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 75,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "Köln Hbf",
+          "stopId": "de-DELFI_de:05315:11201:7:71",
+          "lat": 50.943078,
+          "lon": 6.957954999999999,
+          "level": 1,
+          "arrival": "2026-11-13T16:45:00Z",
+          "scheduledTrack": "83",
+          "track": "83",
+          "description": "Bahnsteig Gleis 1",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 75,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "Köln Hbf",
+          "stopId": "de-DELFI_de:05315:11201:7:72",
+          "lat": 50.942574,
+          "lon": 6.958647000000001,
+          "level": 0,
+          "arrival": "2026-11-13T16:45:00Z",
+          "scheduledTrack": "84",
+          "track": "84",
+          "description": "Bahnsteig Gleis 2+3",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 75,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "Köln Hbf",
+          "stopId": "de-DELFI_de:05315:11201:7:73",
+          "lat": 50.943191,
+          "lon": 6.958233000000001,
+          "level": 1,
+          "arrival": "2026-11-13T16:45:00Z",
+          "scheduledTrack": "85",
+          "track": "85",
+          "description": "Bahnsteig Gleis 2+3",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 75,
+        "k": 1
+      },
+      {
+        "place": {
+          "name": "Mannheim, Hauptbahnhof",
+          "stopId": "de-DELFI_de:08222:2417:1:1",
+          "parentId": "de-DELFI_de:08222:2417",
+          "lat": 49.479279999999996,
+          "lon": 8.470080000000001,
+          "level": 0,
+          "arrival": "2026-11-13T16:27:00Z",
+          "scheduledTrack": "1",
+          "track": "1",
+          "description": "Gleis 1",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 57,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "Mannheim, Hauptbahnhof",
+          "stopId": "de-DELFI_de:08222:2417",
+          "lat": 49.479746999999996,
+          "lon": 8.469936000000002,
+          "level": 0,
+          "arrival": "2026-11-13T16:27:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 57,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "Mannheim, Hauptbahnhof",
+          "stopId": "de-DELFI_de:08222:2417:8:10",
+          "parentId": "de-DELFI_de:08222:2417",
+          "lat": 49.47872,
+          "lon": 8.469424000000002,
+          "level": 0,
+          "arrival": "2026-11-13T16:27:00Z",
+          "scheduledTrack": "10",
+          "track": "10",
+          "description": "Gleis 9, Gleis 10",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 57,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "Mannheim, Hauptbahnhof",
+          "stopId": "de-DELFI_de:08222:2417:11:11",
+          "parentId": "de-DELFI_de:08222:2417",
+          "lat": 49.478662,
+          "lon": 8.469415000000001,
+          "level": 0,
+          "arrival": "2026-11-13T16:27:00Z",
+          "scheduledTrack": "11",
+          "track": "11",
+          "description": "Gleis 11, Gleis 12",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 57,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "München Hbf",
+          "stopId": "de-DELFI_de:09162:100:5:10",
+          "parentId": "de-DELFI_de:09162:100",
+          "lat": 48.140159000000004,
+          "lon": 11.553898,
+          "level": 0,
+          "arrival": "2026-11-13T19:35:00Z",
+          "scheduledTrack": "10",
+          "track": "10",
+          "description": "Gleis 9-10",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 245,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "München Hbf",
+          "stopId": "de-DELFI_de:09162:100:11:11",
+          "parentId": "de-DELFI_de:09162:100",
+          "lat": 48.139883,
+          "lon": 11.557491,
+          "level": 0,
+          "arrival": "2026-11-13T19:34:00Z",
+          "scheduledTrack": "11",
+          "track": "11",
+          "description": "Gleis 11",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 244,
+        "k": 2
+      },
+      {
+        "place": {
+          "name": "Frankfurt (Main) Hauptbahnhof tief",
+          "stopId": "de-DELFI_de:06412:7010",
+          "lat": 50.107110000000006,
+          "lon": 8.662561,
+          "level": -3,
+          "arrival": "2026-11-13T15:30:00Z",
+          "vertexType": "TRANSIT"
+        },
+        "duration": 0,
+        "k": 0
+      }
+    ]
+  }
+}

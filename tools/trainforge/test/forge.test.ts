@@ -38,6 +38,24 @@ describe("the committed catalogue", () => {
     expect(built.models.length).toBe(catalog.vehicles.length);
   });
 
+  it("draws every catalogue series and FlixTrain with a model of its own, except the two whose shape it cannot draw and the five series added for their photos and line rules", () => {
+    const series = load(readFileSync(resolve(CATALOG, "vehicle-series.yaml"), "utf8")) as {
+      series_id: string;
+    }[];
+    const modelled = new Set(built.models.flatMap((m) => (m.generic ? [] : [m.seriesId])));
+    const without = series.map((s) => s.series_id).filter((id) => !modelled.has(id));
+    expect(without).toEqual([
+      "db-218",
+      "alstom-coradia-stream",
+      "pesa-link",
+      "bombardier-talent-3",
+      "avg-net-2012",
+      "avg-gt8-100c-2s",
+      "avg-et-2010",
+    ]);
+    expect(modelled.has("flixtrain-ld")).toBe(true);
+  });
+
   it("names a bogie file for every pivot of every consist", () => {
     for (const model of built.models) {
       expect(model.consist.pivots).toHaveLength(model.consist.bogieOffsets.length);

@@ -9,6 +9,7 @@ import {
   sampleShape,
   segmentAt,
   shapeFromLonLat,
+  trackDirection,
   vertexS,
   vertexX,
   vertexY,
@@ -49,6 +50,43 @@ describe("createShape", () => {
   it("uses arc lengths supplied by the pipeline as they are", () => {
     const shape = createShape({ x: [X0, X0 + 100, X0 + 300], y: [Y0, Y0, Y0], s: [0, 70, 200] });
     expect([0, 1, 2].map((i) => vertexS(shape, i))).toEqual([0, 70, 200]);
+  });
+
+  it("keeps supplied arc lengths to the bit, whichever vertices lie between", () => {
+    const s = Array.from({ length: 400 }, (_, i) => Math.round(i * 1733.37) / 100);
+    const x = s.map((value) => X0 + value);
+    const y = s.map(() => Y0);
+    const all = createShape({ x, y, s });
+    const some = [0, 3, 4, 150, 151, 399];
+    const fewer = createShape({
+      x: some.map((i) => x[i] as number),
+      y: some.map((i) => y[i] as number),
+      s: some.map((i) => s[i] as number),
+    });
+    expect(Array.from({ length: 400 }, (_, i) => vertexS(all, i))).toEqual(s);
+    expect(some.map((_, k) => vertexS(fewer, k))).toEqual(some.map((i) => s[i]));
+    expect(all.length).toBe(s[399]);
+    expect(fewer.length).toBe(s[399]);
+  });
+
+  it("gives the direction of the segment a point moves along, also right before a reversal", () => {
+    const shape = createShape({
+      x: [X0, X0 + 300, X0 + 300, X0],
+      y: [Y0, Y0, Y0 + 400, Y0 + 400.01],
+      s: [0, 300, 700, 1000],
+    });
+    const direction = { x: 0, y: 0 };
+    expect(trackDirection(shape, 10, direction)).toBe(0);
+    expect(direction).toEqual({ x: 1, y: 0 });
+    expect(trackDirection(shape, 299.9, direction, 0)).toBe(0);
+    expect(direction).toEqual({ x: 1, y: 0 });
+    expect(trackDirection(shape, 650, direction, 0)).toBe(1);
+    expect(direction).toEqual({ x: 0, y: 1 });
+    expect(trackDirection(shape, 900, direction, 1)).toBe(2);
+    expect(direction.x).toBeCloseTo(-1, 6);
+    const smoothed = createShapeSample();
+    sampleShape(shape, 699, smoothed);
+    expect(smoothed.tangentY).toBeLessThan(0.75);
   });
 
   it("rejects supplied arc lengths that do not start at 0 or that decrease", () => {

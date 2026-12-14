@@ -4,6 +4,7 @@ import { silentLogger } from "../log.ts";
 import type { SourceDefinition } from "../sources.ts";
 import type { FetchRecord } from "../storage/sidecar.ts";
 import { FakeIndex } from "../testing/fake-index.ts";
+import { captureLog } from "../testing/local-feed.ts";
 import { IndexSink } from "./index-sink.ts";
 
 const source = { id: "vbn-rt" } as SourceDefinition;
@@ -246,5 +247,194 @@ describe("IndexSink around a reconcile", () => {
 
     expect(sink.takeRecovered()).toBe(true);
     expect(sink.takeRecovered()).toBe(false);
+  });
+});
+
+describe("IndexSink and the oldest write it could not make", () => {
+  const at = (n: number, startedAt: string): FetchRecord => ({ ...fetched(n), startedAt });
+
+  it("remembers the start of the oldest refused object or gap until a clean reconcile", async () => {
+    const index = new FakeIndex({ down: true });
+    const sink = new IndexSink(index, silentLogger);
+    await start(sink);
+
+    await sink.objects([at(2, "2026-11-12T10:00:00.000Z")]);
+    await sink.gap(source.id, {
+      start: Date.parse("2026-11-11T09:00:00.000Z"),
+      end: Date.parse("2026-11-11T10:00:00.000Z"),
+    });
+    await sink.objects([at(1, "2026-11-13T08:00:00.000Z")]);
+    const oldest = sink.unindexedSince;
+    sink.endReconcile(sink.beginReconcile(), "failed");
+    const afterFailed = sink.unindexedSince;
+    index.down = false;
+    sink.endReconcile(sink.beginReconcile(), "clean");
+
+    expect(oldest).toBe(Date.parse("2026-11-11T09:00:00.000Z"));
+    expect(afterFailed).toBe(oldest);
+    expect(sink.unindexedSince).toBeNull();
+  });
+
+  it("keeps an older refusal that came during a clean reconcile", async () => {
+    const index = new FakeIndex({ down: true });
+    const sink = new IndexSink(index, silentLogger);
+    await start(sink);
+    await sink.objects([at(1, "2026-11-12T10:00:00.000Z")]);
+
+    const ticket = sink.beginReconcile();
+    await sink.objects([at(2, "2026-11-10T10:00:00.000Z")]);
+    sink.endReconcile(ticket, "clean");
+
+    expect(sink.unindexedSince).toBe(Date.parse("2026-11-10T10:00:00.000Z"));
+  });
+
+  it("remembers nothing while every write lands", async () => {
+    const sink = new IndexSink(new FakeIndex(), silentLogger);
+    await start(sink);
+
+    await sink.objects([fetched(1)]);
+
+    expect(sink.unindexedSince).toBeNull();
+  });
+
+  it("starts from the oldest instant a previous process left unindexed", () => {
+    const sink = new IndexSink(new FakeIndex(), silentLogger, {
+      unindexedSince: Date.parse("2026-11-01T00:00:00.000Z"),
+    });
+
+    expect(sink.unindexedSince).toBe(Date.parse("2026-11-01T00:00:00.000Z"));
+    expect(sink.dirty).toBe(true);
+  });
+});
+
+/** An index whose object writes wait until `open` is called, counting how many run at once. */
+class SlowIndex extends FakeIndex {
+  running = 0;
+  mostAtOnce = 0;
+  private opened: () => void = () => undefined;
+  private readonly lock = new Promise<void>((resolve) => {
+    this.opened = resolve;
+  });
+
+  open(): void {
+    this.opened();
+  }
+
+  override async insertObjects(records: readonly FetchRecord[]): Promise<number> {
+    this.running += 1;
+    this.mostAtOnce = Math.max(this.mostAtOnce, this.running);
+    try {
+      await this.lock;
+      return await super.insertObjects(records);
+    } finally {
+      this.running -= 1;
+    }
+  }
+}
+
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+describe("the detached IndexSink", () => {
+  const at = (n: number, iso: string): FetchRecord => ({ ...fetched(n), startedAt: iso });
+
+  it("runs at most two writes at once and writes every queued one in the end", async () => {
+    const index = new SlowIndex();
+    const sink = new IndexSink(index, silentLogger, { detached: true });
+    await start(sink);
+
+    for (let n = 1; n <= 10; n += 1) await sink.objects([fetched(n)]);
+    await settle();
+    const whileSlow = index.mostAtOnce;
+    index.open();
+
+    expect(await sink.drain(5_000)).toBe(true);
+    expect(whileSlow).toBe(2);
+    expect(index.mostAtOnce).toBe(2);
+    expect(index.objects.size).toBe(10);
+  });
+
+  it("does not queue objects beyond its limit, and marks the index from the oldest of them", async () => {
+    const index = new SlowIndex();
+    const sink = new IndexSink(index, silentLogger, { detached: true, queuedObjects: 3 });
+    await start(sink);
+    await settle();
+
+    for (let n = 1; n <= 5; n += 1) {
+      await sink.objects([at(n, `2026-11-1${n}T00:00:00.000Z`)]);
+      await settle();
+    }
+    await sink.objects([at(6, "2026-11-09T00:00:00.000Z")]);
+    const unindexed = sink.unindexedSince;
+    const dirty = sink.dirty;
+    index.open();
+    await sink.drain(5_000);
+
+    expect(unindexed).toBe(Date.parse("2026-11-09T00:00:00.000Z"));
+    expect(dirty).toBe(true);
+    expect(index.objects.size).toBe(5);
+  });
+
+  it("logs a failing database at its first failure and at its recovery, with the count", async () => {
+    const index = new FakeIndex({ down: true });
+    const { logger, lines } = captureLog();
+    let now = Date.parse("2026-11-15T01:00:00.000Z");
+    const states: unknown[] = [];
+    const sink = new IndexSink(index, logger, {
+      detached: true,
+      now: () => now,
+      onChange: (health) => states.push(health),
+    });
+    await start(sink);
+    for (let n = 1; n <= 4; n += 1) await sink.objects([fetched(n)]);
+    for (let tick = 0; tick < 50; tick += 1) await settle();
+    const failing = states.at(-1);
+    now += 60_000;
+    index.down = false;
+    await sink.objects([fetched(5)]);
+    await sink.drain(5_000);
+
+    expect(lines.map((line) => `${line.level} ${line.message}`)).toEqual([
+      "warn database index write failed, will reconcile from files",
+      "info database index writes recovered",
+    ]);
+    expect(lines[1]?.fields).toEqual({ failedWrites: 7, failingSince: "2026-11-15T01:00:00.000Z" });
+    expect(failing).toMatchObject({
+      failingSince: Date.parse("2026-11-15T01:00:00.000Z"),
+      failedWrites: 7,
+    });
+    expect(states.at(-1)).toMatchObject({ failingSince: null, failedWrites: 0 });
+  });
+
+  it("gives the queue up at once at the stop while writes are failing, and waits only for those running", async () => {
+    class FailingSlowly extends FakeIndex {
+      override async insertObjects(): Promise<number> {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        throw new Error("timeout exceeded when trying to connect");
+      }
+    }
+    const sink = new IndexSink(new FailingSlowly(), silentLogger, { detached: true });
+    await start(sink);
+    for (let n = 1; n <= 10; n += 1) {
+      await sink.objects([at(n, `2026-11-14T${String(n).padStart(2, "0")}:00:00.000Z`)]);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const started = Date.now();
+
+    expect(await sink.drain(5_000)).toBe(false);
+    expect(Date.now() - started).toBeLessThan(600);
+    expect(sink.unindexedSince).toBe(Date.parse("2026-11-14T01:00:00.000Z"));
+  });
+
+  it("marks the writes it gives up at the drain limit as unindexed", async () => {
+    const index = new SlowIndex();
+    const sink = new IndexSink(index, silentLogger, { detached: true });
+    await start(sink);
+    await sink.objects([at(1, "2026-11-14T10:00:00.000Z")]);
+    await sink.objects([at(2, "2026-11-14T09:00:00.000Z")]);
+    await sink.objects([at(3, "2026-11-14T11:00:00.000Z")]);
+
+    expect(await sink.drain(50)).toBe(false);
+    expect(sink.unindexedSince).toBe(Date.parse("2026-11-14T09:00:00.000Z"));
+    index.open();
   });
 });

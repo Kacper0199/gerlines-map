@@ -4,6 +4,8 @@ Proves that English, German and Polish switch at runtime without a reload while 
 Paraglide JS 2 (`packages/i18n`). It is a spike, not product code: private workspace member, linted, type-checked and
 tested in CI (`turbo run lint typecheck test`); the measurements are manual.
 
+What followed from it is in [ADR 0010](../../docs/adr/0010-frontend-stack.md).
+
 ## What it renders
 
 - OpenFreeMap `dark` style (light use) with one MapLibre 6 map. Name labels follow the language through a
@@ -24,7 +26,7 @@ pnpm --filter @gerlines/sp-5-i18n dev        # http://127.0.0.1:5173, compiles t
 pnpm --filter @gerlines/sp-5-i18n build && pnpm --filter @gerlines/sp-5-i18n preview
 ```
 
-Where file events are not delivered, start the dev server with `VITE_USE_POLLING=1`, or file changes are not seen. Editing a
+Where the file system sends no change events, start the dev server with `VITE_USE_POLLING=1`. Editing a
 message file reloads the page (the Paraglide plugin does not hot swap messages).
 
 ## Measure it

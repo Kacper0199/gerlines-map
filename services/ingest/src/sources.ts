@@ -1,3 +1,4 @@
+import type { Clock } from "./clock.ts";
 import {
   DB_API_BASE_URL,
   DB_API_PATHS,
@@ -8,9 +9,15 @@ import {
   irisPath,
 } from "./db-apis/client.ts";
 import { DB_API_LIMITS, IRIS_PLAN_AHEAD_HOURS, IRIS_RECORDER_CADENCE } from "./db-apis/limits.ts";
+import { CatchUpPacer, type PlanCatchUpSpec, planCatchUp } from "./db-apis/plan-catch-up.ts";
 import { IRIS_LONG_DISTANCE_COVER, type IrisStation } from "./db-apis/stations.ts";
 import type { ClientCertificate } from "./fetch/client-certificate.ts";
+import type { FetchRequest, FetchResult } from "./fetch/http-fetch.ts";
+import { HAZARD_PROVIDER_LIMITS } from "./hazards/sources.ts";
+import type { SweepSpec } from "./hazards/sweep.ts";
 import type { SegmentPeriod } from "./storage/paths.ts";
+import type { RequestPermit } from "./works/permit.ts";
+import { WORKS_PROVIDER_LIMITS } from "./works/sources.ts";
 
 export type SourceKind = "gtfs-rt" | "static-file" | "static-redirect" | "http-document";
 
@@ -55,12 +62,43 @@ export interface SourceDefinition {
    * regular one: the DB Timetables plans of the current hour to the one before `urlAt`'s.
    */
   readonly catchUpUrlsAt?: (slotMs: number) => readonly string[];
+  /**
+   * For a DB Timetables plan source: after each regular poll, the plan hours that came due and were not stored,
+   * read from its sidecars and asked newest first on turns shared by every plan source (`db-apis/plan-catch-up.ts`).
+   */
+  readonly catchUp?: PlanCatchUpSpec;
   /** For an XML `http-document` source, the root element a valid answer has. */
   readonly documentRoot?: string;
-  /** How long the feed header may stand still before status calls the source stale. */
+  /**
+   * For an `http-document` source, why a body is not what the feed publishes, or null; a problem stores it as
+   * invalid. It replaces the generic JSON or XML check, so it must reject a body that does not parse.
+   */
+  readonly payloadCheck?: (body: Buffer) => string | null;
+  /**
+   * How long the feed header may stand still before status calls the source stale; for an `http-document`
+   * source that sets it, how long its payload may stay byte for byte the same.
+   */
   readonly staleAfterMs?: number;
   /** Mutual TLS: the source is fetched over node:https with this certificate. */
   readonly clientCertificate?: ClientCertificate;
+  /**
+   * A lane of the provider gate shared by every source that names it: one request of all of them at a time,
+   * so together they hold at most one of the recorder's in-flight slots (`HAZARD_LANE`).
+   */
+  readonly lane?: string;
+  /**
+   * For an `http-document` source that fetches many documents a run (`hazards/sweep.ts`): what a sweep owes,
+   * derived from recorded state, and its caps. `url` then names the folder or API the documents come from.
+   */
+  readonly sweep?: SweepSpec;
+  /** A minimum time between two requests that is kept on disk, over failures and restarts (`works/permit.ts`). */
+  readonly permit?: RequestPermit;
+  /** For a document that takes more than one GET: the whole exchange, answering as one request. */
+  readonly exchange?: (
+    request: FetchRequest,
+    clock: Clock,
+    signal?: AbortSignal,
+  ) => Promise<FetchResult>;
 }
 
 /** The Mobilithek subscription with its opened certificate, or why it cannot be used. */
@@ -105,6 +143,8 @@ export const PROVIDER_LIMITS: Readonly<Record<string, ProviderLimit>> = {
   "db-timetables": { ...DB_API_LIMITS.timetables, serial: true },
   "db-stada": DB_API_LIMITS.stada,
   "db-fasta": DB_API_LIMITS.fasta,
+  ...HAZARD_PROVIDER_LIMITS,
+  ...WORKS_PROVIDER_LIMITS,
 };
 
 export const DEFAULT_PROVIDER_LIMIT: ProviderLimit = { capacity: 2, refillEveryMs: 20 * SECOND };
@@ -525,7 +565,7 @@ interface DbDocumentSpec {
   readonly name: string;
   readonly homepageUrl: string;
   readonly urlAt?: (slotMs: number) => string;
-  readonly catchUpUrlsAt?: (slotMs: number) => readonly string[];
+  readonly catchUp?: PlanCatchUpSpec;
   readonly documentRoot?: string;
   readonly totalTimeoutMs?: number;
 }
@@ -550,7 +590,7 @@ function dbDocument(spec: DbDocumentSpec, credentials: DbCredentials | null): So
     skipReason: credentials ? null : DB_KEYS_MISSING,
     metadata: { ...DB_METADATA, name: spec.name, homepageUrl: spec.homepageUrl },
     ...(spec.urlAt ? { urlAt: spec.urlAt } : {}),
-    ...(spec.catchUpUrlsAt ? { catchUpUrlsAt: spec.catchUpUrlsAt } : {}),
+    ...(spec.catchUp ? { catchUp: spec.catchUp } : {}),
     ...(spec.documentRoot ? { documentRoot: spec.documentRoot } : {}),
   };
 }
@@ -561,28 +601,29 @@ function irisSource(
   index: number,
   count: number,
   credentials: DbCredentials | null,
+  pacer: CatchUpPacer | null,
 ): SourceDefinition {
   const periodMs = IRIS_PERIOD_MS[endpoint];
+  const offsetMs = Math.floor((index * periodMs) / count);
   const base = `${DB_API_BASE_URL}${DB_API_PATHS.timetables}`;
-  const planAt = (slotMs: number, hours: number) =>
-    `${base}${irisPath("plan", station.eva, slotMs + hours * HOUR)}`;
-  const aheadPlan = (slotMs: number) => planAt(slotMs, IRIS_PLAN_AHEAD_HOURS);
-  const catchUpPlans = (slotMs: number) =>
-    Array.from({ length: IRIS_PLAN_AHEAD_HOURS }, (_, hours) => planAt(slotMs, hours));
+  const planAt = (slotMs: number) => `${base}${irisPath("plan", station.eva, slotMs)}`;
+  const aheadPlan = (slotMs: number) => planAt(slotMs + IRIS_PLAN_AHEAD_HOURS * HOUR);
   return dbDocument(
     {
       id: `db-iris-${endpoint}-${station.eva}`,
       provider: "db-timetables",
       path: `${DB_API_PATHS.timetables}/${endpoint}/${station.eva}`,
       periodMs,
-      offsetMs: Math.floor((index * periodMs) / count),
+      offsetMs,
       segmentPeriod: endpoint === "plan" ? "day" : "hour",
       maxMiB: IRIS_MAX_MIB[endpoint],
       contentType: "application/xml",
       documentRoot: "timetable",
       name: `DB Timetables (IRIS) ${endpoint} for ${station.label} (EVA ${station.eva})`,
       homepageUrl: `${DB_MARKETPLACE}/timetables`,
-      ...(endpoint === "plan" ? { urlAt: aheadPlan, catchUpUrlsAt: catchUpPlans } : {}),
+      ...(endpoint === "plan"
+        ? { urlAt: aheadPlan, ...(pacer ? { catchUp: planCatchUp(offsetMs, planAt, pacer) } : {}) }
+        : {}),
     },
     credentials,
   );
@@ -590,21 +631,25 @@ function irisSource(
 
 /**
  * The DB API sources (K1): for each EVA of the long-distance cover (D-041) the DB Timetables full changes every
- * 3 minutes and once an hour the plan of the hour three hours ahead (a start without a recent plan also asks the
- * current hour and the two after it), about 19 requests a minute through the one `db-timetables`
+ * 3 minutes and once an hour the plan of the hour three hours ahead (after a gap the plan hours it missed, paced
+ * by one `CatchUpPacer`), 35 requests a minute for the 100 EVAs through the one `db-timetables`
  * bucket (at most 41 requests in any minute against the plan's 60); StaDa's full station list once a day as a
  * JSON document (one full list per day per key); FaSta's facility states every 15 minutes. The keys travel
  * only as the `DB-Client-Id` and `DB-Api-Key` headers and are redaction secrets. Not part of
  * `recorderSources`: the recorder adds them only when `RECORDER_DB_APIS=1` (`configuredSources`).
  */
 export function dbApiSources(
-  env: Pick<SourceEnvironment, "dbCredentials">,
+  env: Pick<SourceEnvironment, "dbCredentials"> & {
+    /** `RECORDER_IRIS_CATCH_UP`: false leaves the plan catch-up out (the regular polls stay). */
+    readonly irisCatchUp?: boolean;
+  },
   stations: readonly IrisStation[] = IRIS_LONG_DISTANCE_COVER,
 ): SourceDefinition[] {
   const credentials = env.dbCredentials ?? null;
+  const pacer = env.irisCatchUp === false ? null : new CatchUpPacer();
   const iris = (["fchg", "plan"] as const).flatMap((endpoint) =>
     stations.map((station, index) =>
-      irisSource(endpoint, station, index, stations.length, credentials),
+      irisSource(endpoint, station, index, stations.length, credentials, pacer),
     ),
   );
   const stada = dbDocument(

@@ -82,6 +82,29 @@ describe("place labels in German", () => {
   });
 });
 
+describe("place labels in the other languages", () => {
+  it("uses the name in the language where the tiles have one", () => {
+    const munich = {
+      ...MUNICH,
+      "name:cs": "Mnichov",
+      "name:da": "München",
+      "name:es": "Múnich",
+      "name:fr": "Munich",
+      "name:it": "Monaco di Baviera",
+      "name:nl": "München",
+    };
+    expect(["cs", "da", "es", "fr", "it", "nl"].map((language) => label(language, munich))).toEqual(
+      ["Mnichov", "München", "Múnich", "Munich", "Monaco di Baviera", "München"],
+    );
+  });
+
+  it("falls back to the local Latin name, never to English or German", () => {
+    expect(label("fr", MUNICH)).toBe("München");
+    expect(label("it", WROCLAW)).toBe("Wrocław");
+    expect(label("cs", BRUSSELS)).toBe("Bruxelles - Brussel");
+  });
+});
+
 describe("place labels in English and Polish", () => {
   it("uses the name in the language, then the local Latin name, never a German fallback", () => {
     expect(label("en", MUNICH)).toBe("Munich");

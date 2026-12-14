@@ -45,6 +45,7 @@ export type {
   HeadCount,
   Keyframe,
   PackSets,
+  PackTolerance,
   ShapePack,
   ShapeRecord,
   StopRecord,

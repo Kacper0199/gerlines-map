@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "node src/cli.ts build --out dist --validate-catalog",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "preview": "vite --config preview/vite.config.ts",
     "test": "vitest run",
     "typecheck": "tsc && tsc -p preview/tsconfig.json"

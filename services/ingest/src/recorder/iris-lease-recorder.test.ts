@@ -78,6 +78,7 @@ const config = (): RecorderConfig => ({
   sncbApiKey: null,
   dbCredentials: null,
   dbApis: false,
+  hazards: false,
   mobilithek: NO_MOBILITHEK,
   diskFloorBytes: 1,
   maxInFlight: 2,

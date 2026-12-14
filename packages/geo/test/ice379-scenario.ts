@@ -25,7 +25,7 @@ export interface ScenarioResult {
   readonly freezeSeconds: number;
   readonly longestFreeze: number;
   readonly maxHeadBeyondShape: number;
-  /** Largest amount by which the speed rose above 1.5 vTarget + 8 m/s (rising above it is a violation). */
+  /** Largest amount by which the speed rose above the fleet's own bound for that step (rising above it is a violation). */
   readonly maxSpeedOverCeiling: number;
   readonly simulatedSeconds: number;
 }
@@ -71,6 +71,7 @@ class ScenarioRecorder {
     stop: 0,
     gap: 0,
     invalid: 0,
+    lag: 0,
   };
   readonly trackers: UpdateTracker[] = [];
   freezeSeconds = 0;
@@ -80,11 +81,9 @@ class ScenarioRecorder {
   private currentFreeze = 0;
   private previousSpeed: number;
   private readonly motion: TrainMotion;
-  private readonly params: ControllerParams;
 
-  constructor(motion: TrainMotion, params: ControllerParams) {
+  constructor(motion: TrainMotion) {
     this.motion = motion;
-    this.params = params;
     this.previousSpeed = motion.v;
     this.meter = new ContinuityMeter(DEFAULT_CONTINUITY, motion.shape);
   }
@@ -115,7 +114,7 @@ class ScenarioRecorder {
     this.trackConvergence(now);
     this.trackFreeze(dt);
     this.maxHeadBeyondShape = Math.max(this.maxHeadBeyondShape, motion.sample.beyondEnd);
-    const ceiling = this.params.speedFactor * motion.target.v + this.params.speedOffset;
+    const ceiling = motion.speedCeiling;
     if (motion.v > this.previousSpeed) {
       this.maxSpeedOverCeiling = Math.max(this.maxSpeedOverCeiling, motion.v - ceiling);
     }
@@ -177,7 +176,7 @@ export function runScenario(
   const plans = stopsAfterSteps(base, ordered).map((stops) => planFor(train, stops));
   const motion = new TrainMotion(train.shape, planFor(train, base), options.from, params);
   motion.timeScale = timeScale;
-  const recorder = new ScenarioRecorder(motion, params);
+  const recorder = new ScenarioRecorder(motion);
   let next = 0;
   let previous = options.from;
   for (let n = 1; previous < options.until; n++) {

@@ -27,7 +27,7 @@ function candidate(
   };
 }
 
-/** gerlines_wp32 (feed 2026-10-19 only), service day 2026-11-09, as measured. */
+/** gerlines_test32 (feed 2026-10-19 only), service day 2026-11-09, as measured. */
 const GOETTINGEN_WP32 = [
   candidate({
     id: GOETTINGEN_03159,
@@ -199,7 +199,7 @@ describe("familyStopIds", () => {
 });
 
 describe("familyStopIds with a place built from platform ids", () => {
-  /** gerlines_wp32, feed 2026-10-19: 16032 is a parent row (location_type 1), 16078 has no stops.txt row. */
+  /** gerlines_test32, feed 2026-10-19: 16032 is a parent row (location_type 1), 16078 has no stops.txt row. */
   const DUISBURG_WP32 = [
     candidate({
       id: "2c655c84-84e4-5088-b0f2-a0c4e391ae0e",

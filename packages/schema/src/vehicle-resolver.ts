@@ -111,6 +111,11 @@ export interface FleetRuleRow {
   readonly operatorId: string | null;
   readonly categoryCode: string | null;
   readonly lineKeys: readonly string[];
+  /**
+   * Train numbers a line rule is limited to, when one line key names several lines of the operator
+   * (RE 11 Magdeburg to Thale and Göttingen to Erfurt); empty or absent for every train of the line.
+   */
+  readonly trainNumbers?: readonly string[];
   readonly seriesIds: readonly string[];
   readonly modelId: string | null;
   readonly modelName: string | null;
@@ -168,6 +173,7 @@ export interface FleetRuleDbRow {
   readonly operator_id: string | null;
   readonly category_code: string | null;
   readonly line_keys: string[];
+  readonly train_numbers?: string[];
   readonly series_ids: string[];
   readonly model_id: string | null;
   readonly model_name: string | null;
@@ -186,6 +192,7 @@ export function fleetRuleOf(row: FleetRuleDbRow): FleetRuleRow {
     operatorId: row.operator_id,
     categoryCode: row.category_code,
     lineKeys: row.line_keys,
+    trainNumbers: row.train_numbers ?? [],
     seriesIds: row.series_ids,
     modelId: row.model_id,
     modelName: row.model_name,
@@ -329,20 +336,104 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-function validOn(rule: FleetRuleRow, day: string): boolean {
-  return (
-    (rule.validFrom === null || rule.validFrom <= day) &&
-    (rule.validTo === null || day <= rule.validTo)
-  );
+const trainNumberSets = new WeakMap<FleetRuleRow, ReadonlySet<string>>();
+
+/** The train numbers a line rule is limited to, as a set built once per rule; null for every train. */
+function trainNumbersOf(rule: FleetRuleRow): ReadonlySet<string> | null {
+  if (!rule.trainNumbers || rule.trainNumbers.length === 0) return null;
+  let numbers = trainNumberSets.get(rule);
+  if (!numbers) {
+    numbers = new Set(rule.trainNumbers);
+    trainNumberSets.set(rule, numbers);
+  }
+  return numbers;
 }
 
-function matches(rule: FleetRuleRow, key: TrainKey): boolean {
-  if (!validOn(rule, key.serviceDate)) return false;
+function matchesKey(rule: FleetRuleRow, key: TrainKey): boolean {
   if (rule.categoryCode !== null && rule.categoryCode !== key.category) return false;
   if (rule.scope === "category") return true;
   if (rule.operatorId !== key.operatorId) return false;
   if (rule.scope === "operator") return true;
-  return key.line !== null && rule.lineKeys.includes(lineKey(key.line));
+  if (key.line === null || !rule.lineKeys.includes(lineKey(key.line))) return false;
+  const numbers = trainNumbersOf(rule);
+  return numbers === null || (key.trainNumber !== null && numbers.has(key.trainNumber));
+}
+
+/** Whether two rules speak of the same trains, dates aside: the catalogue validator's overlap test. */
+function sameSubject(rule: FleetRuleRow, other: FleetRuleRow): boolean {
+  if (rule.scope !== other.scope) return false;
+  if (rule.operatorId !== other.operatorId || rule.categoryCode !== other.categoryCode)
+    return false;
+  if (rule.scope !== "line") return true;
+  if (!rule.lineKeys.some((line) => other.lineKeys.includes(line))) return false;
+  const mine = trainNumbersOf(rule);
+  const theirs = trainNumbersOf(other);
+  return mine === null || theirs === null || [...mine].some((number) => theirs.has(number));
+}
+
+const successorStarts = new WeakMap<readonly FleetRuleRow[], Map<FleetRuleRow, string | null>>();
+
+/** The first day a rule of the same subject starts after this rule's end date; null when none does. */
+function successorStart(rule: FleetRuleRow, rules: readonly FleetRuleRow[]): string | null {
+  let known = successorStarts.get(rules);
+  if (!known) {
+    known = new Map();
+    successorStarts.set(rules, known);
+  }
+  const cached = known.get(rule);
+  if (cached !== undefined) return cached;
+  const end = rule.validTo;
+  let first: string | null = null;
+  if (end !== null) {
+    for (const other of rules) {
+      const from = other.validFrom;
+      if (from === null || from <= end || (first !== null && from >= first)) continue;
+      if (other !== rule && sameSubject(rule, other)) first = from;
+    }
+  }
+  known.set(rule, first);
+  return first;
+}
+
+interface Applying {
+  readonly rule: FleetRuleRow;
+  /** The rule's end date when it answers past it, else null. */
+  readonly ended: string | null;
+}
+
+/**
+ * The rules that answer for a train on its service day: those in force, then those past their end date that no rule
+ * of the same subject has replaced since. A rule never answers before it starts.
+ */
+function applyingRules(rules: readonly FleetRuleRow[], key: TrainKey): Applying[] {
+  const day = key.serviceDate;
+  const inForce: Applying[] = [];
+  const carried: Applying[] = [];
+  for (const rule of rules) {
+    if ((rule.validFrom !== null && day < rule.validFrom) || !matchesKey(rule, key)) continue;
+    if (rule.validTo === null || day <= rule.validTo) {
+      inForce.push({ rule, ended: null });
+      continue;
+    }
+    const replacedOn = successorStart(rule, rules);
+    if (replacedOn === null || day < replacedOn) carried.push({ rule, ended: rule.validTo });
+  }
+  return [...inForce, ...carried];
+}
+
+/** The confidence of an answer from a rule past its end date: lower, and never as high as Confirmed. */
+export function carriedConfidence(confidence: number): number {
+  const { penalty, max } = LAYER_CONFIDENCE.carriedOver;
+  return round(Math.min(max, Math.max(0, confidence - penalty)));
+}
+
+/** A carried rule's answer: a lower confidence and the rule's end date; an answer of a rule in force as it is. */
+function carriedOver(
+  resolution: VehicleResolution | null,
+  ended: string | null,
+): VehicleResolution | null {
+  if (resolution === null || ended === null) return resolution;
+  return { ...resolution, confidence: carriedConfidence(resolution.confidence), ruleEnded: ended };
 }
 
 function lengthOf(series: SeriesFacts | undefined, units: number | null): number | null {
@@ -465,27 +556,42 @@ function fromCategory(rule: FleetRuleRow): VehicleResolution | null {
 }
 
 /** The most specific operator rule: one for the train's category before one for every category. */
-function operatorRule(rules: readonly FleetRuleRow[]): FleetRuleRow | undefined {
-  return rules.find((rule) => rule.categoryCode !== null) ?? rules[0];
+function operatorRule(rules: readonly Applying[]): Applying | undefined {
+  return rules.find(({ rule }) => rule.categoryCode !== null) ?? rules[0];
 }
 
 /**
  * The vehicle identity of a train (ADR-0011): the exact formation of the day (L0), else the
  * majority of past exact formations (L1), the line rule (L2), the operator's dominant series (L3),
- * the generic model of the category (L4). Null only when no rule covers the category.
+ * the generic model of the category (L4). Null only when no rule covers the category. A rule past its end date still
+ * answers, at a lower confidence and marked with that date, until a rule of the same subject starts after it.
  */
 export function resolveIdentity(key: TrainKey, data: ResolverData): VehicleResolution | null {
   const exact = data.exact ? fromExact(data.exact, data) : null;
   if (exact) return exact;
   const learned = data.majority ? fromMajority(data.majority, data) : null;
   if (learned) return learned;
-  const applying = data.rules.filter((rule) => matches(rule, key));
-  const operator = operatorRule(applying.filter((rule) => rule.scope === "operator"));
-  const line = applying.find((rule) => rule.scope === "line");
-  const fromRule = line ? fromLine(line, operator?.seriesIds[0] ?? null, data) : null;
+  const applying = applyingRules(data.rules, key);
+  const operators = applying.filter(({ rule }) => rule.scope === "operator");
+  const operator =
+    operatorRule(operators.filter(({ ended }) => ended === null)) ?? operatorRule(operators);
+  const line = applying.find(({ rule }) => rule.scope === "line");
+  const dominant = operator?.rule.seriesIds[0] ?? null;
+  const lineAnswer = line ? fromLine(line.rule, dominant, data) : null;
+  const tookDominant =
+    lineAnswer !== null &&
+    line !== undefined &&
+    line.rule.seriesIds.length > 1 &&
+    lineAnswer.seriesId === dominant;
+  const fromRule = carriedOver(
+    lineAnswer,
+    line?.ended ?? (tookDominant ? (operator?.ended ?? null) : null),
+  );
   if (fromRule) return fromRule;
-  const fromFleet = operator ? fromOperator(operator, data) : null;
+  const fromFleet = operator
+    ? carriedOver(fromOperator(operator.rule, data), operator.ended)
+    : null;
   if (fromFleet) return fromFleet;
-  const generic = applying.find((rule) => rule.scope === "category");
-  return generic ? fromCategory(generic) : null;
+  const generic = applying.find(({ rule }) => rule.scope === "category");
+  return generic ? carriedOver(fromCategory(generic.rule), generic.ended) : null;
 }

@@ -158,7 +158,7 @@ describe("cancelled stops ahead of the first served stop", () => {
   const run = staticRun(
     [T + 680, T + 710, T + 800, T + 860, T + 1500],
     [T + 680, T + 740, T + 800, T + 900, T + 1500],
-    [0, 4_000, 9_000, 14_000, 40_000],
+    [0, 4_000, 9_000, 14_000, 38_000],
   );
   const cancelledHead: RowSpec[] = [
     { stopIndex: 0, arrival: T + 680, departure: T + 680, cancelled: true },
@@ -431,7 +431,7 @@ describe("a stop passed while cancelled stays passed when served again (D-071)",
     const run = staticRun(
       [T + 680, T + 710, T + 800, T + 860, T + 1500],
       [T + 680, T + 740, T + 800, T + 900, T + 1500],
-      [0, 4_000, 9_000, 14_000, 40_000],
+      [0, 4_000, 9_000, 14_000, 38_000],
     );
     const first = planned(plan(run, T + 300, null, []));
     const capped = planned(
@@ -526,7 +526,7 @@ describe("a stop passed while cancelled stays passed when served again (D-071)",
     const run = staticRun(
       [T + 680, T + 710, T + 800, T + 860, T + 1500],
       [T + 680, T + 740, T + 800, T + 900, T + 1500],
-      [0, 4_000, 9_000, 14_000, 40_000],
+      [0, 4_000, 9_000, 14_000, 38_000],
     );
     const rows: RowSpec[] = [
       { stopIndex: 0, arrival: T + 680, departure: T + 680, cancelled: true },

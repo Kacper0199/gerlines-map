@@ -4,7 +4,7 @@
 Accepted (2026-10-23)
 
 ## Context
-R-04 asks for smooth motion that never leaves the rails. Research on 2026-10-23 decoded every open German realtime
+R-04 asks for smooth motion that never leaves the rails. A survey of 2026-10-23 decoded every open German realtime
 feed (DELFI GTFS-RT, gtfs.de, VBB, VBN): none carries vehicle positions. geOps and Transitous compute positions
 from timetable plus delay. The reference site test.offentligdata.com shows the failure mode of the alternative:
 straight lerps between fixes, dead reckoning on a heading, a 1200 m jump threshold, headings from GPS noise.
@@ -28,7 +28,7 @@ filtered (alpha-beta) into the plan.
 - **Server-side trajectories like geOps**: equivalent truth, more bandwidth; our motion plans carry the same
   information more compactly.
 - **Constant speed between stops (Transitous RailViz)**: simpler but visibly wrong near stations.
-- **Straight-line interpolation of fixes (offentligdata)**: rejected, causes every artefact the user reported.
+- **Straight-line interpolation of fixes (offentligdata)**: rejected, trains cut corners, run backwards and jump.
 
 ## Date
 2026-10-23

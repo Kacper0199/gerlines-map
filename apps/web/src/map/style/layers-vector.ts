@@ -58,11 +58,88 @@ export function buildingExtrusionLayer(p: MapPalette): LayerSpecification {
   });
 }
 
-export function landLayers(p: MapPalette, relief: boolean): LayerSpecification[] {
-  const wood = relief
-    ? { minzoom: 5, opacity: linearRamp(5, 0.5, 9, 0.85, 13, 0.6) }
-    : { minzoom: 10, opacity: zoomRamp(0.3, 8, 0, 10, 0.8, 13, 0.4) };
+/**
+ * Greens (land cover, parks, woods) appear only once about a whole city fills the view (decision B11, the user's
+ * own rule): at zoom 10 a 1440 px wide window spans about 69 km at German latitudes and a 390 px phone about 19 km,
+ * so Köln (about 28 km across) fits with some country around it on the desktop and fills the phone. They fade in
+ * over the zoom level before; at zoom 9 the desktop spans about 140 km, a whole region, and shows no green yet.
+ */
+export const GREEN_FROM_ZOOM = 9;
+export const GREEN_FULL_ZOOM = 10;
+const GREEN_FADE = linearRamp(GREEN_FROM_ZOOM, 0, GREEN_FULL_ZOOM, 1);
+const URBAN_FROM_ZOOM = 10;
+const URBAN_FADE = linearRamp(URBAN_FROM_ZOOM, 0, URBAN_FROM_ZOOM + 1, 1);
+const RESIDENTIAL_FADE = linearRamp(6, 0, 7, 1, 13, 0.6, 15, 0);
+/** Buildings are in the tiles from zoom 13; they fade in to 14. */
+export const BUILDING_FROM_ZOOM = 13;
+const BUILDING_FADE = linearRamp(BUILDING_FROM_ZOOM, 0, BUILDING_FROM_ZOOM + 1, 1);
+const PARK_SUBCLASSES = ["park", "golf_course", "recreation_ground"];
+
+function solid(fade?: Json): Record<string, unknown> {
+  return { "fill-antialias": false, ...(fade === undefined ? {} : { "fill-opacity": fade }) };
+}
+
+function cover(id: string, color: string, filter: Json): LayerSpecification {
+  return fillLayer(
+    id,
+    "landcover",
+    color,
+    { minzoom: GREEN_FROM_ZOOM, filter: ["all", isPolygon, filter] },
+    solid(GREEN_FADE),
+  );
+}
+
+function use(
+  id: string,
+  color: string,
+  classes: string[],
+  minzoom: number,
+  fade?: Json,
+): LayerSpecification {
+  return fillLayer(
+    id,
+    "landuse",
+    color,
+    { minzoom, filter: ["all", isPolygon, classIs(...classes)] },
+    solid(fade),
+  );
+}
+
+/**
+ * The ground under the roads: residential areas from zoom 6, the land cover classes and parks under the green rule,
+ * urban and railway areas from 10, then the water on top so lakes stay whole. Place areas (suburb, quarter) and the
+ * protected areas of the `park` layer are never filled: they cover whole regions.
+ */
+export function landLayers(p: MapPalette): LayerSpecification[] {
+  const g = p.ground;
+  const parks: Json = ["match", ["get", "subclass"], PARK_SUBCLASSES, true, false];
+  const scrub: Json = ["match", ["get", "subclass"], ["scrub", "heath"], true, false];
   return [
+    ...(g.farmland === null ? [] : [cover("landcover_farmland", g.farmland, classIs("farmland"))]),
+    fillLayer(
+      "landuse_residential",
+      "landuse",
+      p.landTint,
+      { maxzoom: 15, filter: ["all", isPolygon, classIs("residential")] },
+      solid(RESIDENTIAL_FADE),
+    ),
+    cover("landcover_grass", g.grass, ["all", classIs("grass"), ["!", parks], ["!", scrub]]),
+    cover("landcover_park", g.park, parks),
+    cover("landcover_scrub", g.scrub, scrub),
+    cover("landcover_wetland", g.wetland, classIs("wetland")),
+    cover("landcover_sand", g.sand, classIs("sand")),
+    cover("landcover_rock", g.rock, classIs("rock")),
+    cover("landcover_wood", g.wood, classIs("wood")),
+    use(
+      "landuse_industrial",
+      g.urban,
+      ["industrial", "commercial", "retail", "garages", "quarry"],
+      URBAN_FROM_ZOOM,
+      URBAN_FADE,
+    ),
+    use("landuse_railway", g.railwayArea, ["railway"], URBAN_FROM_ZOOM, URBAN_FADE),
+    use("landuse_cemetery", g.cemetery, ["cemetery"], 11, linearRamp(11, 0, 12, 1)),
+    use("landuse_pitch", g.grass, ["pitch", "stadium", "playground"], 13, linearRamp(13, 0, 14, 1)),
     fillLayer(
       "water",
       "water",
@@ -70,94 +147,113 @@ export function landLayers(p: MapPalette, relief: boolean): LayerSpecification[]
       { filter: ["all", isPolygon, ["!=", ["get", "brunnel"], "tunnel"]] },
       { "fill-antialias": false },
     ),
-    fillLayer(
-      "landuse_residential",
-      "landuse",
-      p.landTint,
-      { maxzoom: 9, filter: ["all", isPolygon, ["==", ["get", "class"], "residential"]] },
-      { "fill-opacity": 0.7 },
-    ),
-    fillLayer(
-      "landcover_wood",
-      "landcover",
-      p.greenTint,
-      { minzoom: wood.minzoom, filter: ["all", isPolygon, ["==", ["get", "class"], "wood"]] },
-      { "fill-opacity": wood.opacity },
-    ),
-    fillLayer("landuse_park", "landuse", p.greenTint, {
-      filter: ["all", isPolygon, ["==", ["get", "class"], "park"]],
-    }),
   ];
+}
+
+function waterway(
+  id: string,
+  color: string,
+  classes: string[],
+  width: Json,
+  minzoom?: number,
+): LayerSpecification {
+  return layer({
+    id,
+    type: "line",
+    ...OMT,
+    "source-layer": "waterway",
+    ...(minzoom === undefined ? {} : { minzoom }),
+    filter: ["all", isLine, classIs(...classes)],
+    layout: { "line-cap": "round", "line-join": THIN_LINE_JOIN },
+    paint: { "line-color": color, "line-width": width },
+  });
 }
 
 export function detailLayers(p: MapPalette): LayerSpecification[] {
   return [
-    layer({
-      id: "waterway",
-      type: "line",
-      source: "openmaptiles",
-      "source-layer": "waterway",
-      filter: isLine,
-      paint: { "line-color": p.water },
-    }),
+    waterway(
+      "waterway_river",
+      p.water,
+      ["river", "canal"],
+      zoomRamp(1.3, 8, 0.8, 12, 1.6, 16, 6, 20, 14),
+    ),
+    waterway(
+      "waterway_stream",
+      p.water,
+      ["stream", "ditch", "drain"],
+      zoomRamp(1.3, 13, 0.6, 16, 1.5, 20, 4),
+      13,
+    ),
     fillLayer(
       "building",
       "building",
       p.building,
-      { minzoom: 12, filter: isPolygon },
-      { "fill-antialias": true, "fill-outline-color": p.buildingOutline },
+      { minzoom: BUILDING_FROM_ZOOM, filter: isPolygon },
+      {
+        "fill-antialias": true,
+        "fill-outline-color": p.buildingOutline,
+        "fill-opacity": BUILDING_FADE,
+      },
     ),
   ];
 }
 
+/**
+ * Light roads are white inside a darker casing, Dark roads a step lighter than the land. Motorways and major roads
+ * are thin cased lines from zoom 5 and 7; minor roads from 11 with their casing from 13; paths and tracks from 14.
+ * Never yellow or orange: amber is the selection.
+ */
 export function roadLayers(p: MapPalette): LayerSpecification[] {
   const major = ["all", isLine, classIs("primary", "secondary", "tertiary", "trunk")];
   const motorway = ["all", isLine, ["==", ["get", "class"], "motorway"]];
+  const minor = ["all", isLine, classIs("minor", "service")];
   const butt = { "line-cap": "butt", "line-join": "miter" };
   return [
     lineLayer(
-      "highway_path",
-      p.roadMinor,
-      zoomRamp(1.2, 13, 1, 20, 10),
-      { filter: ["all", isLine, ["==", ["get", "class"], "path"]] },
-      undefined,
-      { "line-dasharray": [1.5, 1.5], "line-opacity": 0.9 },
+      "highway_minor_casing",
+      p.roadMinorCasing,
+      zoomRamp(1.55, 13, 2.2, 16, 6, 20, 22),
+      { minzoom: 13, filter: minor },
+      butt,
     ),
-    lineLayer("highway_minor", p.roadMinor, zoomRamp(1.55, 13, 1.8, 20, 20), {
-      minzoom: 8,
-      filter: ["all", isLine, classIs("minor", "service", "track")],
+    lineLayer(
+      "highway_path",
+      p.roadPath,
+      zoomRamp(1.2, 14, 0.6, 20, 4),
+      { minzoom: 14, filter: ["all", isLine, classIs("path", "track")] },
+      undefined,
+      { "line-dasharray": [2, 1.5] },
+    ),
+    lineLayer("highway_minor", p.roadMinor, zoomRamp(1.55, 11, 0.4, 13, 1.2, 16, 4.5, 20, 19), {
+      minzoom: 11,
+      filter: minor,
     }),
     lineLayer(
       "highway_major_casing",
       p.roadMajorCasing,
-      zoomRamp(1.3, 10, 3, 20, 23),
-      { minzoom: 11, filter: major },
+      zoomRamp(1.3, 7, 0.6, 10, 1.6, 13, 4.2, 16, 9, 20, 26),
+      { minzoom: 7, filter: major },
       butt,
     ),
-    lineLayer("highway_major_inner", p.roadMajor, zoomRamp(1.3, 10, 2, 20, 20), {
-      minzoom: 11,
-      filter: major,
-    }),
-    lineLayer("highway_major_subtle", p.roadMinor, linearRamp(6, 0, 8, 2), {
-      minzoom: 6,
-      maxzoom: 11,
-      filter: major,
-    }),
+    lineLayer(
+      "highway_major_inner",
+      p.roadMajor,
+      zoomRamp(1.3, 7, 0.3, 10, 1, 13, 3, 16, 7, 20, 22),
+      { minzoom: 7, filter: major },
+    ),
     lineLayer(
       "highway_motorway_casing",
       p.roadMotorwayCasing,
-      zoomRamp(1.4, 5.8, 0, 6, 3, 20, 40),
-      { minzoom: 6, filter: motorway },
+      zoomRamp(1.3, 5, 0.8, 8, 1.8, 12, 4.4, 16, 11, 20, 40),
+      { minzoom: 5, filter: motorway },
       butt,
     ),
-    lineLayer("highway_motorway_inner", p.roadMotorway, zoomRamp(1.4, 4, 2, 6, 1.3, 20, 30), {
-      minzoom: 6,
-      filter: motorway,
-    }),
-    lineLayer("highway_motorway_subtle", p.roadMinor, zoomRamp(1.4, 4, 2, 6, 1.3), {
-      maxzoom: 6,
-      filter: motorway,
-    }),
+    lineLayer(
+      "highway_motorway_inner",
+      p.roadMotorway,
+      zoomRamp(1.3, 5, 0.4, 8, 1.1, 12, 3.2, 16, 9, 20, 34),
+      { minzoom: 5, filter: motorway },
+    ),
   ];
 }
 
@@ -165,6 +261,24 @@ const RELIEF_DASH_OPACITY = 0.4;
 const RELIEF_BRIDGE_OPACITY = 0.5;
 const RELIEF_TUNNEL_OPACITY = 0.4;
 const RELIEF_TUNNEL_DASH = [2, 2];
+
+/**
+ * The bed under a track, as wide as its sleepers (about 2.4 m on the ground at 51 degrees north), from the zoom where
+ * a track is wider than its drawn rail. Wider, it read as a road.
+ */
+const BED_MIN_ZOOM = 15.5;
+const BED_WIDTH = zoomRamp(2, 15.5, 2.26, 20.5, 72.3);
+const BED_OPACITY = linearRamp(15.5, 0, 16.5, 1);
+/**
+ * Seen close, a track is two rails a gauge apart (1.435 m: 1.9 px at zoom 16, 30.5 px at zoom 20), not one line
+ * with dashes over it: the dashes of the map sign end at zoom 17, where the rails have taken over from the line.
+ */
+const RAILS_MIN_ZOOM = 16;
+const DASH_MAX_ZOOM = 17;
+const RAILS_GAP = zoomRamp(2, 16, 1.91, 21, 61.1);
+const RAILS_WIDTH = linearRamp(16, 0.8, 20, 2);
+const RAILS_OPACITY = linearRamp(16, 0, 17, 1);
+const LINE_OPACITY = linearRamp(16, 1, 17.5, 0);
 
 /**
  * Rails on the relief are darker and wider from zoom 11: the light rail token almost vanishes on
@@ -200,7 +314,23 @@ export function railwayLayers(
     ],
   ];
   const joinOnly = { "line-join": THIN_LINE_JOIN };
+  const bed = dashed && !relief;
   const layers = [
+    ...(bed
+      ? [
+          lineLayer(
+            "railway_bed",
+            p.railBed,
+            BED_WIDTH,
+            {
+              minzoom: BED_MIN_ZOOM,
+              filter: ["all", isLine, classIs("rail"), ["!=", ["get", "brunnel"], "tunnel"]],
+            },
+            joinOnly,
+            { "line-opacity": BED_OPACITY },
+          ),
+        ]
+      : []),
     lineLayer("railway_transit", p.rail, 3, { minzoom: 16, filter: transit }, joinOnly),
     lineLayer("railway_minor", p.rail, 3, { minzoom: 16, filter: service }, joinOnly),
     lineLayer(
@@ -209,7 +339,20 @@ export function railwayLayers(
       width,
       { minzoom: 8, filter: relief ? openTrack : mainline },
       joinOnly,
+      bed ? { "line-opacity": LINE_OPACITY } : {},
     ),
+    ...(bed
+      ? [
+          lineLayer(
+            "railway_rails",
+            p.railClose,
+            RAILS_WIDTH,
+            { minzoom: RAILS_MIN_ZOOM, filter: mainline },
+            { "line-join": THIN_LINE_JOIN, "line-cap": "butt" },
+            { "line-gap-width": RAILS_GAP, "line-opacity": RAILS_OPACITY },
+          ),
+        ]
+      : []),
   ];
   if (relief) {
     layers.push(
@@ -240,12 +383,12 @@ export function railwayLayers(
         "railway_dashline",
         p.land,
         1,
-        { minzoom: 14, filter: relief ? openTrack : mainline },
+        { minzoom: 14, maxzoom: DASH_MAX_ZOOM, filter: relief ? openTrack : mainline },
         joinOnly,
         {
           "line-dasharray": [3, 3],
           "line-width": zoomRamp(1.3, 16, 2, 20, 6),
-          ...(relief ? { "line-opacity": RELIEF_DASH_OPACITY } : {}),
+          "line-opacity": linearRamp(16, relief ? RELIEF_DASH_OPACITY : 1, DASH_MAX_ZOOM, 0),
         },
       ),
     );
@@ -362,9 +505,27 @@ export function lineLabelLayers(p: MapPalette, language: string): LayerSpecifica
   ];
 }
 
-export function placeLayers(p: MapPalette, language: string): LayerSpecification[] {
+/** Not a place whose name begins with one of `names`; nothing for no names. */
+function notNamed(names: readonly string[]): Json[] {
+  if (names.length === 0) return [];
+  const name: Json = ["coalesce", ["get", "name"], ""];
+  return [["!", ["any", ...names.map((begins): Json => ["==", ["index-of", begins, name], 0])]]];
+}
+
+/**
+ * The names of places. `quiet` leaves out those that begin with one of the names given: a view that writes the
+ * names of its own stops (the line view) asks for it, so no place is named twice on top of itself. `named` picks the
+ * places a station label names already, which are left out for the same reason.
+ */
+export function placeLayers(
+  p: MapPalette,
+  language: string,
+  quiet: readonly string[] = [],
+  named: Json | null = null,
+): LayerSpecification[] {
   const halo = { "text-halo-color": p.halo, "text-halo-width": 1.6, "text-halo-blur": 0 };
   const isClass = (name: string): Json => ["==", ["get", "class"], name];
+  const unnamed = [...notNamed(quiet), ...(named === null ? [] : [["!", named]])];
   const place = (
     id: string,
     classes: Json,
@@ -377,7 +538,7 @@ export function placeLayers(p: MapPalette, language: string): LayerSpecification
       id,
       { ...OMT, sourceLayer: "place" },
       "name",
-      ["all", isPoint, classes, ...extraFilter],
+      ["all", isPoint, classes, ...extraFilter, ...unnamed],
       { "text-field": nameText(language), "text-size": size, "text-anchor": "center" },
       { "text-color": color, ...halo },
       { maxzoom },

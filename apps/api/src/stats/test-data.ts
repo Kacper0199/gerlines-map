@@ -10,7 +10,9 @@ import type {
   TrainSegments,
 } from "@gerlines/db";
 import { STATS_DELAY_BINS } from "@gerlines/schema/stats";
-import type { StatsReader } from "./service.ts";
+import type { ReadSources, StatsReader } from "./service.ts";
+import { type SourceRow, sourcesBlock } from "./source-catalog.ts";
+import type { ObservationRange, ObservationScope, SourcesAsk } from "./sources.ts";
 import { EMPTY_TOTALS } from "./summary.ts";
 
 export const STATION_A = "4eda9b92-2ddf-5610-b59b-ed665a8b2610";
@@ -81,6 +83,10 @@ export class GoldenReader implements StatsReader {
     return id === STATION_A ? { id, name: "Köln Hbf", landCode: "DE-NW" } : null;
   }
 
+  async stationNames(ids: readonly string[]): Promise<Map<string, string>> {
+    return new Map(ids.filter((id) => id === STATION_A).map((id) => [id, "Köln Hbf"]));
+  }
+
   async landNames(): Promise<Map<string, string>> {
     return new Map([
       ["DE-BY", "Bayern"],
@@ -97,4 +103,55 @@ export class GoldenReader implements StatsReader {
   async refreshedAt(): Promise<Date | null> {
     return new Date("2026-11-07T14:05:00Z");
   }
+
+  readonly sourceCalls: { scope: ObservationScope; range: ObservationRange }[] = [];
+  readonly sourceAsks: SourcesAsk[] = [];
+  /** The blocks it answers were held from before the marker changed. */
+  staleSources = false;
+
+  async sources(
+    scope: ObservationScope,
+    range: ObservationRange,
+    ask: SourcesAsk,
+  ): Promise<ReadSources> {
+    if (this.failWith) throw this.failWith;
+    this.sourceCalls.push({ scope, range });
+    this.sourceAsks.push(ask);
+    const sources = sourcesBlock(
+      [
+        { id: "delfi-gtfs-rt", role: "observations", from: range.from, to: range.to },
+        {
+          id: "delfi-gtfs",
+          role: "timetable",
+          version: "2026-10-17T14:46:34",
+          from: range.from,
+          to: range.to,
+        },
+      ],
+      TEST_SOURCE_ROWS,
+    );
+    return { sources, stale: this.staleSources };
+  }
 }
+
+/** Rows of the `source` table as gerlines_test32 holds them (read 2026-11-14). */
+export const TEST_SOURCE_ROWS: ReadonlyMap<string, SourceRow> = new Map(
+  [
+    {
+      id: "delfi-gtfs",
+      name: "DELFI national GTFS timetable",
+      homepage: "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+      licence: "CC-BY-4.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+      attribution: "DELFI e.V.",
+    },
+    {
+      id: "delfi-gtfs-rt",
+      name: "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+      homepage: "https://mobilithek.info/offers/858688352316981248",
+      licence: "LicenseRef-dcat-ap-de-cc-by-sa",
+      licenceUrl: "http://dcat-ap.de/def/licenses/cc-by-sa",
+      attribution: "DELFI e.V., mirrored by traines.eu",
+    },
+  ].map((row) => [row.id, row]),
+);

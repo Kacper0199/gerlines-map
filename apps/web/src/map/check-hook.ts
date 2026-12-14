@@ -38,7 +38,10 @@ export interface CheckResult {
 /** The selection actions of the app store the hook drives. */
 export interface CheckStore {
   select(id: string | null): void;
-  setFollowing(on: boolean): void;
+  /** Follow starts in the view named, so a reader's stored view does not turn a review picture. */
+  setFollowing(on: boolean, start?: { readonly view: "behind" }): void;
+  /** The map does not start to travel by itself during a review: the camera is where the hook put it. */
+  setAutoFollow?(on: boolean): void;
 }
 
 /** What the hook reads from and does to the map. */
@@ -90,7 +93,7 @@ function keyOf(trip: number | string): number {
  * frames it at a zoom, pitch and bearing, with no detail API (the card may be empty). Selecting
  * starts again when the train is already selected, so the camera always flies; once the flight
  * has ended the camera jumps to the view and follow keeps the train in its centre. The result says
- * whether the train was found and how it is drawn, so a reviewer knows what the picture shows.
+ * whether the train was found and how it is drawn, so the picture can be read.
  */
 export async function showTrain(
   store: CheckStore,
@@ -107,9 +110,10 @@ export async function showTrain(
     timeoutMs = DEFAULT_TIMEOUT_MS,
     release = false,
   } = view;
+  store.setAutoFollow?.(false);
   store.select(null);
   store.select(liveTrainId(key));
-  store.setFollowing(true);
+  store.setFollowing(true, { view: "behind" });
   const ofTrain = (): CheckSnapshot | null => {
     const snapshot = target.snapshot();
     return snapshot?.key === key ? snapshot : null;

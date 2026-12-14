@@ -7,6 +7,11 @@ export type RenderWindow = (start: number, end: number, out: string) => Promise<
 export interface RendererOptions {
   /** Windows rendering or waiting at once; a request beyond is refused as busy. */
   readonly maxPending: number;
+  /**
+   * Runs after a render is committed, to start what follows it (the window's pack set, built off
+   * this thread); its failure is reported and the window stays.
+   */
+  readonly afterCommit?: (index: PlaybackIndex) => Promise<void>;
   readonly onError?: (start: number, error: unknown) => void;
 }
 
@@ -58,7 +63,10 @@ export class PlaybackRenderer {
       const window = await this.#render(start, end, out);
       const index = await this.#cache.put(window, out);
       out = null;
-      return index;
+      await this.#options.afterCommit?.(index).catch((error: unknown) => {
+        this.#options.onError?.(start, error);
+      });
+      return (await this.#cache.index(start)) ?? index;
     } catch (error) {
       this.#options.onError?.(start, error);
       return null;

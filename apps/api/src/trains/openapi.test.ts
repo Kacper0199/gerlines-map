@@ -26,4 +26,15 @@ describe("train detail OpenAPI schema", () => {
       "string",
     ]);
   });
+
+  it("gives vehicle.ruleEnded as an optional date and says when it is set", () => {
+    const vehicle = detailSchema().properties?.vehicle?.anyOf?.find(
+      (option) => option.type === "object",
+    );
+    expect(vehicle?.required).not.toContain("ruleEnded");
+    expect(vehicle?.properties?.ruleEnded?.type).toBe("string");
+    const description = trainOpenApiPaths()[openApiPath(TRAIN_DETAIL_PATH)]?.get.description;
+    expect(description).toContain("vehicle.ruleEnded");
+    expect(description).toContain("below 0.9");
+  });
 });

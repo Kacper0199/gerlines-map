@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dayOf, NEUTRAL_ROW, parseLiveryBook } from "./livery.ts";
+import {
+  dayOf,
+  type LiveryBook,
+  type LiveryRuleEntry,
+  NEUTRAL_ROW,
+  parseLiveryBook,
+} from "./livery.ts";
 
 const book = parseLiveryBook({
   groups: {
@@ -179,20 +185,81 @@ describe("dayOf", () => {
   });
 });
 
-describe.skipIf(Boolean(process.env.CI))("the frame cost of picking liveries", () => {
-  it("resolves 3,000 trains uncached in a fraction of a frame (budget 10 times the measured 2 ms)", () => {
-    const trips = Array.from({ length: 3_000 }, (_, i) =>
-      trip(
-        i % 2 ? "db-422" : "db-648",
-        i % 3 ? "db-regio-ag-nrw" : "hlb-sued",
-        i % 5 ? "S6" : "S1",
-      ),
-    );
+describe("the work of picking liveries", () => {
+  const RULE_FIELD_READS = 8;
+
+  function countedBook(extraSeries: number) {
+    let reads = 0;
+    const counted = (rule: LiveryRuleEntry): LiveryRuleEntry =>
+      new Proxy(rule, {
+        get(target, field, receiver) {
+          reads += 1;
+          return Reflect.get(target, field, receiver);
+        },
+      });
+    const rules: LiveryRuleEntry[] = [
+      {
+        livery: "db-red-422",
+        row: 3,
+        operator: "db-regio-ag",
+        group: "db",
+        series: ["db-422", "db-648"],
+      },
+      {
+        livery: "vrr-422",
+        row: 4,
+        operator: "db-regio-ag-nrw",
+        series: ["db-422"],
+        lines: ["S1", "S4"],
+      },
+      {
+        livery: "hlb-648",
+        row: 5,
+        operator: "hlb-bahn",
+        group: "hlb-bahn",
+        series: ["db-648"],
+        validFrom: "2020-01-01",
+      },
+      { livery: "nrw-648", row: 6, operator: "db-regio-ag-nrw", series: ["db-648"] },
+      ...Array.from({ length: extraSeries }, (_, i) => ({
+        livery: `other-${i}`,
+        row: 7,
+        operator: "db-regio-ag-nrw",
+        group: "db",
+        series: [`other-${i}`],
+      })),
+    ];
+    const built = parseLiveryBook({
+      groups: {
+        db: ["db-regio-ag", "db-regio-ag-nrw", "db-regio-ag-bayern", "db-fernverkehr-ag"],
+        "hlb-bahn": ["hlb-bahn", "hlb-sued"],
+      },
+      rules: rules.map(counted),
+    });
+    reads = 0;
+    return { book: built, reads: () => reads };
+  }
+
+  const trips = Array.from({ length: 3_000 }, (_, i) =>
+    trip(i % 2 ? "db-422" : "db-648", i % 3 ? "db-regio-ag-nrw" : "hlb-sued", i % 5 ? "S6" : "S1"),
+  );
+  const candidatesOf = (series: string | null) => (series === "db-422" ? 2 : 3);
+
+  it("resolves 3,000 trains reading only the rules of each train's series, a bounded number of fields each", () => {
+    const { book: small, reads } = countedBook(0);
     let sink = 0;
-    const started = performance.now();
-    for (const t of trips) sink += book.rowFor(t, "2026-11-08") ?? -1;
-    const elapsed = performance.now() - started;
+    for (const t of trips) sink += small.rowFor(t, "2026-11-08") ?? -1;
     expect(sink).toBeGreaterThan(0);
-    expect(elapsed).toBeLessThan(250);
+    const bound = trips.reduce((sum, t) => sum + RULE_FIELD_READS * candidatesOf(t.series), 0);
+    expect(reads()).toBeGreaterThan(0);
+    expect(reads()).toBeLessThanOrEqual(bound);
+  });
+
+  it("does the same work in a book of a thousand more series", () => {
+    const small = countedBook(0);
+    const large = countedBook(1_000);
+    const rows = (book: LiveryBook) => trips.map((t) => book.rowFor(t, "2026-11-08"));
+    expect(rows(large.book)).toEqual(rows(small.book));
+    expect(large.reads()).toBe(small.reads());
   });
 });

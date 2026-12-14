@@ -23,6 +23,11 @@ from gerlines_backfill.download import (
     revision_url,
     tree_url,
 )
+from gerlines_backfill.forecast_job import Request as SampleRequest
+from gerlines_backfill.forecast_job import WindowError
+from gerlines_backfill.forecast_job import run as run_forecast_sample
+from gerlines_backfill.forecast_job import stderr_log as forecast_log
+from gerlines_backfill.forecast_sample import HORIZONS_MIN
 from gerlines_backfill.load import (
     DEFAULT_OVERRIDES,
     MonthInput,
@@ -34,6 +39,7 @@ from gerlines_backfill.month import convert_month
 from gerlines_common import project_paths, user_agent_from_env
 
 FIRST_FULL_MONTH = "2025-11"
+ARCHIVES = "<data>/inputs/bahn-vorhersage/2026-10-29"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -87,6 +93,20 @@ def build_parser() -> argparse.ArgumentParser:
     archive.add_argument("--first", required=True, help="first month, YYYY-MM")
     archive.add_argument("--last", required=True, help="last month, YYYY-MM")
     archive.add_argument("--report", type=Path, help="append one JSON line per month")
+
+    sample = commands.add_parser(
+        "forecast-sample", help="as-of examples of the feed's forecasts from the archives"
+    )
+    sample.add_argument("--inputs", type=Path, help=f"folder with <year>.tar (default: {ARCHIVES})")
+    sample.add_argument("--first", type=date.fromisoformat, required=True, help="YYYY-MM-DD")
+    sample.add_argument("--last", type=date.fromisoformat, required=True, help="YYYY-MM-DD")
+    sample.add_argument("--out", type=Path, help="default: <data>/forecast-sample/<first>_<last>")
+    sample.add_argument(
+        "--horizons",
+        default=",".join(str(minutes) for minutes in HORIZONS_MIN),
+        help="minutes before the planned arrival, comma-separated",
+    )
+    sample.add_argument("--shards", type=int, default=16, help="trip ranges per day (memory)")
     return parser
 
 
@@ -205,20 +225,36 @@ def _download(args: argparse.Namespace, data: Path) -> int:
     return 0
 
 
+def _forecast_sample(args: argparse.Namespace, data: Path) -> int:
+    inputs = args.inputs or data / "inputs" / "bahn-vorhersage" / "2026-10-29"
+    out = args.out or data / "forecast-sample" / f"{args.first}_{args.last}"
+    horizons = sorted({int(value) for value in args.horizons.split(",") if value.strip()})
+    if not horizons or horizons[0] <= 0:
+        print("gerlines-backfill forecast-sample: horizons must be positive", file=sys.stderr)
+        return 2
+    try:
+        request = SampleRequest(inputs, args.first, args.last, out, horizons, args.shards)
+        document = run_forecast_sample(request, forecast_log)
+    except WindowError as error:
+        print(f"gerlines-backfill forecast-sample: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps({"out": str(out), **document["totals"]}), flush=True)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     data = args.data or project_paths().data
-    if args.command == "download":
-        return _download(args, data)
-    if args.command == "convert":
-        return _convert(args, data)
-    if args.command == "load":
-        return _load(args, data)
-    if args.command == "places":
-        return _places(args, data)
-    if args.command == "archive":
-        return _archive(args)
-    return 2
+    commands = {
+        "download": lambda: _download(args, data),
+        "convert": lambda: _convert(args, data),
+        "load": lambda: _load(args, data),
+        "places": lambda: _places(args, data),
+        "archive": lambda: _archive(args),
+        "forecast-sample": lambda: _forecast_sample(args, data),
+    }
+    command = commands.get(args.command)
+    return command() if command else 2
 
 
 if __name__ == "__main__":

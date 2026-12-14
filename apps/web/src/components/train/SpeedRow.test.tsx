@@ -2,7 +2,7 @@
 import { buildMotionPlan, CATEGORY_DYNAMICS, planSpeed } from "@gerlines/geo";
 import { changeLocale, type Locale } from "@gerlines/i18n";
 import { TooltipProvider } from "@gerlines/ui";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DataStatus, LiveSelectionInfo } from "../../motion/protocol.ts";
 import { initialState, useAppStore } from "../../state/store.ts";
@@ -102,8 +102,12 @@ describe("SpeedEstimate", () => {
     expect(screen.getByText("From the timetable only.")).toBeTruthy();
   });
 
-  it("says the train stands at a station instead of showing 0 km/h", () => {
-    render(<SpeedEstimate speedMps={0} realtime />);
+  it("says the train stands at a station only where the stop list has it at one", () => {
+    const { unmount } = render(<SpeedEstimate speedMps={0} realtime />);
+    expect(screen.getByText("Not moving")).toBeTruthy();
+    expect(screen.queryByText("Standing at a station")).toBeNull();
+    unmount();
+    render(<SpeedEstimate speedMps={0} realtime atStation />);
     expect(screen.getByText("Standing at a station")).toBeTruthy();
     expect(document.body.textContent).not.toContain("km/h");
   });
@@ -144,7 +148,7 @@ describe("SpeedEstimate", () => {
       "pl",
       "Szacowana prędkość",
       `125${NO_BREAK_SPACE}km/godz.`,
-      "Z rozkładu jazdy i ostatniego raportu czasu rzeczywistego.",
+      "Z rozkładu jazdy i ostatniego komunikatu na żywo.",
       "Stoi na stacji",
     ],
   ])("is worded in %s", async (locale, label, value, basis, standing) => {
@@ -154,7 +158,7 @@ describe("SpeedEstimate", () => {
     expect(screen.getByText(value)).toBeTruthy();
     expect(screen.getByText(basis)).toBeTruthy();
     cleanup();
-    render(<SpeedEstimate speedMps={0} realtime />);
+    render(<SpeedEstimate speedMps={0} realtime atStation />);
     expect(screen.getByText(standing)).toBeTruthy();
   });
 
@@ -223,7 +227,7 @@ describe("the speed row in the train cards", () => {
     expect(screen.queryByRole("region", { name: "Speed estimate" })).toBeNull();
   });
 
-  it("is in the desktop detail card and follows the selection updates", () => {
+  it("is on the Now row of the desktop detail card and in its Speed row, with the basis one click deeper", () => {
     render(
       <TooltipProvider>
         <TrainPanel
@@ -234,7 +238,14 @@ describe("the speed row in the train cards", () => {
         />
       </TooltipProvider>,
     );
-    expect(screen.getByText(`125${NO_BREAK_SPACE}km/h`)).toBeTruthy();
+    const speed = `125${NO_BREAK_SPACE}km/h`;
+    expect(document.querySelector("[data-slot=now-speed]")?.textContent).toMatch(/^125\skm\/h$/);
+    const row = screen.getByRole("button", { name: /^Speed/ });
+    expect(screen.getAllByText(speed)).toHaveLength(2);
+    expect(row.textContent).toMatch(/125\skm\/h/);
+    expect(screen.queryByText(/From the timetable/)).toBeNull();
+    fireEvent.click(row);
+    expect(screen.getByText(/Speed estimate\. From the timetable/)).toBeTruthy();
   });
 
   it("is in the expanded phone sheet and not in its peek", () => {

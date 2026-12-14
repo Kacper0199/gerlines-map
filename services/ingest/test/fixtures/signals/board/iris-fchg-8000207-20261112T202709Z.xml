@@ -1,0 +1,15 @@
+<timetable station="Köln Hbf" eva="8000207">
+
+<s id="2721476196163475506-2611121613-100" eva="8000207">
+    <ar cpth="Nürnberg Hbf|Würzburg Hbf|Hanau Hbf|Frankfurt(Main)Hbf|Frankfurt(M) Flughafen Fernbf|Siegburg/Bonn" ppth="Nürnberg Hbf|Würzburg Hbf|Hanau Hbf|Frankfurt(Main)Hbf|Frankfurt(M) Flughafen Fernbf|Siegburg/Bonn|Köln Messe/Deutz Gl.11-12" pp="5" ct="2611122128" pt="2611122018" ps="a" l="">
+        <m id="4936363515329610431-1893717070512457900" t="d" c="36" ts="2611122055" ts-tts="26-11-12 20:55:04.363"/>
+        <m id="7004009171779076113-" t="f" c="0" ts="2611122108" ts-tts="26-11-12 21:08:59.439"/>
+    </ar>
+    <dp cpth="Düsseldorf Hbf|Duisburg Hbf|Essen Hbf|Bochum Hbf|Dortmund Hbf" ppth="Düsseldorf Hbf|Duisburg Hbf|Essen Hbf|Bochum Hbf|Dortmund Hbf" pp="5" ct="2611122134" pt="2611122024" ps="a" l="">
+        <m id="4936363515329610431-1893717070512457900" t="d" c="36" ts="2611122055" ts-tts="26-11-12 20:55:04.363"/>
+        <m id="7004009171779076113-" t="f" c="0" ts="2611122108" ts-tts="26-11-12 21:08:59.439"/>
+    </dp>
+    <tl f="F" t="p" o="80" c="ICE" n="620"/>
+</s>
+
+</timetable>

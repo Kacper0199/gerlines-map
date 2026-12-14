@@ -12,6 +12,8 @@ export interface CardStateSpec {
   readonly stopsOpen?: boolean;
   readonly station?: "next" | "longest";
   readonly vehicle?: VehicleIdentity;
+  /** The speed the worker would report for the shown train in m/s; 0 between stops is the still train's text. */
+  readonly speedMps?: number;
 }
 
 /** The identity the resolver gives ICE line 42 (fleet rule ice-line-42, a single series at L2). */
@@ -29,6 +31,8 @@ const LINE_42_VEHICLE: VehicleIdentity = {
 };
 
 export const PRIMARY_FIXTURE = "ice-delay";
+/** A fixture whose train is between two stops, for the text of one that does not move there. */
+export const STILL_FIXTURE = "ice-delay";
 
 const FIXTURE_STATES: readonly CardStateSpec[] = [
   "ice-delay",
@@ -64,6 +68,13 @@ export const CARD_STATES: readonly CardStateSpec[] = [
     stopsOpen: true,
     vehicle: LINE_42_VEHICLE,
   },
+  {
+    name: "vehicle-carried",
+    reply: "detail",
+    fixture: PRIMARY_FIXTURE,
+    vehicle: { ...LINE_42_VEHICLE, confidence: 0.7, ruleEnded: "2026-12-12" },
+  },
+  { name: "still-between-stops", reply: "detail", fixture: STILL_FIXTURE, speedMps: 0 },
   { name: "loading", reply: "loading", fixture: PRIMARY_FIXTURE },
   { name: "not-found", reply: "not-found", fixture: PRIMARY_FIXTURE },
   { name: "error", reply: "error", fixture: PRIMARY_FIXTURE },

@@ -1,6 +1,13 @@
 import { rm } from "node:fs/promises";
-import type { Clock } from "../clock.ts";
+import { type Clock, WALL_CLOCK_STEP_MS } from "../clock.ts";
 import { documentProblem } from "../db-apis/document.ts";
+import {
+  type CatchUpAnswer,
+  catchUpAnswer,
+  catchUpPlans,
+  countsAsFailure,
+  PLAN_CATCH_UP_PROVENANCE,
+} from "../db-apis/plan-catch-up.ts";
 import {
   type FetchRequest,
   type FetchResult,
@@ -21,6 +28,7 @@ import { TMP_DIR } from "../storage/paths.ts";
 import { PayloadStore, type RecordDraft } from "../storage/payload-store.ts";
 import type { FetchRecord } from "../storage/sidecar.ts";
 import { applyRecord, EMPTY_STATE, restoreState, type SourceState } from "../storage/state.ts";
+import { takePermit } from "../works/permit.ts";
 import type { IndexSink } from "./index-sink.ts";
 import type { ProviderGate } from "./provider-gate.ts";
 import { copySeed, findSeed, type SeedMatch } from "./seed.ts";
@@ -28,6 +36,7 @@ import { copySeed, findSeed, type SeedMatch } from "./seed.ts";
 const DAY_MS = 86_400_000;
 const HOLD_RECHECK_MS = 60_000;
 const START_STAGGER_MS = 5_000;
+const LATE_WAKE_MS = 2 * WALL_CLOCK_STEP_MS;
 const ACCEPT_PROTOBUF = "application/x-protobuf, application/octet-stream;q=0.9, */*;q=0.1";
 
 export interface RunnerContext {
@@ -69,7 +78,10 @@ export class SourceRunner {
   private store: PayloadStore | null = null;
   private failures = 0;
   private retryAfterMs: number | null = null;
+  private rateLimited = false;
+  private lastRecord: FetchRecord | null = null;
   private tempCounter = 0;
+  private permitAt = 0;
 
   constructor(source: SourceDefinition, context: RunnerContext, runId: string) {
     this.source = source;
@@ -99,21 +111,68 @@ export class SourceRunner {
     const { clock, signal } = this.context;
     let due = this.firstDue(clock.now());
     let owed = this.catchUpUrls(clock.now());
-    while (!signal.aborted) {
-      await clock.sleep(due - clock.now(), signal);
-      if (signal.aborted) break;
-      if (this.context.isPaused() || this.currentPeriod() === null) {
-        due = clock.now() + Math.min(HOLD_RECHECK_MS, this.source.periodMs);
-        continue;
+    let since = this.timeMark();
+    try {
+      while (!signal.aborted) {
+        await clock.sleep(due - clock.now(), signal);
+        if (signal.aborted) break;
+        if (this.context.isPaused() || this.currentPeriod() === null) {
+          due = clock.now() + Math.min(HOLD_RECHECK_MS, this.source.periodMs);
+          since = this.timeMark();
+          continue;
+        }
+        if (this.sleptSince(since)) {
+          due = this.nextDue(clock.now());
+          since = this.timeMark();
+          await this.catchUpSafely(due);
+          continue;
+        }
+        const { lane, provider } = this.source;
+        for (const url of owed) {
+          await this.context.gate.run(provider, signal, () => this.attemptSafely(url), lane);
+        }
+        owed = [];
+        await this.context.gate.run(provider, signal, () => this.attemptSafely(), lane);
+        due = this.nextDue(clock.now());
+        since = this.timeMark();
+        await this.catchUpSafely(due);
       }
-      for (const url of owed) {
-        await this.context.gate.run(this.source.provider, signal, () => this.attemptSafely(url));
-      }
-      owed = [];
-      await this.context.gate.run(this.source.provider, signal, () => this.attemptSafely());
-      due = this.nextDue(clock.now());
+    } catch (error) {
+      await this.close().catch((closeError: unknown) => {
+        this.context.logger.log("error", "store close failed after the loop failed", {
+          source: this.source.id,
+          error: redactText(errorMessage(closeError), this.source.secrets),
+        });
+      });
+      throw error;
     }
+    await this.close();
+  }
+
+  async close(): Promise<void> {
     await this.store?.close();
+  }
+
+  private timeMark(): { readonly wall: number; readonly monotonic: number | null } {
+    const { clock } = this.context;
+    return { wall: clock.now(), monotonic: clock.monotonic?.() ?? null };
+  }
+
+  /**
+   * A source with a catch-up that slept with the machine since its due time was set (its catch-up turn and its wait
+   * included), seen as wall time that passed beyond the monotonic time by more than two steps of the wall clock: its
+   * regular poll is left to the catch-up, which asks what the sleep left owed, oldest first and paced, so the hundred
+   * hourly plan polls due during the sleep do not queue at once before the full changes at the wake. A poll that is
+   * only late (a slow answer before it, a long admission wait in a burst) moves wall and monotonic time together and
+   * stays a regular poll. A clock without a monotonic reading never counts as asleep.
+   */
+  private sleptSince(mark: { readonly wall: number; readonly monotonic: number | null }): boolean {
+    const { clock } = this.context;
+    if (this.source.catchUp === undefined || mark.monotonic === null || !clock.monotonic) {
+      return false;
+    }
+    const slept = clock.now() - mark.wall - (clock.monotonic() - mark.monotonic);
+    return slept > LATE_WAKE_MS;
   }
 
   private currentPeriod(): number | null {
@@ -139,23 +198,84 @@ export class SourceRunner {
     return this.state.lastSuccessAt !== null && now - this.state.lastSuccessAt < periodMs;
   }
 
-  private nextDue(now: number): number {
+  nextDue(now: number): number {
     const periodMs = this.currentPeriod() ?? this.source.periodMs;
-    return nextAttemptAt({
+    const next = nextAttemptAt({
       now,
       periodMs,
       offsetMs: this.source.offsetMs % periodMs,
       jitterMs: this.source.jitterMs,
       failures: this.failures,
       retryAfterMs: this.retryAfterMs,
-      backoff: backoffForPeriod(periodMs),
+      backoff: backoffForPeriod(periodMs, { rateLimited: this.rateLimited }),
       random: this.context.random,
     });
+    return Math.max(next, this.permitAt);
   }
 
-  private async attemptSafely(url?: string): Promise<void> {
+  /** Between this poll and the next, the plan hours a gap left unstored (`SourceDefinition.catchUp`). */
+  private async catchUpSafely(until: number): Promise<void> {
+    const spec = this.source.catchUp;
+    if (!spec) return;
+    const { clock, signal, root } = this.context;
     try {
-      await this.attempt(url);
+      await catchUpPlans({
+        owed: await spec.owed(root, this.source.id, clock.now()),
+        pacer: spec.pacer,
+        clock,
+        until,
+        signal,
+        held: () => this.context.isPaused() || this.currentPeriod() === null,
+        fetch: (url) => this.fetchOwed(url),
+      });
+    } catch (error) {
+      this.context.logger.log("error", "plan catch-up failed inside the recorder", {
+        source: this.source.id,
+        error: redactText(errorMessage(error), this.source.secrets),
+      });
+    }
+  }
+
+  /**
+   * One owed plan hour through the gate, recorded with the catch-up's provenance. Its answer stays out of the
+   * regular poll's failure count, rate-limit flag and `Retry-After`, unless DB asked us to slow down.
+   */
+  private async fetchOwed(url: string): Promise<CatchUpAnswer> {
+    const { clock, signal, gate } = this.context;
+    const asked = clock.now();
+    const before = {
+      failures: this.failures,
+      rateLimited: this.rateLimited,
+      retryAfterMs: this.retryAfterMs,
+    };
+    this.lastRecord = null;
+    let startedAt: number | null = null;
+    await gate.run(
+      this.source.provider,
+      signal,
+      () => {
+        startedAt = clock.now();
+        return this.attemptSafely(url, PLAN_CATCH_UP_PROVENANCE);
+      },
+      this.source.lane,
+    );
+    const record = this.lastRecord as FetchRecord | null;
+    if (record === null || !countsAsFailure(record)) {
+      this.failures = before.failures;
+      this.rateLimited = before.rateLimited;
+      this.retryAfterMs = before.retryAfterMs;
+    } else {
+      this.failures = before.failures + 1;
+    }
+    return {
+      waitedMs: (startedAt ?? clock.now()) - asked,
+      answer: startedAt === null ? "failed" : catchUpAnswer(record),
+    };
+  }
+
+  private async attemptSafely(url?: string, provenance?: string): Promise<void> {
+    try {
+      await this.attempt(url, provenance);
     } catch (error) {
       this.failures += 1;
       this.context.logger.log("error", "attempt failed inside the recorder", {
@@ -166,9 +286,15 @@ export class SourceRunner {
     }
   }
 
-  /** One request: the source's URL, or `url` (a catch-up) for an `http-document` source. */
-  async attempt(url?: string): Promise<void> {
+  /** One request: the source's URL, or `url` (a catch-up, noted with `provenance`) for an `http-document` source. */
+  async attempt(url?: string, provenance?: string): Promise<void> {
     this.retryAfterMs = null;
+    const { permit } = this.source;
+    const wait = permit ? await takePermit(this.context.root, permit, this.context.clock) : 0;
+    if (wait > 0) {
+      this.permitAt = this.context.clock.now() + wait;
+      return;
+    }
     switch (this.source.kind) {
       case "gtfs-rt":
         await this.attemptInMemory(this.source.url ?? "", (draft, body, sha256) =>
@@ -176,8 +302,10 @@ export class SourceRunner {
         );
         break;
       case "http-document":
-        await this.attemptInMemory(url ?? this.documentUrl(), (draft, body, sha256) =>
-          this.storeDocument(draft, body, sha256),
+        await this.attemptInMemory(
+          url ?? this.documentUrl(),
+          (draft, body, sha256) => this.storeDocument(draft, body, sha256),
+          provenance,
         );
         break;
       case "static-file":
@@ -226,7 +354,11 @@ export class SourceRunner {
     };
   }
 
-  private draft(url: string, result: FetchResult, method: "GET" | "HEAD" = "GET"): RecordDraft {
+  private draft(
+    url: string,
+    result: FetchResult,
+    method: FetchRecord["method"] = "GET",
+  ): RecordDraft {
     const startedAt = new Date(result.startedAt).toISOString();
     return {
       v: STORAGE_FORMAT_VERSION,
@@ -245,7 +377,8 @@ export class SourceRunner {
   }
 
   private async fetch(request: FetchRequest): Promise<FetchResult | null> {
-    const result = await fetchPayload(request, this.context.clock, this.context.signal);
+    const send = this.source.exchange ?? fetchPayload;
+    const result = await send(request, this.context.clock, this.context.signal);
     return result.kind === "failure" && result.reason === "aborted" ? null : result;
   }
 
@@ -285,11 +418,15 @@ export class SourceRunner {
   private async attemptInMemory(
     url: string,
     store: (draft: RecordDraft, body: Buffer, sha256: string) => Promise<void>,
+    provenance?: string,
   ): Promise<void> {
     const answered = await this.fetchFollowing(this.request(url));
     if (!answered) return;
     const { result } = answered;
-    const draft = this.draft(answered.url, result);
+    const draft = {
+      ...this.draft(answered.url, result, this.source.exchange ? "POST" : "GET"),
+      ...(provenance ? { provenance } : {}),
+    };
     if (result.kind === "failure") {
       await this.fail(
         draft,
@@ -324,7 +461,9 @@ export class SourceRunner {
 
   /** An `http-document` body is stored byte for byte; one that is not what the source declares is kept as invalid. */
   private async storeDocument(draft: RecordDraft, body: Buffer, sha256: string): Promise<void> {
-    const problem = documentProblem(this.source.contentType, body, this.source.documentRoot);
+    const problem = this.source.payloadCheck
+      ? this.source.payloadCheck(body)
+      : documentProblem(this.source.contentType, body, this.source.documentRoot);
     if (problem) {
       await this.storeInvalid(draft, body, sha256, problem);
       return;
@@ -491,6 +630,7 @@ export class SourceRunner {
   ): Promise<void> {
     const now = this.context.clock.now();
     this.retryAfterMs = parseRetryAfter(result.headers["retry-after"], now);
+    if (result.status === 429 || this.retryAfterMs !== null) this.rateLimited = true;
     const pause = providerPauseMs(result.status, result.headers["retry-after"], now);
     if (pause !== null) this.context.gate.pause(this.source.provider, pause);
     await this.fail(draft, "http-error", `HTTP ${result.status}`);
@@ -508,13 +648,24 @@ export class SourceRunner {
 
   private recordFailure(record: FetchRecord): void {
     this.failures += 1;
+    this.lastRecord = record;
     this.state = applyRecord(this.state, record);
-    this.context.logger.log("warn", "fetch failed", {
+    const fields = {
       source: this.source.id,
       outcome: record.outcome,
       status: record.status,
       error: record.error,
       stored: record.object?.key,
+    };
+    if (!countsAsFailure(record)) {
+      this.context.logger.log("info", "catch-up answer kept out of the failures", {
+        ...fields,
+        url: record.url,
+      });
+      return;
+    }
+    this.context.logger.log("warn", "fetch failed", {
+      ...fields,
       failures: this.failures,
       retryAfterMs: this.retryAfterMs,
     });
@@ -522,6 +673,8 @@ export class SourceRunner {
 
   private async succeed(record: FetchRecord): Promise<void> {
     this.failures = 0;
+    this.rateLimited = false;
+    this.lastRecord = record;
     const at = Date.parse(record.observedAt);
     const gap = openGap(this.state.lastSuccessAt, at, this.source.periodMs);
     if (gap) {

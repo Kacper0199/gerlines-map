@@ -1,15 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
-import {
-  createApp,
-  createRouterClient,
-  photosFromEnv,
-  readRouterConfig,
-  searchFromEnv,
-  statsFromEnv,
-} from "@gerlines/api";
-import { getRequestListener } from "@hono/node-server";
 import type { Connect, Plugin } from "vite";
 import { apiEnvironment, statsEnvironment } from "./api-env.ts";
 import { handsOffDetail } from "./detail-proxy.ts";
@@ -49,11 +40,24 @@ export function apiMiddleware(
   };
 }
 
+/**
+ * Serves our API under /api/ in the dev server. `@gerlines/api` (and the database client behind it) is imported only
+ * when the dev server starts, so `vite build` never loads it.
+ */
 export function gerlinesApi(): Plugin {
   return {
     name: "gerlines-api",
     apply: "serve",
-    configureServer(server) {
+    async configureServer(server) {
+      const {
+        createApp,
+        createRouterClient,
+        photosFromEnv,
+        readRouterConfig,
+        searchFromEnv,
+        statsFromEnv,
+      } = await import("@gerlines/api");
+      const { getRequestListener } = await import("@hono/node-server");
       const environment = apiEnvironment(readRepositoryEnvironmentFile(), process.env);
       const logger = { error: (line: string) => server.config.logger.error(line) };
       const version = process.env.npm_package_version ?? "0.0.0";

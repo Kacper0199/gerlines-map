@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "train": {
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$",
+      "description": "Train handle such as T1, from find or journeys"
+    },
+    "stopsFrom": {
+      "description": "Show stops from this stop index on; around the train's position when left out",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    },
+    "stopsLimit": {
+      "description": "Most stops in the window, 10 when left out",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "station": {
+      "description": "Also show the stop at this station, when the train calls there",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    }
+  },
+  "required": [
+    "train"
+  ],
+  "additionalProperties": false
+}

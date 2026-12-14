@@ -285,21 +285,38 @@ export class PayloadStore {
     const size = (await sizeIfExists(path)) ?? 0;
     if (size === 0 && committed.end !== null) return "committed frames point into a missing file";
     const handle = await open(path, size === 0 ? "w+" : "r+");
+    let prepared: Awaited<ReturnType<PayloadStore["prepare"]>>;
+    try {
+      prepared = await this.prepare(handle, path, size, committed, atMs);
+    } catch (error) {
+      await handle.close().catch(() => undefined);
+      throw error;
+    }
+    if (typeof prepared !== "string") return { location, file, handle, ...prepared };
+    await handle.close();
+    return prepared;
+  }
+
+  /** Readies an opened segment for appending: where the next frame goes, or why the file must stay as it is. */
+  private async prepare(
+    handle: FileHandle,
+    path: string,
+    size: number,
+    committed: Committed,
+    atMs: number,
+  ): Promise<Pick<OpenSegment, "end" | "nextSeq" | "previous"> | string> {
     const probe =
       size === 0 ? ({ status: "torn" } as const) : await probeSegmentHeader(handle, size);
     if (probe.status === "torn" && committed.end === null) {
       const end = await this.writeHeader(handle, atMs);
       if (size === 0) await syncDir(dirname(path));
-      return { location, file, handle, end, nextSeq: committed.nextSeq, previous: null };
+      return { end, nextSeq: committed.nextSeq, previous: null };
     }
     const reason = this.refusal(probe, size, committed);
-    if (reason !== null) {
-      await handle.close();
-      return reason;
-    }
+    if (reason !== null) return reason;
     const end = committed.end ?? (probe.status === "valid" ? probe.length : 0);
     if (size > end) await handle.truncate(end);
-    return { location, file, handle, end, nextSeq: committed.nextSeq, previous: null };
+    return { end, nextSeq: committed.nextSeq, previous: null };
   }
 
   private refusal(

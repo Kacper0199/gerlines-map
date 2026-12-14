@@ -4,6 +4,9 @@ import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.ts";
 import { fixedWindowLimiter } from "../search/rate-limit.ts";
+import { markStale } from "../stats/cache.ts";
+import { sourcesBlock } from "../stats/source-catalog.ts";
+import { TEST_SOURCE_ROWS } from "../stats/test-data.ts";
 import { type ReliabilitySource, readGate } from "./reliability.ts";
 import { registerJourneyRoutes } from "./routes.ts";
 
@@ -62,9 +65,40 @@ function appWith(source: ReliabilitySource | undefined, limit = 60, reads = read
   return { app, lines };
 }
 
-const okSource: ReliabilitySource = { train: async (number) => train(number) };
+const BLOCK = sourcesBlock(
+  [{ id: "delfi-gtfs-rt", role: "observations", from: "2026-10-10", to: "2026-11-08" }],
+  TEST_SOURCE_ROWS,
+);
+
+const okSource: ReliabilitySource = {
+  train: async (number) => train(number),
+  trainsSources: async () => ({ sources: BLOCK, stale: false }),
+};
 
 describe(`GET ${JOURNEY_RELIABILITY_PATH}`, () => {
+  it("rates by the 30 days up to at, never past now, and refuses another at", async () => {
+    const ranges: string[] = [];
+    const { app } = appWith({
+      train: async (number, _operator, range) => {
+        ranges.push(`${range.from} ${range.to}`);
+        return train(number);
+      },
+    });
+    const ask = (at: string) => app.request(`${JOURNEY_RELIABILITY_PATH}?train=hsr~597&at=${at}`);
+    expect((await ask("2026-11-06T23:30:00Z")).status).toBe(200);
+    expect((await ask("2026-12-24T12:00:00Z")).status).toBe(200);
+    expect((await ask("2026-11-06T12:00:00+01:00")).status).toBe(200);
+    expect(ranges).toEqual([
+      "2026-10-09 2026-11-07",
+      "2026-10-10 2026-11-08",
+      "2026-10-08 2026-11-06",
+    ]);
+    const refused = await ask("yesterday");
+    expect(refused.status).toBe(400);
+    expect(refused.headers.get("cache-control")).toBe("no-store");
+    expect(ranges).toHaveLength(3);
+  });
+
   it("answers each asked train in the shared contract, cacheable for five minutes", async () => {
     const { app } = appWith(okSource);
     const response = await app.request(
@@ -76,6 +110,22 @@ describe(`GET ${JOURNEY_RELIABILITY_PATH}`, () => {
     expect(body.trains.map((entry) => entry.status)).toEqual(["known", "missing"]);
     expect(body.refreshedAt).toBe("2026-11-08T08:50:00.000Z");
   });
+
+  it.each([
+    ["without its sources block", async () => ({ stale: false })],
+    [
+      "with a block built from days known to have changed",
+      async () => ({ sources: markStale([...BLOCK]), stale: true }),
+    ],
+  ] as const)(
+    "keeps an answer %s for 15 s only, as the statistics routes do",
+    async (_what, block) => {
+      const { app } = appWith({ train: async (number) => train(number), trainsSources: block });
+      const response = await app.request(`${JOURNEY_RELIABILITY_PATH}?train=hsr~597`);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("public, max-age=15");
+    },
+  );
 
   it("refuses a malformed train with 400", async () => {
     const { app } = appWith(okSource);

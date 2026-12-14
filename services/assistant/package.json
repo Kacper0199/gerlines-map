@@ -1,0 +1,42 @@
+{
+  "name": "@gerlines/assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The assistant service: gate, router, tool loop, numbers by reference and the UI message stream, live or from recorded answers",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check --error-on-warnings .",
+    "record": "node scripts/record.ts",
+    "smoke": "node scripts/smoke.ts",
+    "start": "node src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "catalog:",
+    "@ai-sdk/openai-compatible": "catalog:",
+    "@gerlines/api": "workspace:*",
+    "@gerlines/assistant-contract": "workspace:*",
+    "@gerlines/assistant-grounding": "workspace:*",
+    "@gerlines/assistant-tools": "workspace:*",
+    "@gerlines/schema": "workspace:*",
+    "@hono/node-server": "catalog:",
+    "ai": "catalog:",
+    "hono": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@gerlines/assistant-evals": "workspace:*",
+    "@gerlines/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "pg": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

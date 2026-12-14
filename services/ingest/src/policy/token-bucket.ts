@@ -19,7 +19,7 @@ export class TokenBucket {
 
   take(): number {
     const now = this.now();
-    const refilled = (now - this.updatedAt) / this.options.refillEveryMs;
+    const refilled = Math.max(0, now - this.updatedAt) / this.options.refillEveryMs;
     this.tokens = Math.min(this.options.capacity, this.tokens + refilled);
     this.updatedAt = now;
     this.tokens -= 1;

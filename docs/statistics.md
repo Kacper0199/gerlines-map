@@ -40,6 +40,8 @@ and line splits of a backfilled period are empty and stops abroad are missing. T
 | `GET /api/v1/stats/lines/{line}?operator` | one line name, split per operator and category |
 | `GET /api/v1/stats/stations/{id}` | one stop place (UUID), with departures and operators; 404 when unknown |
 | `GET /api/v1/stats/lands/{code}` | one Land (`DE-BY`), from the stops inside it (BKG VG250) |
+| `GET /api/v1/stats/rhythm?from&to&land` or `&station` | observed arrivals, those under 6 and under 16 minutes late, stops and cancelled stops for every hour of every service day, at most 62 days; Germany, one Land or one station |
+| `GET /api/v1/stats/stations?from&to&land` | the 50 stations with the most stops and their summaries, at most 62 days; Germany or one Land |
 
 Every route takes `category` (comma list of the nine categories). `from` and `to` default to today; a `from` in the
 future without `to` is a single day; days lie between 2000-01-01 and 2100-12-31. Answers carry `period`,
@@ -48,7 +50,7 @@ levels 1 to 3, null when one is missing, paused or never ran; refreshes by hand 
 the note that statistics are up to about 40 minutes behind the live map).
 
 Limits and caching: 60 requests per minute per client (IPv6 by /64, same client rules as search), and of those at
-most 10 a minute for periods over 31 days, counted only when the answer is not already held in the cache; answers are kept in process (500 entries, 60 s for periods reaching into
+most 15 a minute for periods over 31 days, one at a time per client, counted only when the answer is not already held in the cache; answers are kept in process (500 entries, 60 s for periods reaching into
 the last two days, an hour otherwise), and concurrent requests for the same answer share one read; `Cache-Control:
 public, max-age=60` when the period reaches into the last two days, an hour otherwise; 400 `invalid_request` with
 `issues`, 429 `rate_limited`, 503 `not_configured` (no `STATS_DATABASE_URL` or `SEARCH_DATABASE_URL`) or
@@ -133,7 +135,7 @@ the delay gain of this train number against every train on that segment in the p
 - Bias, stated in `note`: legs after a feed stopped reporting keep a gain of exactly 0 until legs get a quality
   (rollups README), so more legs gain exactly 0 than ran on time (54 % of the legs of 2025-11-12 in the backfill
   have a gain of 0). The quantiles report those zeros as 0 rather than spreading them over the first minute.
-- Limits as the other routes: 60 a minute, periods over 31 days also against the 10 a minute; cache and
+- Limits as the other routes: 60 a minute, periods over 31 days also against the 15 a minute; cache and
   `Cache-Control` the same; the read takes 2 of the 6 queries of the gate (the statement and the freshness read).
 - Cost (measured 2026-11-08 on a bench copy of every 2025-11 leg on the pairs of ICE 596, IC 2013, RE 4321 and
   S 35125, 145,460 legs): 4 to 9 ms warm, 52 ms for the first call of a fresh process. The legs
@@ -141,7 +143,7 @@ the delay gain of this train number against every train on that segment in the p
   query over the raw `segment_obs` of the full month takes 1.9 to 3.4 s (compressed chunks are decompressed whole),
   which is why the route reads only the rollups.
 - Size: the gain bin bounds are sent once (`gainBins`), each figure carries 21 counts. With the same synthetic
-  counts (F74a, StatsService through the golden reader, 24 and 1,086 runs a segment) 22 segments take 44,295 bytes
+  counts (24 and 1,086 runs a segment) 22 segments take 44,295 bytes
   before and 14,682 after (gzip 2,024 and 1,424), 100 segments 198,414 and 61,941 (gzip 4,435 and 2,562). The API
   does not compress, so a proxy in front should. A year-long period on a full `stat_segment` is not measured yet.
 
@@ -171,21 +173,21 @@ points are in [history](history.md). The rollups keep their rule; the method not
 ## Web views (WP-7.3)
 
 The statistics panel in `apps/web/src/stats` reads these routes and shows today, a period, a Land, a station, a line or a
-train number. Entry: the Statistics icon button at the end of the search row, paired with Plan a journey, on desktop and
-phone; the panel takes the card slot of the train and station cards and of the planner, one
-panel at a time; a station card open at that moment becomes the station area.
+train number. Entry: Statistics among the quick entries of the side panel, on desktop and phone. It is a view of the panel with
+three tabs: Punctuality (this section), Outlook and Track record ([forecasting.md](forecasting.md)). A station open at that
+moment becomes the station area.
 
 - Area tabs: Germany, State, Station, Line, Train. Picking a Land focuses it on the map (Land focus); clearing the focus
   or focusing another Land elsewhere moves the panel along. A station comes from the station search, or from the station
   card that was open when the panel opened; a line or train number is checked against the API's own patterns before a request goes out.
 - Period tabs: Today (asks `/today`), 7 days, 30 days (ending today), Month (stepper, from January 2024), Custom (two
-  days, at most 366). Days are Berlin calendar days taken from the device clock.
+  days, at most 366). Days are Berlin calendar days of the instant the map shows.
 - Figures: the share of punctual arrivals (`punctual6`) as the headline with its arrivals count, then `punctual16`,
   observed arrivals, cancelled stops with their share, mean, median, 90th percentile and longest delay. Shares are rounded
   half up on their four decimals, never on binary error (`percentNumber`).
 - Charts (own SVG, no chart library, loaded with the panel on first press): delay distribution from `delayHistogram`
-  on a minutes scale (bar height is the share of stops per minute of delay, so the wider bins after 16 minutes show no
-  false peak; a break mark at 16 minutes) coloured by the Delay mode classes, punctuality by category, by hour of day and by day. Every chart reads with the arrow
+  in seven bands that follow the Delay classes of the map (D-121), punctuality by category, by hour of day and by day,
+  the hours of each day over a period, and tables of the Länder and the 50 busiest stations. Every chart reads with the arrow
   keys, shows the same readout in a tooltip and in a live region, and has a table twin behind one switch.
 - Missing data is shown as missing with a reason: no stops recorded, stops without realtime values, no observed arrival, a
   new service day that has just begun, and each failure of the API (not configured, rate limited, invalid, not found,

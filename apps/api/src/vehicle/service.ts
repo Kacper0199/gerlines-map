@@ -11,7 +11,9 @@ import {
   type SeriesFacts,
   trainKeyOfDetail,
 } from "@gerlines/schema/vehicle-resolver";
+import { errorName } from "../errors.ts";
 import { SEQUENCE_SHARE_PER_HOUR } from "../limits.ts";
+import { monotonicNow } from "../monotonic.ts";
 import { aggregateKey } from "../search/client-address.ts";
 import { fixedWindowLimiter, type RateLimiter } from "../search/rate-limit.ts";
 import { readFormation, seriesByNumber } from "./formation.ts";
@@ -89,10 +91,6 @@ function catalogueOf(
   };
 }
 
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : String(error);
-}
-
 function served({
   ruleId: _rule,
   alternatives: _others,
@@ -125,7 +123,7 @@ export class VehicleIdentityService {
 
   constructor(options: IdentityServiceOptions) {
     this.options = options;
-    this.now = options.now ?? Date.now;
+    this.now = options.now ?? monotonicNow;
     this.ttl = options.catalogueTtlMs ?? 600_000;
     this.share =
       options.sequenceShare ??

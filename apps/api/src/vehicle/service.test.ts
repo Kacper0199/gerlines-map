@@ -1,4 +1,4 @@
-import type { FormationObservation, TrainDetail } from "@gerlines/schema";
+import { type FormationObservation, type TrainDetail, VehicleIdentity } from "@gerlines/schema";
 import type { ExactFormation, FleetRuleRow, Majority } from "@gerlines/schema/vehicle-resolver";
 import { describe, expect, it } from "vitest";
 import { fixedWindowLimiter } from "../search/rate-limit.ts";
@@ -116,6 +116,7 @@ function client(fetcher: typeof fetch, clock = { t: 0 }) {
     userAgent: "gerlines-test/0.0.0 (+https://example.org)",
     fetch: fetcher,
     now: () => clock.t,
+    elapsed: () => clock.t,
     sleep: async (ms) => {
       clock.t += ms;
     },
@@ -216,6 +217,27 @@ describe("VehicleIdentityService", () => {
       source: "wikipedia-de-ice-linien",
       sourceName: null,
     });
+  });
+
+  it("serves a rule past its end date at a lower certainty with the rule's end date, and as before up to it", async () => {
+    const service = new VehicleIdentityService({
+      store: new FakeStore(),
+      logger: { error: () => {} },
+    });
+    const onDay = (serviceDate: string) => service.identify({ ...DETAIL, serviceDate });
+    const lastDay = await onDay("2026-12-12");
+    expect(lastDay).toMatchObject({ layer: "L2", seriesId: "db-401", confidence: 0.45 });
+    expect(lastDay).not.toHaveProperty("ruleEnded");
+    const carried = await onDay("2026-12-13");
+    expect(carried).toMatchObject({
+      layer: "L2",
+      seriesId: "db-401",
+      confidence: 0.35,
+      source: "wikipedia-de-ice-linien",
+      ruleEnded: "2026-12-12",
+    });
+    expect(carried).not.toHaveProperty("ruleId");
+    expect(VehicleIdentity.parse(carried)).toEqual(carried);
   });
 
   it("never asks bahn.de for operators outside DB or without a sequence source", async () => {
@@ -425,6 +447,7 @@ describe("VehicleIdentityService coach sequence load", () => {
       userAgent: "gerlines-test/0.0.0 (+https://example.org)",
       fetch: fetcher,
       now: () => clock.t,
+      elapsed: () => clock.t,
       sleep: async (ms) => {
         clock.t += ms;
       },

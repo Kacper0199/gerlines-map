@@ -121,6 +121,17 @@ export interface ShapeRecord {
   readonly tunnels: readonly (readonly [number, number])[];
   /** Track beyond the first (`before`) and last (`after`) vertex, null where there is none. */
   readonly stubs?: { readonly before: StubRecord | null; readonly after: StubRecord | null };
+  /** True when vertices were left out within the pack's `tolerance` (1.5, FORMAT.md 5.6). */
+  readonly simplified?: boolean;
+}
+
+/**
+ * How far a simplified shape may lie from its original at any arc length (FORMAT.md 5.6), in
+ * metres with centimetre precision: `distance` on the ground, `height` in elevation.
+ */
+export interface PackTolerance {
+  readonly distance: number;
+  readonly height: number;
 }
 
 /**
@@ -143,4 +154,6 @@ export interface ShapePack {
   readonly coding?: "compact";
   /** Shape numbers the frames name that have no pack (1.4, FORMAT.md 5.5); a pack set only. */
   readonly absent?: readonly number[];
+  /** The limits of the pack's simplified shapes (1.5, FORMAT.md 5.6): set exactly when it has one. */
+  readonly tolerance?: PackTolerance;
 }

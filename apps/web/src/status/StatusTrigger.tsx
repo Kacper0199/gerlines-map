@@ -15,7 +15,16 @@ function preload(): void {
  * press it is a plain button, so the popover, its copy and its reads stay out of the entry chunk;
  * a hover or focus starts loading them. The label stays in a status region for screen readers.
  */
-export function StatusTrigger({ label, healthy }: { label: string; healthy: boolean }) {
+export function StatusTrigger({
+  label,
+  healthy,
+  live = false,
+}: {
+  label: string;
+  healthy: boolean;
+  /** The data is live, not a recording: the dot takes the live colour. */
+  live?: boolean;
+}) {
   const copy = useCopy();
   const [requested, setRequested] = useState(false);
   const plain = (
@@ -31,7 +40,7 @@ export function StatusTrigger({ label, healthy }: { label: string; healthy: bool
       onFocus={preload}
       onClick={() => setRequested(true)}
     >
-      <StatusDot state={healthy ? "ok" : "stale"} />
+      <StatusDot state={healthy ? "ok" : "stale"} live={live} />
       <span aria-hidden="true">{label}</span>
     </button>
   );
@@ -42,7 +51,7 @@ export function StatusTrigger({ label, healthy }: { label: string; healthy: bool
       </span>
       {requested ? (
         <Suspense fallback={plain}>
-          <StatusPopover label={label} healthy={healthy} />
+          <StatusPopover label={label} healthy={healthy} live={live} />
         </Suspense>
       ) : (
         plain

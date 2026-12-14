@@ -1,0 +1,341 @@
+{
+  "available": true,
+  "reason": null,
+  "model": {
+    "id": "transfer-success",
+    "version": 1,
+    "kind": "transfer",
+    "title": "Transfer success by planned minutes, train kinds and station size",
+    "state": "may_be_shown",
+    "sentence": "On 147 million pairs of an arriving and a departing train of different lines at one DB station from 2026-06-01 to 2026-08-30, a table fitted on the months before gave the chance that the departure left at least 3 minutes after the arrival came, by planned minutes between them, the kinds of the two trains and the size of the station: in every band of planned minutes its mean chance lay within 2.3 points of the observed share, and its Brier score was 0.1341 against 0.1373 for one rate per band; on the four weeks from 2026-09-28, kept out of every choice, 0.1165 against 0.1192. On that window 1 of the ten calibration bins could not be judged (its gap was -2.7 points, its interval reached past 5), so the calibration check was decided on other data: the same recipe fitted on Bahn-Vorhersage's 2024 and judged on 583 million pairs of its 2025, at the stations with a size class (5.2 % of the archive's pairs lay at others and were left out), kept its mean chance within 1.9 points per band (Brier 0.1205 against 0.1229), and 10 of its 10 judged calibration bins passed, so 200 of 252 cells are shown, those within 5 points on both tests. The archive tested the recipe, the table served is fitted on the piebro months. Over the cells shown the mean distance between chance and outcome was 1.84 points on the archive's 2025 and 2.30 points in the summer of 2026, and 48 of the 248 cells that passed on the archive failed that summer. A pair with a cancelled train counts as failed. Times are DB's own last reported ones in whole minutes; nothing is known about platforms, walking or whether a train waited for people.",
+    "labels": null,
+    "method": {
+      "document": "docs/forecasting.md",
+      "section": "15. Outlooks from history"
+    },
+    "window": {
+      "firstDay": "2025-11-03",
+      "lastDay": "2026-10-31"
+    },
+    "inputs": [
+      {
+        "id": "piebro-deutsche-bahn-data",
+        "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+        "licence": {
+          "id": "CC-BY-4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+        "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+      },
+      {
+        "id": "bahn-vorhersage",
+        "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+        "licence": {
+          "id": "ODbL-1.0",
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+        },
+        "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+        "link": "https://mobilithek.info/offers/938616012299546624"
+      }
+    ],
+    "gates": [
+      {
+        "id": "archive_beats_slack_band_rate",
+        "result": "passed",
+        "rule": "the second protocol, archive 2025: the Brier score under that of one rate per band of planned minutes, paired by day, the whole 95 % interval below zero"
+      },
+      {
+        "id": "archive_calibration",
+        "result": "passed",
+        "rule": "the second protocol, archive 2025: every judged bin of the ten-bin calibration gate passes (bins with 1,000 pairs over 20 days hold 90 % of the pairs, each with a gap of at most 3 points and its 95 % interval inside plus or minus 5); an undecided bin is not a pass. This gate decides in place of the same gate on the piebro window, where one bin was undecided"
+      },
+      {
+        "id": "archive_reliability_by_slack_band",
+        "result": "passed",
+        "rule": "the second protocol: the same recipe fitted on Bahn-Vorhersage's 2024 and judged on its 2025 at the stations with a size class, in every band of planned minutes the observed share within 5 points of the mean chance, its 95 % interval across days inside plus or minus 7.5 points"
+      },
+      {
+        "id": "beats_slack_band_rate",
+        "result": "passed",
+        "rule": "the Brier score is under that of one rate per band of planned minutes, paired by day: the whole 95 % interval of the difference below zero"
+      },
+      {
+        "id": "reliability_by_slack_band",
+        "result": "passed",
+        "rule": "in every band of planned minutes with 400 test pairs on 20 days the observed share lies within 5 points of the mean chance, its 95 % interval across days inside plus or minus 7.5 points"
+      },
+      {
+        "id": "untouched",
+        "result": "passed",
+        "rule": "the weeks 2026-09-28 to 2026-10-25, read once after every choice: the differences to the reference keep their sign"
+      }
+    ],
+    "shows": [
+      "DE.transfer.long_distance_to_long_distance_at_hub.2",
+      "DE.transfer.long_distance_to_long_distance_at_hub.4",
+      "DE.transfer.long_distance_to_long_distance_at_large.1"
+    ],
+    "artefact": {
+      "path": "transfer-success/v1/transfer-success.json",
+      "format": "gerlines-transfer-success",
+      "formatVersion": 1,
+      "sha256": "d00c4fa31ff57a3d1c84c8b7d1647a65b39c7132836d883fb6d4453269d5a7bc",
+      "evidence": [
+        {
+          "file": "transfer/report.json",
+          "sha256": "4eeb28001cda046c57f46c0be5b9d2dcc8bab36eb0fb94afe96132a648f3c185"
+        },
+        {
+          "file": "second/report.json",
+          "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "piebro-deutsche-bahn-data",
+      "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+      "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+      "display": "show",
+      "newestKnownAt": null
+    },
+    {
+      "id": "bahn-vorhersage",
+      "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+      "licence": {
+        "id": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+      "link": "https://mobilithek.info/offers/938616012299546624",
+      "display": "show",
+      "newestKnownAt": null
+    }
+  ],
+  "artefact": {
+    "format": "gerlines-transfer-success",
+    "formatVersion": 1,
+    "sha256": "d00c4fa31ff57a3d1c84c8b7d1647a65b39c7132836d883fb6d4453269d5a7bc",
+    "inputs": [
+      {
+        "file": "transfer/report.json",
+        "sha256": "4eeb28001cda046c57f46c0be5b9d2dcc8bab36eb0fb94afe96132a648f3c185"
+      },
+      {
+        "file": "second/report.json",
+        "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+      }
+    ]
+  },
+  "table": {
+    "tests": {
+      "cells": 252,
+      "shown": 200,
+      "passedOnArchive": 248,
+      "failedLater": 48,
+      "archiveMeanGap": 0.0184,
+      "laterMeanGap": 0.023,
+      "archiveWithoutSize": 0.052
+    },
+    "needsMinutes": 3,
+    "slack": [1, 30],
+    "gapGrid": [-15, 60],
+    "window": {
+      "firstDay": "2025-11-03",
+      "lastDay": "2026-10-31"
+    },
+    "groups": ["long_distance", "regional", "sbahn"],
+    "sizes": [
+      {
+        "id": "small",
+        "arrivalsPerDay": [0, 200]
+      },
+      {
+        "id": "medium",
+        "arrivalsPerDay": [200, 450]
+      },
+      {
+        "id": "large",
+        "arrivalsPerDay": [450, 800]
+      },
+      {
+        "id": "hub",
+        "arrivalsPerDay": [800, null]
+      }
+    ],
+    "stations": {
+      "medium": [8000001],
+      "large": [8000080],
+      "hub": [8000085]
+    },
+    "cells": [
+      {
+        "from": "regional",
+        "to": "long_distance",
+        "size": "large",
+        "chance": [
+          0.4205, 0.5059, 0.5647, 0.6322, 0.6442, 0.7108, 0.7168, 0.7404, 0.7583, 0.784, 0.784,
+          0.8196, 0.8225, 0.8225, 0.8346, 0.8429, 0.8507, 0.8507, 0.8577, 0.8577, 0.8596, 0.8596,
+          0.8596, 0.8596, 0.8739, 0.8739, 0.8739, 0.8739, 0.8739, 0.882
+        ],
+        "pairs": [
+          75415, 89868, 73435, 77417, 94436, 99581, 109083, 104804, 109787, 170579, 116463, 103648,
+          109886, 114707, 95805, 111630, 131629, 105234, 94994, 90341, 109467, 96314, 124773, 77192,
+          86612, 99379, 78674, 97995, 99763, 115282
+        ],
+        "bands": [
+          {
+            "slack": [1, 2],
+            "shown": true,
+            "pairs": 165283,
+            "cancelled": 17286,
+            "gap": [8420, 788, 912]
+          },
+          {
+            "slack": [3, 4],
+            "shown": true,
+            "pairs": 150852,
+            "cancelled": 14708,
+            "gap": [7012, 671, 723]
+          },
+          {
+            "slack": [5, 6],
+            "shown": true,
+            "pairs": 194017,
+            "cancelled": 20303,
+            "gap": [7156, 608, 670]
+          },
+          {
+            "slack": [7, 9],
+            "shown": true,
+            "pairs": 323674,
+            "cancelled": 31510,
+            "gap": [10704, 875, 1025]
+          },
+          {
+            "slack": [10, 14],
+            "shown": true,
+            "pairs": 615283,
+            "cancelled": 57987,
+            "gap": [13949, 1119, 1176]
+          },
+          {
+            "slack": [15, 19],
+            "shown": true,
+            "pairs": 539292,
+            "cancelled": 49049,
+            "gap": [8052, 676, 686]
+          },
+          {
+            "slack": [20, 30],
+            "shown": true,
+            "pairs": 1075792,
+            "cancelled": 107703,
+            "gap": [10317, 689, 727]
+          }
+        ]
+      },
+      {
+        "from": "regional",
+        "to": "regional",
+        "size": "hub",
+        "chance": [
+          0.1359,
+          0.3818,
+          null,
+          null,
+          0.6161,
+          0.6808,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          0.8571,
+          0.8583,
+          0.8697,
+          0.8697,
+          0.8858,
+          0.8858,
+          0.8858,
+          0.8858,
+          0.8858,
+          0.8858,
+          0.8929
+        ],
+        "pairs": [
+          253589, 111504, 142870, 109084, 112470, 106505, 165698, 134955, 151242, 139780, 111309,
+          118105, 193370, 156006, 143706, 125793, 122177, 122802, 162429, 156162, 154362, 136339,
+          162372, 159075, 142954, 119830, 132866, 152005, 166635, 153362
+        ],
+        "bands": [
+          {
+            "slack": [1, 2],
+            "shown": true,
+            "pairs": 365093,
+            "cancelled": 25553,
+            "gap": [16160, 1328, 1555]
+          },
+          {
+            "slack": [3, 4],
+            "shown": false,
+            "pairs": null,
+            "cancelled": null,
+            "gap": null
+          },
+          {
+            "slack": [5, 6],
+            "shown": true,
+            "pairs": 218975,
+            "cancelled": 18753,
+            "gap": [11640, 929, 1079]
+          },
+          {
+            "slack": [7, 9],
+            "shown": false,
+            "pairs": null,
+            "cancelled": null,
+            "gap": null
+          },
+          {
+            "slack": [10, 14],
+            "shown": false,
+            "pairs": null,
+            "cancelled": null,
+            "gap": null
+          },
+          {
+            "slack": [15, 19],
+            "shown": false,
+            "pairs": null,
+            "cancelled": null,
+            "gap": null
+          },
+          {
+            "slack": [20, 30],
+            "shown": true,
+            "pairs": 1635962,
+            "cancelled": 121856,
+            "gap": [24735, 1621, 1721]
+          }
+        ]
+      }
+    ]
+  },
+  "lookup": null
+}

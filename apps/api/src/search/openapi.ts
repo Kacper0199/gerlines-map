@@ -1,8 +1,14 @@
-import { SEARCH_PATH, SearchResponse, SearchStation } from "@gerlines/schema/search";
+import { SEARCH_PATH, SearchResponse, StationAnswer } from "@gerlines/schema/search";
 import type { Hono } from "hono";
 import { z } from "zod";
+import { boardsOpenApiPaths } from "../boards/openapi.ts";
+import { forecastsOpenApiPaths } from "../forecasts/openapi.ts";
 import { journeyOpenApiPaths } from "../journeys/openapi.ts";
+import { mapDataOpenApiPaths } from "../map-data/openapi.ts";
+import { json } from "../openapi/response.ts";
 import { photoOpenApiPaths } from "../photos/openapi.ts";
+import { reachOpenApiPaths } from "../reach/openapi.ts";
+import { signalsOpenApiPaths } from "../signals/openapi.ts";
 import { statsOpenApiPaths } from "../stats/openapi.ts";
 import { statusOpenApiPaths } from "../status/openapi.ts";
 import { trainOpenApiPaths } from "../trains/openapi.ts";
@@ -28,13 +34,6 @@ function parameters() {
     description: schema.description,
     schema: { ...schema, description: undefined },
   }));
-}
-
-function json(schema: z.ZodType, description: string) {
-  return {
-    description,
-    content: { "application/json": { schema: z.toJSONSchema(schema, { io: "output" }) } },
-  };
 }
 
 const HealthBody = z.object({ status: z.literal("ok") });
@@ -73,6 +72,7 @@ export function openApiDocument(version: string) {
         },
       },
       ...journeyOpenApiPaths(),
+      ...reachOpenApiPaths(),
       ...trainOpenApiPaths(),
       ...photoOpenApiPaths(),
       [SEARCH_PATH]: {
@@ -80,7 +80,7 @@ export function openApiDocument(version: string) {
           operationId: "search",
           summary: "Stations, trains, lines and places for a typed text",
           description:
-            "Stations, trains and lines of today's Berlin service day from the DELFI timetable (CC BY 4.0), places from BKG VG250 (DL-DE-BY-2.0) with Natural Earth names. German umlauts match their two-letter spellings (ü and ue).",
+            "Stations, trains and lines of today's Berlin service day from the DELFI timetable (CC BY 4.0), places from BKG VG250 (DL-DE-BY-2.0) with Natural Earth names. German umlauts match their two-letter spellings (ü and ue); words match in any order, by their start, and with one typo from four letters or two from six (train numbers exactly). A line name shared by several operators answers each line with its operator. Names of towns, Länder and regions in other languages and spellings (Wikidata, CC0; WP-13.5) find the place with foundAs set to the alias as stored (Monachiun, typed with a typo, gives foundAs Monachium), below a name typed as written and above typo matches; an alias typed in full is followed by the stations of that town by tier; a region's names lead to its stations.",
           parameters: parameters(),
           responses: {
             "200": json(SearchResponse, "Results ranked best first"),
@@ -98,7 +98,7 @@ export function openApiDocument(version: string) {
             { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } },
           ],
           responses: {
-            "200": json(SearchStation, "The station"),
+            "200": json(StationAnswer, "The station with the sources it was read from"),
             "400": json(ErrorBody, "invalid_request"),
             "404": json(ErrorBody, "not_found"),
             "429": json(ErrorBody, "rate_limited, with Retry-After"),
@@ -108,6 +108,10 @@ export function openApiDocument(version: string) {
       },
       ...statsOpenApiPaths(),
       ...statusOpenApiPaths(),
+      ...signalsOpenApiPaths(),
+      ...mapDataOpenApiPaths(),
+      ...forecastsOpenApiPaths(),
+      ...boardsOpenApiPaths(),
     },
   };
 }

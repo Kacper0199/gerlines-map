@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { pipeline, type Transform } from "node:stream";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
-import type { Clock } from "../clock.ts";
+import { type Clock, startDeadline } from "../clock.ts";
 import {
   BodyLimitError,
   type Collected,
@@ -125,8 +125,8 @@ export async function fetchWithCertificate(
   const onOuterAbort = () => abort("aborted");
   if (signal?.aborted) abort("aborted");
   signal?.addEventListener("abort", onOuterAbort, { once: true });
-  const headersTimer = setTimeout(() => abort("timeout"), request.headersTimeoutMs);
-  const totalTimer = setTimeout(() => abort("timeout"), request.totalTimeoutMs);
+  const clearHeadersDeadline = startDeadline(request.headersTimeoutMs, () => abort("timeout"));
+  const clearTotalDeadline = startDeadline(request.totalTimeoutMs, () => abort("timeout"));
   let status: number | undefined;
   let headers: RecordedHeaders | undefined;
   const fail = (reason: FailureReason, message: string): FetchFailure => ({
@@ -140,7 +140,7 @@ export async function fetchWithCertificate(
   });
   try {
     const response = await send(request, controller.signal);
-    clearTimeout(headersTimer);
+    clearHeadersDeadline();
     status = response.statusCode ?? 0;
     headers = recordHeaders(headerGetter(response));
     if (request.method !== "GET" || status < 200 || status >= 300) {
@@ -168,8 +168,8 @@ export async function fetchWithCertificate(
   } catch (error) {
     return fail(abortReason ?? "network", describeError(error));
   } finally {
-    clearTimeout(headersTimer);
-    clearTimeout(totalTimer);
+    clearHeadersDeadline();
+    clearTotalDeadline();
     signal?.removeEventListener("abort", onOuterAbort);
   }
 }

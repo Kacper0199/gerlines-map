@@ -1,4 +1,4 @@
-"""Fit harness for streamlined noses (WP-5.1 R11).
+"""Fit harness for streamlined noses (WP-5.1).
 
 Rasterises a car body dumped by dump-body.ts orthographically (side, front, top) and through a
 matched pinhole camera, and compares the silhouettes with digitised reference outlines: IoU and the

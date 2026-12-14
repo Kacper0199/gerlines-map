@@ -6,7 +6,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@gerlines/ui";
-import { Info } from "lucide-react";
+import { InfoIcon } from "@gerlines/ui/icons";
 import type { TrainCardModel } from "../model.ts";
 
 function positionSentence(model: TrainCardModel, copy: ReturnType<typeof useCopy>): string | null {
@@ -21,9 +21,14 @@ export function Provenance({ model }: { model: TrainCardModel }) {
   const train = useCopy().train;
   const { clock, day } = useFormatters();
   const source = train.attribution(model.source.attribution).replace(/\.$/, "");
+  const recordedAt = model.recordedAtMs;
   const sentences: (string | null)[] = [
     model.realtime ? train.realtimeSource(source) : train.timetableSource(source),
-    model.realtime ? copy.card.dataFrom(clock(model.dataTimeMs), day(model.dataTimeMs)) : null,
+    recordedAt !== null
+      ? copy.card.recordedAt(clock(recordedAt), day(recordedAt))
+      : model.realtime
+        ? copy.card.dataFrom(clock(model.dataTimeMs), day(model.dataTimeMs))
+        : null,
     model.stale ? copy.card.staleData : null,
     model.refreshFailed ? train.refreshFailed : null,
     positionSentence(model, copy),
@@ -35,7 +40,7 @@ export function Provenance({ model }: { model: TrainCardModel }) {
       {model.onMap ? (
         <Popover>
           <PopoverTrigger className="focus-ring type-caption -ml-1 inline-flex min-h-target w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 text-ink underline decoration-1 underline-offset-[3px] hover:bg-raised">
-            <Info aria-hidden="true" className="size-3.5 text-ink-muted" />
+            <InfoIcon aria-hidden="true" className="size-3.5 text-ink-muted" />
             {train.positionHow}
           </PopoverTrigger>
           <PopoverContent side="top" align="start">

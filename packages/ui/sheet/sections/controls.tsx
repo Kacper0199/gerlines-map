@@ -17,6 +17,8 @@ import {
   Switch,
   Tabs,
   TabsList,
+  TabsSegment,
+  TabsSegments,
   TabsTrigger,
 } from "../../src/index.ts";
 import { Grid, LabelledRow, Section, Specimen } from "../layout.tsx";
@@ -84,6 +86,15 @@ export function Controls({
                 {strings.modes.operator}
               </TabsTrigger>
             </TabsList>
+          </Tabs>
+        </Specimen>
+        <Specimen label="Segments with a sliding thumb" className="flex-col items-stretch">
+          <Tabs defaultValue="category">
+            <TabsSegments aria-label={strings.colourBy}>
+              <TabsSegment value="category">{strings.modes.category}</TabsSegment>
+              <TabsSegment value="delay">{strings.modes.delay}</TabsSegment>
+              <TabsSegment value="operator">{strings.modes.operator}</TabsSegment>
+            </TabsSegments>
           </Tabs>
         </Specimen>
         <Specimen label="Search field, default and filled" className="flex-col items-stretch">

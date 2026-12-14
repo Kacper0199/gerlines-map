@@ -1,5 +1,7 @@
 import type { StatsTrainSegments } from "@gerlines/schema/stats";
 import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "../api-fetch.ts";
+import { useAutoRetry } from "../hooks/use-auto-retry.ts";
 import type { DayRange } from "../stats/periods.ts";
 import type { StatsFailure } from "../stats/stats-client.ts";
 import { type FetchLike, fetchProfile, type ProfileSubject, profileUrl } from "./profile-client.ts";
@@ -10,7 +12,7 @@ export type ProfileView =
   | { readonly state: "ready"; readonly data: StatsTrainSegments }
   | { readonly state: "failed"; readonly failure: StatsFailure; readonly retryAfterS?: number };
 
-const browserFetch: FetchLike = (input, init) => globalThis.fetch(input, init);
+const browserFetch: FetchLike = (input, init) => apiFetch(input, init);
 
 /** The API caches settled periods for an hour; the same request within five minutes is not asked twice. */
 const MEMORY_MS = 5 * 60_000;
@@ -60,7 +62,6 @@ export function useProfile(
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ url: string; view: ProfileView } | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the request is compared by its url
   useEffect(() => {
     if (!enabled) return;
     const fresh = remembered(url);
@@ -104,5 +105,10 @@ export function useProfile(
     else if (kept) view = { state: "ready", data: kept };
     else view = { state: "loading" };
   }
+  useAutoRetry(
+    view.state === "failed" ? { kind: view.failure, retryAfterS: view.retryAfterS } : null,
+    view.state === "ready",
+    retry,
+  );
   return { view, retry };
 }

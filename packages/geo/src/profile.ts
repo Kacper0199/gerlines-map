@@ -44,6 +44,8 @@ export interface Leg {
   readonly deceleration: number;
   readonly accelerationEnd: number;
   readonly decelerationStart: number;
+  /** The fastest the leg may be run, in m/s: the dynamics' top speed or the leg's speed limit, whichever is lower. */
+  readonly topSpeed: number;
 }
 
 export interface LegState {
@@ -64,6 +66,7 @@ function makeLeg(
   cruiseSpeed: number,
   acceleration: number,
   deceleration: number,
+  topSpeed: number,
 ): Leg {
   return {
     kind,
@@ -76,6 +79,7 @@ function makeLeg(
     deceleration,
     accelerationEnd: kind === "hold" ? tDep : tDep + cruiseSpeed / acceleration,
     decelerationStart: kind === "hold" ? tArr : tArr - cruiseSpeed / deceleration,
+    topSpeed,
   };
 }
 
@@ -88,6 +92,7 @@ function withScaledAccelerations(
   cruiseSpeed: number,
   dynamics: TrainDynamics,
   harmonicCoefficient: number,
+  topSpeed: number,
 ): Leg {
   const nominal = 1 / (2 * dynamics.acceleration) + 1 / (2 * dynamics.deceleration);
   const factor = nominal / harmonicCoefficient;
@@ -100,6 +105,7 @@ function withScaledAccelerations(
     cruiseSpeed,
     dynamics.acceleration * factor,
     dynamics.deceleration * factor,
+    topSpeed,
   );
 }
 
@@ -138,7 +144,7 @@ export function fitLeg(
     throw new RangeError("dynamics need positive maximum speed, acceleration and deceleration");
   }
   const vmax = Math.min(dynamics.maxSpeed, checkedSpeedLimit(speedLimit));
-  if (length === 0) return makeLeg("hold", s0, s1, tDep, tArr, 0, 1, 1);
+  if (length === 0) return makeLeg("hold", s0, s1, tDep, tArr, 0, 1, 1, vmax);
   const averageSpeed = length / duration;
   const nominal = 1 / (2 * dynamics.acceleration) + 1 / (2 * dynamics.deceleration);
   const discriminant = duration * duration - 4 * nominal * length;
@@ -154,6 +160,7 @@ export function fitLeg(
         cruise,
         dynamics.acceleration,
         dynamics.deceleration,
+        vmax,
       );
     }
   }
@@ -168,10 +175,21 @@ export function fitLeg(
       peak,
       dynamics,
       duration / (2 * peak),
+      vmax,
     );
   }
   const coefficient = (vmax * duration - length) / (vmax * vmax);
-  return withScaledAccelerations("trapezoid", s0, s1, tDep, tArr, vmax, dynamics, coefficient);
+  return withScaledAccelerations(
+    "trapezoid",
+    s0,
+    s1,
+    tDep,
+    tArr,
+    vmax,
+    dynamics,
+    coefficient,
+    vmax,
+  );
 }
 
 /**
@@ -197,9 +215,9 @@ export function minimumLegDuration(
 
 /**
  * Floats per leg in a flat leg buffer (MotionPlan.legData), read every frame: tDep, tArr, s0, s1,
- * cruise speed, acceleration, deceleration, acceleration end, deceleration start.
+ * cruise speed, acceleration, deceleration, acceleration end, deceleration start, top speed.
  */
-export const LEG_STRIDE = 9;
+export const LEG_STRIDE = 10;
 
 export function writeLegData(leg: Leg, data: Float64Array, offset: number): void {
   data[offset] = leg.tDep;
@@ -211,6 +229,7 @@ export function writeLegData(leg: Leg, data: Float64Array, offset: number): void
   data[offset + 6] = leg.deceleration;
   data[offset + 7] = leg.accelerationEnd;
   data[offset + 8] = leg.decelerationStart;
+  data[offset + 9] = leg.topSpeed;
 }
 
 /**

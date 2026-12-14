@@ -1,0 +1,201 @@
+{
+  "answer": "the row that answers for a row: a group_bucket row with min_runs runs answers itself, else its bucket row; a bucket row answers itself",
+  "body": {
+    "bytes": 64192,
+    "file": "e1.bin",
+    "sha256": "921edf93c9ae74b542a19bb862c13d65ee23b0638a1b70bafa98e2330b6549fc"
+  },
+  "buckets": [
+    {
+      "label": "0_15",
+      "upper_minutes": 15
+    },
+    {
+      "label": "16_30",
+      "upper_minutes": 30
+    },
+    {
+      "label": "31_60",
+      "upper_minutes": 60
+    },
+    {
+      "label": "61_120",
+      "upper_minutes": 120
+    },
+    {
+      "label": "over_120",
+      "upper_minutes": null
+    }
+  ],
+  "byte_order": "little",
+  "categories": {
+    "hsr": "long_distance",
+    "ld": "long_distance",
+    "night": "long_distance",
+    "reg": "regional",
+    "rfast": "regional",
+    "sbahn": "sbahn"
+  },
+  "columns": [
+    {
+      "bytes": 20,
+      "dtype": "u1",
+      "length": 20,
+      "name": "level",
+      "offset": 0,
+      "shape": [20],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 20,
+      "dtype": "u1",
+      "length": 20,
+      "name": "group",
+      "offset": 24,
+      "shape": [20],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 20,
+      "dtype": "u1",
+      "length": 20,
+      "name": "bucket",
+      "offset": 48,
+      "shape": [20],
+      "typed_array": "Uint8Array"
+    },
+    {
+      "bytes": 40,
+      "dtype": "u2",
+      "length": 20,
+      "name": "answer",
+      "offset": 72,
+      "shape": [20],
+      "typed_array": "Uint16Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u4",
+      "length": 20,
+      "name": "runs",
+      "offset": 112,
+      "shape": [20],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u4",
+      "length": 20,
+      "name": "observed",
+      "offset": 192,
+      "shape": [20],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 80,
+      "dtype": "u4",
+      "length": 20,
+      "name": "cancelled",
+      "offset": 272,
+      "shape": [20],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 12160,
+      "dtype": "f8",
+      "length": 1520,
+      "name": "p6_late",
+      "offset": 352,
+      "shape": [20, 76],
+      "typed_array": "Float64Array"
+    },
+    {
+      "bytes": 12160,
+      "dtype": "f8",
+      "length": 1520,
+      "name": "p16_late",
+      "offset": 12512,
+      "shape": [20, 76],
+      "typed_array": "Float64Array"
+    },
+    {
+      "bytes": 12160,
+      "dtype": "f8",
+      "length": 1520,
+      "name": "p6_void",
+      "offset": 24672,
+      "shape": [20, 76],
+      "typed_array": "Float64Array"
+    },
+    {
+      "bytes": 12160,
+      "dtype": "f8",
+      "length": 1520,
+      "name": "p16_void",
+      "offset": 36832,
+      "shape": [20, 76],
+      "typed_array": "Float64Array"
+    },
+    {
+      "bytes": 3040,
+      "dtype": "i2",
+      "length": 1520,
+      "name": "bound",
+      "offset": 48992,
+      "shape": [20, 76],
+      "typed_array": "Int16Array"
+    },
+    {
+      "bytes": 6080,
+      "dtype": "u4",
+      "length": 1520,
+      "name": "questions",
+      "offset": 52032,
+      "shape": [20, 76],
+      "typed_array": "Uint32Array"
+    },
+    {
+      "bytes": 6080,
+      "dtype": "u4",
+      "length": 1520,
+      "name": "key_runs",
+      "offset": 58112,
+      "shape": [20, 76],
+      "typed_array": "Uint32Array"
+    }
+  ],
+  "fit": {
+    "known_at": "2025-01-01T03:00:00+00:00",
+    "seed": 20261114,
+    "synthetic": true
+  },
+  "format": "gerlines-e1",
+  "format_version": 2,
+  "groups": ["long_distance", "regional", "sbahn"],
+  "keys": {
+    "first_minute": -15,
+    "key": "the feed's delay in whole minutes truncated toward zero, clamped to the keys",
+    "last_minute": 60,
+    "size": 76
+  },
+  "levels": ["bucket", "group_bucket"],
+  "min_runs": 20,
+  "model_version": "e1v2-synthetic",
+  "notes": {
+    "doubles": "chances are stored as the IEEE double of one division of two integer sums",
+    "missing": "a chance is NaN where its row holds no question for its rule (for void, no observed stop); the bound is -32768 where its row holds no observed stop; a missing value at the query's own row and key makes that answer missing",
+    "monotone": "within a row every chance and the bound are non-decreasing in the key by construction (pool adjacent violators), with no running maximum at read time",
+    "outside_keys": "a feed delay below -15 or above 60 whole minutes reads the end key: the chances as stored, the bound plus the distance from the end key"
+  },
+  "rails": {
+    "chance_high": 0.995,
+    "chance_low": 0.005
+  },
+  "row_order": "5 bucket rows (bucket), then 15 group_bucket rows (5 + group * 5 + bucket); 255 marks no group; key columns are row-major, value[row * keys.size + key - keys.first_minute]",
+  "rows": 20,
+  "source": {
+    "credit": "seeded counts, no data",
+    "id": "synthetic",
+    "licence": "none"
+  }
+}

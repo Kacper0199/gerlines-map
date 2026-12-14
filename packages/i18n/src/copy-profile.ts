@@ -19,9 +19,15 @@ export function createProfileCopy(locale: Locale) {
     period: (from: string, to: string) => m.profile_period({ from, to }, o),
     measure: {
       label: m.profile_measure_label({}, o),
-      median: m.profile_measure_median({}, o),
-      p80: m.profile_measure_p80({}, o),
+      minutes: m.lines_band_metric_minutes({}, o),
+      shares: m.lines_band_metric_shares({}, o),
+      mean: m.lines_band_mean({}, o),
     },
+    fallback: (runs: string, min: string) => m.lines_band_train_fallback({ runs, min }, o),
+    infoLabel: m.lines_band_train_info_label({}, o),
+    stripShares: m.lines_band_train_strip_shares({}, o),
+    key: [m.lines_band_key_lose({}, o), m.lines_band_key_gain({}, o)] as const,
+    axis: { up: m.lines_band_key_lost({}, o), down: m.lines_band_key_made({}, o) },
     legend: {
       title: m.profile_legend_title({}, o),
       low: m.profile_legend_low({}, o),
@@ -35,7 +41,8 @@ export function createProfileCopy(locale: Locale) {
     tooltip: {
       thisTrain: m.profile_tooltip_this({}, o),
       allTrains: m.profile_tooltip_all({}, o),
-      figures: (median: string, p80: string) => m.profile_figures({ median, p80 }, o),
+      figures: (mean: string, losing: string, gaining: string) =>
+        m.lines_band_train_figures({ mean, losing, gaining }, o),
       diffMore: (value: string) => m.profile_diff_more({ value }, o),
       diffLess: (value: string) => m.profile_diff_less({ value }, o),
       diffSame: m.profile_diff_same({}, o),

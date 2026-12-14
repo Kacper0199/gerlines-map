@@ -1,9 +1,11 @@
+import { STEPPING_HOOKS } from "../e2e-hooks.ts";
 import type { WorkerMessage, WorkerRequest } from "../motion/protocol.ts";
 import { createLiveRuntime } from "./live-runtime.ts";
 import type { PushSocket } from "./push-channel.ts";
+import { type SteppedClockReply, steppedClock } from "./stepped-clock.ts";
 
 interface WorkerScope {
-  postMessage(message: WorkerMessage, transfer: Transferable[]): void;
+  postMessage(message: WorkerMessage | SteppedClockReply, transfer: Transferable[]): void;
   addEventListener(type: "message", listener: (event: MessageEvent<WorkerRequest>) => void): void;
 }
 
@@ -52,8 +54,11 @@ function transferred(): { frames: number; packs: number } | null {
   return totals;
 }
 
+const wall = () => performance.timeOrigin + performance.now();
+const clock = STEPPING_HOOKS ? steppedClock(wall, (reply) => scope.postMessage(reply, [])) : null;
+
 const runtime = createLiveRuntime({
-  now: () => performance.timeOrigin + performance.now(),
+  now: clock ? clock.now : wall,
   perf: () => performance.now(),
   transferred,
   measureTransfer,
@@ -65,4 +70,7 @@ const runtime = createLiveRuntime({
   random: () => Math.random(),
 });
 
-scope.addEventListener("message", (event) => runtime.handle(event.data));
+scope.addEventListener("message", (event) => {
+  if (clock?.handle(event.data)) return;
+  runtime.handle(event.data);
+});

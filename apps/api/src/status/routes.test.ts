@@ -52,10 +52,10 @@ function setup({
   const app = new Hono();
   registerStatusRoutes(app, {
     service: configured
-      ? new StatusService({ store, live: live ?? undefined, logger, now: clock })
+      ? new StatusService({ store, live: live ?? undefined, logger, now: clock, elapsed: clock })
       : undefined,
     logger,
-    now: clock,
+    elapsed: clock,
     limiter: fixedWindowLimiter({ limit, windowMs: 60_000, now: clock }),
     peerAddress: () => "203.0.113.9",
   });
@@ -92,12 +92,48 @@ describe(`GET ${STATUS_PATH}`, () => {
       dataTime: "2026-11-08T11:58:30.000Z",
       staleAfterSeconds: 300,
       state: "ok",
+      licence: null,
+      attribution: null,
     });
     expect(body.sources.find((source) => source.id === "delfi-realtime")?.state).toBe(
       "not_recorded",
     );
     expect(store.asked?.sources).toContain("delfi-mobilithek-rt");
     expect(store.asked?.prefixes).toEqual(["db-iris-fchg-"]);
+  });
+
+  it("names each feed's licence and attribution line by the source whose payload it shows", async () => {
+    const credit = { licence: { id: "CC-BY-4.0", url: null }, attribution: "Deutsche Bahn AG" };
+    const { app } = setup({
+      rows: [
+        { source: "gtfsde-rt", recordedAt: START - 60_000, recording: true, ...credit },
+        { source: "db-iris-fchg-8000105", recordedAt: START - 60_000, recording: true, ...credit },
+        { source: "db-iris-fchg-8000207", recordedAt: START - 60_000, recording: true, ...credit },
+        {
+          source: "delfi-mobilithek-rt",
+          recordedAt: START - 60_000,
+          recording: true,
+          ...credit,
+        },
+        {
+          source: "delfi-gtfs-rt",
+          recordedAt: START - 30_000,
+          recording: true,
+          licence: { id: "LicenseRef-dcat-ap-de-cc-by-sa", url: null },
+          attribution: "DELFI e.V., mirrored by traines.eu",
+        },
+      ],
+    });
+    const body = DataStatus.parse(await (await app.request(STATUS_PATH)).json());
+    const feed = (id: string) => body.sources.find((source) => source.id === id);
+    expect(feed("gtfsde-realtime")).toMatchObject(credit);
+    expect(feed("db-iris")).toMatchObject(credit);
+    expect(feed("delfi-realtime")).toMatchObject({
+      licence: { id: "LicenseRef-dcat-ap-de-cc-by-sa", url: null },
+      attribution: "DELFI e.V., mirrored by traines.eu",
+      recordedAt: new Date(START - 30_000).toISOString(),
+    });
+    expect(feed("nl-ovapi")).toMatchObject({ licence: null, attribution: null });
   });
 
   it("reads once per 30 s for every client and says how long the answer stays current", async () => {

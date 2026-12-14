@@ -28,7 +28,7 @@ function strings(value: unknown): string[] {
   return [];
 }
 
-describe("fixtures from real rows (gerlines_wp32b, 2026-10-27 02:57:40Z)", () => {
+describe("fixtures from real rows (gerlines_test32b, 2026-10-27 02:57:40Z)", () => {
   it("all parse with the TrainDetail schema and hold no empty string", () => {
     expect(fixtures.size).toBe(8);
     for (const detail of fixtures.values()) {

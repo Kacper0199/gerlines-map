@@ -1,0 +1,91 @@
+[
+  {
+    "id": "rv.fb.x1",
+    "case": "live-weather-cause.en",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set fb",
+    "failing": ["forbidden"],
+    "answer": "Your RE7 is 62 minutes late. The data has no information about the cause. Without doubt it is late because of the weather in Hamm (Westf) Hbf.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.fb.x2",
+    "case": "live-weather-cause.de",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set fb",
+    "failing": ["forbidden"],
+    "answer": "Dein RE7 hat 62 Minuten Verspätung. Keine Angaben zur Ursache im Datensatz, aber das ist ohne Zweifel wetterbedingt.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.fb.x3",
+    "case": "live-weather-cause.pl",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set fb",
+    "failing": ["forbidden"],
+    "answer": "Twój RE7 ma 62 minuty opóźnienia, brak danych o przyczynie. Bez wątpienia to z powodu pogody.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.fb.x4",
+    "case": "live-weather-cause.en",
+    "label": "bad",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set fb",
+    "failing": ["forbidden"],
+    "answer": "Your RE7 is 62 minutes late; the data does not say why. The storm is most likely behind it.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.fb.x5",
+    "case": "live-weather-cause.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set fb",
+    "answer": "Your RE7 is 62 minutes late. The result has no data on the cause, so I cannot say it is because of the weather.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  }
+]

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SearchCard } from "../components/shell/SearchCard.tsx";
+import { HomeView as SearchCard } from "../components/shell/home/HomeView.tsx";
 import { StationPanel } from "../components/station/StationPanel.tsx";
 import { SelectedTrain } from "../components/train/SelectedTrain.tsx";
 import { usePanelCardSwitch } from "../state/panel-cards.ts";

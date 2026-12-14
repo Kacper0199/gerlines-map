@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs an unattended rollover chain (a script of runbook section 2 steps) with the chain settings: the memory guards
+# Runs a rollover chain from start to end (a script of runbook section 2 steps) with the chain settings: the memory guards
 # wait up to GUARD_WAIT_S (3600) seconds for the floor, run-pfaedle.sh retries once (GUARD_RETRIES 1), and on macOS
-# the machine stays awake for the whole chain (caffeinate -dims; -s holds only on AC power, so keep it plugged in, lid open).
+# the machine stays awake for the whole chain (caffeinate -dims; -s holds only on AC power, so keep it plugged in and open).
 # Usage: run-chain.sh <command> [args...]      e.g. run-chain.sh bash data/rail_graph/chain-2026-11-09.sh
 # Values already set in the environment win. Exits with the command's status.
 set -euo pipefail

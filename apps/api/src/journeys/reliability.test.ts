@@ -1,15 +1,18 @@
 import { JourneyReliabilityResponse } from "@gerlines/schema/journeys";
 import type { StatsRunGroup, StatsSummary, StatsTrain } from "@gerlines/schema/stats";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { StatsCache } from "../stats/cache.ts";
 import {
   parseReliabilityQuery,
   RELIABILITY_CACHE_MS,
+  RELIABILITY_SORT_DEADLINE_MS,
   type ReliabilitySource,
   readGate,
+  reliabilityCache,
   reliabilityRange,
   StatsBusyError,
   trainReliability,
+  trainReliabilityWithin,
   uncachedTrains,
 } from "./reliability.ts";
 
@@ -74,13 +77,20 @@ function source(groups: Record<string, StatsRunGroup[]>, refreshedAt: string | n
         groups: groups[number] ?? [],
       };
     },
+    async trainsSources() {
+      return { sources: [], stale: false };
+    },
   };
   return { calls, reader };
 }
 
 describe("reliabilityRange", () => {
   it("covers the 30 Berlin service days up to today", () => {
-    expect(reliabilityRange(NOW)).toEqual({ from: "2026-10-10", to: "2026-11-08" });
+    expect(reliabilityRange(NOW)).toMatchObject({
+      from: "2026-10-10",
+      to: "2026-11-08",
+      before: { day: "2026-11-08" },
+    });
   });
 
   it("uses the Berlin day after midnight in Berlin", () => {
@@ -114,6 +124,18 @@ describe("parseReliabilityQuery", () => {
 });
 
 describe("trainReliability", () => {
+  it("counts up to the hour of the instant and never answers one hour with another's figures", async () => {
+    const { reader } = source({ "597": [group(FERNVERKEHR, "hsr", 28, 400, 0.75)] });
+    const train = vi.spyOn(reader, "train");
+    const cache = reliabilityCache();
+    const key = { category: "hsr", number: "597", operator: null } as const;
+    for (const time of ["09:10", "09:50", "14:10"]) {
+      const now = () => Date.parse(`2026-11-08T${time}:00Z`);
+      await trainReliability([key], { source: reader, now, cache });
+    }
+    expect(train.mock.calls.map(([, , range]) => range.before?.hour)).toEqual([10, 15]);
+  });
+
   it("answers the punctuality of the matching category over 30 days", async () => {
     const { reader, calls } = source(
       {
@@ -140,6 +162,7 @@ describe("trainReliability", () => {
           firstDay: null,
         },
       ],
+      sources: [],
     });
     expect(calls).toEqual([{ number: "597", from: "2026-10-10", to: "2026-11-08" }]);
   });
@@ -479,5 +502,121 @@ describe("trainReliability", () => {
       { category: "reg", number: "4711", operator: null },
     ] as const;
     expect(uncachedTrains(asked, cache, NOW)).toBe(2);
+  });
+});
+
+describe("trainReliabilityWithin", () => {
+  const keyOf = (number: number) =>
+    ({ category: "hsr", number: String(number), operator: null }) as const;
+  const keys = Array.from({ length: 10 }, (_, index) => keyOf(597 + index));
+  const groups = Object.fromEntries(
+    keys.map((key) => [key.number, [group(FERNVERKEHR, "hsr", 20, 100, 0.8)]]),
+  );
+
+  /** Reads of `hanging` numbers wait until released; the others answer at once. */
+  function holding(hanging: readonly string[]) {
+    const started: string[] = [];
+    const releases: (() => void)[] = [];
+    const { reader } = source(groups);
+    const held: ReliabilitySource = {
+      train: async (number, operator, range) => {
+        started.push(number);
+        if (hanging.includes(number)) {
+          await new Promise<void>((done) => releases.push(done));
+        }
+        return reader.train(number, operator, range);
+      },
+    };
+    const release = async () => {
+      for (const done of releases.splice(0)) done();
+      await new Promise((done) => setTimeout(done, 0));
+    };
+    return { started, held, release };
+  }
+
+  it("answers the trains read before the deadline, starts no read after it, and frees the slots when the running read ends", async () => {
+    const { started, held, release } = holding(["599"]);
+    const reads = readGate();
+    const began = performance.now();
+    const trains = await trainReliabilityWithin(keys, {
+      source: held,
+      now: () => NOW,
+      reads,
+      deadlineMs: 50,
+    });
+    expect(performance.now() - began).toBeLessThan(1_000);
+    expect(trains.map((train) => train.number)).toEqual(["597", "598"]);
+    expect(trains.every((train) => train.status === "known")).toBe(true);
+    expect(started).toEqual(["597", "598", "599"]);
+    expect(reads.inFlight()).toBe(3);
+    await release();
+    expect(reads.inFlight()).toBe(0);
+    expect(started).toEqual(["597", "598", "599"]);
+  });
+
+  it("still answers trains the cache holds after the deadline, and the read it left running fills the cache", async () => {
+    const { started, held, release } = holding(["598"]);
+    const cache = new StatsCache({ now: () => NOW });
+    const context = { source: held, now: () => NOW, cache };
+    const first = await trainReliabilityWithin(keys.slice(0, 3), { ...context, deadlineMs: 50 });
+    await release();
+    const again = await trainReliabilityWithin(keys.slice(0, 3), { ...context, deadlineMs: 0 });
+    expect(first.map((train) => train.number)).toEqual(["597"]);
+    expect(again.map((train) => train.number)).toEqual(["597", "598"]);
+    expect(started).toEqual(["597", "598"]);
+  });
+
+  it("stops reading once the request's signal aborts", async () => {
+    const { started, held, release } = holding(["598"]);
+    const caller = new AbortController();
+    setTimeout(() => caller.abort(), 20);
+    const began = performance.now();
+    const trains = await trainReliabilityWithin(keys, {
+      source: held,
+      now: () => NOW,
+      deadlineMs: 60_000,
+      signal: caller.signal,
+    });
+    expect(performance.now() - began).toBeLessThan(1_000);
+    expect(trains.map((train) => train.number)).toEqual(["597"]);
+    expect(started).toEqual(["597", "598"]);
+    await release();
+  });
+
+  it("throws when the first read fails and answers what it read when a later one does", async () => {
+    const failing: ReliabilitySource = {
+      train: async () => Promise.reject(new Error("timeout")),
+    };
+    await expect(
+      trainReliabilityWithin(keys, { source: failing, now: () => NOW, deadlineMs: 500 }),
+    ).rejects.toThrow("timeout");
+    const { reader } = source(groups);
+    let calls = 0;
+    const flaky: ReliabilitySource = {
+      train: (number, operator, range) => {
+        calls += 1;
+        return calls === 2
+          ? Promise.reject(new Error("timeout"))
+          : reader.train(number, operator, range);
+      },
+    };
+    const trains = await trainReliabilityWithin(keys, {
+      source: flaky,
+      now: () => NOW,
+      deadlineMs: 500,
+    });
+    expect(trains.map((train) => train.number)).toEqual(["597"]);
+  });
+
+  it("answers each read key in the asked order with the same resolution as the reliability route", async () => {
+    const { reader } = source(groups);
+    const within = await trainReliabilityWithin(keys, {
+      source: reader,
+      now: () => NOW,
+      deadlineMs: 2_000,
+    });
+    const route = await trainReliability(keys, { source: reader, now: () => NOW });
+    expect(within).toEqual(route.trains);
+    expect(RELIABILITY_SORT_DEADLINE_MS).toBe(2_000);
   });
 });

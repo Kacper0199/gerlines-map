@@ -4,7 +4,7 @@ import { localDefaults } from "./config.ts";
 
 const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), "utf8");
 const compose = await repoFile("infra/compose.yaml");
-const workflow = await repoFile(".github/workflows/db.yml");
+const workflow = await repoFile(".github/workflows/ci.yml");
 const rootScripts = (
   JSON.parse(await repoFile("package.json")) as { scripts: Record<string, string> }
 ).scripts;
@@ -50,11 +50,13 @@ function composeService(name: string): string {
   return match?.[1] ?? "";
 }
 
-function triggerPaths(event: "push" | "pull_request"): string[] {
+function areaPatterns(name: string): string[] {
   const block =
-    new RegExp(`^ {2}${event}:\\n([\\s\\S]*?)(?=^ {2}\\S|^\\S)`, "m").exec(workflow)?.[1] ?? "";
-  const paths = /^ {4}paths:\n((?: {6}- .*\n)+)/m.exec(block)?.[1] ?? "";
-  return [...paths.matchAll(/- (\S+)/g)].map((match) => match[1] ?? "");
+    new RegExp(`^( +)${name}: \\|\\n((?:\\1 {2}\\S.*\\n)+)`, "m").exec(workflow)?.[2] ?? "";
+  return block
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 }
 
 function images(yaml: string): string[] {
@@ -71,7 +73,7 @@ function pulledImages(yaml: string): string[] {
 describe("local infrastructure files", () => {
   it.each([
     ["infra/compose.yaml", pulledImages(compose), 3],
-    [".github/workflows/db.yml", images(workflow), 1],
+    [".github/workflows/ci.yml", images(workflow), 3],
   ])("%s pins every pulled image by tag and digest", (_path, refs, count) => {
     expect(refs).toHaveLength(count);
     for (const ref of refs) {
@@ -79,9 +81,25 @@ describe("local infrastructure files", () => {
     }
   });
 
+  it("runs the database under an init and probes it without leaving a child for the postmaster to adopt", () => {
+    const db = composeService("db");
+    expect(db).toMatch(/^ {4}init: true$/m);
+    const probe = /^ {6}test: \["CMD-SHELL", "(.*)"\]$/m.exec(db)?.[1] ?? "";
+    expect(probe).toMatch(/^exec pg_isready -q -t (\d+) /);
+    const probeSeconds = Number(/-t (\d+)/.exec(probe)?.[1]);
+    const timeoutSeconds = Number(/^ {6}timeout: (\d+)s$/m.exec(db)?.[1]);
+    expect(timeoutSeconds).toBeGreaterThan(probeSeconds);
+  });
+
   it("runs CI against the same database image as Compose", () => {
     const timescale = (yaml: string) => images(yaml).find((ref) => ref.includes("timescaledb"));
     expect(timescale(workflow)).toBe(timescale(compose));
+  });
+
+  it("runs CI against the same Valkey image as Compose", () => {
+    const valkey = (yaml: string) => images(yaml).find((ref) => ref.startsWith("valkey/valkey:"));
+    expect(valkey(workflow)).toBeDefined();
+    expect(valkey(workflow)).toBe(valkey(compose));
   });
 
   it("falls back to the defaults for empty as well as unset Compose variables", () => {
@@ -148,23 +166,123 @@ describe("ports", () => {
   });
 });
 
-describe("database workflow triggers", () => {
+describe("database job gate", () => {
   const integrationPackages = [
     ...workflow.matchAll(/pnpm --filter (@gerlines\/[\w-]+) test:integration/g),
   ].map((match) => match[1] ?? "");
 
-  it.each(["push", "pull_request"] as const)(
-    "%s paths cover every package whose integration tests run, with its workspace dependencies",
-    (event) => {
-      const paths = triggerPaths(event);
-      expect(integrationPackages.length).toBeGreaterThan(0);
-      for (const name of integrationPackages) {
-        for (const dep of workspaceClosure(name)) {
-          const dir = workspacePackages.get(dep)?.dir;
-          expect(dir, dep).toBeDefined();
-          expect(paths, `${event} misses ${dep}`).toContain(`${dir}/**`);
-        }
+  it("covers every package whose integration tests run, with its workspace dependencies", () => {
+    const paths = areaPatterns("AREA_DB");
+    expect(integrationPackages.length).toBeGreaterThan(0);
+    for (const name of integrationPackages) {
+      for (const dep of workspaceClosure(name)) {
+        const dir = workspacePackages.get(dep)?.dir;
+        expect(dir, dep).toBeDefined();
+        expect(paths, `AREA_DB misses ${dep}`).toContain(`${dir}/**`);
       }
-    },
-  );
+    }
+  });
+
+  it("runs every job when a workflow changes", () => {
+    expect(areaPatterns("AREA_ALL")).toEqual([".github/workflows/**"]);
+  });
+});
+
+describe("web job gate", () => {
+  const notLoadedByTheBuild = new Map([
+    [
+      "@gerlines/api",
+      "dev server only: apps/web/vite/api-plugin.ts imports it inside configureServer",
+    ],
+  ]);
+
+  it("covers the web app and every workspace package its build and suite load", () => {
+    const paths = areaPatterns("AREA_WEB");
+    const web = workspacePackages.get("@gerlines/web");
+    expect(web).toBeDefined();
+    const loaded = new Set<string>(["@gerlines/web"]);
+    for (const dep of web?.deps ?? []) {
+      if (!notLoadedByTheBuild.has(dep)) workspaceClosure(dep, loaded);
+    }
+    for (const name of loaded) {
+      const dir = workspacePackages.get(name)?.dir;
+      expect(dir, name).toBeDefined();
+      expect(paths, `AREA_WEB misses ${name}`).toContain(`${dir}/**`);
+    }
+  });
+
+  it("keeps the API out of the web build, as the exception above says", async () => {
+    const plugin = await repoFile("apps/web/vite/api-plugin.ts");
+    expect(plugin).toContain('await import("@gerlines/api")');
+    const buildFiles = [
+      "apps/web/vite.config.ts",
+      ...(await readdir(new URL("../../../apps/web/vite", import.meta.url)))
+        .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
+        .map((name) => `apps/web/vite/${name}`),
+    ];
+    expect(buildFiles).toContain("apps/web/vite/api-plugin.ts");
+    for (const path of buildFiles) {
+      expect(staticApiImports(await repoFile(path)), path).toEqual([]);
+    }
+  });
+
+  it("finds static, side-effect and re-exported API imports, but not type or lazy ones", () => {
+    expect(
+      staticApiImports(
+        [
+          'import { createApp } from "@gerlines/api";',
+          "import {\n  createApp,\n} from '@gerlines/api/app';",
+          'import "@gerlines/api";',
+          'export { createApp } from "@gerlines/api";',
+          'import type { App } from "@gerlines/api";',
+          'const api = await import("@gerlines/api");',
+          'import { defineConfig } from "vite";',
+        ].join("\n"),
+      ),
+    ).toHaveLength(4);
+  });
+});
+
+function staticApiImports(source: string): string[] {
+  const api = String.raw`["']@gerlines\/api(?:\/[^"']*)?["']`;
+  const patterns = [
+    new RegExp(String.raw`^\s*import\s+(?!type\b)[^;]*?\bfrom\s*${api}`, "gm"),
+    new RegExp(String.raw`^\s*import\s*${api}`, "gm"),
+    new RegExp(String.raw`^\s*export\s+(?!type\b)[^;]*?\bfrom\s*${api}`, "gm"),
+  ];
+  return patterns.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[0]));
+}
+
+describe("pinned workflow linters", () => {
+  it("pins the same zizmor in the CI policy job and the weekly online lint", async () => {
+    const audit = await repoFile(".github/workflows/audit.yml");
+    const pin = (yaml: string) => [
+      /^\s+ZIZMOR_VERSION: "([^"]+)"$/m.exec(yaml)?.[1],
+      /^\s+ZIZMOR_SHA256: ([0-9a-f]{64})$/m.exec(yaml)?.[1],
+    ];
+    expect(pin(workflow)[1]).toBeDefined();
+    expect(pin(audit)).toEqual(pin(workflow));
+  });
+});
+
+describe("the ci-ok aggregate", () => {
+  const jobsBlock = /^jobs:\n([\s\S]*)/m.exec(workflow)?.[1] ?? "";
+  const jobs = [...jobsBlock.matchAll(/^ {2}([a-z][\w-]*):\s*$/gm)].map((match) => match[1] ?? "");
+  const ciOk =
+    /^ {2}ci-ok:\n([\s\S]*?)(?=^ {2}[a-z][\w-]*:\s*$|(?![\s\S]))/m.exec(jobsBlock)?.[1] ?? "";
+  const needs =
+    /^ {4}needs: \[([^\]]*)\]/m
+      .exec(ciOk)?.[1]
+      ?.split(",")
+      .map((job) => job.trim()) ?? [];
+
+  it("needs every other job of ci.yml, so a job left out cannot fail silently", () => {
+    expect(jobs.length).toBeGreaterThan(5);
+    expect(jobs).toContain("ci-ok");
+    expect([...needs].sort()).toEqual(jobs.filter((job) => job !== "ci-ok").sort());
+  });
+
+  it("runs whatever happened to the jobs it needs", () => {
+    expect(ciOk).toMatch(/^ {4}if: \$\{\{ always\(\) \}\}$/m);
+  });
 });

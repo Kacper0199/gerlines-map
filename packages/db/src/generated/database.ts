@@ -63,6 +63,37 @@ export interface AlertScope {
   trip_instance_id: string | null;
 }
 
+export interface Area {
+  ags: string | null;
+  area_id: number;
+  area_kind: string;
+  cell_type: number;
+  county_id: string | null;
+  geom: string;
+  geometry_credit: string;
+  geometry_licence: string | null;
+  land_code: string | null;
+  max_height_m: number | null;
+  min_height_m: number | null;
+  name: string;
+  outline_drawable: boolean;
+  release_date: Timestamp;
+  short_name: string | null;
+  source_id: string;
+  source_sha256: string;
+}
+
+export interface AreaPlace {
+  area_id: number;
+  area_kind: string;
+  border_m: number;
+  cells_covering: number;
+  distance_m: number;
+  feed_version_id: number;
+  relation: string;
+  stop_place_id: string;
+}
+
 export interface CatalogVersion {
   content_sha256: string;
   loaded_at: Generated<Timestamp>;
@@ -80,6 +111,28 @@ export interface Category {
   sort_order: number;
 }
 
+export interface CauseCode {
+  cause_code: string;
+  family: string;
+  is_primary: boolean;
+  label_key: string;
+  neutral: boolean;
+}
+
+export interface CauseMap {
+  cause_code: string | null;
+  map_version: number;
+  scheme: string;
+  source_value: string;
+}
+
+export interface CauseMapCurrent {
+  cause_code: string | null;
+  map_version: number | null;
+  scheme: string | null;
+  source_value: string | null;
+}
+
 export interface Event {
   event_id: string;
   event_type: string;
@@ -89,6 +142,37 @@ export interface Event {
   source_id: string;
   stop_index: number | null;
   trip_instance_id: string | null;
+}
+
+export interface FacilityEquipment {
+  equipment_number: Int8;
+  first_seen_at: Timestamp;
+  last_seen_at: Timestamp;
+  source_id: string;
+  station_number: number;
+  type: string;
+}
+
+export interface FacilityState {
+  description: string | null;
+  equipment_number: Int8;
+  lat: number | null;
+  lon: number | null;
+  /**
+   * Written by the parser, not by FaSta: the equipment was in no answer for an hour (four polls at the 15-minute cadence) and its state is unknown from here on.
+   */
+  missing: Generated<boolean>;
+  observed_at: Timestamp;
+  operator_name: string | null;
+  previous_state: string | null;
+  producer: string;
+  raw_object_id: string;
+  resume_on: Timestamp | null;
+  source_id: string;
+  state: string;
+  state_explanation: string | null;
+  station_number: number;
+  type: string;
 }
 
 export interface FeedVersion {
@@ -121,6 +205,10 @@ export interface FleetRule {
   scope: string;
   series_ids: Generated<string[]>;
   source_id: string;
+  /**
+   * Train numbers a line rule is limited to when one line key names several lines of the operator; empty for every train of the line. Digits without leading zeros, as the resolver keys them.
+   */
+  train_numbers: Generated<string[]>;
   units: number | null;
   valid_from: Timestamp | null;
   valid_to: Timestamp | null;
@@ -367,6 +455,37 @@ export interface MatchBacklog {
   source_id: string;
 }
 
+export interface NoticeLink {
+  competitors: number;
+  decided_by: string | null;
+  known_at: Timestamp;
+  linked_at: Timestamp;
+  method: string | null;
+  outcome: string;
+  producer: string;
+  reason: string | null;
+  service_date: Timestamp;
+  source_id: string;
+  stop_index: number | null;
+  stop_key: string;
+  trip_instance_id: string | null;
+}
+
+export interface NoticeLinkReach {
+  by_stops_and_times: number;
+  by_train_number: number;
+  computed_at: Timestamp;
+  contested: number;
+  not_read: number;
+  notices: number;
+  producer: string;
+  service_date: Timestamp;
+  source_id: string;
+  train_class: string;
+  unmatched: number;
+  unplaced: number;
+}
+
 export interface Operator {
   brand_name: string | null;
   catalog_source_id: string | null;
@@ -396,6 +515,41 @@ export interface OperatorAlias {
   source_id: string;
   valid_from: Timestamp | null;
   valid_to: Timestamp | null;
+}
+
+export interface PlaceAlias {
+  alias: string;
+  alias_folded: string;
+  alias_rank: number;
+  ambiguity: string | null;
+  input_file: string;
+  input_sha256: string;
+  language: string;
+  licence: string;
+  release_date: Timestamp;
+  source_field: string;
+  source_id: string;
+  source_item: string;
+  source_text: string;
+  status: string;
+  target_id: string;
+  target_kind: string;
+}
+
+export interface PlaceRegion {
+  county_ids: string[];
+  extent: string;
+  input_file: string;
+  input_sha256: string;
+  land_code: string;
+  licence: string;
+  municipality_ags: string[];
+  name_de: string;
+  name_en: string | null;
+  name_pl: string | null;
+  region_id: string;
+  release_date: Timestamp;
+  source_id: string;
 }
 
 export interface RawObject {
@@ -612,6 +766,22 @@ export interface ShapeStub {
   stub_version: number;
 }
 
+export interface SignalNoticeKey {
+  fingerprint: string;
+  first_used_at: Generated<Timestamp>;
+  singleton: Generated<boolean>;
+}
+
+export interface SignalPayload {
+  counts: Json;
+  error: string | null;
+  observed_at: Timestamp;
+  processed_at: Timestamp;
+  producer: string;
+  raw_object_id: string;
+  source_id: string;
+}
+
 export interface Source {
   attribution: string;
   created_at: Generated<Timestamp>;
@@ -689,6 +859,32 @@ export interface StationHour {
   stop_place_id: string | null;
   sum_delay_pos_s: Int8 | null;
   sum_delay_s: Int8 | null;
+}
+
+export interface StationTier {
+  built_at: Generated<Timestamp>;
+  decided_by: string;
+  decided_source_id: string;
+  dhid: string | null;
+  eva: number | null;
+  feed_version_id: number;
+  geom: string;
+  land_code: string | null;
+  long_distance: number;
+  member_ids: string[];
+  name: string;
+  rule_tier: number;
+  rule_version: string;
+  service_date: Timestamp;
+  stada_category: number | null;
+  stada_match: string | null;
+  stada_number: number | null;
+  stada_observed_at: Timestamp | null;
+  stada_price_class: number | null;
+  stada_sha256: string | null;
+  station_id: string;
+  tier: number;
+  trains: number;
 }
 
 export interface StatSegment {
@@ -797,6 +993,14 @@ export interface StopPlaceDisplayName {
   updated_at: Generated<Timestamp>;
 }
 
+export interface StopPlaceHeight {
+  elevation_sha256: string;
+  elevation_source: string;
+  feed_version_id: number;
+  height_m: number;
+  stop_place_id: string;
+}
+
 export interface StopPlaceLand {
   assigned_at: Generated<Timestamp>;
   distance_m: number | null;
@@ -809,6 +1013,21 @@ export interface StopPlaceLand {
 export interface StopPlaceSearchName {
   name: string;
   source_id: string;
+  stop_place_id: string;
+}
+
+export interface StopPlaceWeatherSite {
+  band_distance_m: number | null;
+  band_height_diff_m: number | null;
+  band_site_id: number | null;
+  distance_m: number;
+  feed_version_id: number;
+  height_diff_m: number | null;
+  limit_m: number;
+  nearest_site_id: number;
+  parameter_group: string;
+  resolution: string;
+  site_id: number | null;
   stop_place_id: string;
 }
 
@@ -837,6 +1056,73 @@ export interface StopTime {
   trip_key: string;
 }
 
+export interface TrackNotice {
+  category: string;
+  effects: string[];
+  ends_at: Timestamp | null;
+  kind: string;
+  message_hash: string;
+  points: string | null;
+  sections: Json;
+  severe: boolean;
+  source_id: string;
+  starts_at: Timestamp | null;
+  stop_dhids: string[];
+  term: string | null;
+  track_notice_id: string;
+  windows: Json;
+}
+
+export interface TrackNoticeShown {
+  category: string | null;
+  effects: string[] | null;
+  ends_at: Timestamp | null;
+  kind: string | null;
+  message_hash: string | null;
+  observed_at: Timestamp | null;
+  points: string | null;
+  sections: Json | null;
+  severe: boolean | null;
+  source_id: string | null;
+  starts_at: Timestamp | null;
+  stop_dhids: string[] | null;
+  term: string | null;
+  track_notice_id: string | null;
+  windows: Json | null;
+}
+
+export interface TrackPlace {
+  geom: string;
+  name: string;
+  ril100: string;
+}
+
+export interface TrackReading {
+  key_fingerprint: string;
+  observed_at: Timestamp;
+  producer: string;
+  sha256: string;
+  source_id: string;
+}
+
+export interface TrackSection {
+  from_ril100: string;
+  geom: string;
+  shape_hash: string;
+  to_ril100: string;
+}
+
+export interface TrackSighting {
+  observed_at: Timestamp;
+  source_id: string;
+  track_notice_id: string;
+}
+
+export interface TrackWithheld {
+  message_hash: string;
+  source_id: string;
+}
+
 export interface TrainDay {
   category_code: string | null;
   day: Timestamp | null;
@@ -862,6 +1148,106 @@ export interface TrainDay {
   sum_delay_pos_s: Int8 | null;
   sum_delay_s: Int8 | null;
   train_number: string | null;
+}
+
+export interface TrainNotice {
+  category: string | null;
+  cause_code: string | null;
+  code: number | null;
+  deleted_at: Timestamp | null;
+  detail: Generated<Json>;
+  eva: number;
+  first_observed_at: Timestamp;
+  first_raw_object_id: string;
+  issued_at: Timestamp | null;
+  kind: string;
+  last_observed_at: Timestamp;
+  /**
+   * Only on a stop's one row with notice_key free: the most distinct free messages without a cause (no text in IRIS) one parser run saw at the stop. A free message whose code names a cause has its own row.
+   */
+  message_count: number | null;
+  notice_key: string;
+  priority: number | null;
+  producer: string;
+  scheduled_at: Timestamp | null;
+  service_date: Timestamp;
+  source_id: string;
+  station_eva: number;
+  stop_index: number | null;
+  stop_key: string;
+  superseded_at: Timestamp | null;
+  train_category: string | null;
+  train_filter: string | null;
+  train_line: string | null;
+  train_number: string | null;
+  trip_instance_id: string | null;
+  valid_from: Timestamp | null;
+  valid_to: Timestamp | null;
+  variant: Generated<string>;
+  withdrawn_at: Timestamp | null;
+}
+
+export interface TrainNoticeBoard {
+  category: string | null;
+  cause_code: string | null;
+  code: number | null;
+  deleted_at: Timestamp | null;
+  detail: Json | null;
+  eva: number | null;
+  first_observed_at: Timestamp | null;
+  issued_at: Timestamp | null;
+  kind: string | null;
+  last_observed_at: Timestamp | null;
+  message_count: number | null;
+  neutral: boolean | null;
+  notice_key: string | null;
+  priority: number | null;
+  scheduled_at: Timestamp | null;
+  service_date: Timestamp | null;
+  source_id: string | null;
+  station_eva: number | null;
+  stop_index: number | null;
+  stop_key: string | null;
+  superseded_at: Timestamp | null;
+  train_category: string | null;
+  train_filter: string | null;
+  train_line: string | null;
+  train_number: string | null;
+  trip_instance_id: string | null;
+  valid_from: Timestamp | null;
+  valid_to: Timestamp | null;
+  variant: string | null;
+  withdrawn_at: Timestamp | null;
+}
+
+export interface TrainNoticeStatistic {
+  category: string | null;
+  cause_code: string | null;
+  code: number | null;
+  deleted_at: Timestamp | null;
+  eva: number | null;
+  first_observed_at: Timestamp | null;
+  issued_at: Timestamp | null;
+  kind: string | null;
+  last_observed_at: Timestamp | null;
+  message_count: number | null;
+  priority: number | null;
+  scheduled_at: Timestamp | null;
+  service_date: Timestamp | null;
+  source_id: string | null;
+  station_eva: number | null;
+  stop_index: number | null;
+  stop_key: string | null;
+  superseded_at: Timestamp | null;
+  train_category: string | null;
+  train_filter: string | null;
+  train_line: string | null;
+  train_number: string | null;
+  trip_instance_id: string | null;
+  valid_from: Timestamp | null;
+  valid_to: Timestamp | null;
+  variant: string | null;
+  withdrawn_at: Timestamp | null;
 }
 
 export interface Trip {
@@ -1013,12 +1399,198 @@ export interface Verbund {
   wikidata_qid: string | null;
 }
 
+export interface WarningArea {
+  altitude_ft: number | null;
+  area_id: number;
+  area_kind: string;
+  ceiling_ft: number | null;
+  warning_version_id: string;
+}
+
+export interface WarningGap {
+  closed_at: Timestamp;
+  closed_reason: string;
+  reopened_at: Timestamp;
+  warning_version_id: string;
+}
+
+export interface WarningText {
+  closed_at: Timestamp | null;
+  contact: string | null;
+  delete_after: Timestamp | null;
+  description: string | null;
+  event: string | null;
+  first_raw_object_id: string;
+  headline: string | null;
+  instruction: string | null;
+  known_at: Timestamp;
+  language: string;
+  last_seen_at: Timestamp;
+  parameters: Generated<Json>;
+  police: boolean;
+  sender_name: string | null;
+  source_id: string;
+  text_variant: string;
+  warning_version_id: string;
+  web: string | null;
+}
+
+export interface WarningTextShown {
+  closed_at: Timestamp | null;
+  contact: string | null;
+  description: string | null;
+  event: string | null;
+  feed: string | null;
+  headline: string | null;
+  instruction: string | null;
+  known_at: Timestamp | null;
+  language: string | null;
+  licence: string | null;
+  message_id: string | null;
+  sender_name: string | null;
+  source_line: string | null;
+  source_updated_at: Timestamp | null;
+  warning_version_id: string | null;
+  web: string | null;
+}
+
+export interface WarningVersion {
+  attribution: string;
+  categories: string[] | null;
+  certainty: string | null;
+  closed_at: Timestamp | null;
+  closed_by: string | null;
+  closed_reason: string | null;
+  display: string;
+  effective_at: Timestamp | null;
+  event_code: string | null;
+  event_groups: string[] | null;
+  expires_at: Timestamp | null;
+  feed: string;
+  fields: Generated<Json>;
+  first_raw_object_id: string;
+  /**
+   * LHP alert area as the source gives it; DWD versions use warning_area.
+   */
+  geom: string | null;
+  known_at: Timestamp;
+  last_seen_at: Timestamp;
+  licence: string;
+  message_id: string;
+  msg_type: string | null;
+  onset_at: Timestamp | null;
+  police: boolean;
+  producer: string;
+  reference_ids: Generated<string[]>;
+  response_type: string | null;
+  scope: string | null;
+  sender: string | null;
+  sent_at: Timestamp | null;
+  severity: string | null;
+  source_id: string;
+  /**
+   * LHP only: the collection's own updated time at the version's last sighting, the Stand that the LHP terms ask for beside the text.
+   */
+  source_updated_at: Timestamp | null;
+  /**
+   * NINA map data startDate as given; DWD and LHP leave it null.
+   */
+  start_at: Timestamp | null;
+  status: string | null;
+  urgency: string | null;
+  variant: string;
+  warning_version_id: string;
+}
+
+export interface WeatherObsDay {
+  obs_date: Timestamp;
+  producer: string;
+  site_id: number;
+  snow_depth_cm: number | null;
+  snow_depth_file_id: number;
+  snow_depth_produced_at: Timestamp;
+  snow_depth_qn: number | null;
+}
+
+export interface WeatherObsFile {
+  bytes: Int8;
+  fetched_at: Timestamp;
+  file_id: Generated<number>;
+  first_at: Timestamp | null;
+  last_at: Timestamp | null;
+  member: string;
+  missing_in_file: number;
+  periods_listed: boolean;
+  produced_at: Timestamp;
+  producer: string;
+  product: string;
+  rows_in_file: number;
+  sha256: string;
+  site_id: number;
+  source_id: string;
+  url: string;
+}
+
+export interface WeatherObsHour {
+  gust_file_id: number | null;
+  gust_m_s: number | null;
+  gust_produced_at: Timestamp | null;
+  gust_qn: number | null;
+  obs_hour: Timestamp;
+  precipitation_file_id: number | null;
+  precipitation_mm: number | null;
+  precipitation_produced_at: Timestamp | null;
+  precipitation_qn: number | null;
+  producer: string;
+  site_id: number;
+  temperature_c: number | null;
+  temperature_file_id: number | null;
+  temperature_produced_at: Timestamp | null;
+  temperature_qn: number | null;
+}
+
+export interface WeatherObsPeriod {
+  file_id: number;
+  first_date: Timestamp;
+  last_date: Timestamp;
+}
+
+export interface WeatherSite {
+  geom: string;
+  height_m: number;
+  land_code: string | null;
+  name: string;
+  site_id: number;
+  source_id: string;
+  state_name: string;
+}
+
+export interface WeatherSiteProduct {
+  active: boolean;
+  first_date: Timestamp;
+  last_date: Timestamp;
+  parameter_group: string;
+  release_date: Timestamp;
+  released: boolean;
+  resolution: string;
+  site_id: number;
+  source_sha256: string;
+  source_url: string;
+}
+
 export interface DB {
   alert_message: AlertMessage;
   alert_scope: AlertScope;
+  area: Area;
+  area_place: AreaPlace;
   catalog_version: CatalogVersion;
   category: Category;
+  cause_code: CauseCode;
+  cause_map: CauseMap;
+  cause_map_current: CauseMapCurrent;
   event: Event;
+  facility_equipment: FacilityEquipment;
+  facility_state: FacilityState;
   feed_version: FeedVersion;
   fleet_rule: FleetRule;
   formation_observation: FormationObservation;
@@ -1037,8 +1609,12 @@ export interface DB {
   livery_colour: LiveryColour;
   livery_series: LiverySeries;
   match_backlog: MatchBacklog;
+  notice_link: NoticeLink;
+  notice_link_reach: NoticeLinkReach;
   operator: Operator;
   operator_alias: OperatorAlias;
+  place_alias: PlaceAlias;
+  place_region: PlaceRegion;
   raw_object: RawObject;
   raw_object_segment: RawObjectSegment;
   recording_gap: RecordingGap;
@@ -1055,6 +1631,8 @@ export interface DB {
   shape_pattern: ShapePattern;
   shape_registry: ShapeRegistry;
   shape_stub: ShapeStub;
+  signal_notice_key: SignalNoticeKey;
+  signal_payload: SignalPayload;
   source: Source;
   source_holder: SourceHolder;
   stat_bin: StatBin;
@@ -1062,15 +1640,28 @@ export interface DB {
   stat_stop: StatStop;
   station_day: StationDay;
   station_hour: StationHour;
+  station_tier: StationTier;
   stop_event: StopEvent;
   stop_event_forecast: StopEventForecast;
   stop_place: StopPlace;
   stop_place_display_name: StopPlaceDisplayName;
+  stop_place_height: StopPlaceHeight;
   stop_place_land: StopPlaceLand;
   stop_place_search_name: StopPlaceSearchName;
+  stop_place_weather_site: StopPlaceWeatherSite;
   stop_point: StopPoint;
   stop_time: StopTime;
+  track_notice: TrackNotice;
+  track_notice_shown: TrackNoticeShown;
+  track_place: TrackPlace;
+  track_reading: TrackReading;
+  track_section: TrackSection;
+  track_sighting: TrackSighting;
+  track_withheld: TrackWithheld;
   train_day: TrainDay;
+  train_notice: TrainNotice;
+  train_notice_board: TrainNoticeBoard;
+  train_notice_statistic: TrainNoticeStatistic;
   trip: Trip;
   trip_instance: TripInstance;
   trip_instance_source: TripInstanceSource;
@@ -1082,4 +1673,15 @@ export interface DB {
   vehicle_series: VehicleSeries;
   vehicle_series_operator: VehicleSeriesOperator;
   verbund: Verbund;
+  warning_area: WarningArea;
+  warning_gap: WarningGap;
+  warning_text: WarningText;
+  warning_text_shown: WarningTextShown;
+  warning_version: WarningVersion;
+  weather_obs_day: WeatherObsDay;
+  weather_obs_file: WeatherObsFile;
+  weather_obs_hour: WeatherObsHour;
+  weather_obs_period: WeatherObsPeriod;
+  weather_site: WeatherSite;
+  weather_site_product: WeatherSiteProduct;
 }

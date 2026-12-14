@@ -41,14 +41,14 @@ describe("apiEnvironment", () => {
     const environment = apiEnvironment(undefined, {
       ROUTER_BASE_URL: "http://127.0.0.1:8092",
       ROUTER_DATASET_TAG: "de-DELFI",
-      STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_wp27",
+      STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_test27",
       ROUTERX: "left-alone",
     });
 
     expect(environment).toEqual({
       ROUTER_BASE_URL: "http://127.0.0.1:8092",
       ROUTER_DATASET_TAG: "de-DELFI",
-      STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_wp27",
+      STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_test27",
     });
   });
 
@@ -108,9 +108,9 @@ describe("statsEnvironment", () => {
     ).toEqual({});
     expect(
       statsEnvironment({
-        STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_wp72",
+        STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_test72",
         SEARCH_DATABASE_URL: "postgres://owner@127.0.0.1:5433/gerlines",
       }),
-    ).toEqual({ STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_wp72" });
+    ).toEqual({ STATS_DATABASE_URL: "postgres://reader@127.0.0.1:5433/gerlines_test72" });
   });
 });

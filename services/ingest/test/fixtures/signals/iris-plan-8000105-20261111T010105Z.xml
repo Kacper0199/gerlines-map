@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?><timetable station='Frankfurt(Main)Hbf'>
+<s id="-740193782669832940-2611110554-1"><tl f="F" t="p" o="80" c="ICE" n="9558"/><dp pt="2611110554" pp="3" fb="ICE 9558" ppth="Mannheim Hbf|Kaiserslautern Hbf|Saarbrücken Hbf|Forbach(F)|Paris Est"/></s>
+</timetable>

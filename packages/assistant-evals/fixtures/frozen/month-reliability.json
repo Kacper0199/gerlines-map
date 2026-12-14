@@ -1,0 +1,15 @@
+{
+ "id": "month-reliability",
+ "recording": "month-reliability",
+ "note": "punctuality of ten long-distance trains in November 2025",
+ "recorded": {
+  "apiClock": "2025-11-30T20:00:00Z",
+  "database": "gerlines_test72",
+  "serviceDate": "2025-11-01 to 2025-11-30"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"journey_reliability","input":{"trains":[{"category":"ld","number":"41"},{"category":"hsr","number":"194"},{"category":"hsr","number":"151"},{"category":"hsr","number":"1001"},{"category":"hsr","number":"1002"},{"category":"hsr","number":"1003"},{"category":"hsr","number":"1004"},{"category":"hsr","number":"1005"},{"category":"hsr","number":"1006"},{"category":"hsr","number":"1007"}]},"result":{"ok":true,"tool":"journey_reliability","data":{"period":{"from":"2025-11-01","to":"2025-11-30","days":30},"trains":{"columns":["status","category","number","line","operator","punctual6Percent","observedArrivals","runs","firstDay","reason"],"rows":[["known","ld","41",null,null,92.8,612,55,"2025-11-01",null],["known","hsr","194",null,null,33.3,87,30,"2025-11-01",null],["known","hsr","151",null,null,71.4,140,28,"2025-11-03",null],["known","hsr","1001",null,null,74.8,163,30,"2025-11-01",null],["known","hsr","1002",null,null,51.5,132,30,"2025-11-01",null],["known","hsr","1003",null,null,59.3,140,30,"2025-11-01",null],["known","hsr","1004",null,null,50.4,123,30,"2025-11-01",null],["known","hsr","1005",null,null,68.4,133,30,"2025-11-01",null],["known","hsr","1006",null,null,45.2,124,30,"2025-11-01",null],["known","hsr","1007",null,null,52.2,134,30,"2025-11-01",null]]}},"provenance":{"routes":["/api/v1/journeys/reliability"],"fetchedAt":"2025-11-30T21:00:01+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"observations","name":"Bahn-Vorhersage parsed train delays","attribution":"Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI","licence":"ODbL-1.0","licenceUrl":"https://opendatacommons.org/licenses/odbl/1-0/","holders":[],"version":null,"from":"2025-11-01","to":"2025-11-30","versions":null}]}}}
+ ]
+}

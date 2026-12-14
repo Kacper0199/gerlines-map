@@ -5,7 +5,7 @@ Accepted (2026-10-23)
 
 ## Context
 R-05 asks for a beautiful map with landuse, roads, forests, terrain and several styles; R-17 needs neighbouring
-countries labelled; R-02 needs DE, EN and PL labels; budget is free now and about 20 EUR per month later. A style is
+countries labelled; R-02 needs DE, EN and PL labels; the basemap has to be free of charge. A style is
 tied to its tile schema, so switching schemas later means rewriting styles.
 
 ## Decision

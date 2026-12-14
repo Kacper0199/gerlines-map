@@ -237,7 +237,10 @@ def test_land_has_names_label_and_bounds(feature: dict[str, Any]) -> None:
     west, south, east, north = feature["bbox"]
     fit = (props["fit_west"], props["fit_south"], props["fit_east"], props["fit_north"])
 
-    assert all(props[key].strip() for key in ("name_en", "name_de", "name_pl"))
+    assert all(
+        props[key].strip()
+        for key in ("name_en", "name_de", "name_pl", "name_es", "name_fr", "name_it", "name_nl")
+    )
     assert national_laender()[code].contains(label)
     assert focus_laender()[code].contains(label)
     assert shapely.box(west, south, east, north).contains(focus_laender()[code])
@@ -246,7 +249,7 @@ def test_land_has_names_label_and_bounds(feature: dict[str, Any]) -> None:
     assert shapely.box(*fit).contains(label)
 
 
-def test_neighbours_cover_every_bordering_country_with_three_names() -> None:
+def test_neighbours_cover_every_bordering_country_with_their_names() -> None:
     (outline,) = geometries("germany-outline.geojson")
     features = load("neighbours.geojson")["features"]
 
@@ -255,7 +258,10 @@ def test_neighbours_cover_every_bordering_country_with_three_names() -> None:
     assert bordering == BORDERING
     for f in features:
         props = f["properties"]
-        assert all(props[key].strip() for key in ("name_en", "name_de", "name_pl"))
+        assert all(
+            props[key].strip()
+            for key in ("name_en", "name_de", "name_pl", "name_es", "name_fr", "name_it", "name_nl")
+        )
         assert not outline.contains(shape(f["geometry"]))
 
 
@@ -283,3 +289,51 @@ def test_build_report_matches_the_committed_files() -> None:
     assert set(report["outputs"]) == set(output_names())
     for name, measured in report["outputs"].items():
         assert sizes((GEO / name).read_bytes()) == measured, name
+
+
+def test_names_of_further_languages_come_from_natural_earth() -> None:
+    laender = {
+        f["properties"]["code"]: f["properties"] for f in load("laender.geojson")["features"]
+    }
+    neighbours = {
+        f["properties"]["code"]: f["properties"] for f in load("neighbours.geojson")["features"]
+    }
+
+    assert [laender["DE-BY"][f"name_{language}"] for language in ("es", "fr", "it", "nl")] == [
+        "Baviera",
+        "Bavière",
+        "Baviera",
+        "Beieren",
+    ]
+    assert neighbours["NL"]["name_fr"] == "Pays-Bas"
+    assert neighbours["CZ"]["name_nl"] == "Tsjechië"
+
+
+def test_czech_and_danish_names_come_from_openstreetmap_where_it_tags_them() -> None:
+    outline = load("germany-outline.geojson")
+    laender = load("laender.geojson")
+    neighbours = load("neighbours.geojson")
+    land = {f["properties"]["code"]: f["properties"] for f in laender["features"]}
+    country = {f["properties"]["code"]: f["properties"] for f in neighbours["features"]}
+
+    germany = outline["features"][0]["properties"]
+    assert (germany["name_cs"], germany["name_da"]) == ("Německo", "Tyskland")
+    assert (land["DE-BY"]["name_cs"], land["DE-BY"]["name_da"]) == ("Bavorsko", "Bayern")
+    assert land["DE-NI"]["name_cs"] == "Dolní Sasko"
+    assert (country["AT"]["name_cs"], country["CZ"]["name_da"]) == ("Rakousko", "Tjekkiet")
+    for collection in (outline, laender, neighbours):
+        assert "OpenStreetMap contributors, ODbL" in collection["note"]
+
+
+def test_every_land_has_czech_and_danish_names_from_wikidata_where_osm_has_none() -> None:
+    laender = load("laender.geojson")
+    land = {f["properties"]["code"]: f["properties"] for f in laender["features"]}
+
+    assert len(land) == 16
+    assert all(p.get("name_cs") and p.get("name_da") for p in land.values())
+    assert (land["DE-HE"]["name_cs"], land["DE-HE"]["name_da"]) == ("Hesensko", "Hessen")
+    assert land["DE-NW"]["name_da"] == "Nordrhein-Westfalen"
+    assert land["DE-MV"]["name_cs"] == "Meklenbursko-Přední Pomořansko"
+    assert (land["DE-HB"]["name_cs"], land["DE-HH"]["name_cs"]) == ("Brémy", "Hamburk")
+    assert land["DE-SL"]["name_cs"] == "Země Sársko"
+    assert "Wikidata, CC0 1.0" in laender["note"]

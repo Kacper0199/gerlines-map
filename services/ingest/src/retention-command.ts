@@ -14,7 +14,7 @@ import {
 } from "./storage/retention.ts";
 import { uuidv7 } from "./uuid.ts";
 
-/** The only database whose `rt_payload` may count as processed: builder databases never do. */
+/** The only database whose `rt_payload` may count as processed: scratch databases never do. */
 export const SHARED_DATABASE = "gerlines";
 export const BACKFILL_LOCK = ".backfill.lock";
 const LOCK_STALE_MS = 10 * 60_000;

@@ -21,6 +21,7 @@ raw/
 *.mbtiles
 *.parquet
 !/pipelines/backfill/tests/fixtures/piebro-*.parquet
+!/pipelines/backfill/tests/fixtures/bahn-vorhersage-*.parquet
 *.duckdb
 
 # Tooling output
@@ -52,7 +53,7 @@ lefthook-local.yml
 !.vscode/extensions.json
 *.log
 
-# Third-party screenshots (design record, not publishable in a public repo)
+# Third-party screenshots
 design/references/
 
 # Rendered variant screenshots (regenerable from design/variants/*.html)

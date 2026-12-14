@@ -2,7 +2,7 @@
   "fixture": {
     "name": "nj-403-foreign-night",
     "note": "NJ 403 line 43N, ÖBB, foreign night train, timetable only",
-    "database": "gerlines_wp32b (template gerlines_wp23, migrated to 0055, catalogue loaded)",
+    "database": "gerlines_test32b (template gerlines_test23, migrated to 0055, catalogue loaded)",
     "replay": "WP-2.3 deterministic replay 2026-10-27T02:28Z to 02:58Z, all default sources",
     "feedVersions": {
       "1": "DELFI 2026-10-19",

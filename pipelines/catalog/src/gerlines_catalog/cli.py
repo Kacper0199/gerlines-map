@@ -7,8 +7,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from gerlines_catalog import __version__, upstream, wikidata
-from gerlines_catalog.cache import ResearchCache
+from gerlines_catalog import __version__, place_names, upstream, wikidata
+from gerlines_catalog.cache import ResearchCache, sha256_hex
 from gerlines_common import project_paths, user_agent_from_env
 
 RESEARCH_QUERIES = {
@@ -70,8 +70,10 @@ def build_parser() -> argparse.ArgumentParser:
     research.add_argument("--out", type=Path, help="write the rows here instead of stdout")
     research.add_argument("--refresh", action="store_true")
     research.add_argument(
-        "--chunk", type=int, default=25, help="inputs per query; the proxy cuts long answers"
+        "--chunk", type=int, default=25, help="inputs per query; a small number keeps answers short"
     )
+
+    _place_name_parsers(commands)
 
     lines = commands.add_parser(
         "line-colours", help="normalise the pinned Träwelling line colours into the seed CSV"
@@ -114,6 +116,40 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _place_name_parsers(commands: argparse._SubParsersAction) -> None:
+    names = commands.add_parser(
+        "place-names-fetch",
+        help="fetch the pinned Wikidata names of towns, Länder and regions (data/inputs/wikidata)",
+    )
+    names.add_argument("--date", type=date.fromisoformat, help="release folder (default: today)")
+
+    aliases = commands.add_parser(
+        "place-aliases",
+        help="build place_alias and place_region in DATABASE_URL from the pinned Wikidata names",
+    )
+    aliases.add_argument("--inputs", type=Path, required=True, help="pinned Wikidata folder")
+    aliases.add_argument(
+        "--places", type=Path, required=True, help="places file of search (data/search)"
+    )
+    aliases.add_argument(
+        "--feed-version",
+        type=int,
+        required=True,
+        help="feed version whose stations the rules read and whose towns are counted",
+    )
+    aliases.add_argument("--report", type=Path, help="write the full report as JSON here")
+    aliases.add_argument("--dry-run", action="store_true", help="build and report, write nothing")
+
+    sample = commands.add_parser(
+        "place-names-sample",
+        help="draw the seeded exonym sample of the search golden set (DATABASE_URL read only)",
+    )
+    sample.add_argument("--inputs", type=Path, required=True, help="pinned Wikidata folder")
+    sample.add_argument("--places", type=Path, required=True, help="places file of search")
+    sample.add_argument("--feed-version", type=int, required=True)
+    sample.add_argument("--out", type=Path, required=True, help="write the queries here (JSON)")
+
+
 def _focus(text: str) -> tuple[float, float]:
     x, y = (float(part) for part in text.split(","))
     if not (0 <= x <= 1 and 0 <= y <= 1):
@@ -128,6 +164,12 @@ def _photo_parsers(commands: argparse._SubParsersAction) -> None:
     steps = photos.add_subparsers(dest="photo_command", required=True)
     found = steps.add_parser("candidates", help="find candidate files for every series")
     found.add_argument("--refresh", action="store_true")
+    named = steps.add_parser(
+        "add",
+        help="make named Commons files candidates of one series (same licence and size rules)",
+    )
+    named.add_argument("series_id")
+    named.add_argument("file_titles", nargs="+", help="File:… as on Commons")
     for name in ("approve", "reject"):
         step = steps.add_parser(name, help=f"{name} one candidate file of a series")
         step.add_argument("series_id")
@@ -150,7 +192,7 @@ def _photo_parsers(commands: argparse._SubParsersAction) -> None:
     review.add_argument("--port", type=int, default=8791)
 
 
-def photos(args: argparse.Namespace, data: Path, catalog_dir: Path, environ: dict[str, str]) -> int:
+def photos(args: argparse.Namespace, data: Path, catalog_dir: Path, environ: dict[str, str]) -> int:  # noqa: PLR0911
     from gerlines_catalog import photo_commands  # noqa: PLC0415
     from gerlines_catalog.cache import urllib_transport  # noqa: PLC0415
 
@@ -179,6 +221,10 @@ def photos(args: argparse.Namespace, data: Path, catalog_dir: Path, environ: dic
     api = ResearchCache(data / "catalog", agent, transport=transport, min_interval_s=0)
     if step == "candidates":
         return photo_commands.candidates(api, catalog_dir, photos_dir, args.refresh)
+    if step == "add":
+        return photo_commands.add_candidates(
+            api, catalog_dir, photos_dir, args.series_id, args.file_titles
+        )
     images = ResearchCache(photos_dir, agent, transport=transport, min_interval_s=0)
     return photo_commands.store(api, images, catalog_dir, photos_dir)
 
@@ -196,6 +242,72 @@ def expand_inputs(inputs: list[str]) -> list[str]:
 
 def research_cache(data: Path) -> ResearchCache:
     return ResearchCache(data / "catalog", user_agent_from_env(f"catalog-{__version__}"))
+
+
+def place_names_fetch(data: Path, day: date) -> int:
+    folder = f"wikidata/{day.isoformat()}"
+    cache = ResearchCache(
+        data / "inputs",
+        user_agent_from_env(f"catalog-{__version__}"),
+        transport=place_names.polite_transport(),
+        min_interval_s=place_names.PAUSE_S,
+    )
+    manifest = place_names.fetch(cache, folder, data / "inputs" / folder, print)
+    total = sum(entry["bytes"] for entry in manifest["files"])
+    print(f"{len(manifest['files'])} files, {total} bytes in {data / 'inputs' / folder}")
+    return 0
+
+
+def place_aliases_command(args: argparse.Namespace, url: str) -> int:
+    import psycopg  # noqa: PLC0415
+
+    from gerlines_catalog import place_aliases, place_aliases_db  # noqa: PLC0415
+
+    inputs = place_names.read_inputs(args.inputs, place_aliases.required_inputs())
+    release_date = date.fromisoformat(args.inputs.name[:10]).isoformat()
+    with psycopg.connect(url, application_name="gerlines-catalog-place-aliases") as conn:
+        context = place_aliases_db.read_context(conn, args.feed_version, args.places)
+        build = place_aliases.build_aliases(inputs, context)
+        report: dict = {
+            "inputs": str(args.inputs),
+            "release_date": release_date,
+            "places": {"path": str(args.places), "sha256": sha256_hex(args.places.read_bytes())},
+            "feed_version": args.feed_version,
+            **place_aliases.summary(build),
+        }
+        if not args.dry_run:
+            report["written"] = place_aliases_db.write(
+                conn, build, release_date, inputs.sha256("region-items")
+            )
+            report["fingerprint"] = place_aliases_db.fingerprint(conn)
+        report["stations"] = place_aliases_db.station_report(conn, args.feed_version)
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if args.report:
+        args.report.write_text(text + "\n", encoding="utf-8")
+    keys = ("targets", "rows", "dropped", "written", "fingerprint", "stations")
+    print(json.dumps({k: report[k] for k in keys if k in report}, indent=2, ensure_ascii=False))
+    return 0
+
+
+def place_names_sample(args: argparse.Namespace, url: str) -> int:
+    from gerlines_catalog import alias_sample  # noqa: PLC0415
+
+    names = [f"names-{land}" for land in place_names.LAND_KEYS]
+    inputs = place_names.read_inputs(args.inputs, ["keys", *names])
+    keys = place_names.read_keys(inputs.bindings("keys"))
+    found = place_names.read_names(b for name in names for b in inputs.bindings(name))
+    candidates = alias_sample.population(
+        keys,
+        found,
+        alias_sample.places_german_names(args.places),
+        alias_sample.towns_with_stations(url, args.feed_version),
+    )
+    drawn = alias_sample.draw(candidates)
+    queries = alias_sample.golden_queries(drawn)
+    args.out.write_text(json.dumps(queries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    counts = {lang: sum(c.language == lang for c in candidates) for lang in ("pl", "en")}
+    print(f"population {counts}, seed {alias_sample.SEED}, {len(queries)} queries in {args.out}")
+    return 0
 
 
 def research(args: argparse.Namespace, data: Path) -> int:
@@ -224,6 +336,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
         return research(args, data)
     if args.command == "photos":
         return photos(args, data, catalog_dir, environ)
+    if args.command == "place-names-fetch":
+        return place_names_fetch(data, args.date or date.today())
+    if args.command == "place-aliases":
+        return place_aliases_command(args, required_url(environ, "DATABASE_URL"))
+    if args.command == "place-names-sample":
+        return place_names_sample(args, required_url(environ, "DATABASE_URL"))
     if args.command == "fetch":
         cache = research_cache(data)
         for item in upstream.UPSTREAM_FILES:

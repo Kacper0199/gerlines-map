@@ -1,9 +1,11 @@
+import { type Locale, locales } from "@gerlines/i18n";
 import type { GeoCollection, GeoData } from "./style/build-style.ts";
 import { isLandCode, type LandCode } from "./style/map-styles.ts";
 
 export interface LandFacts {
   readonly code: LandCode;
-  readonly names: { readonly en: string; readonly de: string; readonly pl: string };
+  /** The geo base names a Land in English, German and Polish; another language shows its own name where the file has one and the English one otherwise. */
+  readonly names: Readonly<Record<Locale, string>>;
   readonly label: readonly [number, number];
   readonly fit: readonly [[number, number], [number, number]];
 }
@@ -22,6 +24,18 @@ export const EMPTY_POINTS: PointCollection = { type: "FeatureCollection", featur
 const NAME_OVERRIDES: Readonly<Partial<Record<LandCode, Partial<LandFacts["names"]>>>> = {
   "DE-HB": { en: "Bremen" },
 };
+
+function namesOf(
+  p: Record<string, unknown>,
+  code: LandCode,
+  en: string,
+): Readonly<Record<Locale, string>> {
+  const override = NAME_OVERRIDES[code] ?? {};
+  const english = override.en ?? en;
+  return Object.fromEntries(
+    locales.map((locale) => [locale, override[locale] ?? text(p[`name_${locale}`]) ?? english]),
+  ) as Record<Locale, string>;
+}
 
 interface RawFeature {
   readonly properties?: Record<string, unknown> | null;
@@ -61,7 +75,7 @@ export function readLaender(collection: unknown): LandFacts[] {
     const [lon, lat, west, south, east, north] = numbers as number[];
     facts.push({
       code,
-      names: { en, de, pl, ...NAME_OVERRIDES[code] },
+      names: namesOf(p, code, en),
       label: [lon as number, lat as number],
       fit: [
         [west as number, south as number],
@@ -80,9 +94,7 @@ export function landLabelPoints(laender: readonly LandFacts[]): PointCollection 
       geometry: { type: "Point", coordinates: land.label },
       properties: {
         code: land.code,
-        name_en: land.names.en,
-        name_de: land.names.de,
-        name_pl: land.names.pl,
+        ...Object.fromEntries(locales.map((locale) => [`name_${locale}`, land.names[locale]])),
       },
     })),
   };

@@ -1,4 +1,4 @@
-"""Backfilled punctuality on the population of DB's published figures (G7, docs/history.md).
+"""Backfilled punctuality on the population of DB's published figures (docs/history.md).
 
 DB counts the share of punctual arrivals at all intermediate and final stops of DB passenger trains
 (deutschebahn.com, Pünktlichkeitswerte) and takes wholly or partly cancelled trains out of the

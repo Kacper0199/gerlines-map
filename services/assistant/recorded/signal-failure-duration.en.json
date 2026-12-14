@@ -1,0 +1,320 @@
+{
+  "id": "signal-failure-duration.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "How long does a signal failure usually last?",
+  "questionId": "signal-failure-duration",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "a32f0021-4ced-4eee-a6a8-13cc3b86ddb7",
+      "messageMetadata": {
+        "turnId": "a32f0021-4ced-4eee-a6a8-13cc3b86ddb7",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "signal-failure-duration",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 938
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading how long past disruptions lasted",
+        "tool": "disruption_durations",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading how long past disruptions lasted",
+        "tool": "disruption_durations",
+        "call": 0,
+        "ms": 31
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-2"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "In past cases, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "a signal failure "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "typically lasted a "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "median of 79 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "minutes. Most runs "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "ended within 227 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "minutes. The figures "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "come from 73,586 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "completed runs. A "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "run is a "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "stretch in which "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "several trains carried "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "the same delay "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "cause in DB's "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "messages. The data "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "describes past runs "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "only. It can't "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "tell you how "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "long a "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "fault happening now "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "will last."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-2"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 609
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 61,
+            "end": 71,
+            "text": "79 minutes",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "typicalMinutes",
+            "path": "data.classes.5.typicalMinutes"
+          },
+          {
+            "start": 96,
+            "end": 107,
+            "text": "227 minutes",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "mostWithinMinutes",
+            "path": "data.classes.5.mostWithinMinutes"
+          },
+          {
+            "start": 131,
+            "end": 137,
+            "text": "73,586",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "runs",
+            "path": "data.classes.5.runs"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-statement",
+      "id": "statement-0",
+      "data": {
+        "text": "At 647 EVA numbers of DB stations, the 40 busiest stations of each Land, in 2024 and 2025, a run is three or more trains that carried one delay cause in DB's messages, never more than 60 minutes apart, counted from its first to its last train. Among the completed runs of a signal failure the median was 79 minutes and one in ten ran over 227 minutes (73,586 runs); for building works 90 and 270 minutes. These figures describe runs after they ended. A run counts only once it had three trains, so faults that touched one or two trains are missing, and nothing here is a chance for a fault that has just begun: no such chance is served. For each of the 22 classes shown the lengths of 2024 resembled those of January to August 2025 and of October to December 2025 within 10 points on the share of at most 60 minutes, a loose check: with one share for every cause in place of a class's own, 15 of them would pass it when only the share of at most 60 minutes is judged, and 11 when the runs longer than 30 and than 60 minutes are judged too, and the shares per class describe later runs only 2.5 % better than that one share (Brier 0.2089 against 0.2142 on 590,510 runs). This is how long trains at one station kept reporting a cause, not how long the fault lasted, and a cause is what DB's message named. Causes that involve persons are left out by rule.",
+        "state": "may_be_shown",
+        "tool": "disruption_durations",
+        "call": 0
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "observations",
+            "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+            "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Sources: Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts (ODbL-1.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Show me Berlin Hbf on the map.",
+            "questionId": "show-station"
+          },
+          {
+            "text": "Show me the most delayed train on the map.",
+            "questionId": "show-delayed-train"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "a32f0021-4ced-4eee-a6a8-13cc3b86ddb7",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "signal-failure-duration",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 6448,
+          "totalMs": 7044
+        }
+      }
+    }
+  ]
+}

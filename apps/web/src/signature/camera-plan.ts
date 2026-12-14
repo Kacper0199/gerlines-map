@@ -104,10 +104,30 @@ export function chasePadding(
   const free = viewportHeight - padding.top - padding.bottom;
   const wanted = CHASE_SHIFT * free * Math.abs(north);
   const shift = Math.max(0, Math.min(wanted, free - FREE_HEIGHT_MIN * viewportHeight));
-  if (shift < 1) return padding;
+  if (!(shift >= 1 && Number.isFinite(shift))) return padding;
   return north > 0
     ? { ...padding, top: padding.top + shift }
     : { ...padding, bottom: padding.bottom + shift };
+}
+
+const CHASE_FRAMING_SHIFT = 0.1;
+
+/**
+ * Padding for a camera that looks along the track from behind the train: the train sits in the lower part of the
+ * free map area and the track ahead runs up the screen. A flat view keeps the train in the middle.
+ */
+export function chaseFraming(
+  padding: ViewPadding,
+  pitch: number,
+  viewportHeight: number,
+): ViewPadding {
+  if (pitch < CHASE_MIN_PITCH) return padding;
+  const free = viewportHeight - padding.top - padding.bottom;
+  const shift = Math.max(
+    0,
+    Math.min(CHASE_FRAMING_SHIFT * free, free - FREE_HEIGHT_MIN * viewportHeight),
+  );
+  return shift >= 1 && Number.isFinite(shift) ? { ...padding, top: padding.top + shift } : padding;
 }
 
 const AT_TARGET_PX = 2;

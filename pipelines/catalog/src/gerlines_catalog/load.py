@@ -337,8 +337,8 @@ def upsert_line_colours(conn: psycopg.Connection, catalog: Catalog) -> None:
 def upsert_fleet_rules(conn: psycopg.Connection, catalog: Catalog) -> None:
     model_names = {v.model_id: v.name for v in catalog.vehicles}
     columns = (
-        "scope", "operator_id", "category_code", "line_keys", "series_ids", "model_id",
-        "model_name", "units", "fleet_count", "fleet_total", "valid_from", "valid_to",
+        "scope", "operator_id", "category_code", "line_keys", "train_numbers", "series_ids",
+        "model_id", "model_name", "units", "fleet_count", "fleet_total", "valid_from", "valid_to",
         "source_id", "evidence",
     )  # fmt: skip
     _upsert(
@@ -353,6 +353,7 @@ def upsert_fleet_rules(conn: psycopg.Connection, catalog: Catalog) -> None:
                 rule.operator_id,
                 rule.category,
                 [line_key(line) for line in rule.lines],
+                list(rule.train_numbers),
                 list(rule.series_ids),
                 rule.model_id,
                 model_names.get(rule.model_id) if rule.model_id else None,

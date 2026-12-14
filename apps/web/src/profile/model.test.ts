@@ -32,6 +32,9 @@ describe("buildProfileLegs", () => {
       runs: api.train.runs,
       medianGainS: api.train.medianGainS,
       p80GainS: api.train.p80GainS,
+      meanGainS: api.train.meanGainS,
+      losing: 14 / 24,
+      gaining: 0,
     });
     expect(legs[2]?.all).toMatchObject({ status: "known", runs: api.all.runs });
   });
@@ -78,33 +81,53 @@ describe("buildProfileLegs", () => {
   });
 });
 
+describe("gain shares", () => {
+  it("counts a minute or more lost from the bins from plus one minute, and more than a minute made up from the bins below minus one, the same edges as the line view", () => {
+    const { legs } = buildProfileLegs(stops, answer, vertices);
+    const bremen = legs[4]?.train;
+    const koeln = legs[11]?.train;
+    if (bremen?.status !== "known" || koeln?.status !== "known") throw new Error("known expected");
+    expect(bremen.losing).toBeCloseTo(6 / 24, 9);
+    expect(bremen.gaining).toBe(0);
+    expect(koeln.gaining).toBeCloseTo(4 / 24, 9);
+  });
+});
+
 describe("legMeasure", () => {
   const { legs } = buildProfileLegs(stops, answer, vertices);
   const leg = (index: number) => legs[index] as ProfileLeg;
 
-  it("compares this train with all trains by the chosen quantile, in minutes", () => {
-    const m = legMeasure(leg(2), "median");
+  it("compares the mean change of this train with all trains, in minutes", () => {
+    const m = legMeasure(leg(2));
     if (m.status !== "known") throw new Error("known expected");
-    expect(m.trainS).toBe(60);
-    expect(m.differenceMinutes).toBe(0);
-    expect(m.gain).toBe(0);
-    expect(m.curtainMinutes).toBe(1);
-    const p = legMeasure(leg(2), "p80");
-    if (p.status !== "known") throw new Error("known expected");
-    expect(p.trainS).toBe(120);
+    expect(m.basis).toBe("train");
+    expect(m.trainS).toBeCloseTo(31.7, 6);
+    expect(m.differenceMinutes).toBeCloseTo(31.7 / 60, 6);
+    expect(m.gain).toBe(1);
+    expect(m.curtainMinutes).toBeCloseTo(31.7 / 60, 6);
   });
 
   it("is red where the train loses more time than all trains and blue where it loses less", () => {
-    const worse = legMeasure(leg(14), "median");
-    const better = legMeasure(leg(11), "median");
+    const worse = legMeasure(leg(14));
+    const better = legMeasure(leg(11));
     if (worse.status !== "known" || better.status !== "known") throw new Error("known expected");
     expect(worse.gain).toBeGreaterThan(0);
     expect(better.gain).toBeLessThanOrEqual(0);
     expect(better.curtainMinutes).toBe(0);
   });
 
-  it("is missing with the reason of the side without figures", () => {
-    expect(legMeasure(leg(3), "median")).toEqual({
+  it("falls back to all trains in neutral when this train has too few runs, and says so", () => {
+    const m = legMeasure(leg(3));
+    if (m.status !== "known") throw new Error("known expected");
+    expect(m).toMatchObject({ basis: "all", trainRuns: 3, gain: 0, differenceMinutes: 0 });
+  });
+
+  it("is missing only when all trains have no figures either", () => {
+    const empty: ProfileLeg = {
+      ...leg(3),
+      all: { status: "missing", runs: 0, reason: "not_in_profile" },
+    };
+    expect(legMeasure(empty)).toEqual({
       status: "missing",
       side: "train",
       reason: "too_few_runs",

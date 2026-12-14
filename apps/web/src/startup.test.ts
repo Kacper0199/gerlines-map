@@ -2,7 +2,7 @@
 import { changeLocale, currentLocale } from "@gerlines/i18n";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { applyStartupPreferences } from "./startup.ts";
-import { storeTheme } from "./theme/preference.ts";
+import { storeTheme, systemTheme } from "./theme/preference.ts";
 
 const LOCALE_KEY = "PARAGLIDE_LOCALE";
 const THEME_KEY = "gerlines-theme";
@@ -23,7 +23,7 @@ describe("applyStartupPreferences", () => {
     expect(currentLocale()).toBe("pl");
     expect(document.documentElement.lang).toBe("pl-PL");
     expect(window.localStorage.getItem(LOCALE_KEY)).toBeNull();
-    expect(theme).toBe("dark");
+    expect(theme).toBe(systemTheme());
   });
 
   it("applies a theme from the address for this visit without storing it", async () => {
@@ -47,7 +47,7 @@ describe("applyStartupPreferences", () => {
   });
 
   it("ignores a language that the product does not have", async () => {
-    await applyStartupPreferences("?lang=fr", window.localStorage);
+    await applyStartupPreferences("?lang=pt", window.localStorage);
 
     expect(currentLocale()).toBe("en");
   });

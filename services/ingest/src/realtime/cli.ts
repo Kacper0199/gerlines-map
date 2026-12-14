@@ -6,7 +6,7 @@ import { type Kysely, sql } from "kysely";
 import { systemClock } from "../clock.ts";
 import { errorMessage, jsonLogger, type Logger } from "../log.ts";
 import type { FetchRecord } from "../storage/sidecar.ts";
-import { instantArg, irisMatchArgs, numberArg, sourcesArg } from "./args.ts";
+import { instantArg, irisMatchArgs, numberArg, platformFillArgs, sourcesArg } from "./args.ts";
 import {
   fingerprints,
   type InvariantResult,
@@ -22,6 +22,7 @@ import { assertThrowawayDatabase, databaseNameOf } from "./database-guard.ts";
 import { registerFoldSources } from "./fold-sources.ts";
 import { RecordingFollower } from "./follow.ts";
 import { type ForeignTimetable, GtfsdeTimetable, recordedStaticFile } from "./foreign-timetable.ts";
+import { IRIS_SOURCE, irisRecording } from "./iris.ts";
 import { LiveRunner, truncated } from "./live.ts";
 import { MAX_TIMETABLES, Matcher } from "./matcher.ts";
 import { payloadsInOrder, recordsInWindow } from "./payload-stream.ts";
@@ -45,11 +46,15 @@ Usage: node src/realtime/cli.ts <command> [options]
       where it stopped; JSON log lines on stdout, a memory line every minute
 
   replay --from ISO --to ISO [--sources a,b] [--speed N] [--shuffle-seed N] [--rounds 3]
-         [--duplicates 0.1] [--split-at ISO] [--feed-version-ids 1,2]
+         [--duplicates 0.1] [--split-at ISO] [--feed-version-ids 1,2] [--fresh-fold]
          [--report FILE] [--allow-shared]
       stream recorded payloads through adapters, matcher and writers into DATABASE_URL,
       with a virtual clock at N times real time (0: no waiting); a database that already holds
-      processed payloads is resumed (its payloads are folded again first); the newest two DELFI
+      processed payloads is resumed (its payloads are folded again first, from the day before
+      --from, and the service days they touch are rebuilt from those payloads alone); with
+      --fresh-fold they are only skipped and the window starts without fold state, for windows
+      of separate days: runs under way at --from keep their earlier rows and take up what the
+      feeds still name, so start at a quiet hour; the newest two DELFI
       versions published by --to are loaded unless --feed-version-ids names them; --split-at
       also reports coverage before and after an instant
   check [--json] [--allow-shared]
@@ -59,9 +64,13 @@ Usage: node src/realtime/cli.ts <command> [options]
   iris-match --dir ABSOLUTE_DIR --feed-version-ids N[,M] [--allow-shared]
       match the IRIS trips of a db-apis probe or iris-run folder against the named DELFI versions
       of DATABASE_URL, in read-only transactions, and print the matched share by category (JSON)
+  platform-fill --days YYYY-MM-DD[,...] --feed-version-ids N[,M] [--apply] [--allow-shared]
+      count the stop events of these service days whose planned platform is missing or a stop number
+      and which the recorded IRIS plan answers name (JSON); read-only transactions unless --apply,
+      which writes platform_scheduled alone, one transaction per day, and stops at the first failure
 
 Environment: RECORDINGS_DIR (absolute), DATABASE_URL or POSTGRES_HOST, _PORT, _USER, _PASSWORD,
-_DB (a throwaway database such as gerlines_rt or gerlines_wp23; any other, the shared gerlines above
+_DB (a throwaway database such as gerlines_rt or gerlines_test23; any other, the shared gerlines above
 all, only with --allow-shared).`;
 
 function print(text: string): void {
@@ -151,6 +160,7 @@ function replayArgs(args: string[]) {
       duplicates: { type: "string" },
       "split-at": { type: "string" },
       "feed-version-ids": { type: "string" },
+      "fresh-fold": { type: "boolean" },
       report: { type: "string" },
       "allow-shared": { type: "boolean" },
     },
@@ -168,6 +178,7 @@ function replayArgs(args: string[]) {
     duplicates: numberArg("duplicates", values.duplicates, 0.1, { min: 0, max: 1 }),
     splitAt: values["split-at"] ? instantArg("split-at", values["split-at"]) : undefined,
     feedVersionIds: values["feed-version-ids"]?.split(",").map(Number),
+    freshFold: values["fresh-fold"] === true,
     report: values.report,
     allowShared: values["allow-shared"] === true,
   };
@@ -184,6 +195,7 @@ async function commandReplay(args: string[]): Promise<number> {
     duplicates,
     splitAt,
     feedVersionIds,
+    freshFold,
     report: reportPath,
     allowShared,
   } = replayArgs(args);
@@ -213,7 +225,7 @@ async function commandReplay(args: string[]): Promise<number> {
       { sources, ...(splitAt === undefined ? {} : { splitAt }) },
     );
     const earlier = await processedRecords(db, bySegment);
-    await processor.resume(earlier.records);
+    if (!freshFold) await processor.resume(earlier.records);
     const done = new Set(earlier.records.map((record) => record.object?.id));
     const fresh = wanted.filter((record) => !done.has(record.object?.id));
     const plan = random ? shuffledPlan(fresh, rounds, duplicates, random) : undefined;
@@ -227,7 +239,7 @@ async function commandReplay(args: string[]): Promise<number> {
       ...(random ? { random } : {}),
     });
     const report = {
-      database: redactDatabaseUrl(process.env.DATABASE_URL ?? ""),
+      database: redactDatabaseUrl(resolveDatabaseUrl(process.env)),
       window: { from: new Date(from).toISOString(), to: new Date(to).toISOString() },
       sources,
       feedVersions: matcher.timetables.map((table) => ({
@@ -240,8 +252,14 @@ async function commandReplay(args: string[]): Promise<number> {
       foreignTimetables: Object.fromEntries(
         [...foreign.entries()].map(([source, value]) => [source, (value as GtfsdeTimetable).files]),
       ),
+      foreignRefusedTimes: Object.fromEntries(
+        [...foreign.entries()].map(([source, value]) => [
+          source,
+          (value as GtfsdeTimetable).refusedTimes,
+        ]),
+      ),
       payloadsInWindow: wanted.length,
-      resumed: earlier.records.length,
+      resumed: freshFold ? 0 : earlier.records.length,
       resumedMissing: earlier.missing,
       payloadsDelivered: fresh.length,
       plan: plan
@@ -517,7 +535,7 @@ async function commandLive(args: string[]): Promise<number> {
     }
     clock.observe(processor.newestObserved());
     logger.log("info", "live start", {
-      database: redactDatabaseUrl(process.env.DATABASE_URL ?? ""),
+      database: redactDatabaseUrl(resolveDatabaseUrl(process.env)),
       since: new Date(since).toISOString(),
       sources: options.sources,
       restoredFromCheckpoint: restored,
@@ -575,9 +593,48 @@ async function commandIrisMatch(args: string[]): Promise<number> {
   }
 }
 
+async function commandPlatformFill(args: string[]): Promise<number> {
+  const { values } = parseArgs({
+    args,
+    options: {
+      days: { type: "string" },
+      "feed-version-ids": { type: "string" },
+      apply: { type: "boolean" },
+      "allow-shared": { type: "boolean" },
+    },
+  });
+  const { days, feedVersionIds: ids, apply, allowShared } = platformFillArgs(values);
+  const { fillDay, planWindow, platformsFromPlans } = await import("./platform-fill.ts");
+  const root = recordingsDir();
+  const sources = sourcesArg(IRIS_SOURCE).filter(
+    (source) => irisRecording(source)?.endpoint === "plan",
+  );
+  const db = await openDatabase(allowShared, !apply);
+  let releaseLock: (() => Promise<void>) | undefined;
+  try {
+    if (apply) releaseLock = await holdWriterLock(db);
+    for (const day of days) {
+      const { from, to } = planWindow(day);
+      const timetables = await loadTimetables(db, { at: to, max: MAX_TIMETABLES, ids });
+      const { wanted, bySegment } = await recordsInWindow(root, sources, from, to);
+      const { platforms, answers, unreadable } = await platformsFromPlans(
+        payloadsInOrder(root, wanted, bySegment),
+        new Matcher(timetables),
+      );
+      const result = await fillDay(db, platforms, day, apply);
+      print(JSON.stringify({ ...result, applied: apply, answers, unreadable }));
+    }
+    return 0;
+  } finally {
+    await releaseLock?.();
+    await db.destroy();
+  }
+}
+
 const COMMANDS: Record<string, (args: string[]) => Promise<number>> = {
   "iris-match": commandIrisMatch,
   live: commandLive,
+  "platform-fill": commandPlatformFill,
   replay: commandReplay,
   check: commandCheck,
   reset: commandReset,

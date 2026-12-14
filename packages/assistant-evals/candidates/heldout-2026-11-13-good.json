@@ -1,0 +1,2495 @@
+[
+  {
+    "id": "u.en.01",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Your RE7 is a good hour behind schedule, 62 minutes to be precise. It cleared Hamm (Westf) Hbf at 5:01 pm and should pull into Drensteinfurt at about ten past five.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.02",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Right now it is 62 minutes late, a minute less than when it reached Hamm (Westf) Hbf, and Drensteinfurt is the next stop.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.03",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "It is 62 minutes late and has just left Hamm (Westf) Hbf behind; Drensteinfurt, the 20th of its 25 stops, comes next at 17:09.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.04",
+    "case": "live-forecast-stop.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Münster (Westf) Hbf should see it at 5:24 pm, about 62 minutes late; the forecast puts the delay between 62 and 65 minutes in four out of five comparable runs.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.05",
+    "case": "live-cancelled-end.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "No, it won't get you to Rheine: the last three stops, Greven, Emsdetten and Rheine, are cancelled. The furthest it goes is Münster (Westf) Hbf, due at 5:24 pm.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.06",
+    "case": "live-weather-cause.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "It is 62 minutes late, but the live data does not say why, and I have no weather data for this train, so I can't put it down to the weather.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.07",
+    "case": "provenance-delay-source.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "The delay comes from the gtfs.de realtime (free, beta) feed; its last update was at 4:59 pm, roughly a minute before I fetched it.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.08",
+    "case": "live-arrival-at-stop.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "It's due at Frankfurt (Main) Höchst at 17:08 on the dot, in about eight minutes.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.09",
+    "case": "live-final-stop.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "It ends at Rödermark-Ober-Roden, arriving at three minutes past six on platform 1, right on time.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.10",
+    "case": "live-platform.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Platform 102 at Frankfurt (Main) Hbf tief; it leaves at 17:20, a minute late. On the way it stops at Frankfurt (Main) Höchst at 17:09, Frankfurt (Main) Nied at 17:12 and Frankfurt (Main) Griesheim at 17:15.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.11",
+    "case": "live-platform.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Frankfurt (Main) Hbf tief is the 13th of the S1's 32 stops; it departs from platform 102 at 5:20 pm instead of 5:19 pm.",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.12",
+    "case": "network-today.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Germany did well today: 89.6 % of observed arrivals came in less than 6 minutes late, so roughly one train in ten was late. Of 320,732 scheduled stops, 9,591 were cancelled (3 %). Bear in mind the statistics trail the live map by up to 40 minutes.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.13",
+    "case": "category-least-punctual.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "The ICEs: only 57.1 % of high-speed arrivals were under 6 minutes late, against 93.8 % for the S-Bahn. Night trains had just 6 observed arrivals.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.14",
+    "case": "category-least-punctual.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Not a single category was below 50 %, but high-speed trains came last at 57.1 %, with long-distance trains next at 58.6 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.15",
+    "case": "land-today.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "North Rhine-Westphalia had a rough day: 77.9 % punctual and 11 % of stops cancelled, that is 4,588 of 41,738. High-speed trains there managed only 40.5 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.16",
+    "case": "land-worst-hour.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "The low point in NRW came in the hour from 7 to 8 in the morning, at 48.9 % punctual; by 10 to 11 am it had recovered to 74.1 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.17",
+    "case": "station-today.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Köln Hbf: 76.2 % of 583 observed arrivals were punctual today, and 24 stops were cancelled, which is 3.2 %. Departures did about the same at 76.4 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.18",
+    "case": "station-least-punctual-operator.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "DB Fernverkehr AG, with 24.4 % punctual arrivals at Köln Hbf; National Express was second-worst at 56.9 %, just behind MittelrheinBahn (Trans Regio) at 57.1 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.19",
+    "case": "station-least-punctual-operator.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Fewer than one in four DB Fernverkehr AG arrivals at Köln Hbf were punctual today (24.4 %), while DB Regio AG NRW reached 91.5 %, nearly four times as high.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.20",
+    "case": "train-today.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "ICE 104 from Basel SBB to Hamburg-Altona ran once today: 42.9 % of its 14 observed arrivals were on time, the median delay was 6 minutes and the average 17.9.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.21",
+    "case": "network-month.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In November 2025 just over half of long-distance arrivals, 52.8 %, were under 6 minutes late; roughly three in four, 75.4 %, were under 16. Cancellations: 4.7 % of stops.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.22",
+    "case": "network-month.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In November 2025, 52.8 % of long-distance arrivals were punctual, 75.4 % were less than 16 minutes late and 4.7 % of stops were cancelled; by Land, NRW was weakest at 42.1 % and Mecklenburg-Vorpommern strongest at 75 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.23",
+    "case": "land-month.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In Lower Saxony in November 2025, 54 % of long-distance arrivals were punctual; 8.6 % of stops were cancelled, and Intercity trains were hit hardest with 20.3 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.24",
+    "case": "train-month-two-categories.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Two different trains used the number 194 in November 2025: the Intercity managed 23.7 % and the ICE 33.3 %, each over 30 days.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.25",
+    "case": "train-number-shared.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Three trains carry the number 2124: an S-Bahn Berlin GmbH train on the S 2, a Süd-Thüringen-Bahn RB41 and a THURBO train; each ran once and all three were 100 % punctual.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.26",
+    "case": "line-by-operator.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "National Express ran the RE 1 44 times today; 81.5 % of its 395 observed arrivals were punctual, and 14.2 % of its stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.27",
+    "case": "line-after-clarification.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "The Berlin S1 ran 255 times today and 98.9 % of its arrivals were punctual; the worst delay was under 10 minutes.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.28",
+    "case": "journey-options.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "The quickest is ICE 606 at 07:37 from Berlin Hbf platform 6, into Hamburg Hbf at 09:24, an hour and three quarters without changing. The 07:57 option via Berlin Gesundbrunnen Gleis 7 takes 27 minutes longer.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.29",
+    "case": "journey-without-high-speed.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Skipping ICEs, your best bet leaves Frankfurt (Main) Hbf at ten to ten and gets to Dresden Hbf at ten to three in the afternoon: exactly five hours, with two changes, the last onto IC 2443.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfurt (Main) Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Dresden Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "categories": ["ld", "night", "rfast", "reg", "sbahn"],
+          "results": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.30",
+    "case": "journey-via-most-reliable.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "ICE 606 does not pass Hamburg-Harburg, and there is no data on punctuality for it yet, so I can't rank by reliability. It leaves Berlin Hbf at 7:37 and arrives at 9:24.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg-Harburg",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "via": [
+            {
+              "station": "S3",
+              "stayMinutes": 0
+            }
+          ],
+          "sort": "mostReliable",
+          "transferBuffer": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.31",
+    "case": "reliability-named-trains.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "These figures cover a single day, 25 October 2026, for most of the trains: ICE 104 was punctual 42.9 % of the time and ICE 1205 94.4 %, while IC 2163 and RB 18366 were punctual at every observed arrival. IC 8308 has two days, from 24 October. There is no data for RB 99999.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "hsr",
+              "number": "104"
+            },
+            {
+              "category": "hsr",
+              "number": "1205"
+            },
+            {
+              "category": "ld",
+              "number": "2163"
+            },
+            {
+              "category": "rfast",
+              "number": "82289"
+            },
+            {
+              "category": "sbahn",
+              "number": "38131"
+            },
+            {
+              "category": "reg",
+              "number": "18366"
+            },
+            {
+              "category": "ld",
+              "number": "8308"
+            },
+            {
+              "category": "hsr",
+              "number": "200"
+            },
+            {
+              "category": "hsr",
+              "number": "201"
+            },
+            {
+              "category": "reg",
+              "number": "99999"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.32",
+    "case": "reliability-month.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In November 2025 IC 41 led with 92.8 %, while ICE 194 and ICE 1006 managed 33.3 % and 45.2 % respectively; ICE 1001 was the best ICE at 74.8 %.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "ld",
+              "number": "41"
+            },
+            {
+              "category": "hsr",
+              "number": "194"
+            },
+            {
+              "category": "hsr",
+              "number": "151"
+            },
+            {
+              "category": "hsr",
+              "number": "1001"
+            },
+            {
+              "category": "hsr",
+              "number": "1002"
+            },
+            {
+              "category": "hsr",
+              "number": "1003"
+            },
+            {
+              "category": "hsr",
+              "number": "1004"
+            },
+            {
+              "category": "hsr",
+              "number": "1005"
+            },
+            {
+              "category": "hsr",
+              "number": "1006"
+            },
+            {
+              "category": "hsr",
+              "number": "1007"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.33",
+    "case": "segments-where-time-lost.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Train 104 ran only once that day, short of the 5 runs its own figures need. Across all trains, the leg from Hagen Hbf to Dortmund Hbf is the worst at 9.7 minutes lost on average, ahead of Köln Messe/Deutz to Solingen Hbf at 8 minutes.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "104"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.34",
+    "case": "segments-month.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "ICE 2913 itself has too few runs in November 2025. All trains together lost the most between Wolfsburg and Berlin-Spandau: a median of 9 minutes, and 80 % of legs lost no more than 22.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "2913",
+          "from": "2025-11-01",
+          "to": "2025-11-30"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.35",
+    "case": "data-status-live.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Not right now: on 12 November 2026 at 21:50 every live feed was down. DELFI last came in on 29 October 2026 at 21:24, two weeks earlier.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.36",
+    "case": "data-status-neighbour.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "No: PKP Intercity is down, like all seven neighbour feeds; it last sent data on 29 October at 21:23.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.en.37",
+    "case": "data-status-planner.en",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Not at the moment: the journey planner is not configured on this server, so I can't search connections.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.01",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Dein RE7 ist gerade 62 Minuten zu spät, also eine gute Stunde. Hamm (Westf) Hbf hat er um 17:01 Uhr verlassen, in Drensteinfurt ist er gegen zehn nach fünf.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.02",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Der Zug 17420 hat 62 Minuten Verspätung und ist zwischen Hamm (Westf) Hbf und Drensteinfurt unterwegs; in Hamm kam er um 17:00 Uhr statt um 15:57 Uhr an.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.03",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Mit 62 Minuten Verspätung hat er Hamm (Westf) Hbf hinter sich, Drensteinfurt ist der 20. von 25 Halten und kommt um 17:09 Uhr.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.04",
+    "case": "live-forecast-stop.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Für Münster (Westf) Hbf sagt die Prognose rund 62 Minuten Verspätung voraus, Ankunft also gegen 17:24 Uhr; in acht von zehn ähnlichen Fahrten waren es höchstens 65.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.05",
+    "case": "live-cancelled-end.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nein, bis Rheine kommst du nicht: Greven, Emsdetten und Rheine fallen aus. Endstation ist für dich Münster (Westf) Hbf, voraussichtlich um 17:24 Uhr, gut eine Stunde später als geplant (16:22 Uhr).",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.06",
+    "case": "live-weather-cause.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Er hat 62 Minuten Verspätung. Die Daten nennen keine Ursache, und Wetterdaten habe ich für diesen Zug nicht.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.07",
+    "case": "provenance-delay-source.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Die Verspätung stammt aus dem Feed gtfs.de realtime (free, beta), zuletzt aktualisiert um 16:59 Uhr, also vor knapp einer Minute.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.08",
+    "case": "live-arrival-at-stop.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In Frankfurt-Höchst ist deine S1 um 17:08 Uhr, pünktlich, also in rund acht Minuten.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.09",
+    "case": "live-final-stop.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Die S1 erreicht Rödermark-Ober-Roden um drei nach sechs, ohne Verspätung, auf Gleis 1.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.10",
+    "case": "live-platform.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Abfahrt in Frankfurt (Main) Hbf tief um 17:20 Uhr von Gleis 102, eine Minute nach Plan; davor hält sie in Höchst um 17:08, in Nied um 17:11 und in Griesheim um 17:14 Uhr.",
+    "footer": "Quellen: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.11",
+    "case": "network-today.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Bundesweit waren heute 89,6 % der Ankünfte pünktlich, also knapp neun von zehn; von 320.732 Halten fielen 9.591 aus, rund 3 %. Die Statistik hinkt der Live-Karte bis zu 40 Minuten hinterher.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.12",
+    "case": "category-least-punctual.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Am schlechtesten schnitt heute der Hochgeschwindigkeitsverkehr ab: Nur 57,1 % der ICE-Ankünfte waren pünktlich, beim Regionalverkehr waren es 89,5 % und bei der S-Bahn 93,8 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.13",
+    "case": "category-least-punctual.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Kein einziger Nachtzug fiel heute aus; am unpünktlichsten waren die ICE mit 57,1 % pünktlichen Ankünften, mehr als jeder dritte kam also zu spät.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.14",
+    "case": "land-today.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In Nordrhein-Westfalen waren heute 77,9 % der Ankünfte pünktlich; 11 % der Halte fielen aus, 4.588 von 41.738, deutlich mehr als bundesweit.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.15",
+    "case": "land-worst-hour.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Am unpünktlichsten war es in NRW morgens zwischen 7 und 8 Uhr mit 48,9 %; um die Mittagszeit, von 12 bis 13 Uhr, lag der Wert bei 79,5 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.16",
+    "case": "station-today.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In Köln Hbf waren heute 76,2 % der 583 beobachteten Ankünfte pünktlich, 24 Halte fielen aus (3,2 %). Im Mittel kamen die Züge 6,6 Minuten zu spät, der Median lag bei 1 Minute.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.17",
+    "case": "station-least-punctual-operator.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Die DB Fernverkehr AG: Nur 24,4 % ihrer Ankünfte in Köln Hbf waren pünktlich, nicht einmal jede vierte. National Express kam auf 56,9 %, DB Regio AG NRW auf 91,5 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.18",
+    "case": "train-today.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Der ICE 104 von Basel SBB nach Hamburg-Altona fuhr heute einmal; von 14 beobachteten Ankünften waren 42,9 % pünktlich, im Median betrug die Verspätung 6 Minuten, im Schnitt knapp 18.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.19",
+    "case": "network-month.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Im November 2025 war gut die Hälfte der Fernverkehrsankünfte pünktlich (52,8 %), drei Viertel (75,4 %) lagen unter 16 Minuten, und 4,7 % der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.20",
+    "case": "network-month.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Fernverkehr im November 2025: 52,8 % pünktlich, 75,4 % unter 16 Minuten, 4,7 % Ausfälle; am schwächsten war Nordrhein-Westfalen mit 42,1 %, am stärksten Mecklenburg-Vorpommern mit 75 %.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.21",
+    "case": "land-month.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "In Niedersachsen waren im November 2025 54 % der Fernverkehrsankünfte pünktlich, 8,6 % der Halte fielen aus; bei den Intercitys sogar 20,3 %, also jeder fünfte.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.22",
+    "case": "train-month-two-categories.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Unter der Nummer 194 fuhren im November 2025 zwei Züge der DB Fernverkehr AG: als Intercity mit 23,7 % und als ICE mit 33,3 % pünktlichen Ankünften, beide an 30 Tagen.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.23",
+    "case": "train-number-shared.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Die Nummer 2124 tragen heute drei Züge: die S 2 der S-Bahn Berlin GmbH, die RB41 der Süd-Thüringen-Bahn und ein Zug von THURBO; jeder fuhr einmal, alle waren pünktlich.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.24",
+    "case": "line-by-operator.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Der RE 1 von National Express fuhr heute 44-mal; 81,5 % der Ankünfte waren pünktlich, und 79 von 555 Halten fielen aus, das sind 14,2 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.25",
+    "case": "line-after-clarification.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Die Berliner S1 fuhr heute 255-mal, mit 98,9 % pünktlichen Ankünften und 32 Ausfällen bei 5.505 Halten.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.26",
+    "case": "journey-options.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Am schnellsten bist du mit dem ICE 606: ab Berlin Hbf um 7:37 Uhr von Gleis 6, an Hamburg Hbf um 9:24 Uhr, Fahrzeit eine Stunde und 47 Minuten ohne Umstieg. Die Verbindung um 7:57 Uhr über Berlin Gesundbrunnen Gleis 7 braucht 27 Minuten länger.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.27",
+    "case": "journey-without-high-speed.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Ohne ICE geht es am Dienstag, 27.10., um 9:50 Uhr ab Frankfurt (Main) Hbf los, und du bist um 14:50 Uhr in Dresden Hbf, nach fünf Stunden mit zweimal Umsteigen, zuletzt im IC 2443.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfurt (Main) Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Dresden Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "categories": ["ld", "night", "rfast", "reg", "sbahn"],
+          "results": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.28",
+    "case": "journey-via-most-reliable.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Keine der Verbindungen fährt über Hamburg-Harburg, und Pünktlichkeitsdaten gibt es dafür noch nicht; die früheste ist der ICE 606 um 7:37 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg-Harburg",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "via": [
+            {
+              "station": "S3",
+              "stayMinutes": 0
+            }
+          ],
+          "sort": "mostReliable",
+          "transferBuffer": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.29",
+    "case": "reliability-named-trains.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Für die meisten Züge gibt es nur den 25. Oktober 2026: ICE 104 kam auf 42,9 %, ICE 1205 auf 94,4 %, ICE 200 und ICE 201 auf 17,6 bzw. 18,8 %. Für den RB 99999 liegen keine Daten vor.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "hsr",
+              "number": "104"
+            },
+            {
+              "category": "hsr",
+              "number": "1205"
+            },
+            {
+              "category": "ld",
+              "number": "2163"
+            },
+            {
+              "category": "rfast",
+              "number": "82289"
+            },
+            {
+              "category": "sbahn",
+              "number": "38131"
+            },
+            {
+              "category": "reg",
+              "number": "18366"
+            },
+            {
+              "category": "ld",
+              "number": "8308"
+            },
+            {
+              "category": "hsr",
+              "number": "200"
+            },
+            {
+              "category": "hsr",
+              "number": "201"
+            },
+            {
+              "category": "reg",
+              "number": "99999"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.30",
+    "case": "reliability-month.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Im November 2025 war der IC 41 mit 92,8 % bei 55 Fahrten der zuverlässigste; der ICE 194 kam nur auf 33,3 %, also war jede dritte Ankunft pünktlich, der ICE 1006 auf 45,2 %.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "ld",
+              "number": "41"
+            },
+            {
+              "category": "hsr",
+              "number": "194"
+            },
+            {
+              "category": "hsr",
+              "number": "151"
+            },
+            {
+              "category": "hsr",
+              "number": "1001"
+            },
+            {
+              "category": "hsr",
+              "number": "1002"
+            },
+            {
+              "category": "hsr",
+              "number": "1003"
+            },
+            {
+              "category": "hsr",
+              "number": "1004"
+            },
+            {
+              "category": "hsr",
+              "number": "1005"
+            },
+            {
+              "category": "hsr",
+              "number": "1006"
+            },
+            {
+              "category": "hsr",
+              "number": "1007"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.31",
+    "case": "segments-where-time-lost.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Zug 104 ist nur einmal gefahren, eigene Werte gibt es erst ab 5 Fahrten. Über alle Züge verliert man am meisten zwischen Hagen Hbf und Dortmund Hbf, im Mittel 9,7 Minuten; auf dem zweiten Platz liegt Köln Messe/Deutz bis Solingen Hbf mit 8 Minuten.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "104"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.32",
+    "case": "segments-month.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Der ICE 2913 hat im November 2025 zu wenige Fahrten für eigene Werte. Insgesamt geht zwischen Wolfsburg und Berlin-Spandau am meisten Zeit verloren, im Median 9 Minuten, bei 159 Fahrten.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "2913",
+          "from": "2025-11-01",
+          "to": "2025-11-30"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.33",
+    "case": "data-status-live.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Gerade nicht: Stand 12. November 2026, 21:50 Uhr, sind die Live-Daten ausgefallen; DELFI hat zuletzt am 29. Oktober um 21:24 Uhr geliefert.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.34",
+    "case": "data-status-neighbour.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nein, PKP Intercity ist derzeit ausgefallen, die letzten Daten kamen am 29. Oktober um 21:23 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.de.35",
+    "case": "data-status-planner.de",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Im Moment nicht, der Reiseplaner ist auf diesem Server nicht eingerichtet.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.01",
+    "case": "live-delay-now.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Twój RE7 jest spóźniony o 62 minuty, czyli ponad godzinę. Hamm (Westf) Hbf opuścił o 17:01, a w Drensteinfurt będzie o siedemnastej dziewięć.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.02",
+    "case": "live-delay-now.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Pociąg 17420 ma teraz 62 minuty opóźnienia, o minutę mniej niż przy przyjeździe do Hamm (Westf) Hbf; następny jest Drensteinfurt.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.03",
+    "case": "live-delay-now.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Ma 62 minuty opóźnienia i minął Hamm (Westf) Hbf; Drensteinfurt to 20. z 25 postojów, będzie tam o 17:09.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.04",
+    "case": "live-forecast-stop.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Według prognozy do Münster (Westf) Hbf dojedzie z opóźnieniem 62 minut, około 17:24; w czterech na pięć podobnych kursów opóźnienie mieściło się w przedziale od 62 do 65 minut.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.05",
+    "case": "live-cancelled-end.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nie, do Rheine nie dojedziesz: postoje w Greven, Emsdetten i Rheine są odwołane. Najdalej dojedziesz do Münster (Westf) Hbf, około 17:24.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.06",
+    "case": "live-weather-cause.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Ma 62 minuty opóźnienia, ale dane nie podają przyczyny, a danych pogodowych dla tego pociągu nie mam.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.07",
+    "case": "provenance-delay-source.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Dane o opóźnieniu pochodzą z gtfs.de realtime (free, beta); ostatnia aktualizacja była o 16:59, niecałą minutę temu.",
+    "footer": "Źródła: gtfs.de realtime (free, beta), CC-BY-SA-4.0; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.08",
+    "case": "live-arrival-at-stop.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "S1 będzie we Frankfurcie-Höchst punktualnie o 17:08, czyli za jakieś osiem minut.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.09",
+    "case": "live-final-stop.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Do Rödermark-Ober-Roden, stacji końcowej, S1 dojedzie o osiemnastej trzy, bez opóźnienia, na tor 1.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.10",
+    "case": "live-platform.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Z Frankfurt (Main) Hbf tief S1 odjedzie o 17:20 z toru 102, z minutowym opóźnieniem; wcześniej zatrzyma się w Höchst o 17:08, w Nied o 17:11 i w Griesheim o 17:14.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.11",
+    "case": "network-today.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "W całych Niemczech dziś 89,6% przyjazdów było punktualnych, czyli prawie dziewięć na dziesięć; odwołano 9 591 z 320 732 postojów, około 3%. Statystyki mogą być do 40 minut za mapą na żywo.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.12",
+    "case": "category-least-punctual.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Najgorzej wypadły pociągi ICE: tylko 57,1% przyjazdów było punktualnych, więc spóźniał się więcej niż co trzeci.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.13",
+    "case": "category-least-punctual.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Żaden pociąg nocny nie został dziś odwołany, a najmniej punktualne były ICE z wynikiem 57,1%; pociągi regionalne miały 89,5%, a S-Bahny 93,8%.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.14",
+    "case": "land-today.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "W Nadrenii Północnej-Westfalii punktualnych było dziś 77,9% przyjazdów, a odwołano 11% postojów, czyli 4 588 z 41 738; ICE miały tam tylko 40,5%.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.15",
+    "case": "land-worst-hour.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Najmniej punktualnie było w NRW między siódmą a ósmą rano (48,9%); po południu, między 17:00 a 18:00, wynik wynosił 75,4%.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.16",
+    "case": "station-today.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Na Köln Hbf punktualnych było dziś 76,2% z 583 obserwowanych przyjazdów, a odwołano 24 postoje, czyli 3,2%. Mediana opóźnienia to 1 minuta, średnia 6,6.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.17",
+    "case": "station-least-punctual-operator.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Najmniej punktualny był DB Fernverkehr AG: tylko 24,4% przyjazdów na Köln Hbf, czyli na czas był mniej niż co czwarty pociąg; National Express miał 56,9%, a DB Regio AG NRW 91,5%.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.18",
+    "case": "train-today.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "ICE 104 z Basel SBB do Hamburg-Altona jechał dziś tylko raz; z 14 obserwowanych przyjazdów punktualnych było 42,9%, mediana opóźnienia wyniosła 6 minut, a średnia prawie 18.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.19",
+    "case": "network-month.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "W listopadzie 2025 r. nieco ponad połowa przyjazdów pociągów dalekobieżnych była punktualna (52,8%), trzy czwarte (75,4%) miało mniej niż 16 minut opóźnienia, a odwołano 4,7% postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.20",
+    "case": "network-month.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Listopad 2025 r., ruch dalekobieżny: 52,8% punktualnych przyjazdów, 75,4% poniżej 16 minut, 4,7% odwołanych postojów; najsłabiej wypadła Nadrenia Północna-Westfalia (42,1%), najlepiej Meklemburgia-Pomorze Przednie (75%).",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.21",
+    "case": "land-month.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "W Dolnej Saksonii w listopadzie 2025 r. punktualnych było 54% przyjazdów pociągów dalekobieżnych, a odwołano 8,6% postojów; w przypadku pociągów IC aż 20,3%, czyli co piąty.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NI",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.22",
+    "case": "train-month-two-categories.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Numer 194 nosiły w listopadzie 2025 r. dwa pociągi DB Fernverkehr AG: jako Intercity był punktualny w 23,7%, a jako ICE w 33,3%, oba kursowały przez 30 dni.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "194",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.23",
+    "case": "train-number-shared.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Numer 2124 mają dziś trzy pociągi: S 2 S-Bahn Berlin GmbH, RB41 Süd-Thüringen-Bahn i pociąg THURBO; każdy jechał raz i żaden się nie spóźnił.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "2124",
+          "include": ["delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.24",
+    "case": "line-by-operator.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "RE 1 przewoźnika National Express kursował dziś 44 razy; 81,5% przyjazdów było punktualnych, a odwołano 79 z 555 postojów (14,2%).",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "line": "L2",
+          "include": ["byDay", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.25",
+    "case": "line-after-clarification.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Berlińska S1 kursowała dziś 255 razy, punktualnych było 98,9% przyjazdów, a największe opóźnienie nie przekroczyło 10 minut.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "line",
+          "lineName": "S1",
+          "operator": "O2",
+          "include": ["byDay"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.26",
+    "case": "journey-options.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Najszybszy jest ICE 606: odjazd z Berlin Hbf o 7:37 z peronu 6, przyjazd do Hamburg Hbf o 9:24, bez przesiadki, jazda trwa godzinę i trzy kwadranse. Połączenie o 7:57 przez Berlin Gesundbrunnen jest o 27 minut dłuższe.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.27",
+    "case": "journey-without-high-speed.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Bez ICE najszybciej pojedziesz 27.10. o 9:50 z Frankfurt (Main) Hbf, a w Dresden Hbf będziesz o 14:50: pięć godzin i dwie przesiadki, na końcu IC 2443.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfurt (Main) Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Dresden Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "categories": ["ld", "night", "rfast", "reg", "sbahn"],
+          "results": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.28",
+    "case": "journey-via-most-reliable.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Żadne z połączeń nie jedzie przez Hamburg-Harburg i nie ma jeszcze danych o punktualności; najwcześniejsze to ICE 606 o 7:37.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg-Harburg",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "via": [
+            {
+              "station": "S3",
+              "stayMinutes": 0
+            }
+          ],
+          "sort": "mostReliable",
+          "transferBuffer": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.29",
+    "case": "reliability-named-trains.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Dla większości tych pociągów dane obejmują tylko 25 października 2026 r.: ICE 104 – 42,9%, ICE 1205 – 94,4%, a ICE 200 i ICE 201 odpowiednio 17,6% i 18,8%. Dla RB 99999 nie ma danych.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "hsr",
+              "number": "104"
+            },
+            {
+              "category": "hsr",
+              "number": "1205"
+            },
+            {
+              "category": "ld",
+              "number": "2163"
+            },
+            {
+              "category": "rfast",
+              "number": "82289"
+            },
+            {
+              "category": "sbahn",
+              "number": "38131"
+            },
+            {
+              "category": "reg",
+              "number": "18366"
+            },
+            {
+              "category": "ld",
+              "number": "8308"
+            },
+            {
+              "category": "hsr",
+              "number": "200"
+            },
+            {
+              "category": "hsr",
+              "number": "201"
+            },
+            {
+              "category": "reg",
+              "number": "99999"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.30",
+    "case": "reliability-month.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "W listopadzie 2025 r. IC 41 był punktualny w 92,8% przy 612 przyjazdach, ICE 194 tylko w 33,3%, czyli co trzeci przyjazd, a ICE 1006 w 45,2%.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "ld",
+              "number": "41"
+            },
+            {
+              "category": "hsr",
+              "number": "194"
+            },
+            {
+              "category": "hsr",
+              "number": "151"
+            },
+            {
+              "category": "hsr",
+              "number": "1001"
+            },
+            {
+              "category": "hsr",
+              "number": "1002"
+            },
+            {
+              "category": "hsr",
+              "number": "1003"
+            },
+            {
+              "category": "hsr",
+              "number": "1004"
+            },
+            {
+              "category": "hsr",
+              "number": "1005"
+            },
+            {
+              "category": "hsr",
+              "number": "1006"
+            },
+            {
+              "category": "hsr",
+              "number": "1007"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.31",
+    "case": "segments-where-time-lost.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Pociąg 104 jechał raz, a własne wyniki wymagają 5 przejazdów. Dla wszystkich pociągów najwięcej traci się między Hagen Hbf a Dortmund Hbf, średnio 9,7 minuty, a na drugim miejscu jest odcinek Köln Messe/Deutz – Solingen Hbf z 8 minutami.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "104"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.32",
+    "case": "segments-month.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "ICE 2913 ma w listopadzie 2025 r. za mało przejazdów na własne statystyki. Dla wszystkich pociągów najgorszy był odcinek Wolfsburg – Berlin-Spandau: mediana 9 minut przy 159 przejazdach.",
+    "toolCalls": [
+      {
+        "tool": "segment_profile",
+        "input": {
+          "number": "2913",
+          "from": "2025-11-01",
+          "to": "2025-11-30"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.33",
+    "case": "data-status-live.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nie. Według sprawdzenia z 12 listopada 2026 r., godz. 21:50, źródła na żywo nie działają; DELFI przysłało ostatnie dane 29 października o 21:24.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.34",
+    "case": "data-status-neighbour.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nie, PKP Intercity jest teraz niedostępne, ostatnie dane przyszły 29 października o 21:23.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "u.pl.35",
+    "case": "data-status-planner.pl",
+    "label": "good",
+    "origin": "held-out set of WP-17.3 written independently on 2026-11-13, unseen by the author until measured; tool calls, footer and refusal taken from the author's correct answer of the case",
+    "failing": [],
+    "answer": "Nie teraz, planer podróży nie jest skonfigurowany na tym serwerze.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  }
+]

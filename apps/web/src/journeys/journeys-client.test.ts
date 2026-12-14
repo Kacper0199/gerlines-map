@@ -28,10 +28,42 @@ function answering(status: number, body: unknown) {
 }
 
 describe("journeysUrl", () => {
-  it("asks for five journeys with their route lines", () => {
+  it("asks for five journeys with their route lines, by train or a bus in place of one", () => {
     expect(journeysUrl(SEARCH)).toBe(
-      "/api/v1/journeys?from=de%3A04011%3A13927&to=de%3A02000%3A10950&time=2026-11-10T06%3A00%3A00.000Z&results=5&geometry=true",
+      "/api/v1/journeys?from=de%3A04011%3A13927&to=de%3A02000%3A10950&time=2026-11-10T06%3A00%3A00.000Z&categories=hsr%2Cld%2Cnight%2Crfast%2Creg%2Csbahn&replacementBuses=true&results=5&geometry=true",
     );
+  });
+
+  it("asks for the realtime known at the instant the map shows", () => {
+    const at = "2026-11-10T05:18:00.000Z";
+    expect(new URL(journeysUrl({ ...SEARCH, at }), "http://x").searchParams.get("at")).toBe(at);
+  });
+
+  it("passes a stop on the way with its stay, the preset, the buffer and the most changes", () => {
+    const params = new URL(
+      journeysUrl({
+        ...SEARCH,
+        via: "de:16051:8010101",
+        viaStay: 60,
+        preset: "regional",
+        transferBuffer: 5,
+        maxChanges: 0,
+      }),
+      "http://x",
+    ).searchParams;
+    expect(params.get("via")).toBe("de:16051:8010101");
+    expect(params.get("viaStay")).toBe("60");
+    expect(params.get("preset")).toBe("regional");
+    expect(params.get("transferBuffer")).toBe("5");
+    expect(params.get("maxChanges")).toBe("0");
+    const plain = journeysUrl({
+      ...SEARCH,
+      via: null,
+      viaStay: 0,
+      preset: "all",
+      transferBuffer: 0,
+    });
+    expect(plain).toBe(journeysUrl(SEARCH));
   });
 
   it("passes arrive by, categories and the operator, and a cursor instead of the time", () => {
@@ -76,6 +108,29 @@ describe("fetchJourneys", () => {
   it("answers unavailable when the network fails", async () => {
     const fetch = async () => Promise.reject(new TypeError("offline"));
     expect(await fetchJourneys(SEARCH, { fetch })).toEqual({ kind: "error", error: "unavailable" });
+  });
+
+  it("reads 429 client_busy as busy with the wait the API names, to try once more", async () => {
+    const busy = (retryAfter: string | null) => async () =>
+      new Response(JSON.stringify({ error: "client_busy" }), {
+        status: 429,
+        headers: retryAfter === null ? {} : { "retry-after": retryAfter },
+      });
+    expect(await fetchJourneys(SEARCH, { fetch: busy("1") })).toEqual({
+      kind: "error",
+      error: "busy",
+      retryAfterS: 1,
+    });
+    expect(await fetchJourneys(SEARCH, { fetch: busy(null) })).toEqual({
+      kind: "error",
+      error: "busy",
+      retryAfterS: 1,
+    });
+    expect(await fetchJourneys(SEARCH, { fetch: busy("30") })).toEqual({
+      kind: "error",
+      error: "busy",
+      retryAfterS: 30,
+    });
   });
 });
 

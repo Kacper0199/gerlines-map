@@ -1,0 +1,29 @@
+{
+  "about": "Top three answers of WP-13.4 to exact names whose second or third answer differs from main before WP-13.4: words inside longer words are no longer found and names two typos away are hidden when a name matches as typed. Found with test/search-compare.ts over test/fixtures/search-corpus.json.gz, locale de.",
+  "pins": [
+    {
+      "q": "Pommern",
+      "top": ["station:Pommern", "place:Pommern", "station:Gommern"]
+    },
+    {
+      "q": "Büren",
+      "top": ["place:Büren", "station:Düren", "station:Beuren"]
+    },
+    {
+      "q": "Heubach",
+      "top": ["place:Heubach"]
+    },
+    {
+      "q": "RB5",
+      "top": [
+        "line:RB5|cantus Verkehrsgesellschaft",
+        "line:RB5|vogtlandbahn - Die Länderbahn GmbH DLB",
+        "line:RB58|Bayerische Regiobahn"
+      ]
+    },
+    {
+      "q": "Hamburg Hauptbahnhof",
+      "top": ["station:Hamburg Hbf", "station:Homburg (Saar) Hbf"]
+    }
+  ]
+}

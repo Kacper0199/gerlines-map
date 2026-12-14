@@ -133,9 +133,43 @@ describe("sources and licences list", () => {
   it("keeps BKG and Natural Earth with their licences", () => {
     const bkg = SOURCES.find((entry) => entry.id === "bkgVg250");
     expect(bkg?.licences.map((licence) => licence.name)).toEqual(["DL-DE BY 2.0"]);
-    expect(bkg?.attribution).toEqual({ note: "changed", holder: "© GeoBasis-DE / BKG (2026)" });
+    const credit = {
+      note: "linked",
+      parts: [
+        { text: "© BKG (2026)", href: "https://www.bkg.bund.de" },
+        { text: "dl-de/by-2-0", href: "https://www.govdata.de/dl-de/by-2-0" },
+        { text: "(Daten verändert)", href: null },
+      ],
+    };
+    for (const id of ["bkgVg250", "bkgPlaces", "bkgTowns"]) {
+      expect(SOURCES.find((entry) => entry.id === id)?.attribution, id).toEqual(credit);
+    }
     const ne = SOURCES.find((entry) => entry.id === "naturalEarth");
     expect(ne?.licences.map((licence) => licence.name)).toEqual(["Public domain"]);
+  });
+
+  it("credits an icon set only when a package of the app depends on it", () => {
+    const dependencies = ["../../package.json", "../../../../packages/ui/package.json"].flatMap(
+      (path) => {
+        const manifest = JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+        return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
+      },
+    );
+    const iconSets = SOURCES.filter((entry) => /icons/i.test(entry.provider));
+    expect(iconSets.map((entry) => entry.id)).toEqual(["phosphor"]);
+    expect(dependencies).toContain("@phosphor-icons/core");
+    expect(SOURCES.some((entry) => /lucide/i.test(entry.provider))).toBe(false);
+  });
+
+  it("credits DWD for the station forecast the panel shows, as docs/data-sources.md says", () => {
+    const forecast = SOURCES.find((entry) => entry.id === "dwdForecast");
+    expect(forecast).toMatchObject({ attribution: "Deutscher Wetterdienst", status: "used" });
+    expect(forecast?.licences.map((licence) => licence.name)).toEqual(["CC BY 4.0"]);
+    const row = DATA_SOURCES.split("\n").find((line) =>
+      line.startsWith("| DWD MOSMIX_L point forecasts |"),
+    );
+    expect(row).toContain("CC BY 4.0");
+    expect(row).toContain(`Source: ${forecast?.attribution}`);
   });
 
   it("lists DB StaDa for station names with its credit", () => {

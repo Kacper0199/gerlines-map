@@ -1,8 +1,18 @@
 import { expect, test } from "../support/test.ts";
 
-const CATEGORY = { en: "Category", de: "Kategorie", pl: "Kategoria" } as const;
+const CATEGORY = {
+  en: "Category",
+  de: "Kategorie",
+  cs: "Kategorie",
+  da: "Kategori",
+  es: "Categoría",
+  fr: "Catégorie",
+  it: "Categoria",
+  nl: "Categorie",
+  pl: "Kategoria",
+} as const;
 
-for (const lang of ["en", "de", "pl"] as const) {
+for (const lang of ["en", "de", "cs", "da", "es", "fr", "it", "nl", "pl"] as const) {
   test(`the ${lang} page is in ${lang}, fits the window and the map fills it`, async ({
     app,
     page,
@@ -28,6 +38,24 @@ for (const lang of ["en", "de", "pl"] as const) {
     await expect(page.getByRole("radio", { name: CATEGORY[lang] })).toBeAttached();
   });
 }
+
+test("a quick entry chip that has the focus is clear of the edge fade", async ({
+  app,
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "the chip row exists on the phone only");
+  await app.open({ lang: "de" });
+  const chip = page.getByRole("button", { name: "Statistik" });
+  await chip.focus();
+  const nav = page.getByRole("navigation", { name: "Schnellzugriff" });
+  await expect
+    .poll(async () => {
+      const [chipBox, navBox] = await Promise.all([chip.boundingBox(), nav.boundingBox()]);
+      if (!(chipBox && navBox)) return Number.NEGATIVE_INFINITY;
+      return navBox.x + navBox.width - 32 - (chipBox.x + chipBox.width);
+    })
+    .toBeGreaterThanOrEqual(0);
+});
 
 test("Tab reaches the search field", async ({ app, page }) => {
   await app.open();

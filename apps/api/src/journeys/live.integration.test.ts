@@ -80,16 +80,20 @@ describe.skipIf(!config)("journeys against a running MOTIS (ROUTER_BASE_URL)", (
     expect(noIcLegs.every((leg) => /^FLX/.test(leg.line ?? ""))).toBe(true);
   }, 60_000);
 
-  it("keeps RE and drops RB on Bremen Hbf to Hamburg Hbf, and the other way round", async (context) => {
+  it("keeps only RE with rfast and only RB with reg on Bremen Hbf to Hamburg Hbf, whichever lines the feed runs", async (context) => {
     const skip = (note: string) => context.skip(note);
     const re = await journeys(BREMEN, HAMBURG, "&categories=rfast", skip);
     expect(re.journeys.length).toBeGreaterThan(0);
     expect(re.journeys.flatMap(transitLegs).every((leg) => leg.category === "rfast")).toBe(true);
-    expect(re.removedBy.category).toBeGreaterThan(0);
 
     const rb = await journeys(BREMEN, HAMBURG, "&categories=reg", skip);
-    expect(rb.journeys.length).toBeGreaterThan(0);
     expect(rb.journeys.flatMap(transitLegs).every((leg) => leg.category === "reg")).toBe(true);
+    const both = await journeys(BREMEN, HAMBURG, "&categories=rfast,reg", skip);
+    const kinds = new Set(both.journeys.flatMap(transitLegs).map((leg) => leg.category));
+    expect([...kinds].every((category) => category === "rfast" || category === "reg")).toBe(true);
+    if (kinds.has("reg")) {
+      expect(re.removedBy.category > 0 || re.journeys.length === 0).toBe(true);
+    }
   }, 60_000);
 
   it("keeps only journeys run by the chosen operator, or none by the avoided one", async (context) => {

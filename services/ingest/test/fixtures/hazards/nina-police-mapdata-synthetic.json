@@ -1,0 +1,12 @@
+[
+  {
+    "id": "pol.DE-XX-TEST-0001",
+    "version": 1,
+    "startDate": "2026-11-12T18:00:00+01:00",
+    "severity": "Moderate",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": { "de": "Synthetische Polizeimeldung", "en": "Synthetic police message" },
+    "transKeys": { "event": "BBK-EVC-040" }
+  }
+]

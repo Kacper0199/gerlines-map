@@ -11,10 +11,21 @@ import {
 import { OPENAPI_PATH } from "../search/openapi.ts";
 import { fixedWindowLimiter } from "../search/rate-limit.ts";
 import { SearchService } from "../search/service.ts";
-import { BERLIN_HBF, testData } from "../search/test-data.ts";
+import { BERLIN_HBF, ICE_693, testData } from "../search/test-data.ts";
+import type { SourceRow } from "../stats/source-catalog.ts";
+import { TEST_SOURCE_ROWS } from "../stats/test-data.ts";
 import { journeyQuerySchema } from "./query.ts";
+import { JOURNEY_CLIENT_IN_FLIGHT_MAX } from "./routes.ts";
 
 const QUERY = "from=de:11000:900003201&to=de:09162:100&time=2026-10-27T06:00:00Z";
+const GTFSDE_FV: SourceRow = {
+  id: "gtfsde-static-fv",
+  name: "gtfs.de static GTFS, long distance rail",
+  homepage: "https://gtfs.de/",
+  licence: "CC-BY-4.0",
+  licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+  attribution: "DELFI e.V. and GTFS.de",
+};
 
 function silentLogger() {
   const lines: string[] = [];
@@ -87,6 +98,65 @@ describe(`GET ${JOURNEYS_PATH}`, () => {
     );
     expect(stops.find((stop) => stop.stopId === "de:11000:900003201::10")?.name).toBe("Berlin Hbf");
     expect(stops.find((stop) => stop.stopId === "de:09162:100:22:22")?.name).toBe("München Hbf");
+  });
+
+  it("names an ICE leg by the product of its trip from the index of another day, and that product's source", async () => {
+    const { places, ...timetable } = testData();
+    const ice = { ...ICE_693, id: "00000000-0000-4000-8000-000000001503", trainNumber: "1503" };
+    const search = new SearchService({
+      timetable: {
+        load: async () => ({
+          ...timetable,
+          trains: [...timetable.trains, ice],
+          tripRuns: [
+            {
+              serviceDate: "2026-11-07",
+              tripKey: "3448681418",
+              trainId: ice.id,
+              product: { name: "ICE", sourceId: "gtfsde-static-fv" },
+              firstDepartureS: 7 * 3600 + 26 * 60,
+            },
+          ],
+        }),
+        sources: async () => ({
+          rows: new Map([...TEST_SOURCE_ROWS, ["gtfsde-static-fv", GTFSDE_FV]]),
+          timetable: { sourceId: "delfi-gtfs", version: "2026-11-01" },
+          nameSources: new Map(),
+          aliasSources: [],
+        }),
+      },
+      places: async () => places,
+      now: () => Date.parse("2026-11-07T12:00:00Z"),
+      logger: silentLogger(),
+    });
+    await search.ready();
+    const app = createApp({
+      router: {
+        client: fixtureClient(loadPlanFixture("motis-plan-berlin-muenchen.json")),
+        datasetTag: "de-DELFI",
+      },
+      search,
+      logger: silentLogger(),
+      now: () => Date.parse("2026-11-07T12:00:00Z"),
+    });
+
+    const body = JourneysResponse.parse(
+      await (await app.request(`${JOURNEYS_PATH}?${QUERY}`)).json(),
+    );
+
+    const legs = body.journeys.flatMap((journey) => journey.legs);
+    expect(legs.find((leg) => leg.kind === "transit" && leg.tripNumber === "001503")).toMatchObject(
+      {
+        line: "29",
+        product: "ICE",
+        run: null,
+      },
+    );
+    expect(body.sources?.map((source) => [source.role, source.id])).toEqual([
+      ["timetable", "delfi-gtfs"],
+      ["timetable", "gtfsde-static-fv"],
+      ["router", "delfi-gtfs"],
+    ]);
   });
 
   it("asks again with a stops.txt row of the search index when the router lacks a station", async () => {
@@ -244,6 +314,7 @@ describe(`GET ${JOURNEYS_PATH}`, () => {
     expect(parameters.map((parameter) => parameter.name).sort()).toEqual(
       [
         "arriveBy",
+        "at",
         "avoidOperators",
         "categories",
         "cursor",
@@ -256,6 +327,13 @@ describe(`GET ${JOURNEYS_PATH}`, () => {
         "sort",
         "time",
         "to",
+        "via",
+        "viaStay",
+        "preset",
+        "replacementBuses",
+        "transferBuffer",
+        "stepFree",
+        "bikes",
       ].sort(),
     );
     expect(
@@ -433,15 +511,27 @@ describe(`GET ${JOURNEYS_PATH} under load`, () => {
     await new Promise((resolve) => setImmediate(resolve));
   }
 
+  /** An app whose client address is the `x-test-peer` header, so one test can be many clients. */
+  function peersApp(client: RouterClient, maxInFlight?: number) {
+    return createApp({
+      router: { client, datasetTag: "de-DELFI", maxInFlight },
+      logger: silentLogger(),
+      now: () => Date.parse("2026-10-27T05:00:00Z"),
+      peerAddress: (context) => context.req.header("x-test-peer") ?? "192.0.2.1",
+    });
+  }
+  const from = (peer: string) => ({ headers: { "x-test-peer": peer } });
+
   it("keeps at most six MOTIS calls in flight by default and answers 503 with Retry-After above", async () => {
     const { client, waiting, plan } = heldClient();
-    const logger = silentLogger();
-    const app = appWith(client, logger);
-    const held = Array.from({ length: 6 }, () => app.request(`${JOURNEYS_PATH}?${QUERY}`));
+    const app = peersApp(client);
+    const held = Array.from({ length: 6 }, (_, index) =>
+      app.request(`${JOURNEYS_PATH}?${QUERY}`, from(`192.0.2.${index + 10}`)),
+    );
     await settle();
     expect(waiting).toHaveLength(6);
 
-    const refused = await app.request(`${JOURNEYS_PATH}?${QUERY}`);
+    const refused = await app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.30"));
     expect(refused.status).toBe(503);
     expect(refused.headers.get("retry-after")).toBe("1");
     expect(((await refused.json()) as { error: string }).error).toBe("router_busy");
@@ -454,10 +544,53 @@ describe(`GET ${JOURNEYS_PATH} under load`, () => {
       Array(6).fill(200),
     );
 
-    const after = app.request(`${JOURNEYS_PATH}?${QUERY}`);
+    const after = app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.10"));
     await settle();
     waiting.splice(0).forEach((answer) => void answer(plan));
     expect((await after).status).toBe(200);
+  });
+
+  it("keeps each client at three requests in flight and answers a fourth 429 client_busy", async () => {
+    expect(JOURNEY_CLIENT_IN_FLIGHT_MAX).toBe(3);
+    const { client, waiting, plan } = heldClient();
+    const app = peersApp(client);
+    const held = [1, 2, 3].map(() => app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.7")));
+    await settle();
+    expect(waiting).toHaveLength(3);
+
+    const fourth = await app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.7"));
+    expect(fourth.status).toBe(429);
+    expect(fourth.headers.get("retry-after")).toBe("1");
+    expect(await fourth.json()).toEqual({ error: "client_busy" });
+    const other = app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.8"));
+    await settle();
+    expect(waiting).toHaveLength(4);
+
+    waiting.splice(0).forEach((answer) => void answer(plan));
+    expect((await Promise.all([...held, other])).map((response) => response.status)).toEqual([
+      200, 200, 200, 200,
+    ]);
+    const again = app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.7"));
+    await settle();
+    waiting.splice(0).forEach((answer) => void answer(plan));
+    expect((await again).status).toBe(200);
+  });
+
+  it("frees the client's turn when MOTIS fails", async () => {
+    const { client, waiting, plan } = heldClient();
+    const app = peersApp(client);
+    const failing = [1, 2, 3].map(() =>
+      app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.7")),
+    );
+    await settle();
+    waiting.splice(0).forEach((answer) => void answer(new RouterUnavailableError("down")));
+    expect((await Promise.all(failing)).map((response) => response.status)).toEqual([
+      503, 503, 503,
+    ]);
+    const next = app.request(`${JOURNEYS_PATH}?${QUERY}`, from("192.0.2.7"));
+    await settle();
+    waiting.splice(0).forEach((answer) => void answer(plan));
+    expect((await next).status).toBe(200);
   });
 
   it("frees the slot when MOTIS fails", async () => {

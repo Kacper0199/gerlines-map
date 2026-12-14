@@ -1,0 +1,457 @@
+{
+  "id": "outlook-tomorrow.pl",
+  "origin": "recorded",
+  "locale": "pl",
+  "question": "Jak punktualne będą jutro pociągi i jak dobra jest ta prognoza?",
+  "questionId": "outlook-tomorrow",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "677892b6-2907-438a-a3f1-3132f66a71fc",
+      "messageMetadata": {
+        "turnId": "677892b6-2907-438a-a3f1-3132f66a71fc",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "outlook-tomorrow",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": 900
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Czytam prognozę na następny dzień",
+        "tool": "outlook",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Czytam prognozę na następny dzień",
+        "tool": "outlook",
+        "call": 0,
+        "ms": 49
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-2"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Na jutro, czyli "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "14 listopada 2026, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "nie ma prognozy. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Najnowsza dostępna dotyczy "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "dnia 1 listopada "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "2026 i startuje "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "z ostatniego dnia "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "zebranych danych, 31 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "października 2026"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": ".\n\nDla tego "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "dnia oczekuje się, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "że w całych "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Niemczech punktualnych będzie "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "89,9%"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " przyjazdów ("
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "zakres 88,4% "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "do 91,3%"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "). Zwykle bywa "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "89,2%"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": ". Dla poszczególnych "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "rodzajów pociągów "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "prognoza wygląda tak:\n"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "- Pociągi "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "dalekobieżne: 61,6%"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": ".\n- Pociągi "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "regionalne: 86,8%"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": ".\n- S-Bahn: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "93,9%.\n\n"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "To tylko prognoza, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "a nie pomiar. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Ocenę jej "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "jakości widać pod "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "odpowiedzią."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-2"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": 1582
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 16,
+            "end": 33,
+            "text": "14 listopada 2026",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "tomorrow",
+            "path": "data.tomorrow"
+          },
+          {
+            "start": 84,
+            "end": 100,
+            "text": "1 listopada 2026",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "targetDay",
+            "path": "data.entities.0.targetDay"
+          },
+          {
+            "start": 148,
+            "end": 168,
+            "text": "31 października 2026",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "lastDay",
+            "path": "data.entities.0.lastDay"
+          },
+          {
+            "start": 241,
+            "end": 246,
+            "text": "89,9%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "expectedPercent",
+            "path": "data.entities.0.expectedPercent"
+          },
+          {
+            "start": 266,
+            "end": 271,
+            "text": "88,4%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "lowPercent",
+            "path": "data.entities.0.lowPercent"
+          },
+          {
+            "start": 275,
+            "end": 280,
+            "text": "91,3%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "highPercent",
+            "path": "data.entities.0.highPercent"
+          },
+          {
+            "start": 295,
+            "end": 300,
+            "text": "89,2%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "usualPercent",
+            "path": "data.entities.0.usualPercent"
+          },
+          {
+            "start": 385,
+            "end": 390,
+            "text": "61,6%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "expectedPercent",
+            "path": "data.entities.1.expectedPercent"
+          },
+          {
+            "start": 414,
+            "end": 419,
+            "text": "86,8%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "expectedPercent",
+            "path": "data.entities.2.expectedPercent"
+          },
+          {
+            "start": 431,
+            "end": 436,
+            "text": "93,9%",
+            "status": "value",
+            "call": 0,
+            "tool": "outlook",
+            "field": "expectedPercent",
+            "path": "data.entities.3.expectedPercent"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-statement",
+      "id": "statement-0",
+      "data": {
+        "text": "On 185 days from 2026-03-27 to 2026-09-27, each forecast made from the days before it in piebro's collection of DB's final delays, the day-ahead forecast of the share of Germany's observed rail arrivals under 6 minutes late was off by 1.3 points on average, against 2.2 for the same weekday a week earlier (difference -0.9, 95 % interval -1.3 to -0.6), and its 8 in 10 range held the outcome on 81.6 % of the days; on the four weeks after, kept out of every choice, it held 64.3 % (28 days), under the 80 % it names. The same recipe on Bahn-Vorhersage's arrivals of 2025 was off by 1.6 against 2.4 points on 320 days. Two days ahead only long-distance trains passed every check; further ahead nothing passed and nothing is shown. The share is of arrivals as DB's own system last reported them, at DB stations, not of independently measured arrivals. The newest forecast starts from 2026-10-31, the last day of the collection we hold.",
+        "state": "may_be_shown",
+        "tool": "outlook",
+        "call": 0
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "observations",
+            "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+            "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+            "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Źródła: DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face (CC-BY-4.0), Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts (ODbL-1.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Jak długo zwykle trwa awaria sygnalizacji?",
+            "questionId": "signal-failure-duration"
+          },
+          {
+            "text": "Pokaż mi Berlin Hbf na mapie.",
+            "questionId": "show-station"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "677892b6-2907-438a-a3f1-3132f66a71fc",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "outlook-tomorrow",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 6317,
+          "totalMs": 9554
+        }
+      }
+    }
+  ]
+}

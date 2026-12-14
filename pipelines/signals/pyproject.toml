@@ -1,0 +1,32 @@
+[project]
+name = "gerlines-signals"
+version = "0.1.0"
+description = "GerLines signal reference data: DWD warn cells and weather sites per stop place"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.13"
+dependencies = [
+  "gerlines-common",
+  "numpy==2.5.4",
+  "pillow==13.0.0",
+  "pmtiles==3.8.1",
+  "psycopg[binary]==3.3.6",
+  "pyogrio==0.13.0",
+  "pyproj==3.8.0",
+  "shapely==2.2.0",
+]
+
+[project.scripts]
+gerlines-signals = "gerlines_signals.cli:main"
+
+[tool.uv.sources]
+gerlines-common = { workspace = true }
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S608"]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"

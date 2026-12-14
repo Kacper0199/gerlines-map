@@ -1,7 +1,7 @@
 import { LOCALE_TAGS } from "@gerlines/i18n";
 import { useLegalCopy } from "@gerlines/i18n/legal";
 import { useLocale } from "@gerlines/i18n/react";
-import { Badge } from "@gerlines/ui";
+import { Badge, Wordmark } from "@gerlines/ui";
 import { type ReactNode, useEffect } from "react";
 import { CREDITS_PATH } from "../credits/path.ts";
 import { IMPRINT_PATH, PRIVACY_PATH, SOURCES_PATH, withLanguage } from "./path.ts";
@@ -88,8 +88,8 @@ export function LegalHeader({ current }: { current: LegalNavPage }) {
   return (
     <header className="flex flex-col gap-3 border-b border-hairline pb-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <a href={withLanguage("/")} className="focus-ring rounded-sm type-wordmark">
-          {copy.brand.name}
+        <a href={withLanguage("/")} className="focus-ring rounded-sm">
+          <Wordmark height={18} label={copy.brand.name} />
         </a>
         <a href={withLanguage("/")} className={`${LINK} type-label`}>
           {copy.photos.creditsBack}

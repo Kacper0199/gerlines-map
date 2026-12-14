@@ -12,16 +12,20 @@ export {
   defaultMigrationsDir,
   loadMigrations,
   type Migration,
+  type MigrationComparison,
   MigrationError,
   type MigrationStatusRow,
 } from "./migrations.ts";
 export {
+  type CheckOptions,
+  checkMigrations,
   getStatus,
   MigrationLockError,
   type MigrationResult,
   migrateDown,
   migrateDownAll,
   migrateUp,
+  migrationLockKey,
   type RunnerOptions,
 } from "./runner.ts";
 export {
@@ -33,6 +37,8 @@ export {
   type TrainSegments,
 } from "./segment-queries.ts";
 export {
+  landCondition,
+  type RollupBefore,
   type RollupFilter,
   type RollupGroupColumn,
   type RollupKey,
@@ -47,5 +53,7 @@ export {
   readRollupRefreshedAt,
   readRollupSets,
   readStation,
+  readStationNames,
   type StationIdentity,
 } from "./stats-queries.ts";
+export { timetableVersionOrder } from "./timetable-version.ts";

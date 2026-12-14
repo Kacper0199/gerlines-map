@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { Clock } from "../clock.ts";
 import { NO_MOBILITHEK, type RecorderConfig } from "../env.ts";
 import type { Logger } from "../log.ts";
 import type { SourceDefinition } from "../sources.ts";
@@ -19,6 +20,7 @@ const feeds = [fixture("vbn-gtfs-rt-first40.pb"), fixture("gtfsde-rt-first40.pb"
 const START = Date.parse("2026-11-08T15:00:00.000Z");
 const PERIOD_MS = 30_000;
 const STEP_MS = 5_000;
+const IN_FLIGHT_LIMIT_MS = 5_000;
 let server: Server;
 let base: string;
 let root: string;
@@ -86,6 +88,7 @@ function config(): RecorderConfig {
     sncbApiKey: null,
     dbCredentials: null,
     dbApis: false,
+    hazards: false,
     mobilithek: NO_MOBILITHEK,
     diskFloorBytes: 1,
     maxInFlight: 2,
@@ -103,11 +106,67 @@ function capture(): { logger: Logger; messages: string[] } {
   };
 }
 
-/** Moves virtual time on in small steps and lets each fetch to the local server finish in real time. */
-async function advance(clock: VirtualClock, until: number): Promise<void> {
+/** The recorder's waits that are always pending while it idles: two source polls and four loops of its own. */
+const IDLE_WAITS = 6;
+const IDLE_LIMIT_MS = 20_000;
+
+/** The virtual clock, counting the waits still pending, so a step ends when the recorder is asleep again. */
+class CountingClock implements Clock {
+  pending = 0;
+  readonly inner: VirtualClock;
+
+  constructor(inner: VirtualClock) {
+    this.inner = inner;
+  }
+
+  now(): number {
+    return this.inner.now();
+  }
+
+  sleep(ms: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted || ms <= 0) return this.inner.sleep(ms, signal);
+    this.pending += 1;
+    return this.inner.sleep(ms, signal).finally(() => {
+      this.pending -= 1;
+    });
+  }
+
+  /** Lets fetches, file writes and index calls run until every loop of the recorder waits on the clock. */
+  async idle(): Promise<void> {
+    const started = performance.now();
+    while (this.pending !== IDLE_WAITS) {
+      if (this.pending > IDLE_WAITS) {
+        throw new Error(
+          `the recorder has ${this.pending} waits pending while idle, more than IDLE_WAITS (${IDLE_WAITS}): update the constant if it gained a loop`,
+        );
+      }
+      if (performance.now() - started > IDLE_LIMIT_MS) {
+        throw new Error(`the recorder did not go back to sleep: ${this.pending} waits pending`);
+      }
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  }
+}
+
+/** Moves virtual time on in small steps, each after the work of the one before has finished. */
+async function advance(clock: CountingClock, until: number): Promise<void> {
+  await clock.idle();
   while (clock.now() < until) {
-    await clock.runUntil(Math.min(until, clock.now() + STEP_MS));
-    await new Promise((resolve) => setTimeout(resolve, 15));
+    await clock.inner.runUntil(Math.min(until, clock.now() + STEP_MS));
+    await clock.idle();
+  }
+}
+
+/**
+ * Real time for file reads that were under way when virtual time stopped. No timer fires meanwhile, so a
+ * reconcile that had not begun inside the virtual window still fails the test.
+ */
+async function finishInFlight(index: FakeIndex, ids: readonly string[]): Promise<void> {
+  const deadline = Date.now() + IN_FLIGHT_LIMIT_MS;
+  while (Date.now() < deadline) {
+    const recorded = await recordedObjects(ids);
+    if (recorded.every((id) => index.objects.has(id))) return;
+    await new Promise((resolve) => setTimeout(resolve, 25));
   }
 }
 
@@ -122,7 +181,7 @@ async function recordedObjects(ids: readonly string[]): Promise<string[]> {
 }
 
 async function coldStart(dbUpAfterMs: number, checkAfterMs: number) {
-  const clock = new VirtualClock(START);
+  const clock = new CountingClock(new VirtualClock(START));
   const index = new FakeIndex({ down: true });
   const { logger, messages } = capture();
   const sources = [source("cold-a"), source("cold-b")];
@@ -143,6 +202,10 @@ async function coldStart(dbUpAfterMs: number, checkAfterMs: number) {
     await advance(clock, START + dbUpAfterMs);
     index.down = false;
     await advance(clock, START + checkAfterMs);
+    await finishInFlight(
+      index,
+      sources.map((s) => s.id),
+    );
   } finally {
     controller.abort();
     await running;
@@ -150,7 +213,7 @@ async function coldStart(dbUpAfterMs: number, checkAfterMs: number) {
   return { index, messages, recorded: await recordedObjects(sources.map((s) => s.id)) };
 }
 
-describe("recorder started before the database accepts connections", () => {
+describe("recorder started before the database accepts connections", { timeout: 30_000 }, () => {
   it("indexes every object recorded meanwhile within three minutes of the database coming up", async () => {
     const { index, recorded } = await coldStart(45_000, 45_000 + 3 * 60_000);
 

@@ -72,9 +72,10 @@ describe("IRIS stop ids and recordings", () => {
 
   it("lists the full changes and plan of every cover EVA", () => {
     const sources = irisRecordedSources();
-    expect(sources).toHaveLength(110);
+    expect(sources).toHaveLength(200);
     expect(sources).toContain("db-iris-fchg-8000152");
     expect(sources).toContain("db-iris-plan-8098262");
+    expect(sources).toContain("db-iris-fchg-8000176");
   });
 
   it("maps each meta EVA of the cover to its main station", () => {
@@ -83,6 +84,7 @@ describe("IRIS stop ids and recordings", () => {
     expect(IRIS_EVA_ALIASES.get(8098262)).toBe(8000261);
     expect(IRIS_EVA_ALIASES.get(8073368)).toBe(8003368);
     expect(IRIS_EVA_ALIASES.get(8070004)).toBe(8070003);
+    expect(IRIS_EVA_ALIASES.get(8074343)).toBe(8004343);
     expect(IRIS_EVA_ALIASES.has(8000105)).toBe(false);
     expect(
       irisEvaAliases([{ eva: 1, label: "meta first", role: "meta" }]).size,

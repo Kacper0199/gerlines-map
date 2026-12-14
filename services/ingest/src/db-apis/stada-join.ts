@@ -123,11 +123,11 @@ export function summariseJoin(
   };
 }
 
-/** Reads `stop_place` and the EVA `id_map` of WP-2.1's database (read only; default `gerlines_wp21`). */
+/** Reads `stop_place` and the EVA `id_map` of WP-2.1's database (read only; default `gerlines_test21`). */
 export async function loadOurStops(
   env: Readonly<Record<string, string | undefined>>,
 ): Promise<JoinInput> {
-  const url = withDatabase(resolveDatabaseUrl(env), env.STADA_JOIN_DATABASE ?? "gerlines_wp21");
+  const url = withDatabase(resolveDatabaseUrl(env), env.STADA_JOIN_DATABASE ?? "gerlines_test21");
   const db = createDatabase({
     databaseUrl: url,
     applicationName: "gerlines-wp24-stada-join",

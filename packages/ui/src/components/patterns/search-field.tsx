@@ -1,5 +1,5 @@
-import { SearchIcon, XIcon } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { CloseIcon, SearchIcon } from "../../icons/index.ts";
 import { cn } from "../../lib/cn.ts";
 import {
   InputGroup,
@@ -48,7 +48,7 @@ export function SearchField({
 
   return (
     <InputGroup
-      className={cn(disabled && "has-disabled:opacity-100", className)}
+      className={cn("rounded-pill", disabled && "has-disabled:opacity-100", className)}
       data-invalid={invalid ? "" : undefined}
     >
       <InputGroupAddon className={cn(disabled && "opacity-50")}>
@@ -76,7 +76,7 @@ export function SearchField({
               input.current?.focus();
             }}
           >
-            <XIcon aria-hidden="true" />
+            <CloseIcon aria-hidden="true" />
           </InputGroupButton>
         </InputGroupAddon>
       ) : trailing ? (

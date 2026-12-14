@@ -1,3 +1,4 @@
+import { locales } from "@gerlines/i18n";
 import { describe, expect, it, vi } from "vitest";
 import type { LandFacts } from "./geo-base.ts";
 import { type FocusCamera, type FocusLook, focusLand } from "./land-focus.ts";
@@ -6,7 +7,7 @@ import type { LandCode } from "./style/map-styles.ts";
 function land(code: LandCode): LandFacts {
   return {
     code,
-    names: { en: code, de: code, pl: code },
+    names: Object.fromEntries(locales.map((locale) => [locale, code])) as LandFacts["names"],
     label: [10, 51],
     fit: [
       [9, 50],

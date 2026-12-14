@@ -1,0 +1,31 @@
+{
+  "name": "@gerlines/assistant-evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Golden set with frozen tool results, deterministic graders and the number checker for the assistant, without any model",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "freeze": "node scripts/freeze.ts",
+    "grade": "node scripts/grade.ts",
+    "references": "node scripts/references.ts && biome format --write candidates/references-golden.json candidates/references-seeded.json",
+    "lint": "biome check --error-on-warnings .",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@gerlines/assistant-grounding": "workspace:*",
+    "@gerlines/assistant-tools": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@gerlines/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

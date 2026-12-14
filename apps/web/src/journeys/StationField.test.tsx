@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { changeLocale } from "@gerlines/i18n";
 import type { SearchStation } from "@gerlines/schema/search";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { plannerStationOf } from "./planner-address.ts";
@@ -87,6 +87,18 @@ describe("StationField", () => {
     expect(basel?.getAttribute("aria-disabled")).toBeNull();
     await userEvent.keyboard("{Enter}");
     expect(chosen.at(-1)).toMatchObject({ name: "Basel SBB", stopId: "ch:1:sloid:10" });
+  });
+
+  it("leaves the Enter that ends a composition to the input method", async () => {
+    const chosen = field(answering([BASEL]));
+    const input = screen.getByRole("combobox");
+    await userEvent.type(input, "Basel");
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(1));
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
+    expect(chosen).toEqual([]);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(chosen.at(-1)).toMatchObject({ name: "Basel SBB" });
   });
 
   it("still takes a station from an older answer that names only the DHID", async () => {

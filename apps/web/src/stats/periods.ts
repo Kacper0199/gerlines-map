@@ -1,4 +1,5 @@
-import { STATS_MAX_DAYS } from "@gerlines/schema/stats";
+import { STATS_MAX_DAYS } from "@gerlines/schema/constants";
+import { madeOnce } from "../made-once.ts";
 
 export type PeriodChoice =
   | { readonly kind: "today" }
@@ -27,16 +28,19 @@ export const FIRST_DAY = "2024-01-01";
 const DAY_MS = 86_400_000;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const berlinParts = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Berlin",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+const berlinParts = madeOnce(
+  () =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }),
+);
 
 /** The Berlin calendar date of an instant, the service day statistics count in. */
 export function berlinDay(ms: number): string {
-  return berlinParts.format(ms);
+  return berlinParts().format(ms);
 }
 
 function dayToUtc(day: string): number | null {
@@ -125,4 +129,13 @@ export function coversWholeMonths(range: DayRange): boolean {
   return (
     range.from.endsWith("-01") && addDays(range.to, 1).endsWith("-01") && range.from <= range.to
   );
+}
+
+/** Whether a period begins after `today`, the day the map shows: a month or range the map has not reached yet. */
+export function startsAfter(choice: PeriodChoice, today: string): boolean {
+  if (choice.kind === "month") {
+    const current = monthOf(today);
+    return choice.year * 12 + choice.month > current.year * 12 + current.month;
+  }
+  return choice.kind === "custom" && choice.from > today;
 }

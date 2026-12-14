@@ -2,10 +2,33 @@ import { buildUserAgent, ConfigurationError } from "../config.ts";
 
 export const DEFAULT_DATASET_TAG = "de-DELFI";
 
+/**
+ * Journey options the timetable carries too little data for, off unless the server lists them in
+ * `JOURNEY_EXPERIMENTAL_OPTIONS` (comma list): while off the route refuses them with the reason.
+ */
+export const EXPERIMENTAL_JOURNEY_OPTIONS = ["bikes", "stepFree"] as const;
+export type ExperimentalJourneyOption = (typeof EXPERIMENTAL_JOURNEY_OPTIONS)[number];
+
 export interface RouterConfig {
   readonly baseUrl: string;
   readonly datasetTag: string;
   readonly userAgent: string;
+  readonly journeyOptions: readonly ExperimentalJourneyOption[];
+}
+
+function readJourneyOptions(text: string | undefined): ExperimentalJourneyOption[] {
+  const names = (text ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
+  const known: readonly string[] = EXPERIMENTAL_JOURNEY_OPTIONS;
+  const unknown = names.filter((name) => !known.includes(name));
+  if (unknown.length > 0) {
+    throw new ConfigurationError(
+      `JOURNEY_EXPERIMENTAL_OPTIONS lists ${unknown.join(", ")}; it takes ${EXPERIMENTAL_JOURNEY_OPTIONS.join(", ")}`,
+    );
+  }
+  return [...new Set(names as ExperimentalJourneyOption[])];
 }
 
 type Environment = Readonly<Record<string, string | undefined>>;
@@ -48,5 +71,6 @@ export function readRouterConfig(env: Environment, version: string): RouterConfi
     baseUrl: parseBaseUrl(base),
     datasetTag,
     userAgent: buildUserAgent(env, version),
+    journeyOptions: readJourneyOptions(env.JOURNEY_EXPERIMENTAL_OPTIONS),
   };
 }

@@ -1,4 +1,4 @@
-import { ContinuityMeter, DEFAULT_CONTINUITY, type Shape } from "@gerlines/geo";
+import { ContinuityMeter, DEFAULT_CONTINUITY, type Shape, trackDirection } from "@gerlines/geo";
 import type { ContinuityTotals } from "../motion/protocol.ts";
 import type { LiveTrains } from "./live-trains.ts";
 
@@ -6,6 +6,7 @@ interface Measured {
   meter: ContinuityMeter;
   shape: Shape;
   swaps: number;
+  hint: number;
 }
 
 function sampled(key: number, share: number): boolean {
@@ -18,7 +19,11 @@ function sampled(key: number, share: number): boolean {
  * The server's continuity metric (`live verify continuity`) on the frames this worker evaluates; the map draws a
  * subset of them, at most half a pixel apart. Every frame, a share of the trains go through ContinuityMeter with their position, opacity
  * and arc length. Counts are the same kinds (jumps, stalls, backward steps, swaps drawn above
- * opacity 0, overspeed, off-track), so a browser run can be put next to the headless one.
+ * opacity 0, overspeed, off-track), so a browser run can be put next to the headless one. A train
+ * whose simplified shape gives way to the full one keeps its meter, so the frames around the
+ * change are judged for jumps like any others; while it glides onto the full shape its distance
+ * to the track is not measured. The drawn point itself is judged against the direction of its
+ * track (the segment of the shape at its arc length, not the drawn heading): a step back counts.
  */
 export class ContinuityProbe {
   private readonly share: number;
@@ -29,6 +34,9 @@ export class ContinuityProbe {
   private jumps = 0;
   private stalls = 0;
   private backwardSteps = 0;
+  private drawnBackSteps = 0;
+  private maxDrawnBack = 0;
+  private readonly direction = { x: 0, y: 0 };
   private visibleSwaps = 0;
   private overspeedSteps = 0;
   private offTrackFrames = 0;
@@ -49,28 +57,23 @@ export class ContinuityProbe {
       if (!sampled(entry.key, this.share)) continue;
       seen.add(entry.key);
       const slot = entry.slot;
-      const shape = fleet.shapeOf(slot);
-      let state = this.measured.get(entry.key);
-      if (!state || state.shape !== shape) {
-        if (state) this.fold(state);
-        else this.measuredTrains++;
-        state = {
-          meter: new ContinuityMeter(DEFAULT_CONTINUITY, shape),
-          shape,
-          swaps: fleet.swaps[slot] as number,
-        };
-        this.measured.set(entry.key, state);
-      }
+      const state = this.stateOf(entry.key, fleet.shapeOf(slot), fleet.swaps[slot] as number);
       const swaps = fleet.swaps[slot] as number;
       const swapped = swaps !== state.swaps;
       state.swaps = swaps;
+      const s = fleet.s[slot] as number;
+      const track = this.direction;
+      if (Number.isFinite(s)) state.hint = trackDirection(state.shape, s, track, state.hint);
       state.meter.observe(
         now,
         fleet.x[slot] as number,
         fleet.y[slot] as number,
         fleet.alpha[slot] as number,
-        fleet.s[slot] as number,
+        s,
         swapped,
+        fleet.glideDistance(slot) > 0,
+        Number.isFinite(s) ? track.x : Number.NaN,
+        Number.isFinite(s) ? track.y : Number.NaN,
       );
     }
     for (const [key, state] of this.measured) {
@@ -78,6 +81,23 @@ export class ContinuityProbe {
       this.fold(state);
       this.measured.delete(key);
     }
+  }
+
+  /** The meter of a train: kept through a change to another shape of the same length (the full shape for a simplified one), new on another track. */
+  private stateOf(key: number, shape: Shape, swaps: number): Measured {
+    const held = this.measured.get(key);
+    if (held?.shape === shape) return held;
+    if (held && held.shape.length === shape.length) {
+      held.meter.retrack(shape);
+      held.shape = shape;
+      held.hint = 0;
+      return held;
+    }
+    if (held) this.fold(held);
+    else this.measuredTrains++;
+    const state = { meter: new ContinuityMeter(DEFAULT_CONTINUITY, shape), shape, swaps, hint: 0 };
+    this.measured.set(key, state);
+    return state;
   }
 
   report(): ContinuityTotals {
@@ -94,6 +114,8 @@ export class ContinuityProbe {
     this.jumps = other.jumps;
     this.stalls = other.stalls;
     this.backwardSteps = other.backwardSteps;
+    this.drawnBackSteps = other.drawnBackSteps;
+    this.maxDrawnBack = other.maxDrawnBack;
     this.visibleSwaps = other.visibleSwaps;
     this.overspeedSteps = other.overspeedSteps;
     this.offTrackFrames = other.offTrackFrames;
@@ -111,6 +133,8 @@ export class ContinuityProbe {
     this.jumps += report.jumps;
     this.stalls += report.stalls;
     this.backwardSteps += report.backwardSteps;
+    this.drawnBackSteps += report.drawnBackSteps;
+    this.maxDrawnBack = Math.max(this.maxDrawnBack, report.maxDrawnBack);
     this.visibleSwaps += report.visibleSwaps;
     this.overspeedSteps += report.overspeedSteps;
     this.offTrackFrames += report.offTrackFrames;
@@ -129,6 +153,8 @@ export class ContinuityProbe {
       jumps: this.jumps,
       stalls: this.stalls,
       backwardSteps: this.backwardSteps,
+      drawnBackSteps: this.drawnBackSteps,
+      maxDrawnBack: this.maxDrawnBack,
       visibleSwaps: this.visibleSwaps,
       overspeedSteps: this.overspeedSteps,
       offTrackFrames: this.offTrackFrames,

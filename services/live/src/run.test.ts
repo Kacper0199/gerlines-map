@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { TrainDetailPublisher } from "./detail/publisher.ts";
+import type { LiveEngine } from "./engine/engine.ts";
+import { MemoryKeyStore } from "./engine/keys.ts";
 import { FileStore } from "./publish/storage.ts";
 import {
   connectValkey,
@@ -15,9 +17,11 @@ import {
   PLACEHOLDER_SECRET,
   parseClock,
   serveAndTick,
+  Ticker,
   waitForPacks,
   waitServing,
 } from "./run.ts";
+import { createLiveApp, EngineHeartbeat } from "./server/app.ts";
 import type { HttpThread } from "./server/http-thread.ts";
 
 describe("connectValkey", () => {
@@ -31,6 +35,133 @@ describe("connectValkey", () => {
     delete process.env.VALKEY_URL;
     await expect(connectValkey(false)).rejects.toThrow(/--memory-keys/);
     await expect(connectValkey(true)).resolves.toBeNull();
+  });
+});
+
+describe("Ticker", () => {
+  it("says a tick failed, logs the first failure, then once a minute or when the error changes, and the recovery", async () => {
+    let error: string | null = "key 1 both updated and removed";
+    const engine = {
+      tick: async () => {
+        if (error) throw new RangeError(error);
+        return { sequence: 7, headWritten: true };
+      },
+      timetableVersion: 0,
+      currentState: new Map(),
+      counters: { versionSwitches: 0, versionRefusals: 0 },
+      activeVersionPublishedOn: null,
+      latestSequence: 7,
+    } as unknown as LiveEngine;
+    const lines: Record<string, unknown>[] = [];
+    const ticker = new Ticker(
+      engine,
+      { read: async () => null } as unknown as FileStore,
+      new MemoryKeyStore(1),
+      null,
+      () => {},
+      null,
+      (fields) => lines.push(fields),
+    );
+    const results: boolean[] = [];
+    for (let now = 1; now <= 130; now++) results.push(await ticker.step(now));
+    error = "disk full";
+    results.push(await ticker.step(131));
+    error = null;
+    results.push(await ticker.step(132));
+    expect(results.filter((ok) => !ok)).toHaveLength(131);
+    expect(results.at(-1)).toBe(true);
+    const failed = lines.filter((line) => line.msg === "tick failed");
+    expect(failed.map((line) => line.failedInARow)).toEqual([1, 60, 120, 131]);
+    expect(failed.at(-1)?.error).toBe("RangeError: disk full");
+    expect(lines.find((line) => line.msg === "tick recovered")).toMatchObject({ failedTicks: 131 });
+  });
+
+  it("does not count a tick that wrote no head as completed", async () => {
+    const engine = {
+      tick: async () => ({ sequence: 0, headWritten: false }),
+    } as unknown as LiveEngine;
+    const lines: Record<string, unknown>[] = [];
+    const ticker = new Ticker(
+      engine,
+      {} as FileStore,
+      new MemoryKeyStore(1),
+      null,
+      () => {},
+      null,
+      (f) => lines.push(f),
+    );
+    expect(await ticker.step(1)).toBe(false);
+    expect(lines).toEqual([]);
+  });
+
+  it("is healthy when no tick is due", async () => {
+    const engine = { tick: async () => ({ sequence: 1 }) } as unknown as LiveEngine;
+    const ticker = new Ticker(engine, {} as FileStore, new MemoryKeyStore(1), null);
+    expect(await ticker.step(0)).toBe(true);
+  });
+});
+
+describe("the health check across the real loop", () => {
+  it("answers 503 once ticks have failed for 30 s at four steps a second, and 200 after the first completed tick", async () => {
+    let wallMs = 1_000_000_000;
+    const clock = parseClock("replay:2026-10-25T15:00:00Z:1", () => wallMs / 1000);
+    let failing = true;
+    const engine = {
+      tick: async () => {
+        if (failing) throw new RangeError("key 1 both updated and removed");
+        return { sequence: 7, headWritten: true };
+      },
+      timetableVersion: 1,
+      currentState: new Map(),
+      counters: { versionSwitches: 0, versionRefusals: 0, keysRefused: 0, tripErrors: 0 },
+      activeVersionPublishedOn: null,
+      latestSequence: 7,
+      tripsLeftOut: 0,
+    } as unknown as LiveEngine;
+    const ticker = new Ticker(
+      engine,
+      { read: async () => null } as unknown as FileStore,
+      new MemoryKeyStore(1),
+      null,
+      () => {},
+      null,
+      () => {},
+    );
+    const heartbeat = new EngineHeartbeat(() => wallMs);
+    const app = createLiveApp({ read: async () => null }, { engine: heartbeat });
+    let beatsWhileFailing = 0;
+    const thread: HttpThread = {
+      port: 1,
+      heapLimitMb: 88,
+      postHead: () => {},
+      beat: () => {
+        if (failing) beatsWhileFailing++;
+        heartbeat.beat();
+      },
+      onExit: () => {},
+      close: async () => {},
+    };
+    const health = new Map<number, number>();
+    let steps = 0;
+    await serveAndTick({
+      start: async () => thread,
+      step: async () => {
+        if ([145, 155, 299, 305].includes(steps)) {
+          health.set(steps / 5, (await app.request("/healthz")).status);
+        }
+        steps++;
+        wallMs += 200;
+        if (steps === 300) failing = false;
+        return ticker.step(clock.now());
+      },
+      stopped: () => steps >= 350,
+      stop: () => {},
+      close: async () => {},
+      log: () => {},
+      pauseMs: 0,
+    });
+    expect(beatsWhileFailing).toBe(0);
+    expect(Object.fromEntries(health)).toEqual({ 29: 200, 31: 503, 59.8: 503, 61: 200 });
   });
 });
 
@@ -353,7 +484,7 @@ describe("serveAndTick", () => {
         start: async () => {
           throw new Error("EADDRINUSE");
         },
-        step: async () => {},
+        step: async () => true,
         stopped: () => false,
         stop: () => {},
         close: async () => {
@@ -374,6 +505,7 @@ describe("serveAndTick", () => {
       step: async () => {
         steps++;
         t.calls.push("step");
+        return true;
       },
       stopped: () => steps >= 3,
       stop: () => {},
@@ -396,6 +528,56 @@ describe("serveAndTick", () => {
     ]);
   });
 
+  it("does not beat after a step whose tick failed, so /healthz turns 503 when ticks keep failing", async () => {
+    const t = fakeThread();
+    const results = [true, false, false, true];
+    let steps = 0;
+    await serveAndTick({
+      start: async () => t.thread,
+      step: async () => {
+        t.calls.push("step");
+        return results[steps++] as boolean;
+      },
+      stopped: () => steps >= results.length,
+      stop: () => {},
+      close: async () => {},
+      log: () => {},
+      pauseMs: 0,
+    });
+    expect(t.calls.filter((call) => call !== "close thread")).toEqual([
+      "step",
+      "beat",
+      "step",
+      "step",
+      "step",
+      "beat",
+    ]);
+  });
+
+  it("hands the engine's health to each heartbeat", async () => {
+    const beats: unknown[] = [];
+    const thread: HttpThread = {
+      port: 1,
+      heapLimitMb: 88,
+      postHead: () => {},
+      beat: (health) => beats.push(health),
+      onExit: () => {},
+      close: async () => {},
+    };
+    let steps = 0;
+    await serveAndTick({
+      start: async () => thread,
+      step: async () => ++steps > 0,
+      stopped: () => steps >= 2,
+      stop: () => {},
+      close: async () => {},
+      log: () => {},
+      health: () => ({ tripsLeftOut: steps }),
+      pauseMs: 0,
+    });
+    expect(beats).toEqual([{ tripsLeftOut: 1 }, { tripsLeftOut: 2 }]);
+  });
+
   it("stops with exit code 1 and logs the cause when the thread ends on its own", async () => {
     const t = fakeThread();
     let stopping = false;
@@ -404,6 +586,7 @@ describe("serveAndTick", () => {
       start: async () => t.thread,
       step: async () => {
         t.exit(new Error("live HTTP thread exited with code 1: Error: EMFILE"));
+        return true;
       },
       stopped: () => stopping,
       stop: () => {

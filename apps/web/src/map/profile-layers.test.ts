@@ -2,10 +2,23 @@ import { describe, expect, it } from "vitest";
 import type { ProfileLeg, ProfileOverlay } from "../profile/model.ts";
 import { CURTAIN_PX_PER_MINUTE, type ProfileLayerInput, ProfileLayers } from "./profile-layers.ts";
 
-const known = (runs: number, median: number, p80: number) =>
-  ({ status: "known", runs, medianGainS: median, p80GainS: p80 }) as const;
+const known = (runs: number, mean: number, p80: number) =>
+  ({
+    status: "known",
+    runs,
+    medianGainS: mean,
+    p80GainS: p80,
+    meanGainS: mean,
+    losing: 0,
+    gaining: 0,
+  }) as const;
+const NO_FIGURES = { status: "missing", runs: 0, reason: "not_in_profile" } as const;
 
-function leg(index: number, train: ProfileLeg["train"], all = known(900, 0, 60)): ProfileLeg {
+function leg(
+  index: number,
+  train: ProfileLeg["train"],
+  all: ProfileLeg["all"] = known(900, 0, 60),
+): ProfileLeg {
   return {
     index,
     from: `S${index}`,
@@ -20,10 +33,10 @@ function leg(index: number, train: ProfileLeg["train"], all = known(900, 0, 60))
 const LEGS: ProfileLeg[] = [
   leg(0, known(24, 0, 60)),
   leg(1, known(24, 180, 300)),
-  leg(2, { status: "missing", runs: 3, reason: "too_few_runs" }),
+  leg(2, { status: "missing", runs: 3, reason: "too_few_runs" }, NO_FIGURES),
   leg(3, known(24, -60, 0)),
 ];
-const OVERLAY: ProfileOverlay = { legs: LEGS, quantile: "median" };
+const OVERLAY: ProfileOverlay = { legs: LEGS, quantile: "minutes" };
 
 const PATH = Float32Array.from(Array.from({ length: 41 }, (_, i) => [10 + i * 0.01, 50]).flat());
 const HEIGHTS = Float32Array.from(Array.from({ length: 41 }, (_, i) => 100 + i));
@@ -93,16 +106,29 @@ describe("ProfileLayers", () => {
     expect(data.map((d) => [d.leg, d.minutes])).toEqual([[1, 3]]);
   });
 
-  it("follows the quantile for colours and heights", () => {
-    const layers = new ProfileLayers().build(input({ overlay: { ...OVERLAY, quantile: "p80" } }));
+  it("draws the map by the mean change whatever the strip measure is", () => {
+    const layers = new ProfileLayers().build(
+      input({ overlay: { ...OVERLAY, quantile: "shares" } }),
+    );
     const data = propsOf<{ data: { leg: number; minutes: number }[] }>(
       layers,
       "profile-curtain",
     ).data;
-    expect(data.map((d) => [d.leg, d.minutes])).toEqual([
-      [0, 1],
-      [1, 5],
-    ]);
+    expect(data.map((d) => [d.leg, d.minutes])).toEqual([[1, 3]]);
+  });
+
+  it("draws a leg where this train has too few runs from all trains, so the route is not empty", () => {
+    const fallback = [
+      leg(0, { status: "missing", runs: 1, reason: "too_few_runs" }, known(80, 120, 120)),
+    ];
+    const layers = new ProfileLayers().build(
+      input({
+        overlay: { legs: fallback, quantile: "minutes" },
+        route: { path: PATH, heights: HEIGHTS, stops: STOPS.slice(0, 2) },
+      }),
+    );
+    const route = propsOf<{ data: { leg: number }[] }>(layers, "profile-route").data;
+    expect(route.map((d) => d.leg)).toEqual([0]);
   });
 
   it("scales the curtain with the view so a minute stays the same number of pixels", () => {
@@ -162,6 +188,36 @@ describe("ProfileLayers", () => {
     expect(before.getColor(before.data[0] as never)[3]).toBe(255);
     expect(after.getColor(after.data[0] as never)[3]).toBeLessThan(255);
     expect(after.updateTriggers.getColor).not.toEqual(before.updateTriggers.getColor);
+  });
+
+  it("draws a train with no measured leg as dashes only, without a route or a curtain", () => {
+    const missing = LEGS.map((entry) =>
+      leg(entry.index, { status: "missing", runs: 1, reason: "too_few_runs" }, NO_FIGURES),
+    );
+    const ids = new ProfileLayers()
+      .build(input({ overlay: { legs: missing, quantile: "minutes" } }))
+      .map((layer) => layer.id);
+    expect(ids).toEqual(["profile-casing", "profile-hit", "profile-missing"]);
+  });
+
+  it("builds no layer without instances to draw, in a flat or a pitched view", () => {
+    const missing = LEGS.map((entry) =>
+      leg(entry.index, { status: "missing", runs: 1, reason: "too_few_runs" }, NO_FIGURES),
+    );
+    const noLoss = LEGS.map((entry) => leg(entry.index, known(24, -60, 0)));
+    for (const legs of [missing, noLoss, LEGS]) {
+      for (const quantile of ["minutes", "shares"] as const) {
+        for (const pitched of [true, false]) {
+          const layers = new ProfileLayers().build(
+            input({ overlay: { legs, quantile }, pitched, terrain: pitched }),
+          );
+          for (const layer of layers) {
+            const data = (layer.props as { data: readonly unknown[] }).data;
+            expect(data.length, `${layer.id} ${quantile} pitched ${pitched}`).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
   });
 
   it("draws nothing for stops that do not match the legs", () => {

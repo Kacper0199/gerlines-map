@@ -13,5 +13,7 @@ timetable:
       path: "@DELFI_ZIP@"
 geocoding: false
 reverse_geocoding: false
+limits:
+  onetoall_max_travel_minutes: 360
 logging:
   log_level: info

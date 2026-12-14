@@ -51,12 +51,6 @@ export function Duration({
   if (parts === null) return null;
   return (
     <span className="whitespace-nowrap">
-      {parts.unit === "s" ? (
-        <>
-          <NumberText value={parts.value} />
-          {" s"}
-        </>
-      ) : null}
       {parts.unit === "min" ? (
         <>
           <NumberText value={parts.value} digits={1} />

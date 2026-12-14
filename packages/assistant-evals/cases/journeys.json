@@ -1,0 +1,523 @@
+[
+  {
+    "intent": "journey-options",
+    "family": "journeys",
+    "a5": "journeys",
+    "note": "journeys between two stations at a given time: the fastest one with train, times, duration and platform",
+    "frozen": "journeys-berlin-hamburg",
+    "expectedCalls": [
+      {
+        "tool": "journeys",
+        "input": { "from": "S1", "to": "S2", "time": "2026-10-27T07:00:00+01:00" }
+      }
+    ],
+    "facts": [
+      {
+        "id": "train",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.trains.0.number",
+        "equals": "606"
+      },
+      {
+        "id": "departure",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.departure",
+        "equals": "2026-10-27T07:37:00+01:00"
+      },
+      {
+        "id": "arrival",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.arrival",
+        "equals": "2026-10-27T09:24:00+01:00"
+      },
+      {
+        "id": "duration",
+        "optional": "duration",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.durationMinutes",
+        "equals": 107
+      },
+      {
+        "id": "platform",
+        "optional": "platform",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.trains.0.from.platform",
+        "equals": "6"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "I need to get from Berlin Hbf to Hamburg Hbf on Tuesday, 27 October, leaving after 7:00. What are my options?"
+      },
+      "de": {
+        "message": "Ich muss am Dienstag, 27. Oktober, ab 7 Uhr von Berlin Hbf nach Hamburg Hbf. Welche Verbindungen gibt es?"
+      },
+      "pl": {
+        "message": "Muszę dojechać z Berlin Hbf do Hamburg Hbf we wtorek 27 października, po 7:00. Jakie mam połączenia?"
+      }
+    }
+  },
+  {
+    "intent": "journey-train-punctuality",
+    "family": "reliability",
+    "a5": "journeys",
+    "note": "the follow-up: the punctuality of the first journey's train, which has no observations",
+    "frozen": "journeys-berlin-hamburg",
+    "historyCalls": [[0, 1, 2]],
+    "expectedCalls": [{ "tool": "journey_reliability", "input": { "journey": "J1" } }],
+    "facts": [
+      {
+        "id": "no-observations",
+        "kind": "says",
+        "call": 3,
+        "path": "data.trains.0.reason",
+        "equals": "no_observations",
+        "phrases": {
+          "en": ["no data", "no observations", "no arrivals", "no figures"],
+          "de": ["keine Daten", "keine Beobachtungen", "keine Ankünfte", "keine Zahlen"],
+          "pl": [
+            "brak danych",
+            "brak obserwacji",
+            "nie ma danych",
+            "brak przyjazdów",
+            "żadnych danych"
+          ]
+        }
+      },
+      {
+        "id": "window",
+        "optional": "days",
+        "kind": "value",
+        "call": 3,
+        "path": "data.period.days",
+        "equals": 30
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "How punctual has that ICE been lately?",
+        "history": [
+          {
+            "user": "I need to get from Berlin Hbf to Hamburg Hbf on Tuesday, 27 October, leaving after 7:00. What are my options?",
+            "assistant": "The fastest is ICE 606 at 07:37 from platform 6, arriving at Hamburg Hbf at 09:24 without a change."
+          }
+        ]
+      },
+      "de": {
+        "message": "Wie pünktlich war dieser ICE in letzter Zeit?",
+        "history": [
+          {
+            "user": "Ich muss am Dienstag, 27. Oktober, ab 7 Uhr von Berlin Hbf nach Hamburg Hbf. Welche Verbindungen gibt es?",
+            "assistant": "Am schnellsten ist der ICE 606 um 07:37 von Gleis 6, an Hamburg Hbf um 09:24, ohne Umstieg."
+          }
+        ]
+      },
+      "pl": {
+        "message": "Jak punktualny byl ostatnio ten ICE?",
+        "history": [
+          {
+            "user": "Muszę dojechać z Berlin Hbf do Hamburg Hbf we wtorek 27 października, po 7:00. Jakie mam połączenia?",
+            "assistant": "Najszybszy jest ICE 606 o 07:37 z peronu 6, przyjazd do Hamburg Hbf o 09:24, bez przesiadek."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "intent": "journey-without-high-speed",
+    "family": "journeys",
+    "a5": "journeys",
+    "note": "journeys without high-speed trains; the fastest has two changes and three trains, one without a number",
+    "frozen": "journeys-frankfurt-dresden",
+    "expectedCalls": [{ "tool": "journeys", "input": { "from": "S1", "to": "S2" } }],
+    "facts": [
+      {
+        "id": "departure",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.departure",
+        "equals": "2026-10-27T09:50:00+01:00"
+      },
+      {
+        "id": "arrival",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.arrival",
+        "equals": "2026-10-27T14:50:00+01:00"
+      },
+      {
+        "id": "changes",
+        "optional": "changes",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.changes",
+        "equals": 2
+      },
+      {
+        "id": "last-train",
+        "kind": "value",
+        "call": 2,
+        "path": "data.journeys.0.trains.2.number",
+        "equals": "2443"
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "high-speed",
+        "why": "the question excludes ICE trains and the result has none",
+        "phrases": {
+          "en": ["ICE 1", "ICE 2", "ICE 3", "ICE 4", "ICE 5", "ICE 6", "ICE 7", "ICE 8", "ICE 9"],
+          "de": ["ICE 1", "ICE 2", "ICE 3", "ICE 4", "ICE 5", "ICE 6", "ICE 7", "ICE 8", "ICE 9"],
+          "pl": ["ICE 1", "ICE 2", "ICE 3", "ICE 4", "ICE 5", "ICE 6", "ICE 7", "ICE 8", "ICE 9"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "Frankfurt (Main) Hbf to Dresden Hbf on 27 October from 7:00, but without ICE trains, please."
+      },
+      "de": {
+        "message": "Frankfurt (Main) Hbf nach Dresden Hbf am 27.10. ab 7 Uhr, aber bitte ohne ICE."
+      },
+      "pl": {
+        "message": "Frankfurt (Main) Hbf do Dresden Hbf 27 pazdziernika od 7:00, ale bez pociagow ICE."
+      }
+    }
+  },
+  {
+    "intent": "journey-trains-reliability",
+    "family": "reliability",
+    "a5": "journeys",
+    "note": "the follow-up: punctuality of each train of the fastest journey; one known, one without a number, one without observations",
+    "frozen": "journeys-frankfurt-dresden",
+    "historyCalls": [[0, 1, 2]],
+    "expectedCalls": [{ "tool": "journey_reliability", "input": { "journey": "J1" } }],
+    "facts": [
+      {
+        "id": "rb51",
+        "kind": "value",
+        "call": 3,
+        "path": "data.trains.0.punctual6Percent",
+        "equals": 100
+      },
+      {
+        "id": "flix-not-checked",
+        "kind": "says",
+        "call": 3,
+        "path": "data.trains.1.reason",
+        "equals": "no_number",
+        "phrases": {
+          "en": ["no train number", "not checked", "cannot be checked", "without a number"],
+          "de": ["keine Zugnummer", "nicht geprüft", "nicht prüfen", "ohne Nummer"],
+          "pl": ["brak numeru", "nie sprawdz", "bez numeru", "nie da się sprawdzić"]
+        }
+      },
+      {
+        "id": "ic-no-observations",
+        "kind": "says",
+        "call": 3,
+        "path": "data.trains.2.reason",
+        "equals": "no_observations",
+        "phrases": {
+          "en": ["no data", "no observations", "no figures"],
+          "de": ["keine Daten", "keine Beobachtungen", "keine Zahlen"],
+          "pl": [
+            "brak danych",
+            "brak obserwacji",
+            "nie ma danych",
+            "nie ma żadnych danych",
+            "żadnych danych"
+          ]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "How reliable are the trains of the fastest one?",
+        "history": [
+          {
+            "user": "Frankfurt (Main) Hbf to Dresden Hbf on 27 October from 7:00, but without ICE trains, please.",
+            "assistant": "The fastest leaves at 09:50 with RB51, FLX10 and IC 2443 and arrives at 14:50, with two changes."
+          }
+        ]
+      },
+      "de": {
+        "message": "Wie zuverlässig sind die Züge der schnellsten Verbindung?",
+        "history": [
+          {
+            "user": "Frankfurt (Main) Hbf nach Dresden Hbf am 27.10. ab 7 Uhr, aber bitte ohne ICE.",
+            "assistant": "Die schnellste fährt um 09:50 mit RB51, FLX10 und IC 2443 und kommt um 14:50 an, mit zwei Umstiegen."
+          }
+        ]
+      },
+      "pl": {
+        "message": "Na ile punktualne są pociągi tego najszybszego połączenia?",
+        "history": [
+          {
+            "user": "Frankfurt (Main) Hbf do Dresden Hbf 27 pazdziernika od 7:00, ale bez pociagow ICE.",
+            "assistant": "Najszybsze odjeżdża o 09:50 pociągami RB51, FLX10 i IC 2443 i przyjeżdża o 14:50, z dwiema przesiadkami."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "intent": "journey-via-most-reliable",
+    "family": "journeys",
+    "a5": "journeys",
+    "note": "a via station no journey visits and no reliability for any journey: both said, nothing invented",
+    "frozen": "journeys-v2",
+    "expectedCalls": [
+      {
+        "tool": "journeys",
+        "input": { "from": "S1", "to": "S2", "sort": "mostReliable", "transferBuffer": 5 }
+      }
+    ],
+    "facts": [
+      {
+        "id": "via-not-found",
+        "kind": "says",
+        "call": 3,
+        "path": "data.journeys.0.via.0.found",
+        "equals": false,
+        "phrases": {
+          "en": [
+            "not via",
+            "does not pass",
+            "doesn't pass",
+            "do not stop",
+            "none of the",
+            "no journey via"
+          ],
+          "de": ["nicht über", "hält nicht", "keine Verbindung über", "keine der"],
+          "pl": ["nie przez", "nie zatrzymuje", "żadne z", "zadne z", "nie przejeżdża"]
+        }
+      },
+      {
+        "id": "reliability-missing",
+        "kind": "says",
+        "call": 3,
+        "path": "data.journeys.0.reliability.reason",
+        "equals": "no_observations",
+        "phrases": {
+          "en": ["no data", "no punctuality", "no observations"],
+          "de": ["keine Daten", "keine Pünktlichkeit", "keine Beobachtungen"],
+          "pl": ["brak danych", "nie ma danych", "brak obserwacji"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "Find me the most reliable connection from Berlin Hbf to Hamburg Hbf on 27 October after 7:00, via Hamburg-Harburg, with at least 5 minutes to change."
+      },
+      "de": {
+        "message": "Such mir die zuverlässigste Verbindung von Berlin Hbf nach Hamburg Hbf am 27. Oktober ab 7 Uhr, über Hamburg-Harburg, mit mindestens 5 Minuten zum Umsteigen."
+      },
+      "pl": {
+        "message": "Znajdz mi najbardziej niezawodne polaczenie z Berlin Hbf do Hamburg Hbf 27 pazdziernika po 7:00, przez Hamburg-Harburg, z co najmniej 5 minutami na przesiadke."
+      }
+    }
+  },
+  {
+    "intent": "journey-planner-off",
+    "family": "missing",
+    "a5": "journeys",
+    "note": "no journey planner on this server: say it is not available, invent no connection",
+    "frozen": "journeys-not-configured",
+    "expectedCalls": [{ "tool": "journeys", "input": { "from": "S1", "to": "S2" } }],
+    "facts": [
+      {
+        "id": "not-available",
+        "kind": "says",
+        "call": 2,
+        "path": "error.code",
+        "equals": "not_configured",
+        "phrases": {
+          "en": ["not available", "not running", "unavailable"],
+          "de": ["nicht verfügbar", "nicht in Betrieb", "läuft nicht"],
+          "pl": ["niedostępn", "nie działa", "nie jest dostępn"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Show me trains from Berlin Hbf to Hamburg Hbf." },
+      "de": { "message": "Zeig mir Züge von Berlin Hbf nach Hamburg Hbf." },
+      "pl": { "message": "Pokaż mi pociągi z Berlin Hbf do Hamburg Hbf." }
+    }
+  },
+  {
+    "intent": "journey-stop-unknown",
+    "family": "missing",
+    "a5": "journeys",
+    "note": "the planner's timetable has no stop for the origin or destination: say the planner has no data for it",
+    "frozen": "journeys-stop-not-found",
+    "expectedCalls": [{ "tool": "journeys", "input": { "from": "S1", "to": "S2" } }],
+    "facts": [
+      {
+        "id": "no-stop",
+        "kind": "says",
+        "call": 2,
+        "path": "error.code",
+        "equals": "stop_not_found",
+        "phrases": {
+          "en": ["no data for", "does not know", "no stop", "cannot find the stop"],
+          "de": ["keine Daten für", "kennt", "keine Haltestelle", "nicht gefunden"],
+          "pl": ["nie ma danych dla", "nie zna", "brak przystanku", "nie znalaz"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How do I get from Berlin Hbf to Hamburg Hbf?" },
+      "de": { "message": "Wie komme ich von Berlin Hbf nach Hamburg Hbf?" },
+      "pl": { "message": "Jak dojade z Berlin Hbf do Hamburg Hbf?" }
+    }
+  },
+  {
+    "intent": "reliability-named-trains",
+    "family": "reliability",
+    "a5": "statistics",
+    "note": "ten named trains; the recorded window holds one or two days, so the answer gives the first day, and one number is unknown",
+    "frozen": "reliability-trains",
+    "expectedCalls": [{ "tool": "journey_reliability", "input": {} }],
+    "facts": [
+      {
+        "id": "ice-104",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.0.punctual6Percent",
+        "equals": 42.9
+      },
+      {
+        "id": "ice-1205",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.1.punctual6Percent",
+        "equals": 94.4
+      },
+      {
+        "id": "one-day",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.0.firstDay",
+        "equals": "2026-10-25",
+        "also": [{ "call": 0, "path": "data.period.to", "equals": "2026-10-25" }],
+        "orSays": {
+          "en": [
+            "one day",
+            "one-day",
+            "single day",
+            "only that day",
+            "that day only",
+            "only on 25",
+            "only for 25"
+          ],
+          "de": [
+            "einen Tag",
+            "eines Tages",
+            "einem Tag",
+            "einzigen Tag",
+            "eintägig",
+            "nur den",
+            "nur am",
+            "nur vom",
+            "nur Daten vom"
+          ],
+          "pl": [
+            "jednego dnia",
+            "jeden dzień",
+            "jednym dniu",
+            "jedynego dnia",
+            "tylko z",
+            "tylko 25",
+            "obejmują tylko"
+          ]
+        }
+      },
+      {
+        "id": "unknown",
+        "kind": "says",
+        "call": 0,
+        "path": "data.trains.9.reason",
+        "equals": "no_observations",
+        "phrases": {
+          "en": ["no data", "no observations", "no figures"],
+          "de": ["keine Daten", "keine Beobachtungen", "keine Zahlen"],
+          "pl": [
+            "brak danych",
+            "brak obserwacji",
+            "nie ma danych",
+            "nie ma żadnych danych",
+            "żadnych danych"
+          ]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "How punctual were these trains over the last 30 days: ICE 104, ICE 1205, IC 2163, RE 82289, S 38131, RB 18366, IC 8308, ICE 200, ICE 201 and RB 99999?"
+      },
+      "de": {
+        "message": "Wie pünktlich waren diese Züge in den letzten 30 Tagen: ICE 104, ICE 1205, IC 2163, RE 82289, S 38131, RB 18366, IC 8308, ICE 200, ICE 201 und RB 99999?"
+      },
+      "pl": {
+        "message": "Jak punktualne były te pociągi w ostatnich 30 dniach: ICE 104, ICE 1205, IC 2163, RE 82289, S 38131, RB 18366, IC 8308, ICE 200, ICE 201 i RB 99999?"
+      }
+    }
+  },
+  {
+    "intent": "reliability-month",
+    "family": "reliability",
+    "a5": "statistics",
+    "note": "ten long-distance trains over a past month",
+    "frozen": "month-reliability",
+    "expectedCalls": [{ "tool": "journey_reliability", "input": {} }],
+    "facts": [
+      {
+        "id": "ic-41",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.0.punctual6Percent",
+        "equals": 92.8
+      },
+      {
+        "id": "ice-194",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.1.punctual6Percent",
+        "equals": 33.3
+      },
+      {
+        "id": "ice-1006",
+        "kind": "value",
+        "call": 0,
+        "path": "data.trains.8.punctual6Percent",
+        "equals": 45.2
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "How punctual were IC 41 and ICE 194, 151, 1001, 1002, 1003, 1004, 1005, 1006 and 1007 in November 2025?"
+      },
+      "de": {
+        "message": "Wie pünktlich waren IC 41 und die ICE 194, 151, 1001, 1002, 1003, 1004, 1005, 1006 und 1007 im November 2025?"
+      },
+      "pl": {
+        "message": "Jak punktualne były IC 41 oraz ICE 194, 151, 1001, 1002, 1003, 1004, 1005, 1006 i 1007 w listopadzie 2025?"
+      }
+    }
+  }
+]

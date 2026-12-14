@@ -1,6 +1,6 @@
 import { useCopy } from "@gerlines/i18n/react";
 import { Button, Notice, Skeleton } from "@gerlines/ui";
-import { CircleAlert, RotateCw, TrainFront } from "lucide-react";
+import { ErrorIcon, RetryIcon, SearchIcon, TrainIcon } from "@gerlines/ui/icons";
 import type { ReactNode } from "react";
 
 export function CardLoading({ closeSlot, peek }: { closeSlot: ReactNode; peek: boolean }) {
@@ -39,10 +39,13 @@ export function CardMessage({
   closeSlot,
   kind,
   onRetry,
+  onSearch,
 }: {
   closeSlot: ReactNode;
-  kind: "not-found" | "error";
+  kind: "not-found" | "ended" | "error";
   onRetry?: () => void;
+  /** The way on from a train that is not there: the search, where another one is found. */
+  onSearch?: () => void;
 }) {
   const copy = useCopy();
   const train = useCopy().train;
@@ -55,20 +58,28 @@ export function CardMessage({
       <div className="flex flex-col items-start gap-3 px-4">
         {kind === "error" ? (
           <>
-            <Notice tone="error" role="alert" icon={<CircleAlert />} className="self-stretch">
+            <Notice tone="error" role="alert" icon={<ErrorIcon />} className="self-stretch">
               {train.loadError}
             </Notice>
             {onRetry ? (
               <Button variant="secondary" onClick={onRetry}>
-                <RotateCw aria-hidden="true" />
+                <RetryIcon aria-hidden="true" />
                 {train.retry}
               </Button>
             ) : null}
           </>
         ) : (
-          <Notice role="status" icon={<TrainFront />} className="self-stretch">
-            {copy.card.ended}
-          </Notice>
+          <>
+            <Notice role="status" icon={<TrainIcon />} className="self-stretch">
+              {kind === "ended" ? copy.card.ended : copy.notFound.train}
+            </Notice>
+            {onSearch ? (
+              <Button variant="secondary" onClick={onSearch}>
+                <SearchIcon aria-hidden="true" />
+                {copy.search.label}
+              </Button>
+            ) : null}
+          </>
         )}
       </div>
     </div>

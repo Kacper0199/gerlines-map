@@ -2,7 +2,7 @@
 import { changeLocale } from "@gerlines/i18n";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PeriodPicker } from "./PeriodPicker.tsx";
+import { PeriodFields as PeriodPicker } from "./PeriodPicker.tsx";
 import { initialStatsState, useStatsStore } from "./store.ts";
 
 const DEBOUNCE_MS = 400;

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { axeResults, axeViolations, BROWSER_ONLY_RULES } from "../../test/helpers/axe.ts";
+import { axeResults, axeViolations, BROWSER_ONLY_RULES, runAxe } from "../../test/helpers/axe.ts";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -38,5 +38,13 @@ describe("the axe helper", () => {
       expect(ran).not.toContain(id);
     }
     expect(await axeViolations(document.body, { page: true })).toEqual([]);
+  });
+
+  it("waits for a run still going instead of failing the next one", async () => {
+    document.body.innerHTML = '<main><button type="button"></button></main>';
+    const left = runAxe(document.body, { runOnly: { type: "rule", values: ["button-name"] } });
+    const next = await axeViolations(document.body);
+    expect(next.some((line) => line.startsWith("button-name"))).toBe(true);
+    expect((await left).violations.map((violation) => violation.id)).toEqual(["button-name"]);
   });
 });

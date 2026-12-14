@@ -24,13 +24,17 @@ function makeWindow(
   sequences = 360,
   timetableVersion = 1,
   revision = "abcdef012345",
+  leadShapes: readonly number[] = [7],
 ): Window {
   const store = new ObjectStore();
   const heads: number[][] = [];
   for (let sequence = 1; sequence <= sequences; sequence++) {
     const time = start + 10 * sequence;
     const base = Math.floor((sequence - 1) / 6) * 6 + 1;
-    const frameTrips = [trip(1), trip(sequence + 100)];
+    const frameTrips = [
+      ...leadShapes.map((shapeId, index) => trip(index + 1, { shapeId })),
+      trip(sequence + 100),
+    ];
     if (sequence === base) {
       store.putKeyframe({ ...keyframe(sequence, frameTrips, timetableVersion), timeBase: time });
     }
@@ -78,18 +82,39 @@ class World {
   jsonCalls: string[] = [];
   packOk = true;
   packError = false;
+  readonly packChecks: string[] = [];
+  readonly knownMissing = new Set<string>();
+  readonly missingPacks = new Set<string>();
+  livePackEpoch: number | null = null;
+  readonly shapeLoads: string[] = [];
+  /** Whether a window's own pack set turns out to be there when the host reads it. */
+  setThere = true;
   offline = false;
   missingStatus = 404;
+  missingCode = "TOO_OLD";
+  /** The starts `windows` lists, null when the list cannot be read. */
+  listed: number[] | null = null;
 
   readonly host: PlaybackHost = {
     now: () => this.wall,
     json: async (path) => {
       this.jsonCalls.push(path);
       if (this.offline) throw new TypeError("network");
+      if (path === "windows") {
+        if (this.listed === null) return { status: 503, body: null };
+        const windows = this.listed.map((start) => ({
+          start,
+          end: start + 3600,
+          revision: "0123456789ab",
+          shapeEpoch: 1,
+        }));
+        const limits = { windowSeconds: 3600, maxAgeSeconds: 604_800, settleSeconds: 1800 };
+        return { status: 200, body: { data: { windows, limits } } };
+      }
       const start = Number(path.slice(2));
       const window = this.windows.get(start);
       if (!window) {
-        const code = this.missingStatus === 404 ? "NOT_RENDERED" : "TOO_OLD";
+        const code = this.missingStatus === 404 ? "NOT_RENDERED" : this.missingCode;
         return { status: this.missingStatus, body: { error: { code } } };
       }
       return { status: 200, body: window.index };
@@ -101,9 +126,16 @@ class World {
       if (revision !== current) return null;
       return (await window?.store.read(path)) ?? null;
     },
-    packExists: async () => {
+    packExists: async (_epoch, shapeId) => {
+      this.packChecks.push(String(shapeId));
       if (this.packError) throw new TypeError("pack check failed");
-      return this.packOk;
+      return this.packOk && !this.missingPacks.has(String(shapeId));
+    },
+    packKnownMissing: (_epoch, shapeId) => this.knownMissing.has(String(shapeId)),
+    livePackEpoch: () => this.livePackEpoch,
+    loadShapes: (index) => {
+      this.shapeLoads.push(`${index.start}/${index.revision}/${index.setParts}`);
+      return Promise.resolve(index.setParts !== undefined && this.setThere);
     },
   };
 
@@ -324,6 +356,7 @@ describe("PlaybackDriver seek", () => {
     await world.settle(driver, 400, 8);
     expect(driver.position).toBe(END + 600);
     expect(world.state.windowStart).toBe(END);
+    expect(world.state.windowRevision).toBe("abcdef012345");
   });
 
   it("keeps playing and says so when the hour asked for is not rendered", async () => {
@@ -366,6 +399,22 @@ describe("PlaybackDriver seam", () => {
     await world.settle(driver, 40_000, 40);
     expect(driver.position).toBe(END);
     expect(world.state.phase).toBe("ended");
+  });
+
+  it("asks for no hour after the newest one the list holds, so the end of the ruler never meets an unsettled hour", async () => {
+    const world = worldWith(START);
+    world.listed = [START];
+    const driver = world.driver(END - 20, 1, true);
+    await world.settle(driver, 0, 4);
+    driver.frameApplied(true);
+    await world.settle(driver, 40_000, 40);
+    expect(world.state.phase).toBe("ended");
+    expect(world.jsonCalls).toContain("windows");
+    expect(world.jsonCalls).not.toContain(`w/${END}`);
+    world.windows.set(END, makeWindow(END));
+    world.listed = [START, END];
+    await world.settle(driver, 16_000, 16);
+    expect(world.state.windowStart).toBe(END);
   });
 
   it("goes on when the next hour turns up later", async () => {
@@ -449,6 +498,16 @@ describe("PlaybackDriver errors", () => {
     expect(world.state.error).toBe("too_old");
   });
 
+  it("names a window the service has not settled yet, so a too new link ends with that notice", async () => {
+    const world = worldWith();
+    world.missingStatus = 400;
+    world.missingCode = "NOT_SETTLED";
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 3);
+    expect(world.state.phase).toBe("error");
+    expect(world.state.error).toBe("not_settled");
+  });
+
   it("refuses a window whose shape epoch the packs do not serve", async () => {
     const world = worldWith(START);
     world.packOk = false;
@@ -456,6 +515,122 @@ describe("PlaybackDriver errors", () => {
     await world.settle(driver, 0, 6);
     expect(world.state.error).toBe("epoch_mismatch");
     expect(world.enqueued).toHaveLength(0);
+  });
+
+  it("checks the pack of a shape not known to be missing, so a trip without a pack does not refuse the hour", async () => {
+    const world = new World();
+    world.windows.set(START, makeWindow(START, 360, 1, "abcdef012345", [9]));
+    world.knownMissing.add("9");
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.packChecks).toEqual(["7"]);
+    expect(world.state.error).toBeNull();
+    expect(world.enqueued[0]?.reloaded).toBe(true);
+  });
+
+  it("plays an hour whose first two shapes have no pack the client knows of, as one of three samples has one", async () => {
+    const world = new World();
+    world.windows.set(START, makeWindow(START, 360, 1, "abcdef012345", [9, 10]));
+    world.missingPacks.add("9").add("10");
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.packChecks).toEqual(["9", "10", "7"]);
+    expect(world.state.error).toBeNull();
+    expect(world.enqueued[0]?.reloaded).toBe(true);
+  });
+
+  it("hands a window to the shape loader before its first frame, and the next hour when it is prepared", async () => {
+    const world = worldWith(START, END);
+    const driver = world.driver(END - 40, 1, true, 0);
+    expect(world.shapeLoads).toEqual([]);
+    await world.settle(driver, 0, 4);
+    expect(world.shapeLoads[0]).toBe(`${START}/abcdef012345/undefined`);
+    expect(world.enqueued.length).toBeGreaterThan(0);
+    driver.frameApplied(true);
+    await world.settle(driver, 0, 3);
+    expect(world.shapeLoads).toEqual([
+      `${START}/abcdef012345/undefined`,
+      `${END}/abcdef012345/undefined`,
+    ]);
+  });
+
+  it("asks no pack whether the epoch is served when the window has its own pack set", async () => {
+    const world = new World();
+    const window = makeWindow(START, 360, 1, "abcdef012345", [9, 10]);
+    const data = (window.index as { data: Record<string, unknown> }).data;
+    world.windows.set(START, { ...window, index: { data: { ...data, shapeSet: { parts: 3 } } } });
+    world.packOk = false;
+    world.livePackEpoch = 4;
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.shapeLoads).toEqual([`${START}/abcdef012345/3`]);
+    expect(world.packChecks).toEqual([]);
+    expect(world.state.error).toBeNull();
+    expect(world.enqueued[0]?.reloaded).toBe(true);
+  });
+
+  it("still refuses an hour whose index names a pack set the server does not have, when no pack of its epoch is there", async () => {
+    const world = new World();
+    const window = makeWindow(START, 360, 1, "abcdef012345", [9, 10]);
+    const data = (window.index as { data: Record<string, unknown> }).data;
+    world.windows.set(START, { ...window, index: { data: { ...data, shapeSet: { parts: 3 } } } });
+    world.setThere = false;
+    world.packOk = false;
+    world.livePackEpoch = 4;
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.packChecks).toEqual(["9", "10", "7"]);
+    expect(world.state.error).toBe("epoch_mismatch");
+    expect(world.enqueued).toHaveLength(0);
+  });
+
+  it("reads a window's pack set again each time the window is opened", async () => {
+    const world = worldWith(START);
+    const driver = world.driver(START + 100, 1, true, 0);
+    await world.settle(driver, 0, 4);
+    driver.frameApplied(true);
+    driver.seek(START + 900);
+    await world.settle(driver, 0, 4);
+    expect(world.shapeLoads).toHaveLength(2);
+  });
+
+  it("checks no pack when the last live head names pack sets of the hour's shape epoch", async () => {
+    const world = new World();
+    world.windows.set(START, makeWindow(START, 360, 1, "abcdef012345", [9, 10]));
+    world.missingPacks.add("9").add("10").add("7");
+    world.livePackEpoch = 3;
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.packChecks).toEqual([]);
+    expect(world.state.error).toBeNull();
+  });
+
+  it("refuses an hour of another epoch than the live pack sets when none of three shapes has a pack", async () => {
+    const world = new World();
+    world.windows.set(START, makeWindow(START, 360, 1, "abcdef012345", [9, 10, 11, 12]));
+    world.livePackEpoch = 4;
+    world.packOk = false;
+    const driver = world.driver(START + 100);
+    await world.settle(driver, 0, 6);
+    expect(world.packChecks).toEqual(["9", "10", "11"]);
+    expect(world.state.error).toBe("epoch_mismatch");
+    expect(world.enqueued).toHaveLength(0);
+  });
+
+  it("lets the epoch decide when every shape of the keyframe is known to be missing", async () => {
+    for (const [livePackEpoch, error] of [
+      [3, null],
+      [4, "epoch_mismatch"],
+      [null, "epoch_mismatch"],
+    ] as const) {
+      const world = worldWith(START);
+      world.knownMissing.add("7");
+      world.livePackEpoch = livePackEpoch;
+      const driver = world.driver(START + 100);
+      await world.settle(driver, 0, 6);
+      expect(world.packChecks, `live pack epoch ${livePackEpoch}`).toEqual([]);
+      expect(world.state.error, `live pack epoch ${livePackEpoch}`).toBe(error);
+    }
   });
 
   it("refuses a window whose frames carry another epoch than its index", async () => {

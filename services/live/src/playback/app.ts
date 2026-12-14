@@ -18,6 +18,9 @@ const INDEX_CACHE = "public, max-age=60";
 const REVISION = /^[0-9a-f]{12}$/;
 const SEQUENCE = /^[1-9]\d{0,9}$/;
 const INSTANT = /^[1-9]\d{9}$/;
+const PART = /^(?:0|[1-9]\d?)$/;
+const FRAME_KEY = /^(?:0|[1-9]\d{0,9})$/;
+const TRIP_INSTANCE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const RENDER_RETRY_SECONDS = 30;
 const BUSY_RETRY_SECONDS = 60;
 
@@ -37,7 +40,11 @@ function failure(
 /**
  * The `/playback/v1/*` routes over rendered windows (ADR-0014 draft): the list, a window's index,
  * the head of any instant, and keyframes and deltas under the window's revision, in the live
- * format, so the client decoder and catch-up rules are the same. Shape packs stay at `/live/v1/s/`.
+ * format, so the client decoder and catch-up rules are the same. Shape packs stay at `/live/v1/s/`;
+ * a window whose index names a `shapeSet` also serves the shapes of its frames as the parts of one
+ * pack set (`s/<part>.bin`), so a client reads an hour's tracks in a few requests.
+ * A revision rendered with its keys also names the trip instance behind a frame key (`keys/<key>`)
+ * and the key of a trip instance (`trips/<id>`).
  */
 export function createPlaybackApp(options: PlaybackAppOptions): Hono {
   const { cache, renderer, now } = options;
@@ -96,6 +103,41 @@ export function createPlaybackApp(options: PlaybackAppOptions): Hono {
     });
   });
 
+  const keyAnswer = (c: Context, key: number, tripInstanceId: string) => {
+    c.header("Cache-Control", IMMUTABLE);
+    c.header("Access-Control-Allow-Origin", "*");
+    return c.json({ data: { key, tripInstanceId } });
+  };
+
+  /** The revision's keys; `none` when it was rendered before keys were kept, null when no such revision is served. */
+  const servedKeys = async (startText: string, revision: string) => {
+    const index = await servedIndex(startText, revision);
+    if (!index) return null;
+    return (await cache.keys(index.start, index.revision)) ?? "none";
+  };
+
+  const noKeys = (c: Context) =>
+    failure(c, 404, "NO_KEYS", "this revision was rendered without its frame keys");
+
+  app.get("/playback/v1/w/:start/:revision/keys/:key", async (c) => {
+    const text = c.req.param("key");
+    if (!FRAME_KEY.test(text)) return notFound();
+    const keys = await servedKeys(c.req.param("start"), c.req.param("revision"));
+    if (keys === "none") return noKeys(c);
+    const key = Number(text);
+    const trip = keys?.tripOf(key) ?? null;
+    return trip === null ? notFound() : keyAnswer(c, key, trip);
+  });
+
+  app.get("/playback/v1/w/:start/:revision/trips/:trip", async (c) => {
+    const trip = c.req.param("trip").toLowerCase();
+    if (!TRIP_INSTANCE.test(trip)) return notFound();
+    const keys = await servedKeys(c.req.param("start"), c.req.param("revision"));
+    if (keys === "none") return noKeys(c);
+    const key = keys?.keyOf(trip) ?? null;
+    return key === null ? notFound() : keyAnswer(c, key, trip);
+  });
+
   app.get("/playback/v1/w/:start/:revision/:kind{k|d}/:file", async (c) => {
     const index = await servedIndex(c.req.param("start"), c.req.param("revision"));
     if (!index) return notFound();
@@ -105,6 +147,20 @@ export function createPlaybackApp(options: PlaybackAppOptions): Hono {
     return objectResponse(
       cache.reader(index.start, index.revision),
       `${c.req.param("kind")}/${sequence}.bin`,
+      c.req.header("accept-encoding"),
+    );
+  });
+
+  app.get("/playback/v1/w/:start/:revision/s/:file", async (c) => {
+    const index = await servedIndex(c.req.param("start"), c.req.param("revision"));
+    const file = c.req.param("file");
+    const part = file.endsWith(".bin") ? file.slice(0, -4) : "";
+    if (!index?.shapeSet || !PART.test(part) || Number(part) >= index.shapeSet.parts) {
+      return notFound();
+    }
+    return objectResponse(
+      cache.reader(index.start, index.revision),
+      `s/${part}.bin`,
       c.req.header("accept-encoding"),
     );
   });

@@ -41,6 +41,13 @@ interface PacksMarker {
   versions: Record<string, { shapes: number; completedAt: string } & Record<string, unknown>>;
 }
 
+/** The folder of the instance id lists (`ids/k<seq>.json`, `ids/d<seq>.json`), never served. */
+export const IDS = "ids";
+
+function isMissing(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
+}
+
 let temporaryCounter = 0;
 
 /** Writes through a temporary name and a rename, so readers never see a partial file. */
@@ -101,6 +108,51 @@ export class FileStore implements FrameSink {
   async read(relative: string): Promise<Buffer | null> {
     try {
       return await readFile(join(this.root, relative));
+    } catch {
+      return null;
+    }
+  }
+
+  /** The bytes at `relative`, null only when nothing is there; any other read error is thrown (restart path). */
+  async load(relative: string): Promise<Buffer | null> {
+    try {
+      return await readFile(join(this.root, relative));
+    } catch (error) {
+      if (isMissing(error)) return null;
+      throw error;
+    }
+  }
+
+  /**
+   * Writes the trip instance behind each key of keyframe or delta `sequence` to `ids/<kind><seq>.json`,
+   * outside the served object routes: a restart whose key store was lost reads them back.
+   */
+  async writeIds(
+    kind: "k" | "d",
+    sequence: number,
+    entries: readonly (readonly [key: number, instanceId: string])[],
+  ): Promise<void> {
+    await writeAtomic(
+      join(this.root, IDS, `${kind}${sequence}.json`),
+      Buffer.from(JSON.stringify(entries)),
+    );
+  }
+
+  /** The ids listed beside a keyframe or delta, null when none are or they cannot be read. */
+  async readIds(kind: "k" | "d", sequence: number): Promise<Map<number, string> | null> {
+    const bytes = await this.read(join(IDS, `${kind}${sequence}.json`));
+    if (!bytes) return null;
+    try {
+      const parsed: unknown = JSON.parse(String(bytes));
+      if (!Array.isArray(parsed)) return null;
+      const ids = new Map<number, string>();
+      for (const entry of parsed) {
+        if (!Array.isArray(entry)) return null;
+        const [key, id] = entry as unknown[];
+        if (!Number.isInteger(key) || typeof id !== "string") return null;
+        ids.set(key as number, id);
+      }
+      return ids;
     } catch {
       return null;
     }
@@ -182,12 +234,7 @@ export class FileStore implements FrameSink {
   async highestSequence(): Promise<number> {
     let highest = 0;
     for (const kind of ["d", "k"]) {
-      let names: string[];
-      try {
-        names = await readdir(join(this.root, kind));
-      } catch {
-        continue;
-      }
+      const names = await this.#names(kind);
       for (const name of names) {
         const sequence = Number.parseInt(name, 10);
         if (Number.isInteger(sequence) && sequence > highest) highest = sequence;
@@ -196,9 +243,31 @@ export class FileStore implements FrameSink {
     return highest;
   }
 
+  /** The sequences of the complete deltas or keyframes on disk (`<seq>.bin`), ascending. */
+  async sequences(kind: "k" | "d"): Promise<number[]> {
+    const names = await this.#names(kind);
+    const sequences = new Set<number>();
+    for (const name of names) {
+      if (!/^\d+\.bin$/.test(name)) continue;
+      sequences.add(Number.parseInt(name, 10));
+    }
+    return [...sequences].sort((a, b) => a - b);
+  }
+
+  /** The names in a folder of the store, none when it does not exist; any other error is thrown. */
+  async #names(folder: string): Promise<string[]> {
+    try {
+      return await readdir(join(this.root, folder));
+    } catch (error) {
+      if (isMissing(error)) return [];
+      throw error;
+    }
+  }
+
   /**
    * Deletes deltas and keyframes below `belowSequence` (objects no head names any more, kept a
-   * while for clients and the CDN by the caller's choice of bound); returns the files removed.
+   * while for clients and the CDN by the caller's choice of bound) and their id lists; returns the
+   * object files removed.
    */
   async prune(belowSequence: number): Promise<number> {
     let removed = 0;
@@ -215,6 +284,13 @@ export class FileStore implements FrameSink {
           await rm(join(this.root, kind, name), { force: true });
           removed++;
         }
+      }
+    }
+    const lists = await readdir(join(this.root, IDS)).catch((): string[] => []);
+    for (const name of lists) {
+      const sequence = Number.parseInt(name.slice(1), 10);
+      if (Number.isInteger(sequence) && sequence < belowSequence) {
+        await rm(join(this.root, IDS, name), { force: true });
       }
     }
     return removed;

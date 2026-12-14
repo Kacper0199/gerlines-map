@@ -13,6 +13,7 @@ export function createInViewCopy(locale: Locale) {
     expand: m.inview_expand({}, o),
     collapse: m.inview_collapse({}, o),
     hint: m.inview_hint({}, o),
+    about: m.inview_about({}, o),
     empty: m.inview_empty({}, o),
     loading: m.inview_loading({}, o),
     update: m.inview_update({}, o),

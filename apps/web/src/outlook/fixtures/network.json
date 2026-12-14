@@ -1,0 +1,536 @@
+{
+  "available": true,
+  "reason": null,
+  "model": {
+    "id": "network-outlook",
+    "version": 1,
+    "kind": "outlook",
+    "title": "The network's day ahead: the share of rail arrivals under 6 minutes late",
+    "state": "may_be_shown",
+    "sentence": "On 185 days from 2026-03-27 to 2026-09-27, each forecast made from the days before it in piebro's collection of DB's final delays, the day-ahead forecast of the share of Germany's observed rail arrivals under 6 minutes late was off by 1.3 points on average, against 2.2 for the same weekday a week earlier (difference -0.9, 95 % interval -1.3 to -0.6), and its 8 in 10 range held the outcome on 81.6 % of the days; on the four weeks after, kept out of every choice, it held 64.3 % (28 days), under the 80 % it names. The same recipe on Bahn-Vorhersage's arrivals of 2025 was off by 1.6 against 2.4 points on 320 days. Two days ahead only long-distance trains passed every check; further ahead nothing passed and nothing is shown. The share is of arrivals as DB's own system last reported them, at DB stations, not of independently measured arrivals. The newest forecast starts from 2026-10-31, the last day of the collection we hold.",
+    "labels": null,
+    "method": {
+      "document": "docs/forecasting.md",
+      "section": "15. Outlooks from history"
+    },
+    "window": {
+      "firstDay": "2024-01-02",
+      "lastDay": "2026-10-31"
+    },
+    "inputs": [
+      {
+        "id": "piebro-deutsche-bahn-data",
+        "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+        "licence": {
+          "id": "CC-BY-4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+        "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+      },
+      {
+        "id": "bahn-vorhersage",
+        "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+        "licence": {
+          "id": "ODbL-1.0",
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+        },
+        "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+        "link": "https://mobilithek.info/offers/938616012299546624"
+      }
+    ],
+    "gates": [
+      {
+        "id": "beats_seasonal_naive",
+        "result": "passed",
+        "rule": "the mean absolute error of the median against the seasonal naive forecast (the same weekday one or two weeks earlier), paired by day on at least 30 days: the whole 95 % Newey-West interval of the difference below zero"
+      },
+      {
+        "id": "fan_beats_naive_fan",
+        "result": "passed",
+        "rule": "the weighted interval score of the fan (central 50, 80 and 90 % intervals) against the seasonal naive fan, paired by day: the whole 95 % interval of the difference below zero"
+      },
+      {
+        "id": "fan_coverage",
+        "result": "passed",
+        "rule": "on at least 100 scored days the 80 % interval holds between 75 and 85 % of the outcomes with its interval across days inside 70 to 90 %, and the 50 % interval holds between 42 and 58 %"
+      },
+      {
+        "id": "same_sign_archive_2025",
+        "result": "passed",
+        "rule": "the same recipe on the Bahn-Vorhersage arrivals of 2025 at the 616 plan stations also has a lower mean absolute error than the seasonal naive forecast"
+      },
+      {
+        "id": "untouched",
+        "result": "passed",
+        "rule": "the weeks 2026-09-28 to 2026-10-25, read once after every choice: the differences to the reference keep their sign"
+      }
+    ],
+    "shows": [
+      "DE.outlook.germany.1",
+      "DE.outlook.long_distance.1",
+      "DE.outlook.long_distance.2",
+      "DE.outlook.regional.1",
+      "DE.outlook.sbahn.1"
+    ],
+    "artefact": {
+      "path": "network-outlook/v1/network-outlook.json",
+      "format": "gerlines-network-outlook",
+      "formatVersion": 1,
+      "sha256": "3817d0dc8e33482d2e374e99801b6623ea8c03ad8cdc31212bb64617857fea93",
+      "evidence": [
+        {
+          "file": "network/report.json",
+          "sha256": "5c00aeac9098a6bf055c99526d95e67915edc3391a0ec0a06257d1dbf870ea96"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "piebro-deutsche-bahn-data",
+      "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+      "licence": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+      "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+      "display": "show",
+      "newestKnownAt": null
+    },
+    {
+      "id": "bahn-vorhersage",
+      "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+      "licence": {
+        "id": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+      "link": "https://mobilithek.info/offers/938616012299546624",
+      "display": "show",
+      "newestKnownAt": null
+    }
+  ],
+  "artefact": {
+    "format": "gerlines-network-outlook",
+    "formatVersion": 1,
+    "sha256": "3817d0dc8e33482d2e374e99801b6623ea8c03ad8cdc31212bb64617857fea93",
+    "inputs": [
+      {
+        "file": "network/report.json",
+        "sha256": "5c00aeac9098a6bf055c99526d95e67915edc3391a0ec0a06257d1dbf870ea96"
+      }
+    ]
+  },
+  "at": "2026-11-05T12:00:00.000Z",
+  "tomorrow": {
+    "day": "2026-11-06",
+    "horizon": 6,
+    "reason": "not_shown"
+  },
+  "quantiles": [0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95],
+  "series": {
+    "source": "piebro-deutsche-bahn-data",
+    "firstDay": "2025-11-03",
+    "lastDay": "2026-10-31",
+    "share": "observed rail arrivals under 6 minutes late over observed rail arrivals, by the Berlin day of the planned arrival"
+  },
+  "worseThanUsualPoints": 0.05,
+  "entities": [
+    {
+      "id": "germany",
+      "lastObserved": {
+        "day": "2026-10-31",
+        "share": 0.8782,
+        "arrivals": 376190
+      },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": null,
+          "usual": 0.8919,
+          "quantiles": [0.8796, 0.8843, 0.8918, 0.8987, 0.9055, 0.9131, 0.9168],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "failed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0127,
+            "maeNaive": 0.0221,
+            "skill": 0.425,
+            "coverage80": 0.816
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 2,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        },
+        {
+          "horizon": 3,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "not_enough_data",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ],
+      "history": [
+        {
+          "day": "2026-10-20",
+          "share": 0.8174,
+          "arrivals": 450503,
+          "dayAhead": {
+            "low": 0.8022,
+            "median": 0.825,
+            "high": 0.8468
+          }
+        },
+        {
+          "day": "2026-10-21",
+          "share": 0.7931,
+          "arrivals": 449010,
+          "dayAhead": {
+            "low": 0.793,
+            "median": 0.8164,
+            "high": 0.8391
+          }
+        },
+        {
+          "day": "2026-10-22",
+          "share": 0.8194,
+          "arrivals": 445286,
+          "dayAhead": {
+            "low": 0.7756,
+            "median": 0.8002,
+            "high": 0.8246
+          }
+        },
+        {
+          "day": "2026-10-23",
+          "share": 0.7934,
+          "arrivals": 444572,
+          "dayAhead": {
+            "low": 0.7947,
+            "median": 0.8179,
+            "high": 0.8403
+          }
+        },
+        {
+          "day": "2026-10-24",
+          "share": 0.8483,
+          "arrivals": 375356,
+          "dayAhead": {
+            "low": 0.8323,
+            "median": 0.8523,
+            "high": 0.8712
+          }
+        },
+        {
+          "day": "2026-10-25",
+          "share": 0.8589,
+          "arrivals": 346636,
+          "dayAhead": {
+            "low": 0.8666,
+            "median": 0.883,
+            "high": 0.8985
+          }
+        },
+        {
+          "day": "2026-10-26",
+          "share": 0.8278,
+          "arrivals": 441218,
+          "dayAhead": {
+            "low": 0.7497,
+            "median": 0.7768,
+            "high": 0.8032
+          }
+        },
+        {
+          "day": "2026-10-27",
+          "share": 0.8423,
+          "arrivals": 445148,
+          "dayAhead": {
+            "low": 0.7986,
+            "median": 0.8218,
+            "high": 0.8447
+          }
+        },
+        {
+          "day": "2026-10-28",
+          "share": 0.8304,
+          "arrivals": 443774,
+          "dayAhead": {
+            "low": 0.8149,
+            "median": 0.8367,
+            "high": 0.8578
+          }
+        },
+        {
+          "day": "2026-10-29",
+          "share": 0.8207,
+          "arrivals": 443627,
+          "dayAhead": {
+            "low": 0.808,
+            "median": 0.8303,
+            "high": 0.8521
+          }
+        },
+        {
+          "day": "2026-10-30",
+          "share": 0.8085,
+          "arrivals": 443522,
+          "dayAhead": {
+            "low": 0.7932,
+            "median": 0.8166,
+            "high": 0.8399
+          }
+        },
+        {
+          "day": "2026-10-31",
+          "share": 0.8782,
+          "arrivals": 376190,
+          "dayAhead": {
+            "low": 0.8377,
+            "median": 0.857,
+            "high": 0.8759
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_distance",
+      "lastObserved": {
+        "day": "2026-10-31",
+        "share": 0.5835,
+        "arrivals": 7193
+      },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": {
+            "chance": 0.057,
+            "threshold": 0.5409
+          },
+          "usual": 0.5909,
+          "quantiles": [0.5391, 0.5586, 0.5883, 0.6156, 0.6515, 0.6855, 0.7083],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "passed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0393,
+            "maeNaive": 0.0668,
+            "skill": 0.412,
+            "coverage80": 0.843
+          }
+        },
+        {
+          "horizon": 2,
+          "targetDay": "2026-11-02",
+          "dayType": "workday",
+          "worseThanUsual": null,
+          "usual": 0.4909,
+          "quantiles": [0.4142, 0.4414, 0.4724, 0.5142, 0.5514, 0.5922, 0.6181],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "failed"
+          },
+          "scores": {
+            "days": 181,
+            "window": ["2026-03-31", "2026-09-27"],
+            "maeModel": 0.0497,
+            "maeNaive": 0.0676,
+            "skill": 0.265,
+            "coverage80": 0.818
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 3,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "not_enough_data",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        },
+        {
+          "horizon": 4,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "failed",
+            "fan_coverage": "not_enough_data",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ],
+      "history": [
+        {
+          "day": "2026-10-20",
+          "share": 0.5673,
+          "arrivals": 7709,
+          "dayAhead": {
+            "low": 0.4713,
+            "median": 0.5323,
+            "high": 0.6011
+          }
+        },
+        {
+          "day": "2026-10-21",
+          "share": 0.4844,
+          "arrivals": 7789,
+          "dayAhead": {
+            "low": 0.4903,
+            "median": 0.5516,
+            "high": 0.6186
+          }
+        },
+        {
+          "day": "2026-10-22",
+          "share": 0.4924,
+          "arrivals": 7911,
+          "dayAhead": {
+            "low": 0.4342,
+            "median": 0.4956,
+            "high": 0.5644
+          }
+        },
+        {
+          "day": "2026-10-23",
+          "share": 0.4895,
+          "arrivals": 7873,
+          "dayAhead": {
+            "low": 0.438,
+            "median": 0.498,
+            "high": 0.5677
+          }
+        },
+        {
+          "day": "2026-10-24",
+          "share": 0.4915,
+          "arrivals": 7105,
+          "dayAhead": {
+            "low": 0.4614,
+            "median": 0.52,
+            "high": 0.59
+          }
+        },
+        {
+          "day": "2026-10-25",
+          "share": 0.4693,
+          "arrivals": 6840,
+          "dayAhead": {
+            "low": 0.5182,
+            "median": 0.5763,
+            "high": 0.6436
+          }
+        },
+        {
+          "day": "2026-10-26",
+          "share": 0.5343,
+          "arrivals": 7575,
+          "dayAhead": {
+            "low": 0.348,
+            "median": 0.4042,
+            "high": 0.4739
+          }
+        },
+        {
+          "day": "2026-10-27",
+          "share": 0.5186,
+          "arrivals": 7301,
+          "dayAhead": {
+            "low": 0.4612,
+            "median": 0.5209,
+            "high": 0.5943
+          }
+        },
+        {
+          "day": "2026-10-28",
+          "share": 0.5027,
+          "arrivals": 7493,
+          "dayAhead": {
+            "low": 0.4633,
+            "median": 0.5228,
+            "high": 0.5956
+          }
+        },
+        {
+          "day": "2026-10-29",
+          "share": 0.4612,
+          "arrivals": 7480,
+          "dayAhead": {
+            "low": 0.4343,
+            "median": 0.4933,
+            "high": 0.5664
+          }
+        },
+        {
+          "day": "2026-10-30",
+          "share": 0.4411,
+          "arrivals": 7621,
+          "dayAhead": {
+            "low": 0.4021,
+            "median": 0.4601,
+            "high": 0.5331
+          }
+        },
+        {
+          "day": "2026-10-31",
+          "share": 0.5835,
+          "arrivals": 7193,
+          "dayAhead": {
+            "low": 0.4352,
+            "median": 0.4939,
+            "high": 0.5661
+          }
+        }
+      ]
+    }
+  ]
+}

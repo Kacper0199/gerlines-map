@@ -1,0 +1,15 @@
+{
+ "id": "find-line",
+ "recording": "find-line",
+ "note": "a line name run by several operators",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"RE1","limit":8},"result":{"ok":true,"tool":"find","data":{"query":"RE1","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":true,"results":[{"kind":"line","line":"L1","name":"RE1","productName":null,"category":"rfast","operator":"Ostdeutsche Eisenbahn GmbH","trainsToday":163},{"kind":"line","line":"L2","name":"RE1","productName":null,"category":"rfast","operator":"National Express","trainsToday":91},{"kind":"line","line":"L3","name":"RE1","productName":null,"category":"rfast","operator":"DB Regio AG Nordost","trainsToday":47},{"kind":"train","train":"T1","title":"RE1","category":"rfast","productName":null,"trainNumber":"4148","line":"RE1","operator":"SÜWEX","foreign":false,"origin":"Koblenz Hbf","originStation":"S1","destination":"Mannheim Hbf","destinationStation":"S2","departure":"2026-10-25T13:06:00+01:00","arrival":"2026-10-25T17:20:00+01:00","serviceDate":"2026-10-25"},{"kind":"train","train":"T2","title":"RE1","category":"rfast","productName":null,"trainNumber":"4418","line":"RE1","operator":"DB Regio AG Nord","foreign":false,"origin":"Hannover Hbf","originStation":"S3","destination":"Norddeich (Norden) Mole","destinationStation":"S4","departure":"2026-10-25T13:20:00+01:00","arrival":"2026-10-25T17:16:00+01:00","serviceDate":"2026-10-25"},{"kind":"train","train":"T3","title":"RE1","category":"rfast","productName":null,"trainNumber":"4116","line":"RE1","operator":"SÜWEX","foreign":false,"origin":"Koblenz Hbf","originStation":"S1","destination":"Mannheim Hbf","destinationStation":"S2","departure":"2026-10-25T14:06:00+01:00","arrival":"2026-10-25T18:21:00+01:00","serviceDate":"2026-10-25"},{"kind":"train","train":"T4","title":"RE1","category":"rfast","productName":null,"trainNumber":"3662","line":"RE1","operator":"DB Regio AG Südost","foreign":false,"origin":"Glauchau","originStation":"S5","destination":"Göttingen","destinationStation":"S6","departure":"2026-10-25T14:07:00+01:00","arrival":"2026-10-25T17:51:00+01:00","serviceDate":"2026-10-25"},{"kind":"train","train":"T5","title":"RE1","category":"rfast","productName":null,"trainNumber":"3663","line":"RE1","operator":"DB Regio AG Südost","foreign":false,"origin":"Göttingen","originStation":"S6","destination":"Glauchau","destinationStation":"S5","departure":"2026-10-25T14:09:00+01:00","arrival":"2026-10-25T17:50:00+01:00","serviceDate":"2026-10-25"}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

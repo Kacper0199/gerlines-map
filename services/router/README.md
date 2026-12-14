@@ -2,7 +2,7 @@
 
 MOTIS 2 journey planner for GerLines (ADR-0008), run natively from the release binary. This folder holds the
 configuration templates and the scripts that download, import, serve and measure it. Binaries, OSM extracts, imported
-data and logs live in `data/router/` of the main checkout (git-ignored).
+data and logs live in `data/router/` (git-ignored).
 
 ## Layout
 
@@ -35,7 +35,7 @@ MOTIS map tiles and geocoding stay off in every variant (no `tiles` key, `geocod
 - macOS on Apple silicon or Linux x86_64 or arm64; `curl`, `shasum`, `bzip2`, `uv`, `ps` and `pgrep`. On Linux
   also GNU time at `/usr/bin/time` (package `time`; without it `run-measured.sh` records no peak memory) and procfs:
   `/proc/meminfo`, `/proc/vmstat` and, when the kernel has it, `/proc/pressure/memory`.
-- Inputs in the main checkout: `data/inputs/delfi/2026-10-19/delfi-gtfs.zip` and
+- Inputs: `data/inputs/delfi/2026-10-19/delfi-gtfs.zip` and
   `data/inputs/osm/germany-2026-10-20.osm.pbf` by default, the dated files of the SP-1 runs. Set `DELFI_ZIP`,
   `OSM_PBF` and `RAIL_PBF` (and `ROUTER_DATA`) to your own files; a script that needs a missing input stops before any
   work and names the variable to set.
@@ -53,8 +53,7 @@ MOTIS map tiles and geocoding stay off in every variant (no `tiles` key, `geocod
 
 ## Commands
 
-Every number in the SP-1 report comes from these commands, run from the repository root of the main checkout or a
-worktree (the scripts find the main checkout themselves). Results land in `data/router/logs/`.
+Every number in the SP-1 report comes from these commands, run from the repository root. Results land in `data/router/logs/`.
 
 ```bash
 bash services/router/scripts/download-motis.sh
@@ -74,9 +73,8 @@ bash services/router/scripts/bench.sh gtfs-night-d14   # labels_night shows NIGH
 RT_MINUTES=20 bash services/router/scripts/rt-test.sh rail-d49   # logs/rail-d49-rt.json, rail-d49-rt-server.log
 ```
 
-`import.sh full` (whole Germany OSM with street routing) exists but was not run in SP-1: the 16 GB development machine had no headroom
-left with the other jobs running (see the SP-1 report). Its memory need is unmeasured; try it on a larger machine
-first, with the memory guard of `run-measured.sh` in place.
+`import.sh full` (whole Germany OSM with street routing) exists but was not run in SP-1 for lack of memory on 16 GB.
+Its memory need is unmeasured; try it on a larger machine first, with the memory guard of `run-measured.sh` in place.
 
 Realtime ingest summary from the server log:
 
@@ -92,7 +90,7 @@ jq '{memory_after_start, memory_after_load, plan_berlin_munich_all, plan_berlin_
   map_trips_germany_zoom8, load}' data/router/logs/rail-d49-bench.json
 ```
 
-The paths under `data/` above are relative to the main checkout.
+
 
 Memory is reported two ways: RSS from `ps` and the physical footprint from `/usr/bin/footprint` (dirty plus
 compressed memory, without clean file-backed pages that macOS can drop; macOS only, null on Linux). The import summary
@@ -111,11 +109,11 @@ bash services/router/scripts/stop.sh rail-d49
 ```
 
 Stop and trip IDs are DELFI IDs prefixed with the dataset tag and an underscore (`de-DELFI_`). The dataset tag is
-`de-DELFI`, as on Transitous. The SP-1 runs in `data/router/runs/` were imported with the earlier tag `de` and keep it; `bench.sh` and
-`rt-test.sh` read the tag and the port from each run's `config.yml`, so they work for both. `map/trips` refuses more than
-12,000 trips per request (`too many trips`), so query Germany at zoom 8 or below; zoom 8 already returns every rail
-class including S-Bahn (MOTIS minimum zoom per class: long distance 4, regional 7, S-Bahn 8, U-Bahn 9, tram and bus
-9 to 10).
+`de-DELFI`, as on Transitous. The SP-1 runs in `data/router/runs/` were imported with the earlier tag `de` and keep
+it; `bench.sh` and `rt-test.sh` read the tag and the port from each run's `config.yml`, so they work for both.
+`map/trips` refuses more than 12,000 trips per request (`too many trips`), so query Germany at zoom 8 or below; zoom 8
+already returns every rail class including S-Bahn (MOTIS minimum zoom per class: long distance 4, regional 7, S-Bahn
+8, U-Bahn 9, tram and bus 9 to 10).
 
 ## Service run and Compose service (WP-2.5)
 
@@ -127,17 +125,25 @@ RUN_NAME=delfi-2026-10-19-rail PORT=8091 \
   DELFI_ZIP="$PWD/data/static/2026-10-19/delfi-gtfs-enriched.zip" \
   GUARD_MAX_SWAP_MB=16384 GUARD_MIN_FREE_PERCENT=55 bash services/router/scripts/import.sh rail
 bash services/router/scripts/container-config.sh delfi-2026-10-19-rail
-bash infra/compose.sh --profile router up -d --wait router      # from the main checkout
+bash infra/compose.sh --profile router up -d --wait router
 curl http://127.0.0.1:8092/api/v1/health
 ```
 
 The Compose service `router` (profile `router`) builds `gerlines-router:2.11.4` from `Dockerfile`, mounts
 `${ROUTER_RUN_DIR}/data` read-only at `/data` and `${ROUTER_RUN_DIR}/container.yml` over `/data/config.yml`, and
 publishes `127.0.0.1:${ROUTER_PORT:-8092}`. `ROUTER_RUN_DIR` defaults to `../data/router/runs/delfi-2026-10-19-rail`
-relative to `infra/`, so a worktree sets it to the main checkout's absolute path. A data dir imported natively on
+relative to `infra/`, so a checkout without its own `data/` sets an absolute path. A data dir imported natively on
 macOS arm64 loads in the Linux arm64 container unchanged: the server needs only the data dir, and the absolute import
 paths in its config are not read when serving. Memory limit 3 GiB against a measured peak of 2,391 MiB under 8 parallel
 journey clients and about 1.5 GiB idle.
+
+## One-to-all limit (reach layer)
+
+`GET /api/v1/reach` asks `/api/v1/one-to-all` for 360 minutes; MOTIS allows 90 by default. The templates set
+`limits.onetoall_max_travel_minutes: 360`, and `container-config.sh <run>` writes it for runs imported earlier (a server
+limit, no new import): run it again and restart the service. A router with the lower limit still works, the answer then
+says `maxMinutes: 90`. The reported minutes contain the change time at the destination (2 or 5 minutes in all 92
+stations compared with `/plan`), a property of 2.11.4.
 
 ## Categories
 
@@ -165,9 +171,9 @@ uv run --no-project python -I services/router/scripts/journeys_bench.py --api ht
 `parity.py` reads `gerlines_replay` (or `PGDATABASE`), asks MOTIS for every train trip running on `--date`, and lets
 the API's own `categoryOfLeg` (through `apps/api/scripts/categorize-legs.mjs`, Node 24 on `PATH`) name each leg's
 category from `routeType`, `displayName` and `mode`. It exits 1 when that category differs from the trip's
-`category_code` or a trip is missing; the report lists those trips with their `displayName`, groups them by route,
-and also lists MOTIS mode differences with the legs of their block. `journeys_bench.py` needs the API running with `ROUTER_BASE_URL` set and Docker for the
-memory samples.
+`category_code` or a trip is missing; the report lists those trips with their `displayName`, groups them by route, and
+also lists MOTIS mode differences with the legs of their block. `journeys_bench.py` needs the API running with
+`ROUTER_BASE_URL` set and Docker for the memory samples.
 
 ## Timetable window
 

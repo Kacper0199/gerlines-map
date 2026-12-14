@@ -3,7 +3,7 @@ import { defineConfig } from "rolldown";
 const bundle = (input, file) => ({
   input,
   platform: "node",
-  external: ["pg-native", "pg-cloudflare", "cloudflare:sockets"],
+  external: ["pg-native", "pg-cloudflare", "cloudflare:sockets", "bufferutil", "utf-8-validate"],
   output: {
     file,
     format: "esm",

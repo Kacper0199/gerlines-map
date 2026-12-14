@@ -1,7 +1,8 @@
 import { useCopy } from "@gerlines/i18n/react";
 import { Button, cn } from "@gerlines/ui";
-import { Check, LocateFixed, Route, Share2 } from "lucide-react";
+import { CheckIcon, FollowIcon, RouteIcon, ShareIcon } from "@gerlines/ui/icons";
 import { useEffect, useRef, useState } from "react";
+import { FollowViewRow } from "./FollowViewRow.tsx";
 
 export type ShareOutcome = "shared" | "copied" | "failed";
 
@@ -14,33 +15,55 @@ export interface TrainActionHandlers {
 
 const FEEDBACK_MS = 2500;
 
-export function CardActions({
-  onMap,
-  handlers,
-  className,
-}: {
-  onMap: boolean;
-  handlers: TrainActionHandlers;
-  className?: string;
-}) {
-  const train = useCopy().train;
+function useShare(onShare: TrainActionHandlers["onShare"]) {
   const [feedback, setFeedback] = useState<ShareOutcome | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
   async function share() {
-    if (!handlers.onShare) {
+    if (!onShare) {
       return;
     }
-    const outcome = await handlers.onShare();
+    const outcome = await onShare();
     setFeedback(outcome);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setFeedback(null), FEEDBACK_MS);
   }
+  return { feedback, share };
+}
 
-  const following = handlers.following ?? false;
+function ShareStatus({ feedback }: { feedback: ShareOutcome | null }) {
+  const train = useCopy().train;
+  const failed = feedback === "failed";
+  const text = feedback === "copied" ? train.shareCopied : failed ? train.shareFailed : "";
   return (
-    <div className={cn("flex flex-col gap-1 px-4", className)}>
+    <p
+      role="status"
+      className={cn("type-caption items-center gap-1.5 text-ink", failed ? "flex" : "sr-only")}
+    >
+      {failed ? <span aria-hidden="true" className="size-1.5 rounded-full bg-error" /> : null}
+      {text}
+    </p>
+  );
+}
+
+export function CardActions({
+  onMap,
+  handlers,
+  share: withShare = true,
+  className,
+}: {
+  onMap: boolean;
+  handlers: TrainActionHandlers;
+  /** A card without a link to share (a train known from the frames only) leaves Share out. */
+  share?: boolean;
+  className?: string;
+}) {
+  const train = useCopy().train;
+  const { feedback, share } = useShare(handlers.onShare);
+  const following = handlers.following ?? false;
+  const copied = feedback === "copied";
+  return (
+    <div data-slot="card-actions" className={cn("flex flex-col gap-1 px-4", className)}>
       <div className="flex gap-2">
         {onMap && handlers.onFollowChange ? (
           <Button
@@ -49,7 +72,7 @@ export function CardActions({
             aria-pressed={following}
             onClick={() => handlers.onFollowChange?.(!following)}
           >
-            {following ? <Check aria-hidden="true" /> : <LocateFixed aria-hidden="true" />}
+            {following ? <CheckIcon aria-hidden="true" /> : <FollowIcon aria-hidden="true" />}
             {train.follow}
           </Button>
         ) : null}
@@ -59,27 +82,19 @@ export function CardActions({
             className="min-w-0 flex-1"
             onClick={() => handlers.onRoute?.()}
           >
-            <Route aria-hidden="true" />
+            <RouteIcon aria-hidden="true" />
             {train.route}
           </Button>
         ) : null}
-        <Button variant="secondary" className="min-w-0 flex-1" onClick={() => void share()}>
-          {feedback === "copied" ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
-          {feedback === "copied" ? train.shareCopied : train.share}
-        </Button>
-      </div>
-      <p
-        role="status"
-        className={cn(
-          "type-caption items-center gap-1.5 text-ink",
-          feedback === "failed" ? "flex" : "sr-only",
-        )}
-      >
-        {feedback === "failed" ? (
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-error" />
+        {withShare ? (
+          <Button variant="secondary" className="min-w-0 flex-1" onClick={() => void share()}>
+            {copied ? <CheckIcon aria-hidden="true" /> : <ShareIcon aria-hidden="true" />}
+            {copied ? train.shareCopied : train.share}
+          </Button>
         ) : null}
-        {feedback === "copied" ? train.shareCopied : feedback === "failed" ? train.shareFailed : ""}
-      </p>
+      </div>
+      {onMap && following && handlers.onFollowChange ? <FollowViewRow /> : null}
+      {withShare ? <ShareStatus feedback={feedback} /> : null}
     </div>
   );
 }

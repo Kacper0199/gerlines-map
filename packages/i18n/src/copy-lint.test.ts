@@ -59,6 +59,8 @@ describe("lintCopy", () => {
     ["slash", "IC/EC trains", "slash"],
     ["straight quotation mark", 'The "fast" train', "quotation-mark"],
     ["apostrophe", "Don't wait", "quotation-mark"],
+    ["typographic apostrophe outside a word", "Le ’rapide’", "quotation-mark"],
+    ["typographic apostrophe after a space", "Il treno ’Frecciarossa", "quotation-mark"],
     ["German low quotation mark", "Der „schnelle“ Zug", "quotation-mark"],
     ["French quotation mark", "Le «rapide»", "quotation-mark"],
     ["semicolon", "Stop; go", "semicolon"],
@@ -127,6 +129,12 @@ describe("lintCopy", () => {
 
   it("ignores inlang markup and placeholders when it looks for slashes", () => {
     expect(copyViolations("Das ist {#b}fett{/b} und {count}")).toEqual([]);
+  });
+
+  it("accepts the typographic apostrophe of an elision inside a word", () => {
+    expect(copyViolations("Horaire d’arrivée à l’arrêt")).toEqual([]);
+    expect(copyViolations("Un’ora dell’orario")).toEqual([]);
+    expect(copyViolations("Horaire d'arrivée")).toEqual(["quotation-mark"]);
   });
 
   it("finds a semicolon right after a URL", () => {
@@ -575,6 +583,6 @@ describe("the messages of this repository", () => {
       [fileURLToPath(new URL("../../../scripts/lint-copy.ts", import.meta.url)), "--root", root],
       { encoding: "utf8" },
     );
-    expect(output).toMatch(/copy lint: \d+ messages? in en, de, pl/);
+    expect(output).toMatch(/copy lint: \d+ messages? in en, de, cs, da, es, fr, it, nl, pl/);
   }, 60_000);
 });

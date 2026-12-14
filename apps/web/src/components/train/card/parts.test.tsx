@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
 import { changeLocale, copyFor } from "@gerlines/i18n";
+import { LAYER_CONFIDENCE } from "@gerlines/schema";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { titleSizeClass } from "./CardHead.tsx";
+import { repeatsHeadDelay } from "./DelayPill.tsx";
 import { shareLink, trainShareUrl } from "./share.ts";
 import { confidenceLabel, VehicleBlock } from "./VehicleBlock.tsx";
 
@@ -40,17 +42,33 @@ const PHOTO = {
 };
 
 describe("VehicleBlock", () => {
-  it("says the vehicle is not identified yet and why", () => {
-    render(<VehicleBlock vehicle={null} photo={null} wide />);
-    expect(screen.getByText("Not identified yet")).toBeTruthy();
-    expect(screen.getByText(/fleet data, which is not connected yet/)).toBeTruthy();
+  it("says the vehicle is loading until the fleet data has answered, then that none is known", () => {
+    const { rerender } = render(<VehicleBlock vehicle={null} pending photo={null} wide />);
+    expect(screen.getByText("Loading the vehicle")).toBeTruthy();
+    expect(screen.queryByText("Not identified")).toBeNull();
+    rerender(<VehicleBlock vehicle={null} photo={null} wide />);
+    expect(screen.getByText("Not identified")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("connected");
+  });
+
+  it("shows the stage of a typical vehicle where none is identified, above the facts of a known one", () => {
+    const stage = <div data-testid="stage" />;
+    const { rerender } = render(<VehicleBlock vehicle={null} photo={null} wide stage={stage} />);
+    expect(screen.getByText("Not identified")).toBeTruthy();
+    expect(screen.getByTestId("stage")).toBeTruthy();
+    rerender(<VehicleBlock vehicle={VEHICLE} photo={PHOTO} wide stage={stage} />);
+    const order = Array.from(document.querySelectorAll("[data-testid=stage], img"));
+    expect(order.map((node) => node.tagName)).toEqual(["DIV", "IMG"]);
   });
 
   it("names the series, the units, the cars, the length, the confidence and the source", () => {
     render(<VehicleBlock vehicle={VEHICLE} photo={null} wide />);
     expect(screen.getByText("Test series B")).toBeTruthy();
     expect(screen.getByText("1 unit, 7 cars, 200 m")).toBeTruthy();
-    expect(screen.getByText("Likely. Source Wikipedia (de), S-Bahn Rhein-Ruhr")).toBeTruthy();
+    expect(screen.getByText("Likely").closest("[data-slot]")?.getAttribute("data-slot")).toBe(
+      "confidence-chip",
+    );
+    expect(screen.getByText("Source Wikipedia (de), S-Bahn Rhein-Ruhr")).toBeTruthy();
     expect(screen.getByText("No photo with a free licence yet")).toBeTruthy();
   });
 
@@ -76,9 +94,7 @@ describe("VehicleBlock", () => {
     await changeLocale("de", { persist: false });
     const de = render(<VehicleBlock vehicle={s422} photo={null} wide />);
     expect(screen.getByText("Baureihe 422")).toBeTruthy();
-    expect(
-      screen.getByText("Wahrscheinlich. Quelle Wikipedia (de), S-Bahn Rhein-Ruhr"),
-    ).toBeTruthy();
+    expect(screen.getByText("Quelle Wikipedia (de), S-Bahn Rhein-Ruhr")).toBeTruthy();
     de.unmount();
     await changeLocale("pl", { persist: false });
     render(<VehicleBlock vehicle={s422} photo={null} wide />);
@@ -97,10 +113,34 @@ describe("VehicleBlock", () => {
     expect(screen.queryByText(/wikipedia-de-s-bahn-rhein-ruhr/)).toBeNull();
   });
 
+  it("says a fleet rule past its end date is carried over and not yet confirmed, only then", async () => {
+    const carried = { ...VEHICLE, ruleEnded: "2026-12-12" };
+    const view = render(<VehicleBlock vehicle={carried} photo={null} wide />);
+    expect(screen.getByText("Likely")).toBeTruthy();
+    expect(
+      screen.getByText("From the timetable that ended 12 December 2026, not yet confirmed"),
+    ).toBeTruthy();
+    view.unmount();
+    await changeLocale("pl", { persist: false });
+    const pl = render(<VehicleBlock vehicle={carried} photo={null} wide />);
+    expect(
+      screen.getByText("Według rozkładu ważnego do 12 grudnia 2026, jeszcze niepotwierdzone"),
+    ).toBeTruthy();
+    pl.unmount();
+    await changeLocale("de", { persist: false });
+    const de = render(<VehicleBlock vehicle={carried} photo={null} wide />);
+    expect(
+      screen.getByText("Aus dem Fahrplan bis 12. Dezember 2026, noch nicht bestätigt"),
+    ).toBeTruthy();
+    de.unmount();
+    render(<VehicleBlock vehicle={VEHICLE} photo={null} wide />);
+    expect(screen.queryByText(/Fahrplan bis/)).toBeNull();
+  });
+
   it("shows the source name the API sends, also for a source the web build never listed", () => {
     const fresh = { ...VEHICLE, source: "wikipedia-de-new", sourceName: "Wikipedia (de), Neu" };
     render(<VehicleBlock vehicle={fresh} photo={null} wide />);
-    expect(screen.getByText("Likely. Source Wikipedia (de), Neu")).toBeTruthy();
+    expect(screen.getByText("Source Wikipedia (de), Neu")).toBeTruthy();
   });
 
   it("says the 3D model is the related series when the table of identical bodies names one", () => {
@@ -159,6 +199,11 @@ describe("VehicleBlock", () => {
     expect(confidenceLabel(0.6, copy)).toBe("Likely");
     expect(confidenceLabel(0.2, copy)).toBe("Possible");
   });
+
+  it("never words a fleet rule carried past its end date as confirmed", () => {
+    const copy = copyFor("en").train;
+    expect(confidenceLabel(LAYER_CONFIDENCE.carriedOver.max, copy)).toBe("Likely");
+  });
 });
 
 describe("share", () => {
@@ -204,5 +249,35 @@ describe("titleSizeClass", () => {
     expect(titleSizeClass("Weißeritztalbahn")).toBe("text-[22px] sm:text-[24px]");
     expect(titleSizeClass("Lößnitzgrundbahn")).toBe("text-[22px] sm:text-[24px]");
     expect(titleSizeClass("Schwarzwaldbahnhofstrasse")).toBe("text-[20px]");
+  });
+});
+
+describe("repeatsHeadDelay", () => {
+  const head = {
+    realtime: true,
+    stale: false,
+    cancelled: false,
+    delayMinutes: 14,
+    delayStop: "Berlin Hbf",
+  };
+  const berlin = { name: "Berlin Hbf", minutes: 14 };
+
+  it("leaves the stop without a pill where the head already says the same delay at that stop", () => {
+    expect(repeatsHeadDelay(head, berlin)).toBe(true);
+  });
+
+  it("keeps the pill where the stop expects another delay than the head says", () => {
+    expect(repeatsHeadDelay(head, { ...berlin, minutes: 12 })).toBe(false);
+  });
+
+  it("keeps the pill where the head names another stop or the delay now", () => {
+    expect(repeatsHeadDelay(head, { name: "Karlsruhe Hbf", minutes: 14 })).toBe(false);
+    expect(repeatsHeadDelay({ ...head, delayStop: null }, berlin)).toBe(false);
+  });
+
+  it("keeps the pill where the head shows no delay of its own", () => {
+    expect(repeatsHeadDelay({ ...head, stale: true }, berlin)).toBe(false);
+    expect(repeatsHeadDelay({ ...head, realtime: false }, berlin)).toBe(false);
+    expect(repeatsHeadDelay({ ...head, cancelled: true }, berlin)).toBe(false);
   });
 });

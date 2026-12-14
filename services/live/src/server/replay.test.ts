@@ -2,10 +2,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { decodeHead } from "@gerlines/live-frame";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { HeadEntry } from "../evidence/continuity.ts";
 import { FileStore } from "../publish/storage.ts";
-import { createReplayApp, headAt, ReplayClock } from "./replay.ts";
+import { createReplayApp, headAt, monotonicSeconds, ReplayClock } from "./replay.ts";
 
 const HEADS: HeadEntry[] = [
   [1000, 10, 10, 11, 1],
@@ -83,6 +83,26 @@ describe("ReplayClock", () => {
     expect(
       () => new ReplayClock({ first: 0, last: 1, speed: 0, loop: false, wall: () => 0 }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("monotonicSeconds", () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it("never moves the replay back when the system clock steps back", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_800_000_000_000 });
+    const clock = new ReplayClock({
+      first: 1000,
+      last: 1_000_000,
+      speed: 1,
+      loop: false,
+      wall: monotonicSeconds,
+    });
+    const before = clock.now();
+    vi.setSystemTime(1_800_000_000_000 - 9_000);
+    expect(clock.now()).toBeGreaterThanOrEqual(before);
+    vi.setSystemTime(1_800_000_000_000 + 3_600_000);
+    expect(clock.now() - before).toBeLessThan(60);
   });
 });
 

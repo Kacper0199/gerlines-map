@@ -1,5 +1,5 @@
-import { EllipsisIcon, Share2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { MoreIcon, ShareIcon } from "../../src/icons/index.ts";
 import {
   BottomSheet,
   Button,
@@ -61,7 +61,7 @@ function Overlays({ strings }: { strings: SheetStrings }) {
       </Popover>
       <DropdownMenu>
         <DropdownMenuTrigger render={<IconButton label={strings.menuLabel} variant="secondary" />}>
-          <EllipsisIcon aria-hidden="true" />
+          <MoreIcon aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuGroup>
@@ -75,7 +75,7 @@ function Overlays({ strings }: { strings: SheetStrings }) {
       </DropdownMenu>
       <Dialog>
         <DialogTrigger render={<Button variant="secondary" />}>
-          <Share2 aria-hidden="true" />
+          <ShareIcon aria-hidden="true" />
           {strings.share}
         </DialogTrigger>
         <DialogContent closeLabel={strings.close}>

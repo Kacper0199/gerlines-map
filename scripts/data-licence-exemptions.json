@@ -39,5 +39,21 @@
   {
     "path": "apps/web/src/profile/fixtures/build.ts",
     "reason": "Code that builds the segment profile fixture; the data file beside it carries its own REUSE annotation."
+  },
+  {
+    "path": "pipelines/predict/tests/fixtures/minute-rule.json",
+    "reason": "Our own table of seconds against whole minutes and the two late answers, the parity fixture of the scorer's minute rule; no third-party data."
+  },
+  {
+    "path": "pipelines/predict/tests/fixtures/e1/",
+    "reason": "A synthetic E1 table built from seeded counts (gerlines_predict.e1.vectors.synthetic, numpy default_rng(20261113)) and seeded query vectors with our reader's answers, the parity fixture of the TypeScript reader; no third-party data."
+  },
+  {
+    "path": "pipelines/predict/tests/fixtures/e1-v2/",
+    "reason": "A synthetic E1 table of format version 2 built from seeded counts through our own fit (gerlines_predict.e1.curve_vectors.synthetic, numpy default_rng(20261114)) and seeded query vectors with our reader's answers, the parity fixture of a TypeScript reader of format version 2; no third-party data."
+  },
+  {
+    "path": "apps/api/test/fixtures/early-train-forecasts.json",
+    "reason": "Synthetic: the API's forecast minutes for made-up early starts against a made-up change table, checked by the API test; no third-party data."
   }
 ]

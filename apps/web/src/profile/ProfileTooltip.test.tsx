@@ -38,7 +38,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function pointAtLeg(): void {
   const store = useAppStore.getState();
   store.select("live:1");
-  store.setProfile({ legs, quantile: "median" });
+  store.setProfile({ legs, quantile: "minutes" });
   store.setProfileHover({ leg: 2, x: 100, y: 120 });
 }
 
@@ -57,20 +57,22 @@ describe("ProfileTooltipHost", () => {
   it("shows the figures of the pointed leg and of all trains, as in the card list", async () => {
     const store = useAppStore.getState();
     store.select("live:1");
-    store.setProfile({ legs, quantile: "median" });
+    store.setProfile({ legs, quantile: "minutes" });
     store.setProfileHover({ leg: 2, x: 100, y: 120 });
     render(<ProfileTooltipHost />);
     const tooltip = await tooltipShown();
     expect(tooltip.textContent).toContain("Hamburg Hbf to Hamburg-Harburg");
-    expect(tooltip.textContent).toContain("Median 1 min, 8 in 10 under 2 min, 24 runs");
+    expect(tooltip.textContent).toContain(
+      "Average +0.5 min, 58% lose a minute, 0% make up more, 24 runs",
+    );
     expect(tooltip.textContent).toContain("All trains");
-    expect(tooltip.textContent).toContain("Same as all trains");
+    expect(tooltip.textContent).toContain("0.5 min more than all trains");
   });
 
   it("says why a leg has no figures", async () => {
     const store = useAppStore.getState();
     store.select("live:1");
-    store.setProfile({ legs, quantile: "median" });
+    store.setProfile({ legs, quantile: "minutes" });
     store.setProfileHover({ leg: 3, x: 100, y: 120 });
     render(<ProfileTooltipHost />);
     expect((await tooltipShown()).textContent).toContain("Too few runs: 3, at least 5 are needed");
@@ -79,7 +81,7 @@ describe("ProfileTooltipHost", () => {
   it("is not a live region, so pointing around the map announces nothing", async () => {
     const store = useAppStore.getState();
     store.select("live:1");
-    store.setProfile({ legs, quantile: "median" });
+    store.setProfile({ legs, quantile: "minutes" });
     store.setProfileHover({ leg: 2, x: 100, y: 120 });
     render(<ProfileTooltipHost />);
     const tooltip = await tooltipShown();
@@ -90,7 +92,7 @@ describe("ProfileTooltipHost", () => {
   it("goes away with Escape", async () => {
     const store = useAppStore.getState();
     store.select("live:1");
-    store.setProfile({ legs, quantile: "median" });
+    store.setProfile({ legs, quantile: "minutes" });
     store.setProfileHover({ leg: 2, x: 100, y: 120 });
     render(<ProfileTooltipHost />);
     await tooltipShown();
@@ -106,7 +108,7 @@ describe("ProfileTooltipHost", () => {
     );
     const store = useAppStore.getState();
     store.select("live:1");
-    store.setProfile({ legs, quantile: "median" });
+    store.setProfile({ legs, quantile: "minutes" });
     store.setProfileHover({ leg: 2, x: 100, y: 120 });
     render(
       <>
@@ -183,7 +185,7 @@ describe("ProfileTooltipHost", () => {
     act(() => useAppStore.getState().setProfile(null));
     await waitFor(() => expect(document.querySelector(TOOLTIP)).toBeNull());
     act(() => {
-      useAppStore.getState().setProfile({ legs, quantile: "median" });
+      useAppStore.getState().setProfile({ legs, quantile: "minutes" });
       useAppStore.getState().setProfileHover({ leg: 2, x: 100, y: 120 });
     });
     await tooltipShown();

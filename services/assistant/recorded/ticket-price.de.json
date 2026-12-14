@@ -1,0 +1,83 @@
+{
+  "id": "ticket-price.de",
+  "origin": "recorded",
+  "locale": "de",
+  "question": "Was kostet ein Ticket von Berlin nach München?",
+  "questionId": "ticket-price",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "c9570209-df7a-4019-86e7-f7f2aa167a72",
+      "messageMetadata": {
+        "turnId": "c9570209-df7a-4019-86e7-f7f2aa167a72",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "ticket-price",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": 876
+      }
+    },
+    {
+      "type": "data-notice",
+      "id": "notice",
+      "data": {
+        "kind": "out_of_scope",
+        "text": "Ich beantworte Fragen zu Zügen in Deutschland aus den Daten von GerLines: wo ein Zug ist, Verspätungen, Bahnhöfe, Verbindungen und Statistiken. Diese Frage gehört nicht dazu."
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Was fährt gerade in Köln Hbf ab?",
+            "questionId": "board-koeln"
+          },
+          {
+            "text": "Welcher ICE hat gerade die größte Verspätung, und wo ist er?",
+            "questionId": "delayed-ice"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "c9570209-df7a-4019-86e7-f7f2aa167a72",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "ticket-price",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": null,
+          "totalMs": 876
+        }
+      }
+    }
+  ]
+}

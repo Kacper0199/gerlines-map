@@ -1,0 +1,83 @@
+[
+  {
+    "uuid": "a6ee8177-107b-47dd-bcfd-30960ccc6e9c",
+    "number": "2730010",
+    "shortname": "KÖLN",
+    "longname": "KÖLN",
+    "km": 688,
+    "agency": "STANDORT KÖLN",
+    "longitude": 6.9633,
+    "latitude": 50.936949,
+    "voiceServiceNumber": "+49 228 286527 567",
+    "water": { "shortname": "RHEIN", "longname": "RHEIN" },
+    "timeseries": [
+      {
+        "shortname": "W",
+        "longname": "WASSERSTAND ROHDATEN",
+        "unit": "cm",
+        "equidistance": 15,
+        "currentMeasurement": {
+          "timestamp": "2026-11-12T18:30:00+01:00",
+          "value": 71,
+          "stateMnwMhw": "low",
+          "stateNswHsw": "normal"
+        },
+        "gaugeZero": { "unit": "m. ü. NHN", "value": 35.038, "validFrom": "2019-11-01" }
+      }
+    ]
+  },
+  {
+    "uuid": "70272185-b2b3-4178-96b8-43bea330dcae",
+    "number": "501060",
+    "shortname": "DRESDEN",
+    "longname": "DRESDEN",
+    "km": 55.63,
+    "agency": "STANDORT DRESDEN",
+    "longitude": 13.738832,
+    "latitude": 51.05446,
+    "voiceServiceNumber": "+49 228 286527 069",
+    "water": { "shortname": "ELBE", "longname": "ELBE" },
+    "timeseries": [
+      {
+        "shortname": "W",
+        "longname": "WASSERSTAND ROHDATEN",
+        "unit": "cm",
+        "equidistance": 15,
+        "currentMeasurement": {
+          "timestamp": "2026-11-12T18:30:00+01:00",
+          "value": 70,
+          "stateMnwMhw": "normal",
+          "stateNswHsw": "normal"
+        },
+        "gaugeZero": { "unit": "m. ü. NHN", "value": 102.7, "validFrom": "2019-11-01" }
+      }
+    ]
+  },
+  {
+    "uuid": "9f12c405-35ac-4d90-9b7b-023be355867e",
+    "number": "10091008",
+    "shortname": "PASSAU DONAU",
+    "longname": "PASSAU DONAU",
+    "km": 2226.7,
+    "agency": "STANDORT REGENSBURG",
+    "longitude": 13.459076,
+    "latitude": 48.576133,
+    "voiceServiceNumber": "+49 228 286527 022",
+    "water": { "shortname": "DONAU", "longname": "DONAU" },
+    "timeseries": [
+      {
+        "shortname": "W",
+        "longname": "WASSERSTAND ROHDATEN",
+        "unit": "cm",
+        "equidistance": 15,
+        "currentMeasurement": {
+          "timestamp": "2026-11-12T18:30:00+01:00",
+          "value": 424,
+          "stateMnwMhw": "normal",
+          "stateNswHsw": "normal"
+        },
+        "gaugeZero": { "unit": "m. ü. NHN", "value": 286.439, "validFrom": "2019-11-01" }
+      }
+    ]
+  }
+]

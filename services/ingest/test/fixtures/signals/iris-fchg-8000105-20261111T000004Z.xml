@@ -1,0 +1,22 @@
+<timetable station="Frankfurt(Main)Hbf" eva="8000105">
+<s id="-9999000000000000008-2611101848-17" eva="8000105">
+    <m id="invented-message-911" t="h" from="2611101500" to="2611102300" cat="BAUARBEITEN" ts="2611102130" ts-tts="26-11-10 21:30:00.000" pr="1" del="1"/>
+    <ar cpth="Musterberg West|Testhausen West|Beispielheim Nord" ppth="Musterberg West|Testhausen West|Beispielheim Nord" pp="16" ct="2611102241" pt="2611102137" fb="ICE 997467">
+        <m id="invented-message-25" t="d" c="7" ts="2611102038" ts-tts="26-11-10 20:38:00.000"/>
+        <m id="invented-message-26" t="f" c="0" ts="2611102041" ts-tts="26-11-10 20:41:00.000"/>
+        <m id="invented-message-27" t="f" c="0" ts="2611102107" ts-tts="26-11-10 21:07:00.000"/>
+        <m id="invented-message-28" t="f" c="0" ts="2611102134" ts-tts="26-11-10 21:34:00.000"/>
+        <m id="invented-message-29" t="f" c="0" ts="2611102134" ts-tts="26-11-10 21:34:00.000"/>
+        <m id="invented-message-30" t="f" c="0" ts="2611102134" ts-tts="26-11-10 21:34:00.000"/>
+        <m id="invented-message-31" t="f" c="0" ts="2611102134" ts-tts="26-11-10 21:34:00.000"/>
+        <m id="invented-message-32" t="f" c="0" ts="2611102241" ts-tts="26-11-10 22:41:00.000"/>
+    </ar>
+    <dp cpth="Exempelhafen Ost|Musterberg Ost|Exempelhafen Süd" ppth="Exempelhafen Ost|Musterberg Ost|Exempelhafen Süd|Erfundenau Mitte" pp="16" ct="2611102246" pt="2611102143" fb="ICE 997467">
+        <m id="invented-message-25" t="d" c="7" ts="2611102038" ts-tts="26-11-10 20:38:00.000"/>
+        <m id="invented-message-26" t="f" c="0" ts="2611102041" ts-tts="26-11-10 20:41:00.000"/>
+        <m id="invented-message-27" t="f" c="0" ts="2611102107" ts-tts="26-11-10 21:07:00.000"/>
+        <m id="invented-message-32" t="f" c="0" ts="2611102241" ts-tts="26-11-10 22:41:00.000"/>
+    </dp>
+    <tl f="F" t="p" o="80" c="ICE" n="997467"/>
+</s>
+</timetable>

@@ -27,11 +27,31 @@ function changedTrack(
   return plannedStopNumber && scheduled === null ? null : actual;
 }
 
+/** A call as its timetable plans it (epoch seconds). */
+export interface PlannedCall {
+  readonly placeId: string;
+  readonly schedArr: number | null;
+  readonly schedDep: number | null;
+}
+
+/** The track another source plans for a call, as known at `at` (epoch ms); null when it names none. */
+export interface PlannedTracks {
+  trackOf(instanceId: string, call: PlannedCall, at: number): string | null;
+}
+
+const NO_TRACKS: PlannedTracks = { trackOf: () => null };
+
+/** Whether a planned platform code names no track: none at all, or a stop number of its district. */
+export function lacksTrack(platform: string | null, dhid: string | null | undefined): boolean {
+  return platform === null || isDistrictStopNumber(platform, dhid);
+}
+
 export interface StopState {
   readonly placeId: string;
   readonly schedArr: number | null;
   readonly schedDep: number | null;
-  readonly platformScheduled: string | null;
+  /** The timetable's track, or the one IRIS plans where the timetable has none or a stop number (D-120). */
+  platformScheduled: string | null;
   predArr: number | null;
   predDep: number | null;
   arrDelay: number | null;
@@ -356,6 +376,7 @@ export interface FoldSnapshot {
 export class SourceFold {
   readonly source: string;
   private timetable: Timetable;
+  private readonly tracks: PlannedTracks;
   private readonly instances = new Map<string, InstanceState>();
   /** Instances that left memory, by id, with their service day. */
   private readonly evicted = new Map<string, string>();
@@ -363,8 +384,9 @@ export class SourceFold {
   /** Write every stop row of an instance as it leaves memory (a staged rebuild needs its final rows). */
   rowsOnEviction = false;
 
-  constructor(source: string, timetable: Timetable) {
+  constructor(source: string, timetable: Timetable, tracks: PlannedTracks = NO_TRACKS) {
     this.source = source;
+    this.tracks = tracks;
     this.timetable = timetable;
   }
 
@@ -449,8 +471,9 @@ export class SourceFold {
     snapshot: FoldSnapshot,
     timetable: Timetable,
     resolve: (ref: RunRef) => TripRun | undefined,
+    tracks: PlannedTracks = NO_TRACKS,
   ): SourceFold | undefined {
-    const fold = new SourceFold(snapshot.source, timetable);
+    const fold = new SourceFold(snapshot.source, timetable, tracks);
     fold.ignoredAfterEviction = snapshot.ignoredAfterEviction;
     for (const [id, day] of snapshot.evicted) fold.evicted.set(id, day);
     for (const item of snapshot.instances) {
@@ -512,6 +535,7 @@ export class SourceFold {
         );
     const reordered = keepInOrder(state.stops, predictions);
     const actual = new Map(placements.map((placement) => [placement.index, placement]));
+    this.takePlannedTracks(state, actual, observedAt, rawObjectId);
     predictions.forEach((prediction, index) => {
       const stop = state.stops[index];
       if (stop)
@@ -604,6 +628,33 @@ export class SourceFold {
     return stopPointId ? (this.timetable.data.stopPoints.get(stopPointId)?.platform ?? null) : null;
   }
 
+  /**
+   * Fills the planned track IRIS names where the timetable has none or a stop number (D-120): the one exception to
+   * one source per stop. Only a plan known at `observedAt` counts, and a track once taken stays.
+   */
+  private takePlannedTracks(
+    state: InstanceState,
+    placements: ReadonlyMap<number, StopPlacement>,
+    observedAt: number,
+    rawObjectId: string,
+  ): void {
+    state.stops.forEach((stop, index) => {
+      if (stop.passedOver || (stop.arrFinal && stop.depFinal)) return;
+      const dhid = this.timetable.data.stopPlaces.get(stop.placeId)?.dhid;
+      if (!lacksTrack(stop.platformScheduled, dhid)) return;
+      const track =
+        this.tracks.trackOf(state.run.instanceId, stop, observedAt) ??
+        placements.get(index)?.observed.platform?.scheduled ??
+        null;
+      if (track === null || track === stop.platformScheduled) return;
+      stop.platformScheduled = track;
+      if (normalizePlatform(stop.platformActual, dhid) === track) stop.platformActual = null;
+      stop.observedAt = observedAt;
+      stop.rawObjectId = rawObjectId;
+      stop.dirty = true;
+    });
+  }
+
   private update(
     state: InstanceState,
     index: number,
@@ -684,6 +735,11 @@ export class SourceFold {
     const point = this.timetable.data.stopPoints.get(actualPoint);
     if (!point || point.stopPlaceId !== stop.placeId) return stop.platformActual;
     if (point.platform === stop.platformScheduled) return null;
+    if (
+      stop.platformScheduled !== null &&
+      normalizePlatform(point.platform, dhid) === stop.platformScheduled
+    )
+      return null;
     const stopNumber =
       isDistrictStopNumber(stop.platformScheduled, dhid) ||
       isDistrictStopNumber(point.platform, dhid);

@@ -1,4 +1,4 @@
-import { encodeHead } from "@gerlines/live-frame";
+import { encodeHead, type PackSets } from "@gerlines/live-frame";
 import { Hono } from "hono";
 import type { HeadEntry } from "../evidence/continuity.ts";
 import { createLiveApp, type ObjectSource } from "./app.ts";
@@ -18,6 +18,11 @@ export function headAt(heads: readonly HeadEntry[], time: number): HeadEntry | n
     }
   }
   return found < 0 ? null : (heads[found] as HeadEntry);
+}
+
+/** Seconds of the process clock, which a correction of the system clock never moves. */
+export function monotonicSeconds(): number {
+  return performance.now() / 1000;
 }
 
 export interface ReplayClockOptions {
@@ -74,6 +79,8 @@ export interface ReplayOptions {
   readonly packs: ObjectSource;
   readonly heads: readonly HeadEntry[];
   readonly clock: ReplayClock;
+  /** The pack sets the head names; none without it. */
+  readonly packSets?: () => PackSets | null;
 }
 
 /**
@@ -85,13 +92,15 @@ export interface ReplayOptions {
 export function createReplayApp(options: ReplayOptions): Hono {
   const { frames, packs, heads, clock } = options;
   const objects = createLiveApp({
-    read: (relative) => (relative.startsWith("s/") ? packs.read(relative) : frames.read(relative)),
+    read: (relative) =>
+      /^(s|sets)\//.test(relative) ? packs.read(relative) : frames.read(relative),
   });
   const app = new Hono();
   app.get("/live/v1/head", () => {
     const entry = headAt(heads, clock.now());
     if (!entry) return new Response(null, { status: 404 });
     const [timeBase, sequence, keyframeSequence, oldestSequence, timetableVersion] = entry;
+    const packSets = options.packSets?.();
     const bytes = encodeHead({
       kind: "head",
       sequence,
@@ -99,6 +108,7 @@ export function createReplayApp(options: ReplayOptions): Hono {
       timeBase,
       keyframeSequence,
       oldestSequence,
+      ...(packSets ? { packSets } : {}),
     });
     return new Response(new Uint8Array(bytes), {
       status: 200,

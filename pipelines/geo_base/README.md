@@ -28,6 +28,8 @@ output. Options: `--data-dir`, `--out-dir`, `--report`.
 | Natural Earth 10m admin 1, 5.1.1 | English and Polish Land names, ISO 3166-2 cross-check | public domain |
 | Natural Earth 10m admin 0, 5.1.1 | neighbour countries, their names (`NAME`, `NAME_DE`, `NAME_PL`) | public domain |
 | Natural Earth 10m railroads, 5.0.0 | border crossing hints | public domain |
+| OpenStreetMap, Geofabrik extract `germany-2026-10-20.osm.pbf` | Czech and Danish names of Germany, Länder and neighbours (`name:cs`, `name:da` of the admin level 2 and 4 boundary relations, table in `osm_names.py`); untagged names fall back to English | ODbL 1.0, "© OpenStreetMap contributors" |
+| Wikidata labels (`wbgetentities`, read 2026-12-10, table `WIKIDATA_NAMES` in `osm_names.py`) | Czech and Danish names of the Länder that OpenStreetMap does not tag; Bremen from the city item Q24879 for its short name | CC0 1.0 |
 
 Change note for BKG data, carried in every BKG-based file: land areas only (VG250 `GF` 3 and 4, so coastal waters
 and the Bodensee are outside), reprojected from ETRS89 UTM 32N to WGS 84, simplified with shared borders kept,

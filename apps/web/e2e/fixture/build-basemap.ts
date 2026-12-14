@@ -10,7 +10,7 @@ const USAGE = `Usage: node e2e/fixture/build-basemap.ts --out <dir> [--tilejson 
 
 Downloads the OpenFreeMap vector tiles the committed basemap holds, cuts them to the source layers and name
 languages the GerLines style reads, and writes them gzipped to <out>/tiles/<z>/<x>/<y>.pbf together with a trimmed
-tile description (<out>/tiles.json) and the glyph ranges of the one font the style uses (<out>/fonts/).
+tile description (<out>/tiles.json) and the glyph ranges of the fonts the map uses (<out>/fonts/).
 Requests carry the project User-Agent from APP_NAME and APP_CONTACT in the environment and run one at a time.
 `;
 
@@ -49,7 +49,11 @@ const CITY_ZOOMS: ReadonlyArray<[number, number, number]> = [
 const NATIONAL_LAYERS = new Set(["water", "landcover", "boundary", "place", "water_name"]);
 
 const GLYPH_RANGES = ["0-255", "256-511"];
-const FONT = "Noto Sans Regular";
+/** Every label but the station names and weather values, which are bold and need no further range. */
+const GLYPHS: readonly (readonly [font: string, range: string])[] = [
+  ...GLYPH_RANGES.map((range) => ["Noto Sans Regular", range] as const),
+  ["Noto Sans Bold", "0-255"],
+];
 
 function tileOf(lon: number, lat: number, zoom: number): [number, number] {
   const n = 2 ** zoom;
@@ -159,11 +163,11 @@ for (const [z, x, y] of planTiles()) {
   process.stdout.write(`${z}/${x}/${y} ${bytes.length}\n`);
   await pause();
 }
-for (const range of GLYPH_RANGES) {
-  const url = `https://tiles.openfreemap.org/fonts/${encodeURIComponent(FONT)}/${range}.pbf`;
+for (const [font, range] of GLYPHS) {
+  const url = `https://tiles.openfreemap.org/fonts/${encodeURIComponent(font)}/${range}.pbf`;
   const response = await fetch(url, { headers: { "User-Agent": userAgent } });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  const file = join(values.out, "fonts", FONT, `${range}.pbf`);
+  const file = join(values.out, "fonts", font, `${range}.pbf`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, new Uint8Array(await response.arrayBuffer()));
   await pause();

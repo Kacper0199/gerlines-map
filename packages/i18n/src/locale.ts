@@ -14,12 +14,24 @@ export { baseLocale, isLocale, locales };
 export const LOCALE_NAMES: Readonly<Record<Locale, string>> = {
   en: "English",
   de: "Deutsch",
+  cs: "Čeština",
+  da: "Dansk",
+  es: "Español",
+  fr: "Français",
+  it: "Italiano",
+  nl: "Nederlands",
   pl: "Polski",
 };
 
 export const LOCALE_TAGS: Readonly<Record<Locale, string>> = {
   en: "en-GB",
   de: "de-DE",
+  cs: "cs-CZ",
+  da: "da-DK",
+  es: "es-ES",
+  fr: "fr-FR",
+  it: "it-IT",
+  nl: "nl-NL",
   pl: "pl-PL",
 };
 

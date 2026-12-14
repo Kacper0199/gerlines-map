@@ -1,0 +1,475 @@
+{
+  "available": true,
+  "reason": null,
+  "model": {
+    "id": "disruption-duration",
+    "version": 1,
+    "kind": "duration",
+    "title": "How long completed runs of trains reporting one delay cause lasted at a station",
+    "state": "may_be_shown",
+    "sentence": "At 647 EVA numbers of DB stations, the 40 busiest stations of each Land, in 2024 and 2025, a run is three or more trains that carried one delay cause in DB's messages, never more than 60 minutes apart, counted from its first to its last train. Among the completed runs of a signal failure the median was 79 minutes and one in ten ran over 227 minutes (73,586 runs); for building works 90 and 270 minutes. These figures describe runs after they ended. A run counts only once it had three trains, so faults that touched one or two trains are missing, and nothing in them is a chance for a fault that has just begun. One reading is a chance: taken at the moment the third train of a run has passed, at 573 stations outside the 40 busiest of each Land with 100 or more arrivals a day that no earlier check had read, and only there, the run was over within 60 more minutes in 58.6 % of 36,880 cases for a signal failure (half were over within 44 minutes); for each of the 15 classes that carry it the 2024 chance lay within 5 points of the 2025 share. For each of the 22 classes shown the lengths of 2024 resembled those of January to August 2025 and of October to December 2025 within 10 points on the share of at most 60 minutes, a loose check: with one share for every cause in place of a class's own, 15 of them would pass it when only the share of at most 60 minutes is judged, and 11 when the runs longer than 30 and than 60 minutes are judged too, and the shares per class describe later runs only 2.5 % better than that one share (Brier 0.2089 against 0.2142 on 590,510 runs). This is how long trains at one station kept reporting a cause, not how long the fault lasted, and a cause is what DB's message named. Causes that involve persons are left out by rule.",
+    "labels": null,
+    "method": {
+      "document": "docs/forecasting.md",
+      "section": "15. Outlooks from history"
+    },
+    "window": {
+      "firstDay": "2024-01-02",
+      "lastDay": "2025-12-31"
+    },
+    "inputs": [
+      {
+        "id": "bahn-vorhersage",
+        "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+        "licence": {
+          "id": "ODbL-1.0",
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+        },
+        "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+        "link": "https://mobilithek.info/offers/938616012299546624"
+      }
+    ],
+    "gates": [
+      {
+        "id": "resolved_states",
+        "result": "passed",
+        "rule": "at least 200 test episodes on at least 30 days in the class"
+      },
+      {
+        "id": "stable_between_years",
+        "result": "passed",
+        "rule": "a check of the description, not of a forecast: among completed runs of the class, the share of at most 60 minutes, and of those longer than 30 and than 60 minutes the share over within 60 more, in 2024 lies within 10 points of the later window's, its 95 % interval across days inside plus or minus 15 points"
+      },
+      {
+        "id": "untouched_months",
+        "result": "passed",
+        "rule": "October to December 2025, read once after every choice: 200 runs on 30 days and the same check"
+      },
+      {
+        "id": "beats_pooled_curve",
+        "result": "passed",
+        "rule": "the classes differ: over all causes the share of completed runs of at most 60 minutes per class describes later runs better than one share for every cause (Brier score, paired by day, the whole 95 % interval below zero)"
+      },
+      {
+        "id": "third_train_within_5_points",
+        "result": "passed",
+        "rule": "the reading at the third train of a run, at stations the first protocol never read: 200 runs of 2025 on 30 days, and the 2024 chance of ending within 60 more minutes within 5 points of the 2025 share, its 95 % interval across days inside plus or minus 10 points, for every class that carries the reading"
+      },
+      {
+        "id": "third_train_beats_pooled_chance",
+        "result": "passed",
+        "rule": "over the cause classes the Brier score of the chances per class at the third train is under that of one pooled chance, paired by day, the whole 95 % interval below zero"
+      }
+    ],
+    "shows": [
+      "DE.duration.construction.1",
+      "DE.duration.infrastructure_capacity.1",
+      "DE.duration.infrastructure_catenary.1",
+      "DE.duration.infrastructure_interlocking.1",
+      "DE.duration.infrastructure_level_crossing.1",
+      "DE.duration.infrastructure_signal.1",
+      "DE.duration.infrastructure_speed_restriction.1",
+      "DE.duration.infrastructure_switch.1",
+      "DE.duration.infrastructure_track.1",
+      "DE.duration.operational_connection.1",
+      "DE.duration.operational_crew.1",
+      "DE.duration.operational_crossing.1",
+      "DE.duration.operational_diversion.1",
+      "DE.duration.operational_dwell.1",
+      "DE.duration.operational_general.1",
+      "DE.duration.operational_overtaking.1",
+      "DE.duration.operational_preceding_train.1",
+      "DE.duration.operational_previous_trip.1",
+      "DE.duration.operational_rolling_stock.1",
+      "DE.duration.infrastructure.1",
+      "DE.duration.external.1",
+      "DE.duration.operational.1"
+    ],
+    "artefact": {
+      "path": "disruption-duration/v1/disruption-duration.json",
+      "format": "gerlines-disruption-duration",
+      "formatVersion": 1,
+      "sha256": "79cf859472a792cf71df6e01c70c96cb7cf6c9bc81f1bb8ed9adc9c1a9cf2eae",
+      "evidence": [
+        {
+          "file": "duration/report.json",
+          "sha256": "48932bfa3bd71c66637081cabd0c637336f0d1e33ad0858c554438e8f3f8de08"
+        },
+        {
+          "file": "second/report.json",
+          "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "bahn-vorhersage",
+      "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+      "licence": {
+        "id": "ODbL-1.0",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+      "link": "https://mobilithek.info/offers/938616012299546624",
+      "display": "show",
+      "newestKnownAt": null
+    }
+  ],
+  "artefact": {
+    "format": "gerlines-disruption-duration",
+    "formatVersion": 1,
+    "sha256": "79cf859472a792cf71df6e01c70c96cb7cf6c9bc81f1bb8ed9adc9c1a9cf2eae",
+    "inputs": [
+      {
+        "file": "duration/report.json",
+        "sha256": "48932bfa3bd71c66637081cabd0c637336f0d1e33ad0858c554438e8f3f8de08"
+      },
+      {
+        "file": "second/report.json",
+        "sha256": "b04a1da7ce216e203ff6fe1984f1f25204fb0d88662aa6497e72e7381559e7c5"
+      }
+    ]
+  },
+  "episode": {
+    "gapMinutes": 60,
+    "minTrains": 3,
+    "evas": 647
+  },
+  "window": {
+    "firstDay": "2024-01-02",
+    "lastDay": "2025-12-31"
+  },
+  "pooled": {
+    "episodes": 1737954,
+    "quantiles": {
+      "p25": 55,
+      "p50": 91,
+      "p75": 172,
+      "p90": 352
+    },
+    "survival": [
+      {
+        "minutes": 0,
+        "share": 0.9973
+      },
+      {
+        "minutes": 15,
+        "share": 0.9643
+      },
+      {
+        "minutes": 30,
+        "share": 0.9017
+      },
+      {
+        "minutes": 45,
+        "share": 0.8166
+      },
+      {
+        "minutes": 60,
+        "share": 0.6936
+      },
+      {
+        "minutes": 90,
+        "share": 0.5055
+      },
+      {
+        "minutes": 120,
+        "share": 0.3679
+      },
+      {
+        "minutes": 180,
+        "share": 0.2315
+      },
+      {
+        "minutes": 240,
+        "share": 0.1634
+      },
+      {
+        "minutes": 360,
+        "share": 0.0962
+      },
+      {
+        "minutes": 480,
+        "share": 0.0635
+      },
+      {
+        "minutes": 720,
+        "share": 0.0343
+      },
+      {
+        "minutes": 1440,
+        "share": 0.0003
+      }
+    ]
+  },
+  "classes": [
+    {
+      "id": "construction",
+      "level": "cause",
+      "gates": {
+        "resolved_states": "passed",
+        "stable_between_years": "passed",
+        "untouched": "passed"
+      },
+      "shown": true,
+      "episodes": 110890,
+      "quantiles": {
+        "p25": 56,
+        "p50": 90,
+        "p75": 154,
+        "p90": 270
+      },
+      "survival": [
+        {
+          "minutes": 0,
+          "share": 0.9938
+        },
+        {
+          "minutes": 15,
+          "share": 0.9645
+        },
+        {
+          "minutes": 30,
+          "share": 0.9108
+        },
+        {
+          "minutes": 45,
+          "share": 0.8287
+        },
+        {
+          "minutes": 60,
+          "share": 0.6969
+        },
+        {
+          "minutes": 90,
+          "share": 0.4995
+        },
+        {
+          "minutes": 120,
+          "share": 0.3388
+        },
+        {
+          "minutes": 180,
+          "share": 0.1917
+        },
+        {
+          "minutes": 240,
+          "share": 0.121
+        },
+        {
+          "minutes": 360,
+          "share": 0.0626
+        },
+        {
+          "minutes": 480,
+          "share": 0.0401
+        },
+        {
+          "minutes": 720,
+          "share": 0.0202
+        },
+        {
+          "minutes": 1440,
+          "share": 0.0008
+        }
+      ],
+      "afterThirdTrain": null,
+      "decay": null
+    },
+    {
+      "id": "infrastructure.signal",
+      "level": "cause",
+      "gates": {
+        "resolved_states": "passed",
+        "stable_between_years": "passed",
+        "untouched": "passed"
+      },
+      "shown": true,
+      "episodes": 73586,
+      "quantiles": {
+        "p25": 47,
+        "p50": 79,
+        "p75": 134,
+        "p90": 227
+      },
+      "survival": [
+        {
+          "minutes": 0,
+          "share": 0.9984
+        },
+        {
+          "minutes": 15,
+          "share": 0.9469
+        },
+        {
+          "minutes": 30,
+          "share": 0.8622
+        },
+        {
+          "minutes": 45,
+          "share": 0.7611
+        },
+        {
+          "minutes": 60,
+          "share": 0.6295
+        },
+        {
+          "minutes": 90,
+          "share": 0.4325
+        },
+        {
+          "minutes": 120,
+          "share": 0.2928
+        },
+        {
+          "minutes": 180,
+          "share": 0.151
+        },
+        {
+          "minutes": 240,
+          "share": 0.089
+        },
+        {
+          "minutes": 360,
+          "share": 0.0374
+        },
+        {
+          "minutes": 480,
+          "share": 0.0194
+        },
+        {
+          "minutes": 720,
+          "share": 0.0063
+        },
+        {
+          "minutes": 1440,
+          "share": 0
+        }
+      ],
+      "afterThirdTrain": {
+        "runs": 36880,
+        "within60": 0.586,
+        "remaining": {
+          "p50": 44,
+          "p75": 113,
+          "p90": 214
+        }
+      },
+      "decay": null
+    },
+    {
+      "id": "infrastructure",
+      "level": "family",
+      "gates": {
+        "resolved_states": "passed",
+        "stable_between_years": "passed",
+        "untouched": "passed"
+      },
+      "shown": true,
+      "episodes": 238814,
+      "quantiles": {
+        "p25": 57,
+        "p50": 99,
+        "p75": 183,
+        "p90": 361
+      },
+      "survival": [
+        {
+          "minutes": 0,
+          "share": 0.9984
+        },
+        {
+          "minutes": 15,
+          "share": 0.9683
+        },
+        {
+          "minutes": 30,
+          "share": 0.9091
+        },
+        {
+          "minutes": 45,
+          "share": 0.8295
+        },
+        {
+          "minutes": 60,
+          "share": 0.7163
+        },
+        {
+          "minutes": 90,
+          "share": 0.5393
+        },
+        {
+          "minutes": 120,
+          "share": 0.4029
+        },
+        {
+          "minutes": 180,
+          "share": 0.2546
+        },
+        {
+          "minutes": 240,
+          "share": 0.1771
+        },
+        {
+          "minutes": 360,
+          "share": 0.1
+        },
+        {
+          "minutes": 480,
+          "share": 0.0643
+        },
+        {
+          "minutes": 720,
+          "share": 0.0307
+        },
+        {
+          "minutes": 1440,
+          "share": 0.0006
+        }
+      ],
+      "afterThirdTrain": {
+        "runs": 130960,
+        "within60": 0.554,
+        "remaining": {
+          "p50": 52,
+          "p75": 136,
+          "p90": 300
+        }
+      },
+      "decay": null
+    }
+  ],
+  "notShown": [
+    {
+      "id": "external.animal",
+      "level": "cause",
+      "gates": {
+        "resolved_states": "passed",
+        "stable_between_years": "passed",
+        "untouched": "failed"
+      }
+    },
+    {
+      "id": "external.object",
+      "level": "cause",
+      "gates": {
+        "resolved_states": "passed",
+        "stable_between_years": "passed",
+        "untouched": "not_enough_data"
+      }
+    }
+  ],
+  "notShownByRule": [
+    {
+      "id": "external.emergency",
+      "reason": "persons_rule"
+    }
+  ],
+  "thirdTrain": {
+    "evas": 573,
+    "minArrivalsPerDay": 100,
+    "station": null,
+    "applies": true
+  }
+}

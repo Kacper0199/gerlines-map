@@ -6,7 +6,8 @@ spike, not product code: private workspace member, not part of the app. CI lints
 (`turbo run lint typecheck test`), which catches deck.gl and MapLibre API drift; CI does not build it, and the
 measurements are manual.
 
-Raw per-scenario results are in `results/`.
+Raw per-scenario results are in `results/`; what followed from them is decision D-018 in
+[docs/decisions.md](../../docs/decisions.md).
 
 ## What it renders
 
@@ -62,7 +63,7 @@ bash scripts/measure.sh zoom-sweep  # zoom 6 to 17 in 66 s with automatic tiers 
 `results/<group>.<env>.<scenario>.r<n>.ndjson`; `node scripts/summarize.mjs <group>` prints the table with map draws per second, data updates per second, round trip, advance and emit time and upload size per frame. Results recorded before the draw counter existed show GPU timer samples per second in the draws column, which equal map draws.
 
 The script opens the page in a playwright-cli session and runs `scripts/run-scenarios.js` through `run-code`.
-The same steps, one by one:
+The same steps one by one:
 
 ```bash
 export SP4_RESULTS_SINK=1 SP4_SINK_TOKEN="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(24).toString("hex"))')"

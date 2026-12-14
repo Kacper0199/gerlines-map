@@ -15,10 +15,10 @@ import { DEFAULT_LIMITS } from "./window.ts";
 
 /**
  * A playback window rendered from a replay database and read back through the HTTP routes
- * (GERLINES_PLAYBACK_DATABASE_URL, read only, for example gerlines_wp32 with 2026-10-25 10:00 to
- * 22:00Z; GERLINES_PLAYBACK_PACKS, its shape packs, for example data/live/packs-t102/v1;
+ * (GERLINES_PLAYBACK_DATABASE_URL, read only, for example gerlines_test32 with 2026-10-25 10:00 to
+ * 22:00Z; GERLINES_PLAYBACK_PACKS, its shape packs;
  * GERLINES_PLAYBACK_VERSION_AVAILABLE, ID=ISO pairs replacing load times, for example
- * 1=2026-10-19T00:00:00Z as wp32 loaded its version on 2026-10-29). Skipped without a database and
+ * 1=2026-10-19T00:00:00Z). Skipped without a database and
  * packs unless GERLINES_PLAYBACK_TESTS=required (CI has no replay database). GERLINES_PLAYBACK_FROM and GERLINES_PLAYBACK_SECONDS
  * choose the window.
  */
@@ -73,6 +73,12 @@ describe.skipIf(!(databaseUrl && packsDir))("a playback window rendered from his
     expect(index.revision).toBe(rendered?.revision);
 
     const base = `/playback/v1/w/${FROM}/${index.revision}`;
+    const firstKey = index.firstSequence;
+    const byKey = await app.request(`${base}/keys/${firstKey}`);
+    expect(byKey.status).toBe(200);
+    const { tripInstanceId } = ((await byKey.json()) as { data: { tripInstanceId: string } }).data;
+    const back = await app.request(`${base}/trips/${tripInstanceId}`);
+    expect(((await back.json()) as { data: { key: number } }).data.key).toBe(firstKey);
     let served = 0;
     const frames = async (relative: string) => {
       const object = await app.request(`${base}/${relative}`, {

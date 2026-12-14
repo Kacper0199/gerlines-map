@@ -1,4 +1,5 @@
 import { type DataStatus, STATUS_CACHE_S } from "@gerlines/schema/status";
+import { monotonicNow } from "../monotonic.ts";
 import { throttledLog } from "../trains/routes.ts";
 import { buildDataStatus, type LiveFreshness } from "./build.ts";
 import { STATUS_FEEDS, type StatusFeed } from "./feeds.ts";
@@ -22,6 +23,7 @@ export interface StatusServiceOptions {
   readonly live?: LiveFreshnessReader | undefined;
   readonly logger: { error(line: string): void };
   readonly now?: () => number;
+  readonly elapsed?: () => number;
   readonly feeds?: readonly StatusFeed[];
 }
 
@@ -45,31 +47,40 @@ export class StatusService {
   private readonly store: RecorderStore;
   private readonly live: LiveFreshnessReader | undefined;
   private readonly now: () => number;
+  private readonly elapsed: () => number;
   private readonly feeds: readonly StatusFeed[];
   private readonly logStore: (line: string) => void;
   private readonly logLive: (line: string) => void;
   private held: Held | null = null;
 
-  constructor({ store, live, logger, now = Date.now, feeds = STATUS_FEEDS }: StatusServiceOptions) {
+  constructor({
+    store,
+    live,
+    logger,
+    now = Date.now,
+    elapsed = monotonicNow,
+    feeds = STATUS_FEEDS,
+  }: StatusServiceOptions) {
     this.store = store;
     this.live = live;
     this.now = now;
+    this.elapsed = elapsed;
     this.feeds = feeds;
-    this.logStore = throttledLog(logger, now);
-    this.logLive = throttledLog(logger, now);
+    this.logStore = throttledLog(logger, elapsed);
+    this.logLive = throttledLog(logger, elapsed);
   }
 
   /** The answer and the seconds it stays current. */
   async status(): Promise<{ readonly status: DataStatus; readonly maxAgeS: number }> {
-    const at = this.now();
+    const at = this.elapsed();
     if (!this.held || at - this.held.at >= STATUS_CACHE_MS) {
-      const value = this.read(at);
+      const value = this.read(this.now());
       value.catch(() => undefined);
       this.held = { at, value };
     }
     const { at: readAt, value } = this.held;
     const secondsLeft = () =>
-      Math.max(1, Math.ceil((readAt + STATUS_CACHE_MS - this.now()) / 1000));
+      Math.max(1, Math.ceil((readAt + STATUS_CACHE_MS - this.elapsed()) / 1000));
     try {
       return { status: await value, maxAgeS: secondsLeft() };
     } catch (error) {

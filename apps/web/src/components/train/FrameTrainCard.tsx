@@ -1,11 +1,14 @@
 import { useCopy, useFormatters } from "@gerlines/i18n/react";
 import { BottomSheet, CategoryMark, cn, IconButton } from "@gerlines/ui";
-import { X } from "lucide-react";
+import { CloseIcon } from "@gerlines/ui/icons";
 import { useEffect, useRef } from "react";
 import { useCardHeadingFocus } from "../../a11y/card-focus.ts";
 import { returnToMap } from "../../a11y/focus.ts";
+import { wholeDelayMinutes } from "../../modes/delay.ts";
 import type { DataStatus, LiveSelectionInfo } from "../../motion/protocol.ts";
 import { useAppStore } from "../../state/store.ts";
+import { StandaloneOnly } from "../shell/panel/host.tsx";
+import { CardActions } from "./card/CardActions.tsx";
 import { HeadDelay } from "./card/CardHead.tsx";
 import { SpeedEstimate } from "./SpeedRow.tsx";
 import { frameTrainNaming } from "./train-naming.ts";
@@ -14,7 +17,7 @@ import { frameTrainNaming } from "./train-naming.ts";
 export const FRAME_SHEET_PEEK = 224;
 
 function delayMinutes(info: LiveSelectionInfo): number | null {
-  return info.delaySeconds === null ? null : Math.round(info.delaySeconds / 60);
+  return info.delaySeconds === null ? null : wholeDelayMinutes(info.delaySeconds);
 }
 
 function Provenance({ status, realtime }: { status: DataStatus; realtime: boolean }) {
@@ -98,12 +101,15 @@ function Heading({
           <span className="type-label mt-1 font-normal text-ink-muted">{naming.subtitle}</span>
         ) : null}
       </div>
-      <div className="col-start-2 flex flex-col items-end gap-1 text-right">
-        <HeadDelay
-          minutes={delayMinutes(info)}
-          now={info.realtime && (delayMinutes(info) ?? 0) !== 0}
-          realtime={info.realtime}
-        />
+      <div className="col-start-2 flex flex-col items-end gap-1.5 pt-0.5 text-right">
+        <span className="inline-flex items-center gap-2">
+          {info.realtime && (delayMinutes(info) ?? 0) !== 0 ? (
+            <>
+              <span className="type-label font-normal text-ink-muted">{copy.card.now}</span>{" "}
+            </>
+          ) : null}
+          <HeadDelay minutes={delayMinutes(info)} realtime={info.realtime} />
+        </span>
         <RealtimeCaption info={info} state={state} />
       </div>
     </header>
@@ -124,11 +130,24 @@ function Body({
   const copy = useCopy();
   const info = useAppStore((state) => state.liveSelection);
   const ended = useAppStore((state) => state.selectionEnded);
+  const notDrawn = useAppStore((state) => state.selectedDrawn === false);
   const status = useAppStore((state) => state.status);
+  const following = useAppStore((state) => state.following);
+  const setFollowing = useAppStore((state) => state.setFollowing);
+  const requestRoute = useAppStore((state) => state.requestRoute);
+  const drawn = useAppStore((state) => state.selectedDrawn === true);
   if (!info) {
     return (
       <div className="flex items-start justify-between gap-2 px-4 pb-4">
-        <p className="type-body-strong pt-2">{ended ? copy.card.ended : copy.live.loading}</p>
+        <p className="type-body-strong pt-2">
+          {ended
+            ? playback
+              ? copy.card.notRunning
+              : copy.card.ended
+            : notDrawn
+              ? copy.card.noFrame
+              : copy.live.loading}
+        </p>
         {closeSlot}
       </div>
     );
@@ -136,13 +155,25 @@ function Body({
   return (
     <div className={cn("flex flex-col gap-3 pb-4", className)}>
       <Heading info={info} state={status.state} closeSlot={closeSlot} />
+      {drawn ? (
+        <CardActions
+          onMap
+          share={false}
+          handlers={{ following, onFollowChange: setFollowing, onRoute: requestRoute }}
+        />
+      ) : null}
+      {notDrawn ? (
+        <p data-slot="card-off-map" className="type-caption px-4 text-ink-muted">
+          {copy.card.noFrame}
+        </p>
+      ) : null}
       {playback ? (
         <p className="type-body px-4 text-ink-muted">{copy.playback.cardNote}</p>
       ) : detailUnavailable ? (
         <p className="type-body px-4 text-ink-muted">{copy.card.detailUnavailable}</p>
       ) : null}
       <SpeedEstimate speedMps={info.speedMps} realtime={info.realtime} playback={playback} />
-      <Provenance status={status} realtime={info.realtime} />
+      {notDrawn ? null : <Provenance status={status} realtime={info.realtime} />}
     </div>
   );
 }
@@ -168,12 +199,13 @@ export function FrameTrainCard({
   const close = (
     <IconButton
       label={copy.card.close}
+      variant="secondary"
       onClick={() => {
         select(null);
         returnToMap();
       }}
     >
-      <X aria-hidden="true" />
+      <CloseIcon aria-hidden="true" />
     </IconButton>
   );
   useEffect(() => {
@@ -225,7 +257,11 @@ export function FrameTrainCard({
       <Body
         detailUnavailable={detailUnavailable}
         playback={playback}
-        closeSlot={<div className="-mr-3">{close}</div>}
+        closeSlot={
+          <StandaloneOnly>
+            <div className="-mr-3">{close}</div>
+          </StandaloneOnly>
+        }
       />
     </article>
   );

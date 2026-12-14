@@ -312,10 +312,10 @@ describe("StyleThumb", () => {
   });
 
   it.each([
-    ["dark", "#1A1B1D", "#EDE6D6"],
-    ["light", "#EDEBE5", "#26231E"],
+    ["dark", "#23252A", "#EDE6D6"],
+    ["light", "#F4F4F1", "#26231E"],
     ["satellite", "#3D4632", "#EDE6D6"],
-    ["terrain", "#EDEBE5", "#26231E"],
+    ["terrain", "#F4F4F1", "#26231E"],
   ] as const)(
     "draws the %s thumbnail with the ground and train colours of its theme",
     (kind, ground, train) => {

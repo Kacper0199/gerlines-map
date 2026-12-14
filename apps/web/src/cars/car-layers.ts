@@ -3,6 +3,7 @@ import { liveKeyOf } from "../live/train-ids.ts";
 import { TRAIN_ANCHOR_LAYER_ID } from "../map/style/build-style.ts";
 import { type CarFrame, markerFade } from "./car-instances.ts";
 import { CarOutlineExtension, CarPaintExtension } from "./car-paint.ts";
+import { CarShadowExtension, shadowDraws } from "./car-shadow.ts";
 import { type CarCatalog, parseCatalog } from "./catalog.ts";
 import { type Fleet, fleetIndexAttribute, fleetOf } from "./fleet.ts";
 import { type DeckMesh, type FleetDraw, fleetLayer } from "./fleet-layer.ts";
@@ -12,6 +13,7 @@ import { warnCars } from "./warn.ts";
 export const TRAIN_MODELS_URL = "/trains/";
 export const CAR_LAYER_PREFIX = "cars-";
 export const CAR_OUTLINE_PREFIX = "car-outline-";
+export const CAR_SHADOW_PREFIX = "car-shadow-";
 /** Width of the dark casing under a car on satellite imagery, as a multiple of the car's width. */
 export const OUTLINE_WIDTH_SCALE = 1.9;
 
@@ -22,7 +24,8 @@ const CAR_PARAMETERS = {
   depthWriteEnabled: true,
   depthCompare: "less-equal",
 } as const;
-const OUTLINE_PARAMETERS = {
+/** What lies on the ground under the cars: drawn over the map whatever its depth, and hiding nothing. */
+const GROUND_PARAMETERS = {
   cullMode: "none",
   depthWriteEnabled: false,
   depthCompare: "always",
@@ -139,6 +142,7 @@ export class CarModels {
   private palette: ImageBitmap | undefined;
   private extension: CarPaintExtension | undefined;
   private readonly outline = new CarOutlineExtension();
+  private readonly shadow = new CarShadowExtension();
   private readonly statics = new StaticAttributes();
   private readonly meshes = new Map<string, DeckMesh | null>();
   private readonly failures = new Map<string, { attempts: number; retryAt: number }>();
@@ -224,6 +228,7 @@ export class CarModels {
         palette: this.palette,
         extension: this.extension,
         outlineExtension: this.outline,
+        shadowExtension: this.shadow,
         statics: this.statics,
       },
       outline,
@@ -236,6 +241,7 @@ interface LayerParts {
   readonly palette: ImageBitmap;
   readonly extension: CarPaintExtension;
   readonly outlineExtension: CarOutlineExtension;
+  readonly shadowExtension: CarShadowExtension;
   readonly statics: StaticAttributes;
 }
 
@@ -278,7 +284,34 @@ function outlineLayer(
     extensions: [parts.outlineExtension],
     opacity: fade,
     pickable: false,
-    parameters: OUTLINE_PARAMETERS,
+    parameters: GROUND_PARAMETERS,
+    beforeId: TRAIN_ANCHOR_LAYER_ID,
+  });
+}
+
+function shadowLayer(
+  fleet: Fleet,
+  fleetDraws: FleetDraw[],
+  fade: number,
+  parts: LayerParts,
+): Layer {
+  const id = `${CAR_SHADOW_PREFIX}fleet`;
+  const version = staticsStamp(fleet);
+  return fleetLayer({
+    id,
+    data: {
+      length: fleet.count,
+      attributes: {
+        getPosition: { value: fleet.positions, size: 3 },
+        instanceModelMatrix: { value: fleet.matrices, size: 12 },
+        getColor: parts.statics.attribute(id, "color", fleet.colors, 4, true, version),
+      },
+    } as never,
+    fleet: fleetDraws,
+    extensions: [parts.shadowExtension],
+    opacity: fade,
+    pickable: false,
+    parameters: GROUND_PARAMETERS,
     beforeId: TRAIN_ANCHOR_LAYER_ID,
   });
 }
@@ -313,9 +346,8 @@ function carLayer(fleet: Fleet, fleetDraws: FleetDraw[], fade: number, parts: La
 }
 
 /**
- * The deck layers of a car frame: one layer holds every car of every mesh. With `outline` a second
- * layer with the casings comes first, so a casing (drawn over whatever is below it) can never cover
- * a car.
+ * The deck layers of a car frame: one layer holds every car of every mesh. Before it comes what lies under the cars,
+ * so it can never cover one: with `outline` the casings (satellite imagery), otherwise the soft shadow of each car.
  */
 export function carLayerList(frame: CarFrame, parts: LayerParts, outline = false): Layer[] {
   const fleet = fleetOf(frame);
@@ -323,11 +355,64 @@ export function carLayerList(frame: CarFrame, parts: LayerParts, outline = false
   const layers: Layer[] = [];
   parts.statics.begin();
   if (fleetDraws.length > 0) {
+    const bodies = outline ? [] : shadowDraws(fleetDraws);
     if (outline) layers.push(outlineLayer(fleet, fleetDraws, frame.fade, parts));
+    else if (bodies.length > 0) layers.push(shadowLayer(fleet, bodies, frame.fade, parts));
     layers.push(carLayer(fleet, fleetDraws, frame.fade, parts));
   }
   parts.statics.end();
   return layers;
+}
+
+/** Where a train drawn as cars carries its badge: over the middle of its cars, at the height of its rails. */
+export interface TrainTop {
+  readonly lon: number;
+  readonly lat: number;
+  /** The highest car's height on the relief, metres. */
+  readonly z: number;
+  /** How far the train has turned from its mark into its cars (0 to 1): its blend times the car tier's fade. */
+  readonly share: number;
+}
+
+const tops = new WeakMap<CarFrame, ReadonlyMap<number, TrainTop> | null>();
+
+/** The middle of every drawn train's cars by train key; null when no train is drawn as cars. */
+export function trainTops(frame: CarFrame | undefined): ReadonlyMap<number, TrainTop> | null {
+  if (!frame || frame.fade <= 0 || frame.drawnKeys.length === 0) return null;
+  const known = tops.get(frame);
+  if (known !== undefined) return known;
+  const sums = new Map<number, { lon: number; lat: number; z: number; cars: number }>();
+  const shares = new Map<number, number>();
+  frame.drawnKeys.forEach((key, index) => {
+    const share = (frame.blends[index] ?? 0) * frame.fade;
+    if (share <= 0) return;
+    shares.set(key, share);
+    sums.set(key, { lon: 0, lat: 0, z: Number.NEGATIVE_INFINITY, cars: 0 });
+  });
+  const fleet = fleetOf(frame);
+  for (const range of fleet.ranges) {
+    for (let i = range.start; i < range.start + range.count; i++) {
+      const sum = sums.get(fleet.trainKeys[i] as number);
+      if (!sum) continue;
+      sum.lon += fleet.positions[3 * i] as number;
+      sum.lat += fleet.positions[3 * i + 1] as number;
+      sum.z = Math.max(sum.z, fleet.positions[3 * i + 2] as number);
+      sum.cars += 1;
+    }
+  }
+  const result = new Map<number, TrainTop>();
+  for (const [key, sum] of sums) {
+    if (sum.cars === 0) continue;
+    result.set(key, {
+      lon: sum.lon / sum.cars,
+      lat: sum.lat / sum.cars,
+      z: sum.z,
+      share: shares.get(key) as number,
+    });
+  }
+  const out = result.size > 0 ? result : null;
+  tops.set(frame, out);
+  return out;
 }
 
 /** Wait before retrying a failed model file: 1 s doubling to at most 60 s. */

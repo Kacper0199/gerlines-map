@@ -2,6 +2,8 @@ import { mkdir, rm } from "node:fs/promises";
 import { type Clock, utcDate } from "../clock.ts";
 import { IRIS_PROVIDER, IrisLease } from "../db-apis/iris-lease.ts";
 import type { RecorderConfig } from "../env.ts";
+import { hazardSources } from "../hazards/sources.ts";
+import { SweepRunner } from "../hazards/sweep-runner.ts";
 import type { IndexWriter } from "../index-db.ts";
 import { errorMessage, type Logger } from "../log.ts";
 import { travelPlan } from "../policy/travel.ts";
@@ -20,19 +22,22 @@ import { type ModeSetting, readMode } from "../storage/mode.ts";
 import { EVENTS_PATH, LOCK_PATH, TMP_DIR } from "../storage/paths.ts";
 import { RunLog } from "../storage/runs.ts";
 import { uuidv7 } from "../uuid.ts";
+import { worksSources } from "../works/sources.ts";
 import { DiskGuard, type FreeBytes, statfsFreeBytes } from "./disk-guard.ts";
-import { IndexSink } from "./index-sink.ts";
+import { type IndexHealth, IndexSink } from "./index-sink.ts";
 import { HeartbeatLock, LockLostError } from "./lock.ts";
 import { ProviderGate, type ProviderLease } from "./provider-gate.ts";
 import { reconcileLoop } from "./reconcile.ts";
 import { Semaphore } from "./semaphore.ts";
-import { SourceRunner } from "./source-runner.ts";
+import { type RunnerContext, SourceRunner } from "./source-runner.ts";
 
 const JOB = "record";
 const HEARTBEAT_MS = 30_000;
 const LOCK_STALE_MS = 90_000;
 const DISK_CHECK_MS = 60_000;
 const MODE_CHECK_MS = 60_000;
+/** How long a stop waits for index writes under way; under `stop_grace_period` (30 s) with room to spare. */
+const INDEX_DRAIN_MS = 20_000;
 
 export interface RecorderDeps {
   readonly config: RecorderConfig;
@@ -45,6 +50,14 @@ export interface RecorderDeps {
   readonly sources?: readonly SourceDefinition[];
   readonly providerLimits?: Readonly<Record<string, ProviderLimit>>;
   readonly migrate?: () => Promise<void>;
+  /** Called once the recordings lock is held, before any source starts. */
+  readonly onLocked?: () => Promise<void>;
+  /** The index the reconcile rewrites through, on a connection of its own; `index` when absent. */
+  readonly reconcileIndex?: IndexWriter;
+  /** The oldest instant a previous process left unindexed, asked once the lock is held. */
+  readonly unindexedSince?: () => number | null;
+  /** Sees every change of the index's health (unindexed since, failing since). */
+  readonly onIndexHealth?: (health: IndexHealth) => void;
   /** How often the mode file is read. */
   readonly modeCheckMs?: number;
   readonly travelPeriods?: (runningIds: readonly string[]) => ReadonlyMap<string, number>;
@@ -66,19 +79,87 @@ function mobilithekAccess(config: RecorderConfig): MobilithekAccess {
 }
 
 export function configuredSources(config: RecorderConfig): SourceDefinition[] {
-  const sources = recorderSources({
-    otdChApiKey: config.otdChApiKey,
-    sncbApiKey: config.sncbApiKey,
-    mobilithek: mobilithekAccess(config),
-  });
-  return config.dbApis
-    ? [...sources, ...dbApiSources({ dbCredentials: config.dbCredentials })]
-    : sources;
+  return [
+    ...recorderSources({
+      otdChApiKey: config.otdChApiKey,
+      sncbApiKey: config.sncbApiKey,
+      mobilithek: mobilithekAccess(config),
+    }),
+    ...(config.hazards ? hazardSources({ seedDir: config.seedDir }) : []),
+    ...(config.works ? worksSources() : []),
+    ...(config.dbApis
+      ? dbApiSources({
+          dbCredentials: config.dbCredentials,
+          irisCatchUp: config.irisCatchUp ?? true,
+        })
+      : []),
+  ];
 }
 
+/**
+ * What `RECORDER_SOURCES_OFF` names: ids the recorder knows, ids it does not (typos), and how many values do not
+ * look like a source id at all (a pasted URL or key), which are never shown.
+ */
+export interface SourcesOff {
+  readonly known: readonly string[];
+  readonly unknown: readonly string[];
+  readonly notSourceIds: number;
+}
+
+/** A source id: lower-case words of letters and digits joined by hyphens, starting with a letter, none long. */
+const SOURCE_ID_SHAPE = /^[a-z][a-z0-9]{0,15}(?:-[a-z0-9]{1,16})+$/;
+
+export function looksLikeSourceId(value: string): boolean {
+  return value.length <= 64 && SOURCE_ID_SHAPE.test(value);
+}
+
+/**
+ * The `RECORDER_SOURCES_OFF` ids split into known and unknown, against every source id this code knows, the
+ * groups switched off now included (`RECORDER_HAZARDS=0`, `RECORDER_DB_APIS=0`), so the rollback list stays
+ * valid beside the kill switch.
+ */
+export function sourcesOff(config: RecorderConfig): SourcesOff {
+  const every = new Set(
+    [
+      ...recorderSources({ otdChApiKey: null, sncbApiKey: null, mobilithek: null }),
+      ...hazardSources(),
+      ...worksSources(),
+      ...dbApiSources({ dbCredentials: null }),
+    ].map((source) => source.id),
+  );
+  const named = [...(config.sourcesOff ?? [])];
+  const others = named.filter((id) => !every.has(id));
+  return {
+    known: named.filter((id) => every.has(id)),
+    unknown: others.filter(looksLikeSourceId),
+    notSourceIds: others.filter((value) => !looksLikeSourceId(value)).length,
+  };
+}
+
+/**
+ * The sources this recorder starts: the configured ones, narrowed by `RECORDER_SOURCES`, without those
+ * `RECORDER_SOURCES_OFF` names (logged) and those that cannot run (`skipReason`). An id of
+ * `RECORDER_SOURCES_OFF` that no source has is logged as a warning and ignored: a typo must not keep the
+ * recorder, and the train history, down.
+ */
 export function selectSources(config: RecorderConfig, logger: Logger): SourceDefinition[] {
-  return configuredSources(config).filter((source) => {
+  const configured = configuredSources(config);
+  const { unknown, notSourceIds } = sourcesOff(config);
+  if (unknown.length > 0 || notSourceIds > 0) {
+    logger.log("warn", "RECORDER_SOURCES_OFF names unknown source ids, ignored", {
+      unknown,
+      notSourceIds,
+    });
+  }
+  return configured.filter((source) => {
     if (config.onlySources && !config.onlySources.has(source.id)) return false;
+    if (config.sourcesOff?.has(source.id)) {
+      logger.log("info", "source switched off", {
+        source: source.id,
+        reason: "RECORDER_SOURCES_OFF",
+      });
+      return false;
+    }
     if (source.skipReason) {
       logger.log("info", "source skipped", { source: source.id, reason: source.skipReason });
       return false;
@@ -182,9 +263,34 @@ async function startRun(session: Session, source: SourceDefinition): Promise<str
   return runId;
 }
 
+/** What the recorder runs per source: one URL a slot, or a sweep of many documents. */
+interface RecorderRunner {
+  readonly source: SourceDefinition;
+  readonly runId: string;
+  init(): Promise<void>;
+  loop(): Promise<void>;
+}
+
+async function createRunners(
+  session: Session,
+  sources: readonly SourceDefinition[],
+  context: RunnerContext,
+): Promise<RecorderRunner[]> {
+  const runners: RecorderRunner[] = [];
+  for (const source of sources) {
+    const runId = await startRun(session, source);
+    runners.push(
+      source.sweep
+        ? new SweepRunner(source, context, runId)
+        : new SourceRunner(source, context, runId),
+    );
+  }
+  return runners;
+}
+
 async function finishRun(
   session: Session,
-  runner: SourceRunner,
+  runner: RecorderRunner,
   result: PromiseSettledResult<void> | undefined,
   finishedAt: string,
 ): Promise<void> {
@@ -264,7 +370,10 @@ class ModeFollower {
   }
 }
 
-/** Rebuilds the index of yesterday and today (UTC) from the files, stopping between sources on abort. */
+/**
+ * Rebuilds the index from the files, stopping between sources on abort: yesterday and today (UTC), or from
+ * the day of the oldest write the index refused when that is earlier.
+ */
 function reconciler(
   session: Session,
   index: IndexWriter,
@@ -274,8 +383,9 @@ function reconciler(
   return async (signal) => {
     await deps.migrate?.();
     if (signal.aborted) return;
+    const yesterday = deps.clock.now() - 86_400_000;
     await reindexAll(session.root, index, sources, {
-      sinceDate: utcDate(deps.clock.now() - 86_400_000),
+      sinceDate: utcDate(Math.min(yesterday, session.index.unindexedSince ?? yesterday)),
       signal,
     });
   };
@@ -293,13 +403,23 @@ function reconcileInBackground(
     signal,
     logger: deps.logger,
     sink: session.index,
-    reconcile: reconciler(session, deps.index, sources),
+    reconcile: reconciler(session, deps.reconcileIndex ?? deps.index, sources),
   });
 }
 
 async function cleanTemp(root: string): Promise<void> {
   await rm(resolveInside(root, TMP_DIR), { recursive: true, force: true });
   await mkdir(resolveInside(root, TMP_DIR), { recursive: true });
+}
+
+/** The recorder's index sink: detached, starting from what a previous process left unindexed. */
+function recorderSink(deps: RecorderDeps): IndexSink {
+  return new IndexSink(deps.index, deps.logger, {
+    detached: true,
+    now: () => deps.clock.now(),
+    unindexedSince: deps.unindexedSince?.() ?? null,
+    ...(deps.onIndexHealth ? { onChange: deps.onIndexHealth } : {}),
+  });
 }
 
 /** Runs every source until the signal aborts, then closes each run as succeeded. */
@@ -321,6 +441,7 @@ export async function runRecorder(deps: RecorderDeps): Promise<void> {
   );
   if (!acquired) return;
   await cleanTemp(root);
+  await deps.onLocked?.();
   let lockLost: LockLostError | null = null;
   const heartbeat = async () => {
     try {
@@ -341,7 +462,7 @@ export async function runRecorder(deps: RecorderDeps): Promise<void> {
     root,
     startedAt: new Date(clock.now()).toISOString(),
     runs: new RunLog(root),
-    index: new IndexSink(deps.index, logger),
+    index: recorderSink(deps),
     eventFiles: new Set<string>(),
   };
   const irisLease = sources.some((source) => source.provider === IRIS_PROVIDER)
@@ -369,10 +490,7 @@ export async function runRecorder(deps: RecorderDeps): Promise<void> {
     signal,
   };
   await session.index.sources(sources);
-  const runners: SourceRunner[] = [];
-  for (const source of sources) {
-    runners.push(new SourceRunner(source, context, await startRun(session, source)));
-  }
+  const runners = await createRunners(session, sources, context);
   await recordEvent(root, session.eventFiles, {
     type: "recorder-start",
     at: session.startedAt,
@@ -402,6 +520,9 @@ export async function runRecorder(deps: RecorderDeps): Promise<void> {
   for (const [position, runner] of runners.entries()) {
     const result = lost ? { status: "rejected" as const, reason: lost } : results[position];
     await finishRun(session, runner, result, finishedAt);
+  }
+  if (!(await session.index.drain(INDEX_DRAIN_MS))) {
+    logger.log("warn", "index writes still under way at shutdown, the next start reconciles them");
   }
   await irisLease?.release();
   await recordEvent(root, session.eventFiles, { type: "recorder-stop", at: finishedAt });

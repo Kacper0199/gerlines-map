@@ -1,0 +1,780 @@
+{
+  "id": "board-koeln.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "What is leaving Köln Hbf right now?",
+  "questionId": "board-koeln",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "fa3d252a-19b2-476c-80d0-d968c738495a",
+      "messageMetadata": {
+        "turnId": "fa3d252a-19b2-476c-80d0-d968c738495a",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "board-koeln",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 1164
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking up Köln Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 66
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the board of Köln Hbf",
+        "tool": "station_board",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the board of Köln Hbf",
+        "tool": "station_board",
+        "call": 1,
+        "ms": 2180
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "openStation",
+          "stationId": "4eda9b92-2ddf-5610-b59b-ed665a8b2610"
+        },
+        "label": "Open Köln Hbf",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-4"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "Many departures from "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "Köln Hbf are "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "running late right "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "now. Platforms are "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "not known in "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "the data. The "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "board shows these "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "trains around the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "current time:\n\n- "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "RB24 to "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "Kall: scheduled 17:46"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", on time.\n"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "- ICE 12 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Bruxelles Midi: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 17:43"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", expected 17:48"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 5 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n- S6 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Köln Dellbrück: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 17:37, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "expected 17:47"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 10 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n- RB27 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Köln Messe/Deutz: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 17:38, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "expected 17:51"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 13 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n- RE7 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Krefeld Hbf: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 17:41, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "expected 18:05"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 24 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n- RE5 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Koblenz Hbf: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 17:32, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "expected 18:10"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 38 minutes"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": " late.\n- ICE "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "201 to Basel "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "SBB: "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "scheduled 16:55"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", expected 18:00"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": ", 65 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n\nThe RE5 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "to Oberhausen Hbf "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "was due "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "at 17:31 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "and is marked "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "as "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "departed, 15 minutes "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "late.\n\nI'"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "ve opened the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "station on the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-4",
+      "delta": "map."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-4"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 3004
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 176,
+            "end": 181,
+            "text": "17:46",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.7.scheduled"
+          },
+          {
+            "start": 230,
+            "end": 235,
+            "text": "17:43",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.6.scheduled"
+          },
+          {
+            "start": 246,
+            "end": 251,
+            "text": "17:48",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.6.expected"
+          },
+          {
+            "start": 253,
+            "end": 262,
+            "text": "5 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.6.delayMinutes"
+          },
+          {
+            "start": 303,
+            "end": 308,
+            "text": "17:37",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.3.scheduled"
+          },
+          {
+            "start": 319,
+            "end": 324,
+            "text": "17:47",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.3.expected"
+          },
+          {
+            "start": 326,
+            "end": 336,
+            "text": "10 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.3.delayMinutes"
+          },
+          {
+            "start": 381,
+            "end": 386,
+            "text": "17:38",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.4.scheduled"
+          },
+          {
+            "start": 397,
+            "end": 402,
+            "text": "17:51",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.4.expected"
+          },
+          {
+            "start": 404,
+            "end": 414,
+            "text": "13 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.4.delayMinutes"
+          },
+          {
+            "start": 453,
+            "end": 458,
+            "text": "17:41",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.5.scheduled"
+          },
+          {
+            "start": 469,
+            "end": 474,
+            "text": "18:05",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.5.expected"
+          },
+          {
+            "start": 476,
+            "end": 486,
+            "text": "24 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.5.delayMinutes"
+          },
+          {
+            "start": 525,
+            "end": 530,
+            "text": "17:32",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.2.scheduled"
+          },
+          {
+            "start": 541,
+            "end": 546,
+            "text": "18:10",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.2.expected"
+          },
+          {
+            "start": 548,
+            "end": 558,
+            "text": "38 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.2.delayMinutes"
+          },
+          {
+            "start": 599,
+            "end": 604,
+            "text": "16:55",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.0.scheduled"
+          },
+          {
+            "start": 615,
+            "end": 620,
+            "text": "18:00",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "expected",
+            "path": "data.rows.0.expected"
+          },
+          {
+            "start": 622,
+            "end": 632,
+            "text": "65 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.0.delayMinutes"
+          },
+          {
+            "start": 677,
+            "end": 682,
+            "text": "17:31",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "scheduled",
+            "path": "data.rows.1.scheduled"
+          },
+          {
+            "start": 710,
+            "end": 720,
+            "text": "15 minutes",
+            "status": "value",
+            "call": 1,
+            "tool": "station_board",
+            "field": "delayMinutes",
+            "path": "data.rows.1.delayMinutes"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "station",
+            "id": "4eda9b92-2ddf-5610-b59b-ed665a8b2610",
+            "label": "Köln Hbf",
+            "at": {
+              "start": 21,
+              "end": 29,
+              "text": "Köln Hbf"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "168b7834-1bce-5d71-bdb5-ac2c7ca84273",
+            "label": "RB24",
+            "at": {
+              "start": 152,
+              "end": 156,
+              "text": "RB24"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "1d93f1d4-04af-5156-836d-d8cf5322683c",
+            "label": "ICE 12",
+            "at": {
+              "start": 194,
+              "end": 200,
+              "text": "ICE 12"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "2ee847fd-0bf2-5ad4-8963-0f36af8af570",
+            "label": "RB27",
+            "at": {
+              "start": 345,
+              "end": 349,
+              "text": "RB27"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "d8293478-c99c-52c7-a06f-da847a9d3d96",
+            "label": "RE7",
+            "at": {
+              "start": 423,
+              "end": 426,
+              "text": "RE7"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "abcb4f72-a4f1-52fb-a663-8a7ba71ebdbc",
+            "label": "ICE 201",
+            "at": {
+              "start": 567,
+              "end": 574,
+              "text": "ICE 201"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "timetable",
+            "name": "gtfs.de static GTFS, long distance rail",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+            "attribution": "Deutsche Bahn AG",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          }
+        ],
+        "dataTimes": ["2026-11-13T17:45:14+01:00"],
+        "text": "Sources: DELFI national GTFS timetable (CC-BY-4.0), gtfs.de static GTFS, long distance rail (CC-BY-4.0), DB Timetables (IRIS) realtime of the long-distance station cover (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa). Data as of 17:45."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Which ICE is the most delayed right now, and where is it?",
+            "questionId": "delayed-ice"
+          },
+          {
+            "text": "Which trains are the most delayed right now?",
+            "questionId": "most-delayed"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "fa3d252a-19b2-476c-80d0-d968c738495a",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "board-koeln",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 12014,
+          "totalMs": 15015
+        }
+      }
+    }
+  ]
+}

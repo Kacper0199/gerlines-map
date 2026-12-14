@@ -3,7 +3,15 @@ import type { TrainDetail } from "@gerlines/schema";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { testDetail } from "../components/train/test-detail.ts";
-import { type FetchLike, fetchTrainDetail, useTrainDetail } from "./use-train-detail.ts";
+import {
+  type FetchLike,
+  fetchTrainDetail,
+  INITIAL_POLL,
+  nextPollDelay,
+  pollStep,
+  useTrainDetail,
+  VEHICLE_PENDING_REFRESH_MS,
+} from "./use-train-detail.ts";
 
 const ID = "6f1c2a7e-6c3b-5d55-9a43-2f6b8e0c1d11";
 
@@ -123,6 +131,69 @@ describe("fetchTrainDetail", () => {
       testDetail({ tripInstanceId: "6f1c2a7e-6c3b-5d55-9a43-2f6b8e0c1d12" }),
     );
     expect((await fetchTrainDetail(ID, { fetch: server.fetch })).kind).toBe("error");
+  });
+});
+
+describe("a detail whose fleet data has not answered", () => {
+  const vehicle: TrainDetail["vehicle"] = {
+    layer: "L1",
+    seriesId: "db-412",
+    seriesName: "ICE 4",
+    nickname: null,
+    variant: null,
+    units: 1,
+    cars: 12,
+    lengthMetres: 346,
+    confidence: 0.9,
+    source: "test",
+    sourceName: null,
+  } as TrainDetail["vehicle"];
+  const late = { ...testDetail(), vehicle: null, vehiclePending: true };
+
+  it("is asked for again soon, and at the usual pace once the answer is there", () => {
+    expect(nextPollDelay(10_000, 0, true)).toBe(VEHICLE_PENDING_REFRESH_MS);
+    expect(nextPollDelay(10_000, 0, false)).toBe(10_000);
+    expect(nextPollDelay(10_000, 1, true)).toBe(20_000);
+  });
+
+  it("keeps the vehicle the card already shows", () => {
+    const known = pollStep(
+      { kind: "ok", detail: { ...testDetail(), vehicle }, etag: "a" },
+      INITIAL_POLL,
+      1,
+    );
+    const next = pollStep({ kind: "ok", detail: late, etag: "b" }, known.state, 2);
+    expect(next.state.detail?.vehicle).toEqual(vehicle);
+    expect(next.state.detail?.vehiclePending).toBe(false);
+    const first = pollStep({ kind: "ok", detail: late, etag: "b" }, INITIAL_POLL, 1);
+    expect(first.state.detail?.vehiclePending).toBe(true);
+  });
+});
+
+describe("useTrainDetail at a past instant", () => {
+  it("asks for the recorded detail of the instant, asks again when it moves, and keeps the card meanwhile", async () => {
+    const asked: string[] = [];
+    const fetch = vi.fn(async (input: string) => {
+      asked.push(input);
+      const at = new URL(input, "http://x").searchParams.get("at") ?? "";
+      return new Response(JSON.stringify(testDetail({ asOf: at })), { status: 200 });
+    });
+    const first = Date.parse("2026-11-13T11:00:00Z");
+    const { result, rerender } = renderHook(({ at }) => useTrainDetail(ID, { fetch, at }), {
+      initialProps: { at: first },
+    });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    rerender({ at: first + 10_000 });
+    expect(result.current.status).toBe("ready");
+    await waitFor(() =>
+      expect(result.current.status === "ready" && result.current.detail.asOf).toBe(
+        "2026-11-13T11:00:10.000Z",
+      ),
+    );
+    expect(asked).toEqual([
+      `/api/v1/trains/${ID}?at=2026-11-13T11%3A00%3A00.000Z`,
+      `/api/v1/trains/${ID}?at=2026-11-13T11%3A00%3A10.000Z`,
+    ]);
   });
 });
 

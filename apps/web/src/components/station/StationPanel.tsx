@@ -1,39 +1,79 @@
+import { useReachCopy } from "@gerlines/i18n/reach";
 import { useCopy } from "@gerlines/i18n/react";
-import { Badge, BottomSheet, Button, IconButton, SoonTag } from "@gerlines/ui";
-import { Check, Share2, X } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useShellWords } from "@gerlines/i18n/shell-words";
+import { BottomSheet, Button, cn, IconButton, Skeleton } from "@gerlines/ui";
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  CloseIcon,
+  DepartureBoardIcon,
+  RouteIcon,
+  ShareIcon,
+} from "@gerlines/ui/icons";
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { returnToMap } from "../../a11y/focus.ts";
-import { setSheetPeek } from "../../map/view-padding.ts";
+import { hallFromAddress, useHallAddress } from "../../board/hall-address.ts";
+import { type StationView, useBoardStore } from "../../board/store.ts";
+import { useAutoRetry } from "../../hooks/use-auto-retry.ts";
+import { useEscape } from "../../hooks/use-escape.ts";
+import { PHONE_QUERY, useMediaQuery } from "../../hooks/use-media-query.ts";
+import { journeyStopIdOf } from "../../journeys/planner-address.ts";
+import { useReachStore } from "../../reach/store.ts";
 import {
   type MissingStation,
   type StationSelection,
   usePlaceStore,
 } from "../../state/place-store.ts";
+import { useSheetHeight } from "../../stats/sheet-height.ts";
 import { loadStation } from "../../url/apply-view.ts";
 import { browserApplyStores } from "../../url/store-target.ts";
+import { HeldSwap } from "../shell/HeldSwap.tsx";
+import { PanelNavActions, StandaloneOnly } from "../shell/panel/host.tsx";
+import { Segmented } from "../shell/Segmented.tsx";
 import type { ShareOutcome } from "../train/card/CardActions.tsx";
 import { browserShareTarget, shareLink } from "../train/card/share.ts";
 
-const PHONE_LINES = 8;
+const BoardView = lazy(() =>
+  import("../../board/BoardView.tsx").then(({ BoardView }) => ({ default: BoardView })),
+);
+const StationSections = lazy(() =>
+  import("./StationSections.tsx").then(({ StationSections }) => ({ default: StationSections })),
+);
+const ReachSection = lazy(() =>
+  import("../../reach/ReachSection.tsx").then(({ ReachSection }) => ({ default: ReachSection })),
+);
+const HallDisplay = lazy(() =>
+  import("../../board/hall/HallDisplay.tsx").then(({ HallDisplay }) => ({ default: HallDisplay })),
+);
 
-function useCloseOnEscape(close: () => void): void {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
-}
+const SHEET_PEEK = 420;
+const SHEET_HALF = "62dvh";
 
 function ShareStation({ name }: { name: string }) {
   const copy = useCopy();
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null);
+  const said =
+    outcome === "failed"
+      ? copy.train.shareFailed
+      : outcome === "copied"
+        ? copy.train.shareCopied
+        : "";
   return (
-    <div className="flex flex-col gap-1">
-      <Button
+    <>
+      <IconButton
+        label={copy.search.stationShare}
         variant="secondary"
-        className="self-start"
+        tooltip
+        tooltipSide="bottom"
         onClick={async () => {
           setOutcome(
             await shareLink(
@@ -44,70 +84,68 @@ function ShareStation({ name }: { name: string }) {
           );
         }}
       >
-        {outcome === "copied" ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
-        {outcome === "copied" ? copy.train.shareCopied : copy.search.stationShare}
-      </Button>
-      <p role="status" className={outcome === "failed" ? "type-caption text-ink" : "sr-only"}>
-        {outcome === "failed"
-          ? copy.train.shareFailed
-          : outcome === "copied"
-            ? copy.train.shareCopied
-            : ""}
-      </p>
-    </div>
+        {outcome === "copied" ? <CheckIcon aria-hidden="true" /> : <ShareIcon aria-hidden="true" />}
+      </IconButton>
+      <span role="status" className={outcome === "failed" ? "type-caption text-ink" : "sr-only"}>
+        {said}
+      </span>
+    </>
   );
 }
 
-/** The phone sheet's height for the attribution above it and the camera padding (as the train sheet). */
-function useSheetHeight(body: React.RefObject<HTMLDivElement | null>, phone: boolean): void {
-  useLayoutEffect(() => {
-    const sheet = body.current?.closest<HTMLElement>("[data-slot=bottom-sheet]");
-    if (!(phone && sheet)) return;
-    const root = document.documentElement;
-    const apply = () => {
-      const height = Math.round(sheet.getBoundingClientRect().height);
-      setSheetPeek(height);
-      root.style.setProperty("--gl-sheet-peek", `${height}px`);
-    };
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(sheet);
-    return () => {
-      observer.disconnect();
-      setSheetPeek(null);
-      root.style.removeProperty("--gl-sheet-peek");
-    };
-  }, [body, phone]);
+function HallButton() {
+  const copy = useShellWords().board;
+  const setHall = useBoardStore((state) => state.setHall);
+  return (
+    <IconButton
+      label={copy.hallOpen}
+      variant="secondary"
+      tooltip
+      tooltipSide="bottom"
+      data-slot="hall-button"
+      onClick={() => setHall(true)}
+    >
+      <DepartureBoardIcon aria-hidden="true" />
+    </IconButton>
+  );
 }
 
 function CardBody({
   phone,
   title,
   subtitle,
+  actions,
   children,
 }: {
   phone: boolean;
   title: string;
   subtitle: string | null;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLDivElement>(null);
   useSheetHeight(body, phone);
   useEffect(() => {
-    if (!phone) heading.current?.focus({ preventScroll: true });
+    if (phone || useBoardStore.getState().openedKey !== null) return;
+    heading.current?.focus({ preventScroll: true });
   }, [phone]);
   return (
     <div ref={body} className="flex flex-col gap-3 px-4 pb-4">
-      <header className="flex flex-col gap-1">
-        <h2
-          ref={heading}
-          tabIndex={-1}
-          className="type-headline wrap-break-word text-[24px] outline-none sm:text-[28px]"
-        >
-          {title}
-        </h2>
-        {subtitle === null ? null : <p className="type-body text-ink-muted">{subtitle}</p>}
+      <header className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h2
+            ref={heading}
+            tabIndex={-1}
+            className="type-headline wrap-break-word m-0 text-[24px] outline-none sm:text-[28px]"
+          >
+            {title}
+          </h2>
+          {subtitle === null ? null : (
+            <p className="m-0 text-[13px] text-ink-muted leading-[1.35]">{subtitle}</p>
+          )}
+        </div>
+        {actions ? <PanelNavActions>{actions}</PanelNavActions> : null}
       </header>
       {children}
     </div>
@@ -126,7 +164,10 @@ function MissingStationBody({
   retry: (id: string) => void;
 }) {
   const copy = useCopy();
-  if (missing.reason === "not-found") {
+  const { id, reason } = missing;
+  const again = useCallback(() => retry(id), [retry, id]);
+  useAutoRetry(loading ? null : { kind: reason }, false, again);
+  if (reason === "not-found") {
     return (
       <CardBody
         phone={phone}
@@ -139,55 +180,112 @@ function MissingStationBody({
   }
   return (
     <CardBody phone={phone} title={copy.search.stationFailed} subtitle={null}>
-      <Button
-        variant="secondary"
-        className="self-start"
-        disabled={loading}
-        onClick={() => retry(missing.id)}
-      >
+      <Button variant="secondary" className="self-start" disabled={loading} onClick={again}>
         {loading ? copy.search.stationLoading : copy.search.retry}
       </Button>
     </CardBody>
   );
 }
 
+function ReachButton({ station, open }: { station: StationSelection; open: boolean }) {
+  const copy = useReachCopy();
+  const { open: openReach, close } = useReachStore.getState();
+  if (journeyStopIdOf(station) === null) return null;
+  return (
+    <Button
+      variant="secondary"
+      data-slot="reach-button"
+      className="self-start"
+      onClick={() => (open ? close() : openReach(station.id))}
+    >
+      {open ? <ArrowLeftIcon aria-hidden="true" /> : <RouteIcon aria-hidden="true" />}
+      {open ? copy.close : copy.open}
+    </Button>
+  );
+}
+
 function StationBody({ station, phone }: { station: StationSelection; phone: boolean }) {
   const copy = useCopy();
-  const shown = phone ? station.lines.slice(0, PHONE_LINES) : station.lines;
-  const hidden = station.lines.length - shown.length;
+  const board = useShellWords().board;
+  const held = useBoardStore((state) => state.stationId === station.id);
+  const view = useBoardStore((state) => state.view);
+  const hall = useBoardStore((state) => state.hall);
+  const narrow = useMediaQuery(PHONE_QUERY) || phone;
+  const setView = useBoardStore((state) => state.setView);
+  const reaching = useReachStore((state) => state.stationId === station.id);
+  const [intent, setIntent] = useState<StationView | null>(null);
+  useEffect(
+    () => () => {
+      const shown = usePlaceStore.getState().station?.id;
+      const { stationId, close } = useReachStore.getState();
+      if (stationId === station.id && shown !== station.id) close();
+    },
+    [station.id],
+  );
+  useLayoutEffect(() => {
+    const store = useBoardStore.getState();
+    store.enter(station.id);
+    const asked = hallFromAddress(window.location.search);
+    if (asked !== null) {
+      store.setView(asked);
+      store.setHall(true);
+    }
+    return () => useBoardStore.getState().setHall(false);
+  }, [station.id]);
+  useHallAddress(hall, view);
+  const options: { value: StationView; label: string }[] = [
+    { value: "departures", label: board.departures },
+    { value: "arrivals", label: board.arrivals },
+    { value: "station", label: board.about },
+  ];
   return (
     <CardBody
       phone={phone}
       title={station.name}
       subtitle={copy.search.trainsToday(station.trainsToday)}
+      actions={
+        <div className="flex items-center">
+          <ShareStation name={station.name} />
+          {narrow ? null : <HallButton />}
+        </div>
+      }
     >
-      {station.lines.length > 0 ? (
-        <section
-          className="flex flex-col gap-2 border-t pt-3"
-          aria-label={copy.search.stationLines}
-        >
-          <h3 className="type-label text-ink-muted">{copy.search.stationLines}</h3>
-          <ul className="flex flex-wrap gap-1.5">
-            {shown.map((line) => (
-              <li key={line}>
-                <Badge variant="outline">{line}</Badge>
-              </li>
-            ))}
-            {hidden > 0 ? (
-              <li>
-                <Badge variant="muted">{`+${hidden}`}</Badge>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-      ) : null}
-      <section className="flex items-center justify-between gap-2 border-t pt-3">
-        <h3 className="type-label text-ink-muted">{copy.train.station.board}</h3>
-        <SoonTag label={copy.soon.tag} description={copy.soon.description} />
-      </section>
-      <div className="border-t pt-3">
-        <ShareStation name={station.name} />
+      <ReachButton station={station} open={reaching} />
+      <div className={cn("sticky top-0 z-10 -mx-4 bg-surface px-4 py-1", reaching && "hidden")}>
+        <Segmented
+          value={view}
+          onValueChange={setView}
+          onOptionIntent={setIntent}
+          options={options}
+          label={board.views}
+        />
       </div>
+      {held ? (
+        <>
+          <HeldSwap
+            view={reaching ? "reach" : view}
+            warm={reaching ? null : intent}
+            fallback={<Skeleton className="h-80 rounded-2xl" />}
+            render={(shown) =>
+              shown === "reach" ? (
+                <ReachSection station={station} />
+              ) : shown === "station" ? (
+                <StationSections station={station} />
+              ) : (
+                <BoardView
+                  station={station}
+                  direction={shown === "arrivals" ? "arrivals" : "departures"}
+                />
+              )
+            }
+          />
+          {hall && !narrow ? (
+            <Suspense fallback={null}>
+              <HallDisplay station={station} />
+            </Suspense>
+          ) : null}
+        </>
+      ) : null}
     </CardBody>
   );
 }
@@ -197,8 +295,9 @@ function retryFromBrowser(id: string): void {
 }
 
 /**
- * The card of a station picked in search or named by a link: name, lines, trains today, Share. A
- * station from a link that did not load says so, with Try again when it may load later.
+ * The card of a station picked in search, on the map or named by a link: its departures and arrivals at the instant
+ * the map shows, and what is known about the place. A station from a link that did not load says so, with Try again
+ * when it may load later.
  */
 export function StationPanel({
   phone,
@@ -219,7 +318,7 @@ export function StationPanel({
     selectStation(null);
     returnToMap();
   }, [selectStation]);
-  useCloseOnEscape(close);
+  useEscape(close);
   if (station === null && missing === null) return null;
   const body =
     station !== null ? (
@@ -228,8 +327,8 @@ export function StationPanel({
       <MissingStationBody missing={missing} loading={loading} phone={phone} retry={retry} />
     ) : null;
   const closeButton = (
-    <IconButton label={copy.search.stationClose} onClick={close}>
-      <X aria-hidden="true" />
+    <IconButton label={copy.search.stationClose} variant="secondary" onClick={close}>
+      <CloseIcon aria-hidden="true" />
     </IconButton>
   );
   if (phone) {
@@ -238,7 +337,9 @@ export function StationPanel({
         label={copy.train.station.label}
         expandLabel={copy.card.expand}
         collapseLabel={copy.card.collapse}
-        expandable={false}
+        expandable={station !== null}
+        peekHeight={SHEET_PEEK}
+        halfHeight={SHEET_HALF}
         leading={<span className="type-label text-ink-muted">{copy.train.station.label}</span>}
         trailing={closeButton}
         className="pointer-events-auto z-20"
@@ -252,10 +353,12 @@ export function StationPanel({
       aria-label={copy.train.station.label}
       className="card-surface card-enter pointer-events-auto flex min-h-0 flex-col overflow-y-auto pt-2"
     >
-      <div className="flex min-h-target items-center justify-between gap-2 pl-4 pr-1">
-        <span className="type-label text-ink-muted">{copy.train.station.label}</span>
-        {closeButton}
-      </div>
+      <StandaloneOnly>
+        <div className="flex min-h-target items-center justify-between gap-2 pl-4 pr-1">
+          <span className="type-label text-ink-muted">{copy.train.station.label}</span>
+          {closeButton}
+        </div>
+      </StandaloneOnly>
       {body}
     </article>
   );

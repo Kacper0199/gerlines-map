@@ -143,6 +143,7 @@ class FrameChecks {
     stop: 0,
     gap: 0,
     invalid: 0,
+    lag: 0,
   };
   maxPastCap = 0;
   pastCapSeconds = 0;
@@ -181,7 +182,7 @@ class FrameChecks {
     if (change > params.accelerationLimit * dt * (1 + 1e-9) + 1e-12) this.flag("acceleration", now);
     const line = target.cap + params.passedStopTolerance;
     if (this.previousS <= line && motion.s > line + 1e-3) this.flag("passed the cap", now);
-    const ceiling = params.speedFactor * target.v + params.speedOffset;
+    const ceiling = motion.speedCeiling;
     if (motion.v > this.previousV && motion.v > ceiling + 1e-9) {
       this.flag("speed above the ceiling", now);
     }
@@ -204,7 +205,7 @@ class FrameChecks {
 }
 
 /**
- * The review's stress scenario: a curved 120 km shape, a random category, frames at a random
+ * The stress scenario: a curved 120 km shape, a random category, frames at a random
  * 24 to 120 fps with +-30 % jitter per frame, realtime updates every 20 to 60 s (delays,
  * arrival-only shifts in the middle of a leg, stop arc length jitter, in 3 of 10 runs a last stop
  * within 10 m of the shape end), plans built with or without the shape length (seeded coin), plan

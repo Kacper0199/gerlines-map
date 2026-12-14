@@ -1,0 +1,32 @@
+{
+  "name": "@gerlines/assistant-contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The contract between the assistant service and the chat panel: request, capabilities, stream parts, screen actions and example streams",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./examples": "./src/examples.ts"
+  },
+  "scripts": {
+    "examples": "node scripts/build-examples.ts && biome format --write examples",
+    "lint": "biome check --error-on-warnings .",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "ai": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@gerlines/assistant-evals": "workspace:*",
+    "@gerlines/assistant-grounding": "workspace:*",
+    "@gerlines/assistant-tools": "workspace:*",
+    "@gerlines/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

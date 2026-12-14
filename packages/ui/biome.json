@@ -2,6 +2,6 @@
   "$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**", "!**/*.generated.css", "!.lab"] },
+  "files": { "includes": ["**", "!**/*.generated.css", "!**/*.generated.ts", "!.lab"] },
   "css": { "parser": { "tailwindDirectives": true } }
 }

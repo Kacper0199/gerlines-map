@@ -6,6 +6,7 @@ import {
   MERCATOR_LIMIT_CM,
   PACK_FLAG,
   SECTION,
+  SIMPLIFIED_MINOR,
   STUB_MINOR,
 } from "./constants.ts";
 import {
@@ -19,7 +20,7 @@ import {
 } from "./container.ts";
 import { bytesToHex, centimetres, hexToBytes, requireInteger } from "./encode-util.ts";
 import { corrupt } from "./errors.ts";
-import type { ShapePack, ShapeRecord, StubRecord } from "./model.ts";
+import type { PackTolerance, ShapePack, ShapeRecord, StubRecord } from "./model.ts";
 
 const MIN_I32 = -0x80000000;
 const MAX_I32 = 0x7fffffff;
@@ -47,6 +48,7 @@ const KNOWN: ReadonlySet<number> = new Set([
   SECTION.compactZ,
   SECTION.compactM,
   SECTION.packAbsent,
+  SECTION.packTolerance,
 ]);
 
 const COMPACT_IDS = [SECTION.compactX, SECTION.compactY, SECTION.compactM] as const;
@@ -95,6 +97,8 @@ export interface ShapePackView {
   readonly stubDistance: Uint32Array | undefined;
   /** Shape numbers without a pack (1.4, section 0x88), ascending; absent outside pack sets. */
   readonly absent: Uint32Array | undefined;
+  /** The limits of the simplified shapes (1.5, section 0x89): ground distance and height in centimetres. */
+  readonly tolerance: Uint32Array | undefined;
 }
 
 /**
@@ -127,6 +131,11 @@ export interface ShapePolyline {
   readonly stubBefore?: StubPolyline;
   /** Track after the last vertex (a point at M > length lies at d = M - length). */
   readonly stubAfter?: StubPolyline;
+  /**
+   * Set when vertices were left out (1.5, FORMAT.md 5.6): at any arc length the point lies within
+   * these limits of the original shape's, which the shape's single pack holds.
+   */
+  readonly simplified?: PackTolerance;
 }
 
 interface PackBuffers {
@@ -372,7 +381,8 @@ function packSections(
     counts.stop[i] = shape.stops.length;
     counts.tunnel[i] = shape.tunnels.length;
     length[i] = centimetres(shape.length, `${name} length`);
-    flags[i] = shape.z === null ? 0 : PACK_FLAG.elevation;
+    flags[i] =
+      (shape.z === null ? 0 : PACK_FLAG.elevation) | (shape.simplified ? PACK_FLAG.simplified : 0);
     writeCoordinates(shape.x, `${name} x`, out.x, row);
     writeCoordinates(shape.y, `${name} y`, out.y, row);
     writeElevation(shape, name, out.z, row);
@@ -436,8 +446,33 @@ function absentSection(pack: ShapePack): SectionInput[] {
 }
 
 /**
+ * Section 0x89: the limits of the pack's simplified shapes in centimetres, present exactly when a
+ * shape carries the simplified flag.
+ */
+function toleranceSection(pack: ShapePack): SectionInput[] {
+  const simplified = pack.shapes.some((shape) => shape.simplified);
+  const tolerance = pack.tolerance;
+  if (!tolerance) {
+    if (simplified) throw new RangeError("a simplified shape needs the pack's tolerance");
+    return [];
+  }
+  if (!simplified) throw new RangeError("a tolerance needs a simplified shape");
+  const limits = [tolerance.distance, tolerance.height].map((metres, i) =>
+    requireInteger(Math.round(metres * 100), 1, MAX_U32, `tolerance ${i} in centimetres`),
+  );
+  return [{ id: SECTION.packTolerance, data: Uint32Array.from(limits) }];
+}
+
+function minorOf(compact: boolean, absent: boolean, simplified: boolean, stubs: boolean) {
+  if (simplified) return SIMPLIFIED_MINOR;
+  if (compact || absent) return COMPACT_MINOR;
+  return stubs ? STUB_MINOR : undefined;
+}
+
+/**
  * Writes a shape pack: the 1.0 vertex columns (1.2 with stubs) by default, byte for byte as before
  * 1.4, or with `coding: "compact"` the compact columns of 1.4, which decode to the same values.
+ * Shapes marked `simplified` need the pack's `tolerance` and make it a 1.5 pack.
  */
 export function encodeShapePack(pack: ShapePack): Uint8Array<ArrayBuffer> {
   const compact = pack.coding === "compact";
@@ -447,9 +482,10 @@ export function encodeShapePack(pack: ShapePack): Uint8Array<ArrayBuffer> {
     compact,
   );
   const absent = absentSection(pack);
-  sections.push(...absent);
+  const tolerance = toleranceSection(pack);
+  sections.push(...absent, ...tolerance);
   const stubs = sections.some((input) => input.id === SECTION.stubCount);
-  const minor = compact || absent.length > 0 ? COMPACT_MINOR : stubs ? STUB_MINOR : undefined;
+  const minor = minorOf(compact, absent.length > 0, tolerance.length > 0, stubs);
   return writeContainer(
     "shapePack",
     {
@@ -694,6 +730,7 @@ function readPack(container: Container): ShapePackView {
   if (tunnel.length % 2 !== 0) corrupt("tunnel column holds half a span");
   const stubs = readStubs(container, count);
   const absent = readAbsent(container, number);
+  const tolerance = readTolerance(container, table.flags);
   const view: ShapePackView = {
     header: container.header,
     count,
@@ -717,6 +754,7 @@ function readPack(container: Container): ShapePackView {
     stubDistance: undefined,
     ...stubs,
     absent,
+    tolerance,
   };
   const seen = new Set<string>();
   for (let i = 0; i < count; i++) checkShape(view, i, seen);
@@ -735,6 +773,21 @@ function readAbsent(container: Container, number: Uint32Array | undefined) {
     if (held.has(value)) corrupt(`absent shape ${value} is in the pack`);
   }
   return absent;
+}
+
+/** Section 0x89 against the simplified flags: both or neither, two limits of at least 1 cm. */
+function readTolerance(container: Container, flags: Uint8Array) {
+  const tolerance = optionalSection(container, SECTION.packTolerance, "u32");
+  const simplified = flags.some((value) => (value & PACK_FLAG.simplified) !== 0);
+  if (!tolerance) {
+    if (simplified) corrupt("simplified shapes without a tolerance");
+    return undefined;
+  }
+  if (!simplified) corrupt("a tolerance without a simplified shape");
+  if (tolerance.length !== 2 || tolerance[0] === 0 || tolerance[1] === 0) {
+    corrupt("tolerance is not two limits above 0");
+  }
+  return tolerance;
 }
 
 /** Decodes and validates a shape pack; throws FrameDecodeError. */
@@ -956,6 +1009,7 @@ export function openShapePack(input: ArrayBufferLike | ArrayBufferView): ShapePa
     stubDistance: undefined,
     ...readStubs(container, count),
     absent: readAbsent(container, number),
+    tolerance: readTolerance(container, table.flags),
   };
   const seen = new Set<string>();
   let next = 0;
@@ -1083,10 +1137,16 @@ export function shapePolyline(view: ShapePackView, shape: number): ShapePolyline
     ...(stubBefore ? { stubBefore } : {}),
     ...(stubAfter ? { stubAfter } : {}),
   };
+  const flags = view.flags[shape] as number;
+  const simplified = flags & PACK_FLAG.simplified ? toleranceOf(view.tolerance) : undefined;
+  const marked = simplified ? { ...withStubs, simplified } : withStubs;
   const z = view.z;
-  return (view.flags[shape] as number) & PACK_FLAG.elevation && z
-    ? { ...withStubs, z: z.subarray(from, to) }
-    : withStubs;
+  return flags & PACK_FLAG.elevation && z ? { ...marked, z: z.subarray(from, to) } : marked;
+}
+
+function toleranceOf(limits: Uint32Array | undefined): PackTolerance | undefined {
+  if (!limits) return undefined;
+  return { distance: (limits[0] as number) / 100, height: (limits[1] as number) / 100 };
 }
 
 function stubRecord(stub: StubPolyline | undefined): StubRecord | null {
@@ -1123,8 +1183,10 @@ export function shapePackToObject(view: ShapePackView): ShapePack {
             },
           }
         : {}),
+      ...(polyline.simplified ? { simplified: true } : {}),
     };
   });
+  const tolerance = toleranceOf(view.tolerance);
   const { timetableVersion, shapeEpoch } = view.header;
   return {
     kind: "shapePack",
@@ -1133,5 +1195,6 @@ export function shapePackToObject(view: ShapePackView): ShapePack {
     shapes,
     ...(view.compact ? { coding: "compact" as const } : {}),
     ...(view.absent ? { absent: Array.from(view.absent) } : {}),
+    ...(tolerance ? { tolerance } : {}),
   };
 }

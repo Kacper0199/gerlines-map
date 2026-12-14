@@ -5,5 +5,5 @@
     "checkJs": false,
     "types": ["node"]
   },
-  "include": ["src", "../../scripts/lint-copy.ts"]
+  "include": ["src", "scripts", "../../scripts/lint-copy.ts"]
 }

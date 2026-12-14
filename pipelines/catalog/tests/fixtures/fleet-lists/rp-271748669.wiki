@@ -1,0 +1,14 @@
+<!-- Cut from https://de.wikipedia.org/w/index.php?oldid=271748669 (CC BY-SA 4.0, Wikipedia contributors) for the tests: lines 9-20; references removed. -->
+
+=== Linien 1–9 ===
+{| class="wikitable" style="font-size:91%; width:100%;"
+|-
+! style="width:55px;"| Linie
+! Linienbezeichnung !! Linienweg
+! style="width:81px;"| [[Kursbuch (Deutschland)|KBS]]
+! [[Verkehrsunternehmen|Betreiber]]
+! [[Eisenbahn#Fahrzeuge|Fahrzeuge]]
+|-
+| style="font-size:111%;" | RE&nbsp;1 || '''[[SÜWEX|Südwest-Express]]'''
+| Koblenz&nbsp;– Treis-Karden&nbsp;– Cochem&nbsp;– Wittlich&nbsp;– Trier <small>– Dillingen&nbsp;– Saarbrücken</small>&nbsp;– Homburg(Saar)&nbsp;– Kaiserslautern&nbsp;– ''Mannheim'' || [[Moselstrecke|690]], [[Saarstrecke|685]], [[Bahnstrecke Mannheim–Saarbrücken|670]]|| [[DB Regio Mitte]] || [[Stadler Flirt|Stadler Flirt 3]] (429.1)
+|}

@@ -1,27 +1,29 @@
 import { changeLocale, isLocale, LOCALE_NAMES, locales } from "@gerlines/i18n";
 import { useCopy, useLocale } from "@gerlines/i18n/react";
-import { LanguageSwitch, type LocaleOption } from "@gerlines/ui";
+import { cn, ToggleGroup, ToggleGroupItem } from "@gerlines/ui";
 
-const OPTIONS: readonly LocaleOption[] = locales.map((code) => ({
-  code,
-  short: code.toUpperCase(),
-  name: LOCALE_NAMES[code],
-}));
-
+/** Every language in its own name, English and German first, three to a row. */
 export function LocaleSwitch({ className }: { className?: string }) {
   const copy = useCopy();
   const locale = useLocale();
   return (
-    <LanguageSwitch
-      {...(className === undefined ? {} : { className })}
-      label={copy.language.label}
-      locales={OPTIONS}
-      value={locale}
-      onValueChange={(code) => {
-        if (isLocale(code)) {
-          void changeLocale(code);
+    <ToggleGroup
+      aria-label={copy.language.label}
+      data-slot="locale-switch"
+      className={cn("grid w-full grid-cols-3 rounded-xl", className)}
+      value={[locale]}
+      onValueChange={(group: readonly string[]) => {
+        const next = group[0];
+        if (next !== undefined && isLocale(next)) {
+          void changeLocale(next);
         }
       }}
-    />
+    >
+      {locales.map((code) => (
+        <ToggleGroupItem key={code} value={code} lang={code} className="min-w-0 px-2">
+          {LOCALE_NAMES[code]}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

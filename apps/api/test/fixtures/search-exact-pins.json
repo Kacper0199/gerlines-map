@@ -1,0 +1,137 @@
+{
+  "about": "Top three answers of today's search (before WP-13.4) to 30 exact names over test/fixtures/search-corpus.json.gz, locale de. The search must keep them first and in this order.",
+  "pins": [
+    {
+      "q": "Berlin Hbf",
+      "top": ["station:Berlin Hbf", "station:Berlin Hbf"]
+    },
+    {
+      "q": "München Hbf",
+      "top": ["station:München Hbf", "station:München Hbf (U, Tram)"]
+    },
+    {
+      "q": "Hamburg Hbf",
+      "top": ["station:Hamburg Hbf"]
+    },
+    {
+      "q": "Köln Hbf",
+      "top": ["station:Köln Hbf"]
+    },
+    {
+      "q": "Frankfurt (Main) Hbf",
+      "top": ["station:Frankfurt (Main) Hbf", "station:Frankfurt (Main) Hbf tief"]
+    },
+    {
+      "q": "Nürnberg Hbf",
+      "top": ["station:Nürnberg Hbf"]
+    },
+    {
+      "q": "Leipzig Hbf",
+      "top": ["station:Leipzig Hbf", "station:Leipzig Hbf", "station:Leipzig Hauptbahnhof/Ostseite"]
+    },
+    {
+      "q": "Düsseldorf Hbf",
+      "top": ["station:Düsseldorf Hbf"]
+    },
+    {
+      "q": "Stuttgart Hbf",
+      "top": ["station:Stuttgart Hbf", "station:Stuttgart Hbf (tief)"]
+    },
+    {
+      "q": "Kassel Wilhelmshöhe",
+      "top": ["station:Kassel Wilhelmshöhe"]
+    },
+    {
+      "q": "Berlin Ostkreuz",
+      "top": ["station:Berlin Ostkreuz"]
+    },
+    {
+      "q": "Berlin Ostbahnhof",
+      "top": ["station:Berlin Ostbahnhof"]
+    },
+    {
+      "q": "Köln Messe/Deutz",
+      "top": ["station:Köln Messe/Deutz"]
+    },
+    {
+      "q": "Garmisch-Partenkirchen",
+      "top": [
+        "station:Garmisch-Partenkirchen",
+        "place:Garmisch-Partenkirchen",
+        "station:Garmisch-Partenkirchen Kreuzeck-/Alpspitzbahn"
+      ]
+    },
+    {
+      "q": "Basel SBB",
+      "top": ["station:Basel SBB"]
+    },
+    {
+      "q": "Flughafen BER",
+      "top": ["station:Flughafen BER"]
+    },
+    {
+      "q": "Gießen",
+      "top": ["station:Gießen", "place:Gießen", "station:Gießenbach in Tirol"]
+    },
+    {
+      "q": "Furth",
+      "top": ["place:Fürth", "place:Furth", "place:Fürth"]
+    },
+    {
+      "q": "Hamburg-Altona",
+      "top": ["station:Hamburg-Altona", "station:Hamburg-Altona"]
+    },
+    {
+      "q": "Dresden Neustadt",
+      "top": ["station:Dresden Neustadt"]
+    },
+    {
+      "q": "Köln",
+      "top": ["place:Köln", "station:Köln Hbf", "station:Köln Messe/Deutz"]
+    },
+    {
+      "q": "Hamburg",
+      "top": ["place:Hamburg", "station:Hamburg Hbf", "station:Hamburg-Altona"]
+    },
+    {
+      "q": "Bayern",
+      "top": ["place:Bayern"]
+    },
+    {
+      "q": "Dresden",
+      "top": ["place:Dresden", "station:Dresden Hbf", "station:Dresden Neustadt"]
+    },
+    {
+      "q": "Hannover",
+      "top": ["place:Hannover", "station:Hannover Hbf", "station:Hannover Nordstadt"]
+    },
+    {
+      "q": "Bremen",
+      "top": ["place:Bremen", "place:Bremen", "station:Bremen Hbf"]
+    },
+    {
+      "q": "RE1",
+      "top": [
+        "line:RE1|Ostdeutsche Eisenbahn GmbH",
+        "line:RE1|Arverio Baden-Württemberg GmbH",
+        "line:RE1|DB Regio AG Nordost"
+      ]
+    },
+    {
+      "q": "S5",
+      "top": [
+        "line:S5|S-Bahn Hamburg",
+        "line:S5|S-Bahn Berlin GmbH",
+        "line:S5|Albtal-Verkehrs-Gesellschaft"
+      ]
+    },
+    {
+      "q": "ICE 800",
+      "top": ["train:ICE 800"]
+    },
+    {
+      "q": "8000105",
+      "top": ["station:Frankfurt (Main) Hbf", "station:Frankfurt (Main) Hbf tief"]
+    }
+  ]
+}

@@ -12,6 +12,16 @@ const SERIES = load(
     "utf8",
   ),
 ) as { series_id: string; name: string; br?: string }[];
+const MODELS = load(
+  readFileSync(resolve(import.meta.dirname, "../../../../../../catalog/vehicles.yaml"), "utf8"),
+) as { model_id: string; name: string; generic?: boolean }[];
+const ENGLISH = JSON.parse(
+  readFileSync(
+    resolve(import.meta.dirname, "../../../../../../packages/i18n/messages/en.json"),
+    "utf8",
+  ),
+) as Record<string, string>;
+const GENERIC_MESSAGE = "vehicle_generic_";
 
 describe("seriesDisplayName of a generic model", () => {
   const generic = {
@@ -26,11 +36,27 @@ describe("seriesDisplayName of a generic model", () => {
     expect(seriesDisplayName(generic, "pl")).toBe("Typowy zespół trakcyjny S-Bahn");
   });
 
+  it("has an English message for each generic model that says exactly the catalogue name", () => {
+    const catalogue = Object.fromEntries(
+      MODELS.filter((model) => model.generic === true).map((model) => [model.model_id, model.name]),
+    );
+    const messages = Object.fromEntries(
+      Object.entries(ENGLISH)
+        .filter(([key]) => key.startsWith(GENERIC_MESSAGE))
+        .map(([key, text]) => [
+          `generic-${key.slice(GENERIC_MESSAGE.length).replaceAll("_", "-")}`,
+          text,
+        ]),
+    );
+    expect(Object.keys(catalogue).length).toBeGreaterThan(0);
+    expect(messages).toEqual(catalogue);
+    for (const [modelId, name] of Object.entries(catalogue)) {
+      expect(vehicleCopyFor("en").genericName(modelId), modelId).toBe(name);
+    }
+  });
+
   it("translates every generic model of the catalogue and keeps the name of a series", () => {
-    const models = load(
-      readFileSync(resolve(import.meta.dirname, "../../../../../../catalog/vehicles.yaml"), "utf8"),
-    ) as { model_id: string; name: string; generic?: boolean }[];
-    const genericModels = models.filter((model) => model.generic === true);
+    const genericModels = MODELS.filter((model) => model.generic === true);
     expect(genericModels.length).toBeGreaterThan(0);
     for (const model of genericModels) {
       const input = { seriesId: model.model_id, seriesName: model.name, br: null };

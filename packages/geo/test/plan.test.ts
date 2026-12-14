@@ -8,7 +8,7 @@ import {
   type PlanStop,
   planSpeed,
 } from "../src/plan.ts";
-import type { TrainDynamics } from "../src/profile.ts";
+import { LEG_STRIDE, type TrainDynamics } from "../src/profile.ts";
 import { PROPERTY_SEED } from "./arbitraries.ts";
 
 const RE: TrainDynamics = { maxSpeed: 44.4, acceleration: 0.7, deceleration: 0.8 };
@@ -33,6 +33,13 @@ describe("buildMotionPlan", () => {
     expect(plan.legs[1]?.tDep).toBe(1460);
     expect(plan.legs[1]?.s1).toBe(20_000);
     expect(plan.adjustments).toBe(0);
+  });
+
+  it("gives every leg its top speed: the dynamics' or the leg's speed limit, in the leg buffer too", () => {
+    const plan = buildMotionPlan({ stops: THREE_STOPS, dynamics: RE, legSpeedLimits: [25, 60] });
+    expect(plan.legs.map((leg) => leg.topSpeed)).toEqual([25, 44.4]);
+    expect(plan.legData[9]).toBe(25);
+    expect(plan.legData[LEG_STRIDE + 9]).toBe(44.4);
   });
 
   it("applies a per-leg speed limit", () => {

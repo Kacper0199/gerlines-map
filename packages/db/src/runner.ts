@@ -1,8 +1,11 @@
 import pg from "pg";
+import { parseDatabaseUrl } from "./config.ts";
 import {
   type AppliedMigration,
+  compareMigrations,
   loadMigrations,
   type Migration,
+  type MigrationComparison,
   MigrationError,
   type MigrationStatusRow,
   migrationStatus,
@@ -20,6 +23,15 @@ export interface RunnerOptions {
   databaseUrl: string;
   migrationsDir?: string;
   lockWaitMs?: number;
+  /** Connecting fails after this long; without it pg waits as long as the socket lives. */
+  connectTimeoutMs?: number;
+}
+
+export interface CheckOptions {
+  databaseUrl: string;
+  migrationsDir?: string;
+  /** Connecting, and each query, fails after this long. */
+  timeoutMs?: number;
 }
 
 export interface MigrationResult {
@@ -83,6 +95,9 @@ async function withClient<T>(
   const client = new pg.Client({
     connectionString: options.databaseUrl,
     application_name: "gerlines-migrate",
+    ...(options.connectTimeoutMs === undefined
+      ? {}
+      : { connectionTimeoutMillis: options.connectTimeoutMs }),
   });
   await client.connect();
   try {
@@ -233,6 +248,35 @@ export function migrateDownAll(options: RunnerOptions): Promise<MigrationResult[
     }
     return runAll(client, planDown(migrations, applied, applied.length), "down");
   });
+}
+
+/**
+ * Compares the database's applied migrations with the files and changes nothing: no advisory lock, no
+ * history table DDL, a read-only connection, and it never throws on a history `verifyHistory` refuses. It
+ * does not wait for the connection to close: pg ends gracefully and would wait on a server that froze.
+ */
+export async function checkMigrations(options: CheckOptions): Promise<MigrationComparison> {
+  const keys = [...parseDatabaseUrl(options.databaseUrl).searchParams.keys()];
+  if (keys.some((key) => key.toLowerCase() === "options")) {
+    throw new MigrationError(
+      "the check refuses a database URL that sets options: they would replace its read-only setting",
+    );
+  }
+  const migrations = await loadMigrations(options.migrationsDir);
+  const timeoutMs = options.timeoutMs ?? 10_000;
+  const client = new pg.Client({
+    connectionString: options.databaseUrl,
+    application_name: "gerlines-migrate-check",
+    connectionTimeoutMillis: timeoutMs,
+    query_timeout: timeoutMs,
+    options: "-c default_transaction_read_only=on",
+  });
+  try {
+    await client.connect();
+    return compareMigrations(migrations, await readApplied(client));
+  } finally {
+    client.end().catch(() => undefined);
+  }
 }
 
 export function getStatus(options: RunnerOptions): Promise<MigrationStatusRow[]> {

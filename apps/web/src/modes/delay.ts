@@ -1,10 +1,14 @@
+import { wholeDelayMinutes } from "@gerlines/schema/minutes";
+
+export { wholeDelayMinutes };
+
 export const DELAY_CLASSES = ["ok", "minor", "major", "severe", "none", "foreign"] as const;
 
 export type DelayClass = (typeof DELAY_CLASSES)[number];
 
-export const MINOR_FROM_S = 180;
-export const MAJOR_FROM_S = 360;
-export const SEVERE_FROM_S = 900;
+export const MINOR_FROM_MINUTES = 3;
+export const MAJOR_FROM_MINUTES = 6;
+export const SEVERE_FROM_MINUTES = 15;
 
 /** Later classes are drawn over earlier ones, so a late train is never hidden under an on time one. */
 export const DELAY_DRAW_ORDER: Readonly<Record<DelayClass, number>> = {
@@ -30,8 +34,9 @@ export interface DelaySource {
 export function delayClassOf({ delay, realtime, foreign }: DelaySource): DelayClass {
   if (foreign) return "foreign";
   if (!realtime || delay === null) return "none";
-  if (delay >= SEVERE_FROM_S) return "severe";
-  if (delay >= MAJOR_FROM_S) return "major";
-  if (delay >= MINOR_FROM_S) return "minor";
+  const minutes = wholeDelayMinutes(delay);
+  if (minutes >= SEVERE_FROM_MINUTES) return "severe";
+  if (minutes >= MAJOR_FROM_MINUTES) return "major";
+  if (minutes >= MINOR_FROM_MINUTES) return "minor";
   return "ok";
 }

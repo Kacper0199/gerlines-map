@@ -1,12 +1,25 @@
 import { useInViewCopy } from "@gerlines/i18n/inview";
 import { useCopy, useLocale } from "@gerlines/i18n/react";
-import { BottomSheet, Button, CategoryMark, cn, DelayValue, IconButton } from "@gerlines/ui";
-import { RefreshCw, X } from "lucide-react";
+import {
+  BottomSheet,
+  Button,
+  CategoryMark,
+  cn,
+  IconButton,
+  InfoTip,
+  SkeletonRows,
+  StateMessage,
+} from "@gerlines/ui";
+import { CloseIcon, RefreshIcon } from "@gerlines/ui/icons";
 import { useCallback, useEffect, useRef } from "react";
 import { requestCardFocus } from "../a11y/card-focus.ts";
 import { mapCanvas, restoreFocus, slotButton } from "../a11y/focus.ts";
 import { useFocusOnOpen } from "../a11y/use-focus-on-open.ts";
+import { StandaloneOnly, usePanelHosted } from "../components/shell/panel/host.tsx";
+import { DelayPill } from "../components/train/card/DelayPill.tsx";
 import { frameTrainNaming } from "../components/train/train-naming.ts";
+import { useEscape } from "../hooks/use-escape.ts";
+import { wholeDelayMinutes } from "../modes/delay.ts";
 import type { NearTrain } from "../motion/protocol.ts";
 import { useAppStore } from "../state/store.ts";
 import { useSheetHeight } from "../stats/sheet-height.ts";
@@ -22,16 +35,6 @@ export const MOVE_DEBOUNCE_MS = 300;
 const inViewFocusTarget = () =>
   slotButton("inview-button")() ?? slotButton("layers-button")() ?? mapCanvas();
 
-function useCloseOnEscape(close: () => void): void {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) close();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
-}
-
 function TrainRow({ train }: { train: NearTrain }) {
   const copy = useCopy();
   const inview = useInViewCopy();
@@ -39,7 +42,7 @@ function TrainRow({ train }: { train: NearTrain }) {
   const centre = useInViewStore((state) => state.answer?.centre);
   const naming = frameTrainNaming(train, copy.train);
   const title = naming.title ?? copy.card.train;
-  const minutes = train.delaySeconds === null ? null : Math.round(train.delaySeconds / 60);
+  const minutes = train.delaySeconds === null ? null : wholeDelayMinutes(train.delaySeconds);
   const where = centre === undefined ? "" : positionText(centre, train, inview, locale);
   return (
     <li>
@@ -50,23 +53,24 @@ function TrainRow({ train }: { train: NearTrain }) {
           requestCardFocus(train.id);
           useAppStore.getState().select(train.id);
         }}
-        className="focus-ring flex min-h-target w-full items-center gap-3 rounded-md px-2 text-left hover:bg-raised focus-visible:outline-offset-[-2px]!"
+        className="focus-ring press-row flex min-h-target w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-raised-hover focus-visible:outline-offset-[-2px]!"
       >
         <CategoryMark category={train.category} size={12} />
         <span className="flex min-w-0 flex-1 flex-col py-1">
           <span className="type-body-strong wrap-break-word">{title}</span>
           <span className="type-caption text-ink-muted">
             {naming.subtitle === null ? "" : `${naming.subtitle}, `}
-            {copy.categories[train.category].legend}, {where}
+            {copy.categories[train.category].badge}, {where}
           </span>
         </span>
-        <DelayValue minutes={minutes} labels={copy.delay} size="inline" className="shrink-0" />
+        <DelayPill minutes={minutes} labels={copy.delay} size="row" className="shrink-0" />
       </button>
     </li>
   );
 }
 
 function List({ phone }: { phone: boolean }) {
+  const hosted = usePanelHosted();
   const inview = useInViewCopy();
   const answer = useInViewStore((state) => state.answer);
   const loading = useInViewStore((state) => state.loading);
@@ -79,38 +83,37 @@ function List({ phone }: { phone: boolean }) {
     if (headingFocus > 0) heading.current?.focus();
   }, [headingFocus]);
   return (
-    <div className={cn("flex flex-col gap-2 px-4 pb-4", !phone && "pt-3")} aria-busy={loading}>
+    <div
+      className={cn("flex flex-col gap-2 px-4 pb-4", !phone && !hosted && "pt-3")}
+      aria-busy={loading}
+    >
       <h2
         ref={heading}
         data-slot="inview-heading"
         tabIndex={-1}
         className={cn(
           "type-headline wrap-break-word text-[24px] outline-none sm:text-[28px]",
-          phone ? "sr-only" : "pr-10",
+          phone || hosted ? "sr-only" : "pr-10",
         )}
       >
         {inview.title}
       </h2>
-      <p className="type-body text-ink-muted">{inview.hint}</p>
-      <Button variant="secondary" className="self-start" onClick={() => void refresh()}>
-        <RefreshCw aria-hidden="true" />
-        {inview.update}
-      </Button>
-      {failed ? (
-        <p role="status" className="type-body text-ink">
-          {inview.failed}
-        </p>
-      ) : null}
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="secondary" onClick={() => void refresh()}>
+          <RefreshIcon aria-hidden="true" />
+          {inview.update}
+        </Button>
+        <InfoTip label={inview.about} align="end">
+          {inview.hint}
+        </InfoTip>
+      </div>
+      {failed ? <StateMessage kind="error" className="py-6" title={inview.failed} /> : null}
       {answer === null ? (
         failed ? null : (
-          <p role="status" className="type-body text-ink-muted">
-            {inview.loading}
-          </p>
+          <SkeletonRows rows={5} rowHeight={52} label={inview.loading} />
         )
       ) : answer.result.trains.length === 0 ? (
-        <p role="status" className="type-body text-ink-muted">
-          {inview.empty}
-        </p>
+        <StateMessage kind="empty" className="py-6" title={inview.empty} />
       ) : (
         <ol className="-mx-2 flex flex-col" aria-label={inview.title}>
           {answer.result.trains.map((train) => (
@@ -135,7 +138,7 @@ export default function InViewPanel({ phone }: { phone: boolean }) {
     closeInView();
     restoreFocus(inViewFocusTarget);
   }, []);
-  useCloseOnEscape(close);
+  useEscape(close);
   useSheetHeight(body, phone);
   useEffect(() => {
     void refresh();
@@ -154,8 +157,8 @@ export default function InViewPanel({ phone }: { phone: boolean }) {
     return () => clearInterval(timer);
   }, [refresh]);
   const closeButton = (
-    <IconButton label={inview.close} onClick={close}>
-      <X aria-hidden="true" />
+    <IconButton label={inview.close} variant="secondary" onClick={close}>
+      <CloseIcon aria-hidden="true" />
     </IconButton>
   );
   const content = (
@@ -185,9 +188,11 @@ export default function InViewPanel({ phone }: { phone: boolean }) {
       aria-label={inview.title}
       className="card-surface card-enter pointer-events-auto flex min-h-0 scroll-pt-12 flex-col overflow-y-auto"
     >
-      <div className="pointer-events-none sticky top-1 z-10 -mb-target flex shrink-0 justify-end pr-1 pt-0.5 [&>*]:pointer-events-auto">
-        {closeButton}
-      </div>
+      <StandaloneOnly>
+        <div className="pointer-events-none sticky top-1 z-10 -mb-target flex shrink-0 justify-end pr-1 pt-0.5 [&>*]:pointer-events-auto">
+          {closeButton}
+        </div>
+      </StandaloneOnly>
       {content}
     </article>
   );

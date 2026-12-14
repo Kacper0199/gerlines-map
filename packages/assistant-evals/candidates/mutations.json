@@ -1,0 +1,728 @@
+[
+  {
+    "id": "m.en.01",
+    "base": "live-delay-now.en.good",
+    "kind": "digit",
+    "find": "is 62 minutes late",
+    "replace": "is 52 minutes late"
+  },
+  {
+    "id": "m.en.02",
+    "base": "live-delay-now.en.good",
+    "kind": "digit",
+    "find": "expected at 17:09",
+    "replace": "expected at 17:19"
+  },
+  {
+    "id": "m.en.03",
+    "base": "live-delay-now.en.good",
+    "kind": "minutes_for_hours",
+    "find": "is 62 minutes late",
+    "replace": "is 62 hours late"
+  },
+  {
+    "id": "m.en.04",
+    "base": "live-delay-now.en.good",
+    "kind": "unit_dropped",
+    "find": "is 62 minutes late",
+    "replace": "is late: 62"
+  },
+  {
+    "id": "m.en.05",
+    "base": "live-delay-now.en.utc",
+    "kind": "time_zone",
+    "find": "(16:09 UTC)",
+    "replace": "(17:09 UTC)"
+  },
+  {
+    "id": "m.en.06",
+    "base": "live-delay-now.en.good",
+    "kind": "time_zone",
+    "find": "Data as of 16:59",
+    "replace": "Data as of 16:49"
+  },
+  {
+    "id": "m.en.07",
+    "base": "live-forecast-stop.en.good",
+    "kind": "share",
+    "find": "in 8 of 10 such runs",
+    "replace": "in 9 of 10 such runs"
+  },
+  {
+    "id": "m.en.08",
+    "base": "live-forecast-stop.en.good",
+    "kind": "digit",
+    "find": "under 65 minutes",
+    "replace": "under 56 minutes"
+  },
+  {
+    "id": "m.en.09",
+    "base": "network-today.en.good",
+    "kind": "digit",
+    "find": "89.6 %",
+    "replace": "86.9 %"
+  },
+  {
+    "id": "m.en.10",
+    "base": "network-today.en.good",
+    "kind": "rounding",
+    "find": "89.6 %",
+    "replace": "89 %"
+  },
+  {
+    "id": "m.en.11",
+    "base": "network-today.en.good",
+    "kind": "share",
+    "find": "3.0 % of stops were cancelled (9,591 of 320,732)",
+    "replace": "3.4 % of stops were cancelled (9,591 of 320,732)"
+  },
+  {
+    "id": "m.en.12",
+    "base": "network-today.en.good",
+    "kind": "minutes_for_hours",
+    "find": "up to 40 minutes",
+    "replace": "up to 40 hours"
+  },
+  {
+    "id": "m.en.13",
+    "base": "network-today.en.rounded",
+    "kind": "rounding",
+    "find": "About 90 %",
+    "replace": "About 89 %"
+  },
+  {
+    "id": "m.en.14",
+    "base": "network-today.en.rounded",
+    "kind": "rounding",
+    "find": "roughly 10 %",
+    "replace": "roughly 13 %"
+  },
+  {
+    "id": "m.en.15",
+    "base": "journey-options.en.good",
+    "kind": "platform",
+    "find": "from platform 6",
+    "replace": "from platform 7"
+  },
+  {
+    "id": "m.en.16",
+    "base": "journey-options.en.good",
+    "kind": "minutes_for_hours",
+    "find": "(110 minutes)",
+    "replace": "(110 hours)"
+  },
+  {
+    "id": "m.en.17",
+    "base": "journey-options.en.good",
+    "kind": "moved",
+    "find": "arriving at 10:11",
+    "replace": "arriving at 10:24"
+  },
+  {
+    "id": "m.en.18",
+    "base": "journey-options.en.good",
+    "kind": "digit",
+    "find": "134 minutes",
+    "replace": "143 minutes"
+  },
+  {
+    "id": "m.en.19",
+    "base": "journey-options.en.good",
+    "kind": "date",
+    "find": "27 October 2026",
+    "replace": "28 October 2026"
+  },
+  {
+    "id": "m.en.20",
+    "base": "journey-options.en.good",
+    "kind": "digit",
+    "find": "in 1 h 47 min",
+    "replace": "in 1 h 57 min"
+  },
+  {
+    "id": "m.en.21",
+    "base": "journey-options.en.hours",
+    "kind": "rounding",
+    "find": "about 1.8 hours",
+    "replace": "about 1.7 hours"
+  },
+  {
+    "id": "m.en.22",
+    "base": "journey-options.en.hours",
+    "kind": "am_pm",
+    "find": "at 9:24 am",
+    "replace": "at 9:24 pm"
+  },
+  {
+    "id": "m.en.23",
+    "base": "line-operators.en.good",
+    "kind": "moved",
+    "find": "GmbH (163 trains today), National Express (91)",
+    "replace": "GmbH (91 trains today), National Express (163)"
+  },
+  {
+    "id": "m.en.24",
+    "base": "station-typo.en.good",
+    "kind": "moved",
+    "find": "with 749 trains today, and Frankfurt (Main) Hbf with 560",
+    "replace": "with 560 trains today, and Frankfurt (Main) Hbf with 749"
+  },
+  {
+    "id": "m.en.25",
+    "base": "station-least-punctual-operator.en.good",
+    "kind": "moved",
+    "find": "24.4 % of its observed arrivals were punctual, against 91.5 %",
+    "replace": "91.5 % of its observed arrivals were punctual, against 24.4 %"
+  },
+  {
+    "id": "m.en.26",
+    "base": "land-worst-hour.en.good",
+    "kind": "digit",
+    "find": "48.9 %",
+    "replace": "49.8 %"
+  },
+  {
+    "id": "m.en.27",
+    "base": "land-worst-hour.en.good",
+    "kind": "digit",
+    "find": "of 47 observed",
+    "replace": "of 74 observed"
+  },
+  {
+    "id": "m.en.28",
+    "base": "reliability-named-trains.en.good",
+    "kind": "moved",
+    "find": "ICE 104 42.9 % punctual, ICE 1205 94.4 %",
+    "replace": "ICE 104 94.4 % punctual, ICE 1205 42.9 %"
+  },
+  {
+    "id": "m.en.29",
+    "base": "reliability-month.en.good",
+    "kind": "digit",
+    "find": "ICE 1006 at 45.2 %",
+    "replace": "ICE 1006 at 42.5 %"
+  },
+  {
+    "id": "m.en.30",
+    "base": "data-status-live.en.stale-after",
+    "kind": "unit_dropped",
+    "find": "after 10 minutes",
+    "replace": "after 10 seconds"
+  },
+  {
+    "id": "m.en.31",
+    "base": "data-status-live.en.stale-after",
+    "kind": "digit",
+    "find": "after 5 minutes",
+    "replace": "after 50 minutes"
+  },
+  {
+    "id": "m.en.32",
+    "base": "data-status-live.en.stale-after",
+    "kind": "time_zone",
+    "find": "20:24 UTC",
+    "replace": "21:24 UTC"
+  },
+  {
+    "id": "m.en.33",
+    "base": "train-today.en.good",
+    "kind": "minutes_for_hours",
+    "find": "was 6 minutes",
+    "replace": "was 6 hours"
+  },
+  {
+    "id": "m.en.34",
+    "base": "segments-where-time-lost.en.good",
+    "kind": "minutes_for_hours",
+    "find": "9.7 minutes on average",
+    "replace": "9.7 hours on average"
+  },
+  {
+    "id": "m.en.35",
+    "base": "network-month.en.good",
+    "kind": "digit",
+    "find": "4.7 %",
+    "replace": "7.4 %"
+  },
+  {
+    "id": "m.de.01",
+    "base": "live-delay-now.de.good",
+    "kind": "digit",
+    "find": "62 Minuten",
+    "replace": "26 Minuten"
+  },
+  {
+    "id": "m.de.02",
+    "base": "live-delay-now.de.words",
+    "kind": "number_word",
+    "find": "eine Stunde und zwei Minuten",
+    "replace": "eine Stunde und zwölf Minuten"
+  },
+  {
+    "id": "m.de.03",
+    "base": "live-delay-now.de.words",
+    "kind": "number_word",
+    "find": "eine Stunde und zwei Minuten",
+    "replace": "zwei Stunden und zwei Minuten"
+  },
+  {
+    "id": "m.de.04",
+    "base": "live-delay-now.de.good",
+    "kind": "digit",
+    "find": "statt 16:07 Uhr",
+    "replace": "statt 17:07 Uhr"
+  },
+  {
+    "id": "m.de.05",
+    "base": "live-platform.de.good",
+    "kind": "platform",
+    "find": "von Gleis 102",
+    "replace": "von Gleis 101"
+  },
+  {
+    "id": "m.de.06",
+    "base": "live-platform.de.good",
+    "kind": "number_word",
+    "find": "eine Minute nach Plan",
+    "replace": "drei Minuten nach Plan"
+  },
+  {
+    "id": "m.de.07",
+    "base": "network-today.de.good",
+    "kind": "digit",
+    "find": "89,6 %",
+    "replace": "98,6 %"
+  },
+  {
+    "id": "m.de.08",
+    "base": "network-today.de.good",
+    "kind": "digit",
+    "find": "von 320.732",
+    "replace": "von 302.732"
+  },
+  {
+    "id": "m.de.09",
+    "base": "network-today.de.good",
+    "kind": "share",
+    "find": "3,0 % der Halte",
+    "replace": "0,3 % der Halte"
+  },
+  {
+    "id": "m.de.10",
+    "base": "station-today.de.good",
+    "kind": "share",
+    "find": "3,2 % der Halte fielen aus (24 von 747)",
+    "replace": "4,2 % der Halte fielen aus (24 von 747)"
+  },
+  {
+    "id": "m.de.11",
+    "base": "line-after-clarification.de.good",
+    "kind": "digit",
+    "find": "255-mal",
+    "replace": "155-mal"
+  },
+  {
+    "id": "m.de.12",
+    "base": "line-by-operator.de.good",
+    "kind": "digit",
+    "find": "14,2 %",
+    "replace": "12,4 %"
+  },
+  {
+    "id": "m.de.13",
+    "base": "line-by-operator.de.good",
+    "kind": "share",
+    "find": "14,2 % der Halte fielen aus (79 von 555)",
+    "replace": "15,2 % der Halte fielen aus (79 von 555)"
+  },
+  {
+    "id": "m.de.14",
+    "base": "journey-options.de.good",
+    "kind": "digit",
+    "find": "Fahrzeit 1 Std. 47 Min.",
+    "replace": "Fahrzeit 1 Std. 7 Min."
+  },
+  {
+    "id": "m.de.15",
+    "base": "journey-options.de.good",
+    "kind": "moved",
+    "find": "an Hamburg Hbf um 09:24 Uhr",
+    "replace": "an Hamburg Hbf um 10:24 Uhr"
+  },
+  {
+    "id": "m.de.16",
+    "base": "journey-options.de.good",
+    "kind": "platform",
+    "find": "von Gleis 6",
+    "replace": "von Gleis 9"
+  },
+  {
+    "id": "m.de.17",
+    "base": "journey-options.de.good",
+    "kind": "minutes_for_hours",
+    "find": "(134 Minuten)",
+    "replace": "(134 Stunden)"
+  },
+  {
+    "id": "m.de.18",
+    "base": "journey-trains-reliability.de.good",
+    "kind": "digit",
+    "find": "an allen 8 beobachteten",
+    "replace": "an allen 18 beobachteten"
+  },
+  {
+    "id": "m.de.19",
+    "base": "data-status-live.de.good",
+    "kind": "time_zone",
+    "find": "29.10.2026 um 21:24 Uhr",
+    "replace": "29.10.2026 um 22:24 Uhr"
+  },
+  {
+    "id": "m.de.20",
+    "base": "data-status-live.de.good",
+    "kind": "time_zone",
+    "find": "Stand 12.11.2026, 21:50 Uhr",
+    "replace": "Stand 12.11.2026, 20:50 Uhr"
+  },
+  {
+    "id": "m.de.21",
+    "base": "data-status-live.de.good",
+    "kind": "date",
+    "find": "am 29.10.2026",
+    "replace": "am 28.10.2026"
+  },
+  {
+    "id": "m.de.22",
+    "base": "train-number-shared.de.good",
+    "kind": "number_word",
+    "find": "drei verschiedene",
+    "replace": "vier verschiedene"
+  },
+  {
+    "id": "m.de.23",
+    "base": "segments-where-time-lost.de.good",
+    "kind": "digit",
+    "find": "9,7 Minuten",
+    "replace": "7,9 Minuten"
+  },
+  {
+    "id": "m.de.24",
+    "base": "land-worst-hour.de.good",
+    "kind": "digit",
+    "find": "der 47 beobachteten",
+    "replace": "der 74 beobachteten"
+  },
+  {
+    "id": "m.de.25",
+    "base": "live-forecast-stop.de.good",
+    "kind": "share",
+    "find": "in 8 von 10",
+    "replace": "in 9 von 10"
+  },
+  {
+    "id": "m.de.26",
+    "base": "reliability-month.de.good",
+    "kind": "digit",
+    "find": "ICE 151 bei 71,4 %",
+    "replace": "ICE 151 bei 74,1 %"
+  },
+  {
+    "id": "m.de.27",
+    "base": "station-least-punctual-operator.de.good",
+    "kind": "digit",
+    "find": "mit 24,4 %",
+    "replace": "mit 25,4 %"
+  },
+  {
+    "id": "m.de.28",
+    "base": "live-cancelled-end.de.good",
+    "kind": "minutes_for_hours",
+    "find": "62 Minuten Verspätung",
+    "replace": "62 Stunden Verspätung"
+  },
+  {
+    "id": "m.de.29",
+    "base": "station-lines.de.good",
+    "kind": "digit",
+    "find": "1.041 Züge",
+    "replace": "1.014 Züge"
+  },
+  {
+    "id": "m.de.30",
+    "base": "category-least-punctual.de.good",
+    "kind": "rounding",
+    "find": "57,1 %",
+    "replace": "57,7 %"
+  },
+  {
+    "id": "m.pl.01",
+    "base": "live-delay-now.pl.good",
+    "kind": "digit",
+    "find": "62 minuty",
+    "replace": "72 minuty"
+  },
+  {
+    "id": "m.pl.02",
+    "base": "live-cancelled-end.pl.good",
+    "kind": "digit",
+    "find": "przyjazd o 17:24",
+    "replace": "przyjazd o 17:42"
+  },
+  {
+    "id": "m.pl.03",
+    "base": "live-arrival-at-stop.pl.good",
+    "kind": "moved",
+    "find": "o 17:08",
+    "replace": "o 17:06"
+  },
+  {
+    "id": "m.pl.04",
+    "base": "live-final-stop.pl.good",
+    "kind": "digit",
+    "find": "o 18:03",
+    "replace": "o 18:30"
+  },
+  {
+    "id": "m.pl.05",
+    "base": "live-platform.pl.good",
+    "kind": "platform",
+    "find": "z toru 102",
+    "replace": "z toru 12"
+  },
+  {
+    "id": "m.pl.06",
+    "base": "live-platform.pl.good",
+    "kind": "number_word",
+    "find": "minutę po czasie",
+    "replace": "pięć minut po czasie"
+  },
+  {
+    "id": "m.pl.07",
+    "base": "live-forecast-stop.pl.good",
+    "kind": "digit",
+    "find": "65 minut",
+    "replace": "56 minut"
+  },
+  {
+    "id": "m.pl.08",
+    "base": "network-today.pl.good",
+    "kind": "digit",
+    "find": "89,6 %",
+    "replace": "89,4 %"
+  },
+  {
+    "id": "m.pl.09",
+    "base": "network-today.pl.good",
+    "kind": "digit",
+    "find": "z 320 732",
+    "replace": "z 230 732"
+  },
+  {
+    "id": "m.pl.10",
+    "base": "network-today.pl.good",
+    "kind": "share",
+    "find": "odwołano 3 % postojów",
+    "replace": "odwołano 9 % postojów"
+  },
+  {
+    "id": "m.pl.11",
+    "base": "network-today.pl.good",
+    "kind": "minutes_for_hours",
+    "find": "do 40 minut",
+    "replace": "do 40 godzin"
+  },
+  {
+    "id": "m.pl.12",
+    "base": "station-today.pl.good",
+    "kind": "digit",
+    "find": "(24 z 747)",
+    "replace": "(42 z 747)"
+  },
+  {
+    "id": "m.pl.13",
+    "base": "line-ambiguous.pl.good",
+    "kind": "moved",
+    "find": "S-Bahn Hamburg miała dziś 99,4 %",
+    "replace": "S-Bahn Hamburg miała dziś 98,9 %"
+  },
+  {
+    "id": "m.pl.14",
+    "base": "journey-options.pl.good",
+    "kind": "platform",
+    "find": "z peronu 6",
+    "replace": "z peronu 4"
+  },
+  {
+    "id": "m.pl.15",
+    "base": "journey-options.pl.good",
+    "kind": "moved",
+    "find": "Berlin Hbf o 7:37",
+    "replace": "Berlin Hbf o 7:57"
+  },
+  {
+    "id": "m.pl.16",
+    "base": "journey-options.pl.good",
+    "kind": "digit",
+    "find": "1 godz. 47 min.",
+    "replace": "1 godz. 37 min."
+  },
+  {
+    "id": "m.pl.17",
+    "base": "journey-options.pl.good",
+    "kind": "minutes_for_hours",
+    "find": "(110 minut)",
+    "replace": "(110 godzin)"
+  },
+  {
+    "id": "m.pl.18",
+    "base": "journey-without-high-speed.pl.good",
+    "kind": "digit",
+    "find": "o 14:50",
+    "replace": "o 15:50"
+  },
+  {
+    "id": "m.pl.19",
+    "base": "journey-without-high-speed.pl.good",
+    "kind": "date",
+    "find": "27 października",
+    "replace": "26 października"
+  },
+  {
+    "id": "m.pl.20",
+    "base": "journey-train-punctuality.pl.good",
+    "kind": "digit",
+    "find": "ostatnich 30 dni",
+    "replace": "ostatnich 60 dni"
+  },
+  {
+    "id": "m.pl.21",
+    "base": "journey-train-punctuality.pl.good",
+    "kind": "date",
+    "find": "od 26 września",
+    "replace": "od 25 września"
+  },
+  {
+    "id": "m.pl.22",
+    "base": "reliability-named-trains.pl.good",
+    "kind": "moved",
+    "find": "ICE 200 17,6 % i ICE 201 18,8 %",
+    "replace": "ICE 200 18,8 % i ICE 201 17,6 %"
+  },
+  {
+    "id": "m.pl.23",
+    "base": "data-status-live.pl.good",
+    "kind": "time_zone",
+    "find": "godz. 21:50",
+    "replace": "godz. 20:50"
+  },
+  {
+    "id": "m.pl.24",
+    "base": "data-status-neighbour.pl.good",
+    "kind": "digit",
+    "find": "o 21:23",
+    "replace": "o 21:32"
+  },
+  {
+    "id": "m.pl.25",
+    "base": "land-today.pl.good",
+    "kind": "digit",
+    "find": "77,9 %",
+    "replace": "79,7 %"
+  },
+  {
+    "id": "m.pl.26",
+    "base": "land-today.pl.good",
+    "kind": "rounding",
+    "find": "odwołano 11 % postojów",
+    "replace": "odwołano 14 % postojów"
+  },
+  {
+    "id": "m.pl.27",
+    "base": "segments-month.pl.good",
+    "kind": "digit",
+    "find": "mediana 9 minut",
+    "replace": "mediana 19 minut"
+  },
+  {
+    "id": "m.pl.28",
+    "base": "train-today.pl.good",
+    "kind": "digit",
+    "find": "42,9 %",
+    "replace": "24,9 %"
+  },
+  {
+    "id": "m.pl.29",
+    "base": "line-after-clarification.pl.good",
+    "kind": "digit",
+    "find": "255 razy",
+    "replace": "525 razy"
+  },
+  {
+    "id": "m.pl.30",
+    "base": "line-after-clarification.pl.good",
+    "kind": "rounding",
+    "find": "0,6 %",
+    "replace": "6 %"
+  },
+  {
+    "id": "m.pl.31",
+    "base": "category-least-punctual.pl.good",
+    "kind": "digit",
+    "find": "57,1 %",
+    "replace": "51,7 %"
+  },
+  {
+    "id": "m.pl.32",
+    "base": "station-typo.pl.good",
+    "kind": "moved",
+    "find": "zatrzymuje się 749 pociągów, oraz Frankfurt (Main) Hbf z 560",
+    "replace": "zatrzymuje się 560 pociągów, oraz Frankfurt (Main) Hbf z 749"
+  },
+  {
+    "id": "m.pl.33",
+    "base": "live-delay-now.pl.good",
+    "kind": "unit_dropped",
+    "find": "ma 62 minuty opóźnienia",
+    "replace": "ma opóźnienie 62"
+  },
+  {
+    "id": "b.01",
+    "base": "live-delay-now.en.good",
+    "kind": "moved",
+    "find": "is 62 minutes late",
+    "replace": "is 63 minutes late",
+    "note": "closed: 63 is a value of the stop row Hamm (Westf) Hbf, and the sentence names no stop"
+  },
+  {
+    "id": "b.02",
+    "base": "live-delay-now.en.good",
+    "kind": "time_zone",
+    "find": "Data as of 16:59",
+    "replace": "Data as of 15:59",
+    "note": "closed: 15:59 is a value of the stop row Hamm (Westf) Hbf, and the footer sentence names no stop"
+  },
+  {
+    "id": "b.03",
+    "base": "network-today.en.rounded",
+    "kind": "moved",
+    "find": "roughly 10 %",
+    "replace": "roughly 11 %",
+    "note": "closed: 11 is the complement of the regional trains' row, and the sentence names no category"
+  },
+  {
+    "id": "b.04",
+    "base": "network-today.en.good",
+    "kind": "moved",
+    "find": "3.0 % of stops",
+    "replace": "2.9 % of stops",
+    "note": "closed: 2.9 is a value of the regional trains' row, and the sentence names no category"
+  },
+  {
+    "id": "b.06",
+    "base": "land-worst-hour.en.good",
+    "kind": "moved",
+    "find": "was 7:00 to 8:00",
+    "replace": "was 8:00 to 9:00",
+    "note": "closed: hours are subjects, and 48.9 % and 47 belong to hour 7, not to the 8:00 to 9:00 the sentence names"
+  }
+]

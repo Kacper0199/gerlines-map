@@ -1,0 +1,15 @@
+{
+ "id": "data-status",
+ "recording": "data-status",
+ "note": "the data status with every feed down and no router",
+ "recorded": {
+  "apiClock": "2026-11-12T20:50:43.627Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"data_status","input":{},"result":{"ok":true,"tool":"data_status","data":{"checkedAt":"2026-11-12T21:50:43+01:00","live":{"state":"not_recorded","confirmedAt":null,"frameAgeSeconds":null,"staleAfterSeconds":30},"sources":{"columns":["name","kind","country","state","recordedAt","onMapAt","staleAfterSeconds","licence"],"rows":[["DELFI","realtime","DE","down","2026-10-29T21:24:21+01:00",null,600,null],["gtfs.de","realtime","DE","down","2026-10-29T21:24:37+01:00",null,300,null],["OVapi","neighbours","NL","down","2026-10-29T21:24:17+01:00",null,1200,null],["NMBS SNCB","neighbours","BE","down","2026-10-29T21:24:45+01:00",null,300,null],["SNCF","neighbours","FR","down","2026-10-29T21:24:52+01:00",null,300,null],["opentransportdata.swiss","neighbours","CH","down","2026-10-29T21:24:57+01:00",null,300,null],["CZPTT","neighbours","CZ","down","2026-10-29T21:24:25+01:00",null,300,null],["PKP Intercity","neighbours","PL","down","2026-10-29T21:23:41+01:00",null,600,null],["mkuran.pl","neighbours","PL","down","2026-10-29T21:23:31+01:00",null,300,null],["DB Timetables","iris","DE","not_recorded",null,null,540,null],["DELFI","timetable","DE","ok","2026-10-27T19:36:49+01:00",null,null,null]]},"sourcesTotal":11,"router":{"state":"not_configured","latencyMs":null}},"provenance":{"routes":["/api/v1/status","/api/v1/router/health"],"fetchedAt":"2026-11-12T21:50:43+01:00","dataTime":"2026-11-12T21:50:43+01:00","dataTimeKind":"status_checked","sourcesInAnswer":false,"sources":[]}}}
+ ]
+}

@@ -1,6 +1,13 @@
-import type { Locale } from "@gerlines/i18n";
+import { LOCALE_TAGS, type Locale } from "@gerlines/i18n";
 import type { StatsDelayBin, StatsHour, StatsNetwork, StatsSummary } from "@gerlines/schema/stats";
+import {
+  MAJOR_FROM_MINUTES,
+  MINOR_FROM_MINUTES,
+  SEVERE_FROM_MINUTES,
+  wholeDelayMinutes,
+} from "../modes/delay.ts";
 import { numberFormat } from "./format.ts";
+import type { StatsData } from "./stats-client.ts";
 
 export type DelayClass = "ok" | "minor" | "major" | "severe";
 
@@ -14,9 +21,9 @@ export interface DelayClassTotals {
 
 export const DELAY_CLASSES: readonly DelayClass[] = ["ok", "minor", "major", "severe"];
 
-const MINOR_FROM_S = 180;
-const MAJOR_FROM_S = 360;
-const SEVERE_FROM_S = 900;
+const MINOR_FROM_S = MINOR_FROM_MINUTES * 60;
+const MAJOR_FROM_S = MAJOR_FROM_MINUTES * 60;
+const SEVERE_FROM_S = SEVERE_FROM_MINUTES * 60;
 
 /** The classes of the Delay colour mode (DESIGN.md): early counts as on time. */
 export function delayClassOf(lowerBoundS: number): DelayClass {
@@ -36,7 +43,75 @@ export function delayClasses(histogram: readonly StatsDelayBin[]): DelayClassTot
   return { ...sums, total: sums.ok + sums.minor + sums.major + sums.severe };
 }
 
-/** The lower edge of a bin in whole minutes, the open last bin with a plus. */
+export type DelayBandKey = "early" | "b0" | "b3" | "b6" | "b15" | "b30" | "b60";
+
+export interface DelayBand {
+  readonly key: DelayBandKey;
+  /** First whole minute of the band, null for early. */
+  readonly fromMin: number | null;
+  /** Last whole minute of the band, null for the open end. */
+  readonly toMin: number | null;
+  readonly count: number;
+  readonly share: number;
+  readonly className: DelayClass;
+  readonly minutes: readonly StatsDelayBin[];
+}
+
+const BAND_EDGES: readonly {
+  readonly key: DelayBandKey;
+  readonly fromMin: number | null;
+  readonly toMin: number | null;
+}[] = [
+  { key: "early", fromMin: null, toMin: 0 },
+  { key: "b0", fromMin: 0, toMin: MINOR_FROM_MINUTES - 1 },
+  { key: "b3", fromMin: MINOR_FROM_MINUTES, toMin: MAJOR_FROM_MINUTES - 1 },
+  { key: "b6", fromMin: MAJOR_FROM_MINUTES, toMin: SEVERE_FROM_MINUTES - 1 },
+  { key: "b15", fromMin: SEVERE_FROM_MINUTES, toMin: 29 },
+  { key: "b30", fromMin: 30, toMin: 59 },
+  { key: "b60", fromMin: 60, toMin: null },
+];
+
+function bandIndexOf(bin: StatsDelayBin): number {
+  if (bin.fromS === null || bin.fromS < 0) return 0;
+  const minute = wholeDelayMinutes(bin.fromS);
+  let index = 1;
+  BAND_EDGES.forEach((edge, at) => {
+    if (at > 0 && edge.fromMin !== null && minute >= edge.fromMin) index = at;
+  });
+  return index;
+}
+
+/**
+ * The seven delay bands on the edges of the map's Delay classes: early, 0 to 2, 3 to 5,
+ * 6 to 14, 15 to 29, 30 to 59 and 60 minutes or more. Each band keeps its minute bins for the
+ * readout; shares are of all observed stops.
+ */
+export function delayBands(histogram: readonly StatsDelayBin[]): DelayBand[] {
+  const groups = BAND_EDGES.map((): StatsDelayBin[] => []);
+  for (const bin of histogram) groups[bandIndexOf(bin)]?.push(bin);
+  const total = histogram.reduce((sum, bin) => sum + bin.count, 0);
+  return BAND_EDGES.map((edge, index) => {
+    const minutes = groups[index] ?? [];
+    const count = minutes.reduce((sum, bin) => sum + bin.count, 0);
+    return {
+      ...edge,
+      count,
+      share: total === 0 ? 0 : count / total,
+      className: delayClassOf(edge.fromMin === null ? -1 : edge.fromMin * 60),
+      minutes,
+    };
+  });
+}
+
+const SHARE_CEILINGS = [0.5, 0.75, 1];
+
+/** The top of the band axis: a share rounded up to 50, 75 or 100 %, a count to itself. */
+export function bandScale(values: readonly number[], unit: "share" | "count"): number {
+  const max = Math.max(0, ...values);
+  if (unit === "count") return Math.max(1, Math.ceil(max));
+  return SHARE_CEILINGS.find((ceiling) => max <= ceiling + 1e-9) ?? 1;
+}
+
 /** Whole minutes with a true minus sign, which is as wide as the plus and does not read as a hyphen. */
 export function signedMinutes(minutes: number): string {
   return minutes < 0 ? `\u2212${-minutes}` : String(minutes);
@@ -44,7 +119,7 @@ export function signedMinutes(minutes: number): string {
 
 export function binLabelMinutes(bin: StatsDelayBin): string {
   if (bin.fromS === null) return "";
-  const minutes = signedMinutes(Math.round(bin.fromS / 60));
+  const minutes = signedMinutes(wholeDelayMinutes(bin.fromS));
   return bin.toS === null ? `${minutes}+` : minutes;
 }
 
@@ -98,8 +173,21 @@ export function percentNumber(share: number): number {
   return Math.floor(share * TENTHS_PER_SHARE + 0.5 + TIE_TOLERANCE) / 10;
 }
 
+const percentSigns = new Map<Locale, string>();
+
+/** The percent sign with the space the language puts before it: 12 % in German and French, 12% in English. */
 export function percentSign(locale: Locale): string {
-  return locale === "de" ? "\u00a0%" : "%";
+  let sign = percentSigns.get(locale);
+  if (sign === undefined) {
+    const parts = new Intl.NumberFormat(LOCALE_TAGS[locale], { style: "percent" }).formatToParts(
+      0.12,
+    );
+    const at = parts.findIndex((part) => part.type === "percentSign");
+    const before = parts[at - 1];
+    sign = `${before?.type === "literal" ? before.value : ""}%`;
+    percentSigns.set(locale, sign);
+  }
+  return sign;
 }
 
 /** A share above zero that one decimal would show as 0.0. */
@@ -124,17 +212,14 @@ export function percentOf(
 }
 
 export type DurationParts =
-  | { readonly unit: "s"; readonly value: number }
   | { readonly unit: "min"; readonly value: number }
   | { readonly unit: "h"; readonly value: number; readonly minutes: number };
 
-const SECONDS_UP_TO = 90;
-const MINUTES_UP_TO = 7200;
+const MINUTES_UP_TO = 3600;
 
 export function durationParts(seconds: number | null): DurationParts | null {
   if (seconds === null) return null;
   const size = Math.abs(seconds);
-  if (size < SECONDS_UP_TO) return { unit: "s", value: Math.round(seconds) };
   if (size < MINUTES_UP_TO) return { unit: "min", value: Math.round(seconds / 6) / 10 };
   const sign = seconds < 0 ? -1 : 1;
   const whole = Math.floor(size / 60);
@@ -175,11 +260,15 @@ export function durationText(
   const parts = durationParts(seconds);
   if (parts === null) return null;
   switch (parts.unit) {
-    case "s":
-      return `${numberFormat(locale, 0).format(parts.value)} s`;
     case "min":
       return `${numberFormat(locale, 1).format(parts.value)} ${minutesWord}`;
     case "h":
       return `${numberFormat(locale, 0).format(parts.value)} h ${numberFormat(locale, 0).format(parts.minutes)} ${minutesWord}`;
   }
+}
+
+/** The service days of an answer with at least one stop: of all its runs for a train or line. */
+export function daysWithData(data: StatsData): number {
+  const days = "byDay" in data ? data.byDay : data.groups.flatMap((group) => group.byDay);
+  return new Set(days.filter((day) => day.stops > 0).map((day) => day.day)).size;
 }

@@ -40,7 +40,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "type-caption popup-fade max-w-xs rounded-md bg-ink px-2.5 py-1.5 text-surface",
+            "type-caption popup-fade max-w-xs rounded-lg bg-ink px-2.5 py-1.5 text-on-ink",
             className,
           )}
           {...props}

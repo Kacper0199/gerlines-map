@@ -172,6 +172,17 @@ export const PACK_STUBS: ShapePack = {
   ],
 };
 
+/** PACK_STUBS in the compact coding with its first shape marked as simplified within 5 m and 2 m. */
+export const PACK_SIMPLIFIED: ShapePack = {
+  ...PACK_STUBS,
+  coding: "compact",
+  shapes: [
+    { ...(PACK_STUBS.shapes[0] as ShapeRecord), simplified: true },
+    PACK_STUBS.shapes[1] as ShapeRecord,
+  ],
+  tolerance: { distance: 5, height: 2 },
+};
+
 const MAX_U32 = 0xffffffff;
 const MAX_I32 = 0x7fffffff;
 const LATEST_START = TIME_BASE + MAX_I32;

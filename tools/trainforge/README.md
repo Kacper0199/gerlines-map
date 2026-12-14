@@ -107,7 +107,7 @@ Budgets per car (body plus two bogies): LOD0 6,000 triangles, LOD1 1,200, LOD2 3
 
 `scripts/fit/` measures a model's nose against digitised photo outlines (WP-5.1). Python runs through
 `uv run --with opencv-python-headless,numpy,pyyaml` (`numpy,pillow` for `fit_preview.py`); reference images and
-outlines with image coordinates stay in `raw/references/wp-5.1/` (git-ignored), only derived values go to the
+outlines with image coordinates stay outside the repository (`<references>` below), only derived values go to the
 catalogue with their source.
 
 | Script | Input | What it reports |
@@ -115,13 +115,13 @@ catalogue with their source.
 | `dump-body.ts <model_id> <car_type> <lod> <out.json> [catalog]` | the catalogue (no build needed) | one body as triangles with their palette slot, car frame x forward, y left, z up |
 | `fit_body.py <body.json> <refs.yaml>` | `dump-body.ts` output, a refs file with `ortho: {side, front, top}` outlines in metres | per view IoU and the largest deviation over the first 8 m, underframe left out; also a pinhole `Camera` (focal length, centre, position, target, roll), a flat-shaded painter's render and `photo_mask` from `silhouette_px` for camera-matched comparisons in image space |
 | `dump-glb.ts <body.glb> <out.f32>` | a built body GLB (what ships) | its triangles as float32 |
-| `fit_glb.py <tris.f32> <outline.yaml> [--out prefix] [--json file] [--label text]` | `dump-glb.ts` output, `raw/references/wp-5.1/<family>/outline.yaml` (side `upper` and `lower`, front and top `half_widths`, `region_m`, `side_exclude` boxes for bogies, roof equipment and couplers, `tip_z_min_m` to take the tip above buffers) | per view IoU, largest and p95 deviation and where the worst point lies, at 1 cm per pixel; overlay PNGs with `--out` |
+| `fit_glb.py <tris.f32> <outline.yaml> [--out prefix] [--json file] [--label text]` | `dump-glb.ts` output, `<references>/<family>/outline.yaml` (side `upper` and `lower`, front and top `half_widths`, `region_m`, `side_exclude` boxes for bogies, roof equipment and couplers, `tip_z_min_m` to take the tip above buffers) | per view IoU, largest and p95 deviation and where the worst point lies, at 1 cm per pixel; overlay PNGs with `--out` |
 | `fit_preview.py <outline.json>` | the running preview (`FIT_PORT`, default 5813), a Playwright session (`FIT_SESSION`, default `fit`), an outline in `scripts/fit/outlines/` (roof line `top`, front edge `front`, window `zmin` and `xmax`, optional `body_floor`) | side IoU and the largest distance between our roof and front edge and the photo's, from a `straight=1&ortho=side&sil=1` screenshot at 200 px per m; overlay in `FIT_OUT` |
 
 ```
 node scripts/fit/dump-glb.ts dist/models/db-412-7/end.lod0.glb /tmp/end.f32
 uv run --with opencv-python-headless,numpy,pyyaml python scripts/fit/fit_glb.py /tmp/end.f32 \
-  ../../raw/references/wp-5.1/db-412/outline.yaml --out /tmp/fit
+  <references>/db-412/outline.yaml --out /tmp/fit
 node scripts/fit/dump-body.ts db-407 end 0 /tmp/407.json
 uv run --with opencv-python-headless,numpy,pyyaml python scripts/fit/fit_body.py /tmp/407.json refs.yaml
 ```

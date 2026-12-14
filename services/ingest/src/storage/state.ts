@@ -14,6 +14,8 @@ export interface SourceState {
   readonly bytes: number | null;
   readonly feedTimestamp: number | null;
   readonly feedTimestampSince: number | null;
+  /** When the payload held now was stored: the last `stored` outcome (a new sha256). */
+  readonly payloadSince: number | null;
 }
 
 export const EMPTY_STATE: SourceState = {
@@ -26,6 +28,7 @@ export const EMPTY_STATE: SourceState = {
   bytes: null,
   feedTimestamp: null,
   feedTimestampSince: null,
+  payloadSince: null,
 };
 
 function lastObjectOf(record: FetchRecord): LastObject | null {
@@ -42,19 +45,27 @@ function feedUpdate(state: SourceState, record: FetchRecord, at: number): Partia
     : { feedTimestamp: timestamp, feedTimestampSince: at };
 }
 
-/** One sidecar record applied to what the next fetch of the source needs to know. */
+/**
+ * One sidecar record applied to what the next fetch of the source needs to know. An `invalid` body stays the
+ * object a repeat of it is deduplicated against, but its validators are dropped: a conditional request on an
+ * error page would come back 304 and count as a success while the server still serves the error.
+ */
 export function applyRecord(state: SourceState, record: FetchRecord): SourceState {
   const at = Date.parse(record.observedAt);
   const last = lastObjectOf(record);
+  const validators = record.outcome !== "invalid";
   return {
     ...state,
     lastAttemptAt: Math.max(state.lastAttemptAt ?? at, at),
     ...(isSuccess(record) ? { lastSuccessAt: Math.max(state.lastSuccessAt ?? at, at) } : {}),
+    ...(record.outcome === "stored"
+      ? { payloadSince: Math.max(state.payloadSince ?? at, at) }
+      : {}),
     ...(last
       ? {
           last,
-          etag: record.headers.etag ?? null,
-          lastModified: record.headers["last-modified"] ?? null,
+          etag: validators ? (record.headers.etag ?? null) : null,
+          lastModified: validators ? (record.headers["last-modified"] ?? null) : null,
           objectUrl: record.url,
           bytes: record.bytes ?? null,
         }

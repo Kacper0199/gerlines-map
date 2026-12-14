@@ -160,6 +160,80 @@ describe("ContinuityMeter", () => {
     expect(Math.abs(report.maxTrackDistance - 10)).toBeLessThan(0.05);
   });
 
+  it("measures against the shape a train was moved to and not while it glides onto it", () => {
+    const metre = MERCATOR_PER_METRE;
+    const coarse = createShape({ x: [X0, X0 + 1000 * metre], y: [Y0, Y0], s: [0, 1000] });
+    const fine = createShape({
+      x: [X0, X0 + 500 * metre, X0 + 1000 * metre],
+      y: [Y0, Y0 + 4 * metre, Y0],
+      s: [0, 500, 1000],
+    });
+    const meter = new ContinuityMeter(DEFAULT_CONTINUITY, coarse);
+    meter.observe(0, X0 + 498 * metre, Y0, 1, 498);
+    meter.retrack(fine);
+    meter.observe(DT, X0 + 499 * metre, Y0 + 0.5 * metre, 1, 499, false, true);
+    meter.observe(2 * DT, X0 + 500 * metre, Y0 + 3 * metre, 1, 500, false, true);
+    expect(meter.report()).toMatchObject({ offTrackFrames: 0, visiblePairs: 2, backwardSteps: 0 });
+    meter.observe(3 * DT, X0 + 500 * metre, Y0 + 4 * metre, 1, 500);
+    meter.observe(4 * DT, X0 + 500 * metre, Y0 + 2 * metre, 1, 500);
+    const report = meter.report();
+    expect(report.offTrackFrames).toBe(1);
+    expect(report.maxTrackDistance).toBeGreaterThan(1.9);
+  });
+
+  it("counts a drawn point that moves back along its track, not one that moves sideways or turns round", () => {
+    const metre = MERCATOR_PER_METRE;
+    const east: readonly [number, number] = [1, 0];
+    const feedAlong = (
+      xs: readonly (readonly [number, number])[],
+      tangents = xs.map(() => east),
+    ) => {
+      const meter = new ContinuityMeter();
+      xs.forEach(([x, y], n) => {
+        const [tx, ty] = tangents[n] as readonly [number, number];
+        meter.observe(n * DT, X0 + x * metre, Y0 + y * metre, 1, n, false, false, tx, ty);
+      });
+      return meter.report();
+    };
+    const forward = feedAlong([
+      [0, 0],
+      [0.5, 0],
+      [1, 0],
+      [1.5, 0],
+    ]);
+    expect(forward).toMatchObject({ drawnBackSteps: 0, backwardSteps: 0 });
+    expect(forward.maxDrawnBack).toBe(0);
+    const back = feedAlong([
+      [0, 0],
+      [0.5, 0],
+      [0.45, 0],
+      [0.95, 0],
+    ]);
+    expect(back.drawnBackSteps).toBe(1);
+    expect(back.backwardSteps).toBe(0);
+    expect(back.maxDrawnBack).toBeCloseTo(0.05, 6);
+    const aside = feedAlong([
+      [0, 0],
+      [0, 0.4],
+      [0, 0.9],
+      [0.0005, 1.2],
+    ]);
+    expect(aside.drawnBackSteps).toBe(0);
+    const turned = feedAlong(
+      [
+        [0, 0],
+        [0.5, 0],
+        [0.2, 0],
+      ],
+      [east, east, [-1, 0]],
+    );
+    expect(turned.drawnBackSteps).toBe(0);
+    const meter = new ContinuityMeter();
+    meter.observe(0, X0, Y0, 1, 0);
+    meter.observe(DT, X0 - metre, Y0, 1, 1);
+    expect(meter.report().drawnBackSteps).toBe(0);
+  });
+
   it("documents its thresholds", () => {
     expect(DEFAULT_CONTINUITY).toEqual({
       jumpRatio: 2,
@@ -169,6 +243,7 @@ describe("ContinuityMeter", () => {
       speedCeiling: 150,
       trackTolerance: 0.01,
       trackWindow: 100,
+      backTolerance: 0.001,
     });
   });
 });

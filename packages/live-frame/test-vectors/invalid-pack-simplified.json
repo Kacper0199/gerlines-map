@@ -1,0 +1,7 @@
+{
+  "name": "invalid-pack-simplified",
+  "description": "shape-pack-simplified without section 0x89: a shape is marked as simplified and the pack names no limits.",
+  "decoder": "shapePack",
+  "error": "corrupt",
+  "byteLength": 513
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { STALE_AFTER_MS } from "./live-runtime.ts";
 import { DEFAULT_LIVE_BASE, DEFAULT_PUSH_PATH, liveConfigOf, overrideModeOf } from "./source.ts";
 
 describe("the live path in a development page", () => {
@@ -71,6 +72,23 @@ describe("liveConfigOf with probe or in development", () => {
     const url = "?live=http://127.0.0.1:5822/live/v1/";
     expect(liveConfigOf(url, "probe").baseUrl).toBe(DEFAULT_LIVE_BASE);
     expect(liveConfigOf(url, "development").baseUrl).toBe("http://127.0.0.1:5822/live/v1");
+  });
+
+  it("takes a shorter stale limit only in development or in an end-to-end build", () => {
+    expect(liveConfigOf("?stale=5", "development").staleAfterMs).toBe(5000);
+    expect(liveConfigOf("?stale=5", "probe", true).staleAfterMs).toBe(5000);
+    expect(liveConfigOf("?stale=5", "probe", false)).not.toHaveProperty("staleAfterMs");
+    expect(liveConfigOf("?stale=5", "production", true)).not.toHaveProperty("staleAfterMs");
+    expect(liveConfigOf("?stale=180", "development").staleAfterMs).toBe(STALE_AFTER_MS);
+    for (const bad of ["0", "181", "3600", "-5", "2.5", "abc", ""]) {
+      expect(liveConfigOf(`?stale=${bad}`, "development")).not.toHaveProperty("staleAfterMs");
+    }
+  });
+
+  it("ignores the stale limit of a probe link in a production build", () => {
+    expect(
+      liveConfigOf("?probe=1&stale=5", overrideModeOf("?probe=1&stale=5", false)),
+    ).not.toHaveProperty("staleAfterMs");
   });
 
   it("refuses a base that is not a path or an http url", () => {

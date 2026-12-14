@@ -39,7 +39,7 @@ export interface FetchRecord {
   readonly run: string;
   readonly writer: Writer;
   readonly url: string;
-  readonly method: "GET" | "HEAD";
+  readonly method: "GET" | "HEAD" | "POST";
   readonly startedAt: string;
   readonly observedAt: string;
   readonly durationMs: number;

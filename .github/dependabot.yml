@@ -19,6 +19,10 @@ updates:
         versions: [">=25"]
       - dependency-name: "oxc-transform-react"
         versions: [">=0.153"]
+      # The e2e container (ci.yml) ships only the browsers of its own release; scripts/check-playwright-image.mjs fails
+      # when the two differ, so both move together by hand.
+      - dependency-name: "@playwright/test"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
     groups:
       npm:
         patterns: ["*"]

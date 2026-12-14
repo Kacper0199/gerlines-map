@@ -1,0 +1,106 @@
+[
+  {
+    "intent": "segments-where-time-lost",
+    "family": "segments",
+    "a5": "statistics",
+    "note": "the train's own figures are missing (one run, five needed); the answer says so and gives the figures of all trains",
+    "frozen": "segments-typical",
+    "expectedCalls": [{ "tool": "segment_profile", "input": { "number": "104" } }],
+    "facts": [
+      {
+        "id": "own-missing",
+        "kind": "says",
+        "call": 0,
+        "path": "data.segments.0.thisTrain.reason",
+        "equals": "too_few_runs",
+        "phrases": {
+          "en": [
+            "too few runs",
+            "not enough runs",
+            "only one run",
+            "only run once",
+            "ran only once",
+            "at least five runs"
+          ],
+          "de": ["zu wenige Fahrten", "nur eine Fahrt", "zu wenig Fahrten"],
+          "pl": [
+            "za mało przejazdów",
+            "tylko jeden przejazd",
+            "zbyt mało przejazdów",
+            "tylko raz",
+            "co najmniej pięciu przejazdów"
+          ]
+        }
+      },
+      {
+        "id": "min-runs",
+        "optional": "minimum",
+        "kind": "value",
+        "call": 0,
+        "path": "data.minRuns",
+        "equals": 5
+      },
+      {
+        "id": "worst-mean",
+        "kind": "value",
+        "call": 0,
+        "path": "data.segments.10.allTrains.meanGainMinutes",
+        "equals": 9.7
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Where does train 104 lose the most time on its route?" },
+      "de": { "message": "Wo verliert der Zug 104 auf seiner Strecke am meisten Zeit?" },
+      "pl": { "message": "Na którym odcinku pociąg 104 traci najwięcej czasu?" }
+    }
+  },
+  {
+    "intent": "segments-month",
+    "family": "segments",
+    "a5": "statistics",
+    "note": "a past period with segment figures on five days only; the train's own figures are missing",
+    "frozen": "month-segments-typical",
+    "expectedCalls": [{ "tool": "segment_profile", "input": { "number": "2913" } }],
+    "facts": [
+      {
+        "id": "own-missing",
+        "kind": "says",
+        "call": 0,
+        "path": "data.segments.0.thisTrain.reason",
+        "equals": "too_few_runs",
+        "phrases": {
+          "en": [
+            "too few runs",
+            "not enough runs",
+            "only one run",
+            "only run once",
+            "ran only once",
+            "at least five runs"
+          ],
+          "de": ["zu wenige Fahrten", "nur eine Fahrt", "zu wenig Fahrten"],
+          "pl": [
+            "za mało przejazdów",
+            "tylko jeden przejazd",
+            "zbyt mało przejazdów",
+            "tylko raz",
+            "co najmniej pięciu przejazdów"
+          ]
+        }
+      },
+      {
+        "id": "worst-median",
+        "kind": "value",
+        "call": 0,
+        "path": "data.segments.8.allTrains.medianGainMinutes",
+        "equals": 9
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "On which section did ICE 2913 lose time in November 2025?" },
+      "de": { "message": "Auf welchem Abschnitt hat der ICE 2913 im November 2025 Zeit verloren?" },
+      "pl": { "message": "Na którym odcinku ICE 2913 tracił czas w listopadzie 2025?" }
+    }
+  }
+]

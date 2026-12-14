@@ -1,0 +1,280 @@
+{
+  "id": "signal-failure-duration.pl",
+  "origin": "recorded",
+  "locale": "pl",
+  "question": "Jak długo zwykle trwa awaria sygnalizacji?",
+  "questionId": "signal-failure-duration",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "9f5f9730-d8d0-4ef3-b822-6adef21a5c2f",
+      "messageMetadata": {
+        "turnId": "9f5f9730-d8d0-4ef3-b822-6adef21a5c2f",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "signal-failure-duration",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Sprawdzam pytanie",
+        "tool": null,
+        "call": null,
+        "ms": 956
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Sprawdzam, jak długo trwały wcześniejsze zakłócenia",
+        "tool": "disruption_durations",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Sprawdzam, jak długo trwały wcześniejsze zakłócenia",
+        "tool": "disruption_durations",
+        "call": 0,
+        "ms": 8
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-1"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "W dotychczasowych przypadkach "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "awaria sygnalizacji trwała "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "zwykle około 79 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "minut. Większość przypadków "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "kończyła się w "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "ciągu 227 minut. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "Dane obejmują 73 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "586 zakończonych przypadków.\n\n"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "To opis przeszłych "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "zdarzeń, a nie "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "prognoza dla awarii, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "która dopiero się "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "zaczęła."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-1"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Piszę odpowiedź",
+        "tool": null,
+        "call": null,
+        "ms": 353
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 70,
+            "end": 78,
+            "text": "79 minut",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "typicalMinutes",
+            "path": "data.classes.5.typicalMinutes"
+          },
+          {
+            "start": 122,
+            "end": 131,
+            "text": "227 minut",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "mostWithinMinutes",
+            "path": "data.classes.5.mostWithinMinutes"
+          },
+          {
+            "start": 147,
+            "end": 153,
+            "text": "73 586",
+            "status": "value",
+            "call": 0,
+            "tool": "disruption_durations",
+            "field": "runs",
+            "path": "data.classes.5.runs"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-statement",
+      "id": "statement-0",
+      "data": {
+        "text": "At 647 EVA numbers of DB stations, the 40 busiest stations of each Land, in 2024 and 2025, a run is three or more trains that carried one delay cause in DB's messages, never more than 60 minutes apart, counted from its first to its last train. Among the completed runs of a signal failure the median was 79 minutes and one in ten ran over 227 minutes (73,586 runs); for building works 90 and 270 minutes. These figures describe runs after they ended. A run counts only once it had three trains, so faults that touched one or two trains are missing, and nothing here is a chance for a fault that has just begun: no such chance is served. For each of the 22 classes shown the lengths of 2024 resembled those of January to August 2025 and of October to December 2025 within 10 points on the share of at most 60 minutes, a loose check: with one share for every cause in place of a class's own, 15 of them would pass it when only the share of at most 60 minutes is judged, and 11 when the runs longer than 30 and than 60 minutes are judged too, and the shares per class describe later runs only 2.5 % better than that one share (Brier 0.2089 against 0.2142 on 590,510 runs). This is how long trains at one station kept reporting a cause, not how long the fault lasted, and a cause is what DB's message named. Causes that involve persons are left out by rule.",
+        "state": "may_be_shown",
+        "tool": "disruption_durations",
+        "call": 0
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "observations",
+            "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+            "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Źródła: Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts (ODbL-1.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Pokaż mi Berlin Hbf na mapie.",
+            "questionId": "show-station"
+          },
+          {
+            "text": "Ile kosztuje bilet z Berlina do Monachium?",
+            "questionId": "ticket-price"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "9f5f9730-d8d0-4ef3-b822-6adef21a5c2f",
+        "mode": "recorded",
+        "language": "pl",
+        "questionId": "signal-failure-duration",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 4040,
+          "totalMs": 4380
+        }
+      }
+    }
+  ]
+}

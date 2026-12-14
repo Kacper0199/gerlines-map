@@ -17,7 +17,8 @@ export type RollupGroupColumn =
   | "train_number"
   | "line_name"
   | "land_code"
-  | "local_hour";
+  | "local_hour"
+  | "stop_place_id";
 
 export interface RollupTotals {
   readonly n_stops: number;
@@ -61,6 +62,13 @@ export interface RollupFilter {
   readonly landCode?: string | "germany" | "foreign" | "unassigned" | undefined;
   /** Keep only the rows of the `limit` groups under `by` with the most stops (ties by key). */
   readonly top?: RollupTop | undefined;
+  /** Leave out every stop planned at or after this whole Berlin hour of `day`, and every later service day. */
+  readonly before?: RollupBefore | undefined;
+}
+
+export interface RollupBefore {
+  readonly day: string;
+  readonly hour: number;
 }
 
 export interface RollupTop {
@@ -70,6 +78,8 @@ export interface RollupTop {
 
 const HAS_RUNS: ReadonlySet<RollupSource> = new Set(["train_day", "line_day"]);
 const HAS_DEPARTURES: ReadonlySet<RollupSource> = new Set(["station_day"]);
+/** Rollups per station carry no Land: the Land filter goes through `stop_place_land`. */
+const HAS_STATION: ReadonlySet<RollupSource> = new Set(["station_day", "station_hour"]);
 const HAS_HISTOGRAM: ReadonlySet<RollupSource> = new Set([
   "station_day",
   "station_hour",
@@ -101,6 +111,104 @@ const COUNTED = [
 ] as const;
 
 const DELAY_HIST_CELLS = 32;
+
+const DIMENSIONS: Readonly<Record<RollupSource, readonly RollupGroupColumn[]>> = {
+  station_day: ["stop_place_id", "category_code", "operator_id"],
+  station_hour: ["stop_place_id", "local_hour", "category_code"],
+  train_day: ["operator_id", "train_number", "category_code", "line_name"],
+  line_day: ["operator_id", "line_name", "category_code"],
+  land_category_day: ["land_code", "category_code"],
+  land_category_hour: ["land_code", "local_hour", "category_code"],
+};
+
+/** The measures of `COUNTED`, in its order, as migration 0063 counts them from the stops of `stat_stop`. */
+const STOP_MEASURES = sql`
+  count(*),
+  count(*) FILTER (WHERE s.cancelled),
+  count(*) FILTER (WHERE s.additional),
+  count(*) FILTER (WHERE s.source_id IS NULL),
+  count(*) FILTER (WHERE s.final_quality = 'carried' AND NOT s.cancelled),
+  count(s.stop_delay_s),
+  count(*) FILTER (WHERE s.stop_delay_s < 360),
+  count(*) FILTER (WHERE s.stop_delay_s < 960),
+  count(s.stop_delay_s) FILTER (WHERE s.stop_index > 0),
+  count(*) FILTER (WHERE s.stop_index > 0 AND s.stop_delay_s < 360),
+  count(*) FILTER (WHERE s.stop_index > 0 AND s.stop_delay_s < 960),
+  count(s.stop_delay_s) FILTER (WHERE s.final_quality = 'carried'),
+  count(s.stop_delay_s) FILTER (WHERE s.prediction_kind = 'propagated'),
+  sum(s.stop_delay_s)::bigint,
+  count(*) FILTER (WHERE s.platform_changed),
+  max(s.stop_delay_s)`;
+
+const STOP_HISTOGRAM = sql`(histogram(stat_delay_bin(s.stop_delay_s)::double precision, 0, 30, 30)
+    FILTER (WHERE stat_delay_bin(s.stop_delay_s) IS NOT NULL))::bigint[]`;
+
+/**
+ * The instants before which a trip must have left its origin for its stops at each Berlin hour (0 to 23, array index
+ * hour + 1) to lie before `before`. A stop at hour h is on the first date at or after the origin's whole hour, so it lies
+ * before the hour asked when the origin's wall time is before the end of the last hour h ahead of it. Berlin moves its
+ * clock by whole hours at whole hours, so the origins whose wall time is before that end form one span of instants:
+ * the bound is the latest of the three candidates around its own conversion that still has an earlier wall time.
+ * Computed once per read, it spares two time zone conversions on every stop row.
+ */
+export function departedBefore(before: RollupBefore): RawBuilder<unknown> {
+  return sql`ARRAY(
+    SELECT (SELECT max(c.at)
+              FROM generate_series(-1, 1) k,
+                   LATERAL (SELECT timezone('Europe/Berlin', x.wall) + k * INTERVAL '1 hour' AS at) c
+             WHERE timezone('Europe/Berlin', c.at - INTERVAL '1 microsecond') < x.wall)
+      FROM generate_series(0, 23) h,
+           LATERAL (SELECT (${before.day}::date - (h >= ${before.hour}::int)::int) + (h + 1) * INTERVAL '1 hour' AS wall) x
+     ORDER BY h)`;
+}
+
+/**
+ * A rollup as it stood at a Berlin hour of a day: the stored rows of the service days up to the one before the last
+ * and, for the last two, the stops of `stat_stop` planned before the hour; the trains of the day before still run after
+ * midnight. A stop's date comes from the departure of its trip's origin, so the
+ * stops after midnight of a train that started in the evening are later ones, not the early morning of the day.
+ * A stop without its trip or its hour keeps its own service day.
+ */
+function rollupTable(source: RollupSource, before: RollupBefore | undefined): RawBuilder<unknown> {
+  if (before === undefined) return sql.table(source);
+  const dimensions = DIMENSIONS[source];
+  const histogram = HAS_HISTOGRAM.has(source);
+  const runs = HAS_RUNS.has(source);
+  const departures = HAS_DEPARTURES.has(source);
+  const land = dimensions.includes("land_code");
+  const stored = sql.join([
+    ...["day", ...dimensions, ...COUNTED, "max_delay_s"].map((column) => sql.ref(column)),
+    ...(histogram ? [sql`delay_hist::bigint[] AS delay_hist`] : []),
+    ...(runs ? [sql.ref("n_runs")] : []),
+    ...(departures ? [sql.ref("n_dep_observed"), sql.ref("n_dep_lt_6min")] : []),
+  ]);
+  const own = sql.join([
+    sql`s.day`,
+    ...dimensions.map((column) => sql.ref(column === "land_code" ? "l.land_code" : `s.${column}`)),
+  ]);
+  const counted = sql.join([
+    own,
+    STOP_MEASURES,
+    ...(histogram ? [STOP_HISTOGRAM] : []),
+    ...(runs ? [sql`count(DISTINCT s.trip_instance_id)`] : []),
+    ...(departures
+      ? [sql`count(s.dep_delay_s)`, sql`count(*) FILTER (WHERE s.dep_delay_s < 360)`]
+      : []),
+  ]);
+  return sql`(
+    SELECT ${stored} FROM ${sql.table(source)} WHERE day < ${before.day}::date - 1
+    UNION ALL
+    SELECT ${counted}
+      FROM stat_stop s
+      LEFT JOIN trip_instance ti ON ti.trip_instance_id = s.trip_instance_id
+      ${land ? sql`LEFT JOIN stop_place_land l ON l.stop_place_id = s.stop_place_id` : sql``}
+     WHERE s.day BETWEEN ${before.day}::date - 1 AND ${before.day}::date
+       AND CASE WHEN ti.origin_departure IS NULL OR s.local_hour IS NULL
+                THEN (s.day::date, s.local_hour::int) < (${before.day}::date, ${before.hour}::int)
+                ELSE ti.origin_departure < (SELECT ${departedBefore(before)})[s.local_hour + 1] END
+     GROUP BY ${own}
+  )`;
+}
 
 function histogramSum(): RawBuilder<unknown> {
   const cells = Array.from(
@@ -138,10 +246,22 @@ function topCondition(source: RollupSource, filter: RollupFilter, top: RollupTop
     top.by.map((column) => sql`t.${sql.ref(column)} IS NOT DISTINCT FROM r.${sql.ref(column)}`),
     sql` AND `,
   );
-  return sql`EXISTS (SELECT 1 FROM (SELECT ${columns} FROM ${sql.table(source)} WHERE ${conditions(
+  return sql`EXISTS (SELECT 1 FROM (SELECT ${columns} FROM ${rollupTable(source, filter.before)} AS b WHERE ${conditions(
     source,
     { ...filter, top: undefined },
   )} GROUP BY ${columns} ORDER BY ${busiestOrder(top.by)} LIMIT ${top.limit}) t WHERE ${matches})`;
+}
+
+/**
+ * The Land part of a rollup filter, on a `land_code` column in scope (`stop_place_land` for stop rows): `germany`
+ * keeps the 16 Länder, `unassigned` stops without a Land; null keeps every row. The sources of a statistic read
+ * their stop rows with this same condition.
+ */
+export function landCondition(landCode: RollupFilter["landCode"]): RawBuilder<unknown> | null {
+  if (landCode === undefined) return null;
+  if (landCode === "germany") return sql`land_code IS NOT NULL AND land_code <> 'foreign'`;
+  if (landCode === "unassigned") return sql`land_code IS NULL`;
+  return sql`land_code = ${landCode}`;
 }
 
 function conditions(source: RollupSource, filter: RollupFilter): RawBuilder<unknown> {
@@ -156,12 +276,13 @@ function conditions(source: RollupSource, filter: RollupFilter): RawBuilder<unkn
   if (filter.operatorId !== undefined) parts.push(sql`operator_id = ${filter.operatorId}`);
   if (filter.trainNumber !== undefined) parts.push(sql`train_number = ${filter.trainNumber}`);
   if (filter.lineName !== undefined) parts.push(sql`line_name = ${filter.lineName}`);
-  if (filter.landCode === "germany") {
-    parts.push(sql`land_code IS NOT NULL AND land_code <> 'foreign'`);
-  } else if (filter.landCode === "unassigned") {
-    parts.push(sql`land_code IS NULL`);
-  } else if (filter.landCode !== undefined) {
-    parts.push(sql`land_code = ${filter.landCode}`);
+  const land = landCondition(filter.landCode);
+  if (land !== null) {
+    parts.push(
+      HAS_STATION.has(source)
+        ? sql`stop_place_id IN (SELECT stop_place_id FROM stop_place_land WHERE ${land})`
+        : land,
+    );
   }
   if (filter.top !== undefined) parts.push(topCondition(source, filter, filter.top));
   return sql.join(parts, sql` AND `);
@@ -270,7 +391,7 @@ export async function readRollupSets(
       ? sql.join(columns.map((column) => sql`${sql.ref(column)} NULLS LAST`))
       : sql`${busiestOrder(columns)} LIMIT ${limit}`;
   const grouping = grouped ? sql` GROUP BY GROUPING SETS (${sets}) ORDER BY ${order}` : sql``;
-  const filtered = sql`${sql.table(source)} AS r WHERE ${conditions(source, filter)}`;
+  const filtered = sql`${rollupTable(source, filter.before)} AS r WHERE ${conditions(source, filter)}`;
   const result = await (groupings.length > 1
     ? sql<Record<string, unknown>>`
         WITH r AS MATERIALIZED (SELECT * FROM ${filtered}) SELECT ${select} FROM r${grouping}`
@@ -308,6 +429,20 @@ export async function readStation(
      WHERE s.stop_place_id = ${stopPlaceId}::uuid`.execute(db);
   const row = result.rows[0];
   return row ? { id: row.id, name: row.name, landCode: row.land_code } : null;
+}
+
+/** The display names of stations by stop place id; an id without a stop place is left out. */
+export async function readStationNames(
+  db: Kysely<DB>,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const result = await sql<{ id: string; name: string }>`
+    SELECT s.stop_place_id AS id, coalesce(d.name, s.name) AS name
+      FROM stop_place s
+      LEFT JOIN stop_place_display_name d ON d.stop_place_id = s.stop_place_id
+     WHERE s.stop_place_id = ANY(${[...ids]}::uuid[])`.execute(db);
+  return new Map(result.rows.map((row) => [row.id, row.name]));
 }
 
 export async function readLandNames(db: Kysely<DB>): Promise<Map<string, string>> {

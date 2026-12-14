@@ -4,8 +4,8 @@ import { STATUS_PATH } from "@gerlines/schema/status";
 import { Popover, PopoverContent } from "@gerlines/ui";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runAxe } from "../../test/helpers/axe.ts";
 import { STATUS_SAMPLE } from "./fixtures.ts";
 import { StatusPanelView } from "./StatusPanel.tsx";
 import { StatusTrigger } from "./StatusTrigger.tsx";
@@ -114,7 +114,7 @@ describe("status panel", () => {
     expect(
       screen.getByRole("link", { name: "All sources and licences" }).getAttribute("href"),
     ).toBe("/sources");
-    const results = await axe.run(
+    const results = await runAxe(
       document.querySelector("[data-slot=popover-content]") as HTMLElement,
       { rules: { region: { enabled: false } } },
     );

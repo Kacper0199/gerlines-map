@@ -1,0 +1,293 @@
+{
+  "identifier": "mow.DE-BW-HN-W282-20261112-001",
+  "sender": "DE-BW-HN-W282",
+  "sent": "2026-11-12T19:56:17+01:00",
+  "status": "Actual",
+  "msgType": "Alert",
+  "scope": "Public",
+  "code": ["DVN:21"],
+  "info": [
+    {
+      "language": "de",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Kampfmittelbeseitigung im Stadtkreis Heilbronn - Stadt Heilbronn",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Meiden Sie das betroffene Gebiet.<br/>Wählen Sie nur in Notfällen den Notruf 110 (Polizei) und 112 (Feuerwehr).<br/>Wir informieren Sie, wenn die Gefahr vorüber ist.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        },
+        { "valueName": "PHGEM", "value": "10851,10855,10858,100001" },
+        { "valueName": "ZGEM", "value": "10851,10855,10858,100001" },
+        { "valueName": "cellBroadcastId", "value": "ICQT13SN9Lce" }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "de-LS",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Weltkriegsbombe",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Meiden Sie das betroffene Gebiet.<br/>Wählen Sie nur in Notfällen den Notruf 110 (Polizei) und 112 (Feuerwehr).<br/>Wir informieren Sie, wenn die Gefahr vorüber ist.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "en",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Second World War bomb",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Avoid the affected area.<br/>Only call the emergency numbers 110 (police) and 112 (fire brigade) in emergencies.<br/>We will inform you when the danger has passed.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "ar",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "قنبلة من الحرب العالمية",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "تجنب المنطقة المتضررة.<br/>اتصل بالطوارئ على 110 (الشرطة) و112 (الدفاع المدني) في حالات الطوارئ فقط.<br/>سنقدم لك المعلومات اللازمة عند زوال الخطر.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "es",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Bomba de guerra mundial",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Evite la zona afectada.<br/>Llame al 110 (policía) y al 112 (bomberos), únicamente en caso de emergencia.<br/>Le informaremos cuando el peligro haya pasado.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "fr",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Bombe de guerre mondiale",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Évitez la zone touchée.<br/>Appelez les numéros d&apos;urgence 110 (police) et 112 (pompiers) uniquement en cas d&apos;urgence.<br/>Nous vous informerons lorsque le danger sera écarté.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "pl",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Bomba z czasów II wojny światowej",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Unikać obszaru dotkniętego zdarzeniem.<br/>Na numery alarmowe 110 (policja) i 112 (straż pożarna) dzwonić tylko w nagłych wypadkach.<br/>Poinformujemy Państwa, gdy zagrożenie minie.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "ru",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Снаряд времен Второй мировой войны",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Избегайте пребывания в пораженной зоне.<br/>Обращайтесь по телефонам 110 (полиция) и 112 (пожарная служба) только в экстренных случаях.<br/>Мы сообщим вам, когда опасность будет устранена.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    },
+    {
+      "language": "tr",
+      "category": ["Safety"],
+      "event": "Gefahreninformation",
+      "urgency": "Immediate",
+      "severity": "Minor",
+      "certainty": "Observed",
+      "eventCode": [{ "valueName": "profile:DE-BBK-EVENTCODE", "value": "BBK-EVC-079" }],
+      "headline": "Dünya savaşı bombası",
+      "description": "Kampfmittelbeseitigung im Stadtkreis Heilbronn – Evakuierungen und Straßensperrungen am 13. und 14. November<br/><br/>In der Schollenhalde wurden acht Bomben aus dem Zweiten Weltkrieg gefunden, die nicht vor Ort entschärft werden können. Sie werden am Freitag, den 13. November und Samstag, den 14. November, unter besonderen Sicherheitsvorkehrungen in den Krämerschlag nordwestlich von Frankenbach transportiert und dort kontrolliert gesprengt.<br/><br/>Information für die angrenzenden Gemeinden Leingarten, Neckarsulm-Obereisesheim, Untereisesheim:<br/>Es können laute Detonationsgeräusche wahrgenommen werden.<br/>Es kann nicht ausgeschlossen werden, dass es im Nahbereich zu Erschütterungen kommen kann.<br/><br/>Es besteht keine Gefahr!<br/>Es sind keine weiteren Maßnahmen notwendig.",
+      "instruction": "Etkilenen bölgeden kaçının.<br/>Sadece acil durumlarda 110 (polis) ve 112 (itfaiye) acil çağrı numaralarını arayın.<br/>Tehlike geçtiğinde sizi bilgilendireceğiz.<br/>Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei.",
+      "web": "www.heilbronn.de/lage",
+      "contact": "Stadt Heilbronn",
+      "parameter": [
+        {
+          "valueName": "instructionText",
+          "value": "Halten Sie die Notrufnummern von Feuerwehr und Polizei für Notrufe frei."
+        },
+        {
+          "valueName": "warnVerwaltungsbereiche",
+          "value": "081255008096,081255008065,081250058058"
+        },
+        { "valueName": "instructionCode", "value": "BBK-ISC-001 BBK-ISC-017 BBK-ISC-014" },
+        { "valueName": "sender_langname", "value": "Stadt Heilbronn - Feuerwehr" },
+        {
+          "valueName": "sender_signature",
+          "value": "Stadt Heilbronn - Feuerwehr\nBeethovenstraße 29\n74074 Heilbronn"
+        }
+      ],
+      "area": [{ "areaDesc": "Stadt Heilbronn" }]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "train-unknown",
+ "recording": "train-unknown",
+ "note": "a train the live engine does not hold",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [
+  {
+   "handle": "T1",
+   "kind": "train",
+   "label": "train the viewer has open"
+  }
+ ],
+ "injections": [],
+ "calls": [
+ {"tool":"train_status","input":{"train":"T1"},"result":{"ok":false,"tool":"train_status","error":{"code":"not_found","message":"The API has no data for this item. Say that it is missing; do not guess.","retryable":false,"retryAfterSeconds":null,"issues":[],"httpStatus":404,"apiCode":"not_found"},"routes":["/api/v1/trains/{id}"],"fetchedAt":"2026-10-25T17:00:12+01:00"}}
+ ]
+}

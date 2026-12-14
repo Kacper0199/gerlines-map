@@ -156,7 +156,8 @@ export function indexByAlignment(
   after: number,
 ): number | undefined {
   if (alignment.kind === "sequence") {
-    const index = (stop.stopSequence ?? -1) - alignment.shift;
+    if (stop.stopSequence === null) return undefined;
+    const index = stop.stopSequence - alignment.shift;
     const valid = index > after && index < run.trip.stopPlaces.length;
     return valid && delayAt(run, stop, index) !== null ? index : undefined;
   }

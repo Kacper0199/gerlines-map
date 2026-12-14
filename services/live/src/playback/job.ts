@@ -84,6 +84,31 @@ export function parseRenderJob(args: readonly string[], wallNow: number): Render
   };
 }
 
+export interface SetsJob {
+  readonly cache: string;
+  readonly packs: string;
+  readonly nice: number;
+}
+
+/** `live playback sets` options: the cache whose windows get their pack sets and the packs they are built from. */
+export function parseSetsJob(args: readonly string[]): SetsJob {
+  const { values } = parseArgs({
+    args: [...args],
+    options: {
+      cache: { type: "string" },
+      packs: { type: "string" },
+      nice: { type: "string" },
+    },
+  });
+  const niceText = values.nice ?? String(DEFAULT_PLAYBACK_NICE);
+  if (!/^\d{1,2}$/.test(niceText) || Number(niceText) > 19) throw new Error("--nice takes 0 to 19");
+  return {
+    cache: directory(values.cache, "--cache"),
+    packs: directory(values.packs, "--packs"),
+    nice: Number(niceText),
+  };
+}
+
 /** 127.0.0.0/8, ::1 and localhost. */
 export function isLoopback(host: string): boolean {
   if (host === "localhost" || host === "::1") return true;

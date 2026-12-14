@@ -1,5 +1,6 @@
 import { liveKeyPath } from "@gerlines/schema/constants";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { apiFetch } from "../api-fetch.ts";
 import { loadTrainSchema } from "../schema-loaders.ts";
 import type { FetchLike } from "./use-train-detail.ts";
 
@@ -150,7 +151,7 @@ export function useTripOfKey(
     let timer: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
     const load = async () => {
-      const fetcher = fetchRef.current ?? ((input, init) => globalThis.fetch(input, init));
+      const fetcher = fetchRef.current ?? ((input, init) => apiFetch(input, init));
       const result = await fetchTripOfKey(key, {
         fetch: fetcher,
         signal: controller.signal,

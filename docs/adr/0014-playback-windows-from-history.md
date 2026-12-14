@@ -1,8 +1,8 @@
 # ADR-0014: Playback of past hours as pre-rendered windows in the live frame format
 
 ## Status
-Accepted (2026-11-08): proposed with WP-7.6a; accepted once the timeline UI of WP-7.6b was merged and the
-S2 design review passed playback 15 of 15 on screen.
+Accepted (2026-11-08): proposed with WP-7.6a; accepted once the timeline UI of WP-7.6b was merged and playback was
+checked on screen.
 
 ## Context
 WP-7.6 lets a visitor pick a past moment and watch every train run as it ran, with play, pause and a speed from

@@ -9,7 +9,7 @@ const ROUTE = { passed: Float32Array.from([8, 50, 0]), ahead: AHEAD };
 
 function setup() {
   let now = 1000;
-  const camera = { go: vi.fn(() => FLIGHT), release: vi.fn() };
+  const camera = { go: vi.fn(() => FLIGHT), release: vi.fn(), flatten: vi.fn() };
   const moment = new SelectionMoment(camera, () => now);
   return {
     moment,
@@ -80,7 +80,11 @@ describe("SelectionMoment", () => {
   });
 
   it("draws nothing for a cut, the route shows whole", () => {
-    const camera = { go: vi.fn(() => ({ ...FLIGHT, durationMs: 0 })), release: vi.fn() };
+    const camera = {
+      go: vi.fn(() => ({ ...FLIGHT, durationMs: 0 })),
+      release: vi.fn(),
+      flatten: vi.fn(),
+    };
     const moment = new SelectionMoment(camera, () => 1000);
     moment.select("live:1");
     moment.frame(FRAME, "3/7");
@@ -104,11 +108,12 @@ describe("SelectionMoment", () => {
     expect(t.moment.drawn(ROUTE)).toBe(ROUTE);
   });
 
-  it("releases the camera when the tilt switch goes off, not when it goes on", () => {
+  it("flattens the camera when the tilt switch goes off, not when it goes on, and keeps the camera", () => {
     const t = setup();
     t.moment.tiltSwitched(true);
-    expect(t.camera.release).not.toHaveBeenCalled();
+    expect(t.camera.flatten).not.toHaveBeenCalled();
     t.moment.tiltSwitched(false);
-    expect(t.camera.release).toHaveBeenCalledTimes(1);
+    expect(t.camera.flatten).toHaveBeenCalledTimes(1);
+    expect(t.camera.release).not.toHaveBeenCalled();
   });
 });

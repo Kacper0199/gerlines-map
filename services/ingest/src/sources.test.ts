@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bucketCeiling, IRIS_PLAN_LIMIT_PER_MINUTE } from "./db-apis/limits.ts";
-import { IRIS_LONG_DISTANCE_COVER } from "./db-apis/stations.ts";
+import { IRIS_COVER_LANDS, IRIS_LONG_DISTANCE_COVER } from "./db-apis/stations.ts";
 import { redactText, redactUrl } from "./redact.ts";
 import { dbApiSources, PROVIDER_LIMITS, recorderSources } from "./sources.ts";
 
@@ -88,7 +88,8 @@ describe("dbApiSources", () => {
   const iris = sources.filter((source) => source.provider === "db-timetables");
 
   it("polls the long-distance cover: full changes every 3 minutes, the next hour's plan hourly (D-041)", () => {
-    expect(IRIS_LONG_DISTANCE_COVER.filter((station) => station.role === "cover")).toHaveLength(50);
+    expect(IRIS_LONG_DISTANCE_COVER.filter((station) => station.role === "cover")).toHaveLength(94);
+    expect(IRIS_LONG_DISTANCE_COVER).toHaveLength(100);
     expect(IRIS_LONG_DISTANCE_COVER.map((station) => station.eva)).toContain(8098160);
     expect(new Set(IRIS_LONG_DISTANCE_COVER.map((station) => station.eva)).size).toBe(
       IRIS_LONG_DISTANCE_COVER.length,
@@ -106,7 +107,7 @@ describe("dbApiSources", () => {
     expect(sources.map((source) => source.id)).toContain("db-fasta-facilities");
   });
 
-  it("sends the keys only as headers, over https, and redacts both everywhere", () => {
+  it("sends the keys only as headers, over https, and redacts both everywhere", async () => {
     const plan = sources.find((source) => source.id === "db-iris-plan-8000105");
     for (const source of sources) {
       const urls = [source.url ?? "", source.urlAt?.(Date.parse("2026-10-25T23:06:00Z")) ?? ""];
@@ -126,16 +127,22 @@ describe("dbApiSources", () => {
     const plans =
       "https://apis.deutschebahn.com/db-api-marketplace/apis/timetables/v1/plan/8000105";
     expect(plan?.urlAt?.(at)).toBe(`${plans}/261026/03`);
-    expect(plan?.catchUpUrlsAt?.(at)).toEqual([
+    expect(plan?.catchUpUrlsAt).toBeUndefined();
+    const owed = (await plan?.catchUp?.owed("/nonexistent", "db-iris-plan-8000105", at)) ?? [];
+    expect(owed.map((item) => item.url).slice(-4)).toEqual([
       `${plans}/261026/00`,
       `${plans}/261026/01`,
       `${plans}/261026/02`,
+      `${plans}/261026/03`,
     ]);
-    for (const url of plan?.catchUpUrlsAt?.(at) ?? []) {
-      expect(url).not.toContain(dbCredentials.apiKey);
+    for (const item of owed) {
+      expect(item.url).not.toContain(dbCredentials.apiKey);
+      expect(item.url).not.toContain(dbCredentials.clientId);
     }
     const fchg = sources.find((source) => source.id === "db-iris-fchg-8000105");
-    expect(fchg?.catchUpUrlsAt).toBeUndefined();
+    expect(fchg?.catchUp).toBeUndefined();
+    const plansOf = iris.filter((source) => source.id.startsWith("db-iris-plan-"));
+    expect(new Set(plansOf.map((source) => source.catchUp?.pacer)).size).toBe(1);
   });
 
   it("declares every IRIS source with the timetable root so a wrong answer is recorded as invalid", () => {
@@ -148,9 +155,61 @@ describe("dbApiSources", () => {
     expect(limit).toBeDefined();
     const ceiling = limit ? bucketCeiling(limit) : Number.POSITIVE_INFINITY;
     expect(perMinute).toBeLessThanOrEqual(ceiling);
-    expect(perMinute).toBeCloseTo((55 * 60_000) / 180_000 + 55 / 60, 5);
+    expect(perMinute).toBeCloseTo((100 * 60_000) / 180_000 + 100 / 60, 5);
+    expect(perMinute).toBeCloseTo(35, 5);
     expect(ceiling).toBeLessThanOrEqual(IRIS_PLAN_LIMIT_PER_MINUTE * 0.7);
     for (const source of iris) expect(source.offsetMs).toBeLessThan(source.periodMs);
+  });
+
+  it("covers every Land with at least two stations, ordered by the greedy cover first", () => {
+    const cover = IRIS_LONG_DISTANCE_COVER.filter((station) => station.role === "cover");
+    const landOf = new Map(
+      Object.entries(IRIS_COVER_LANDS).flatMap(([land, evas]) =>
+        evas.map((eva): [number, string] => [eva, land]),
+      ),
+    );
+    expect([...landOf.keys()].sort()).toEqual(cover.map((station) => station.eva).sort());
+    const lands = new Map<string, string[]>();
+    for (const station of cover) {
+      const land = landOf.get(station.eva) ?? "";
+      lands.set(land, [...(lands.get(land) ?? []), station.label]);
+    }
+    expect([...lands.keys()].sort()).toEqual(
+      [
+        "BB",
+        "BE",
+        "BW",
+        "BY",
+        "HB",
+        "HE",
+        "HH",
+        "MV",
+        "NI",
+        "NW",
+        "RP",
+        "SH",
+        "SL",
+        "SN",
+        "ST",
+        "TH",
+      ].map((code) => `DE-${code}`),
+    );
+    for (const [land, labels] of lands) expect(labels.length, land).toBeGreaterThanOrEqual(2);
+    expect(lands.get("DE-NW")).toHaveLength(12);
+    expect(lands.get("DE-MV")).toContain("Greifswald");
+    expect(lands.get("DE-SH")).toEqual(["Neumünster", "Heide(Holst)", "Schleswig", "Niebüll"]);
+    expect(lands.get("DE-SL")).toEqual(["Saarbrücken Hbf", "Homburg(Saar)Hbf"]);
+    expect(lands.get("DE-HB")).toEqual(["Bremen Hbf", "Bremerhaven Hbf"]);
+  });
+
+  it("holds no station that answers nothing: Greifswald in the place of Emmerich(Gr), whose answers were all empty", () => {
+    const evas = IRIS_LONG_DISTANCE_COVER.map((station) => station.eva);
+    expect(evas).not.toContain(8001774);
+    expect(evas.indexOf(8010139)).toBe(49);
+    const plan = iris.find((source) => source.id === "db-iris-plan-8010139");
+    const fchg = iris.find((source) => source.id === "db-iris-fchg-8010139");
+    expect(plan?.offsetMs).toBe(Math.floor((49 * 3_600_000) / 100));
+    expect(fchg?.offsetMs).toBe(Math.floor((49 * 180_000) / 100));
   });
 
   it("checks StaDa's daily full list as a JSON document, so an HTML or error body is stored as invalid", () => {

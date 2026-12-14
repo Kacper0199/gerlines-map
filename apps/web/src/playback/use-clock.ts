@@ -1,4 +1,4 @@
-import { LOCALE_TAGS } from "@gerlines/i18n";
+import { LOCALE_TAGS, timetableClock } from "@gerlines/i18n";
 import { useLocale } from "@gerlines/i18n/react";
 import { useCallback, useMemo } from "react";
 
@@ -16,5 +16,5 @@ export function useClockWithSeconds(): (seconds: number) => string {
       }),
     [locale],
   );
-  return useCallback((seconds) => formatter.format(seconds * 1000), [formatter]);
+  return useCallback((seconds) => timetableClock(formatter.format(seconds * 1000)), [formatter]);
 }

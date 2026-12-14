@@ -57,7 +57,7 @@ function Terrain() {
   return (
     <>
       <rect width="104" height="64" fill={c("map-land")} />
-      <path d="M0 64 L26 30 L40 40 L62 12 L88 38 L104 26 V64Z" fill={c("map-green")} />
+      <path d="M0 64 L26 30 L40 40 L62 12 L88 38 L104 26 V64Z" fill={c("map-wood")} />
       <g fill={c("map-label")} opacity="0.28">
         <path d="M26 30 L40 40 L34 64 L18 64Z" />
         <path d="M62 12 L88 38 L80 64 L58 64 L66 34Z" />

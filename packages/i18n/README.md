@@ -1,17 +1,19 @@
 # @gerlines/i18n
 
-Messages in English, German and Polish, compiled with Paraglide JS 2 ([ADR 0010](../../docs/adr/0010-frontend-stack.md)). The map stays mounted when the language changes: the locale switch never reloads the page.
+Messages in English, German, Czech, Danish, Spanish, French, Italian, Dutch and Polish, compiled with Paraglide JS 2 (measured in `spikes/sp-5-i18n`). The map stays mounted when the language changes: the locale switch never reloads the page.
 
 ## What is here
 
 | Path | What |
 | --- | --- |
-| `messages/{en,de,pl}.json` | every UI string, one flat key per string (`card_platform_changed`), plurals as Paraglide variants |
+| `messages/{en,de,cs,da,es,fr,it,nl,pl}.json` | every UI string, one flat key per string (`card_platform_changed`), plurals as Paraglide variants |
 | `project.inlang/settings.json` | locales and the message format plugin, read from `node_modules` so compiling needs no network |
 | `project.inlang/paraglide.config.js` | compiler options shared by the CLI and the Vite plugin: client only, strategy `localStorage`, `preferredLanguage`, `baseLocale`, one module per message |
 | `src/paraglide/` | generated, git-ignored and excluded from Biome by `biome.json`; `pnpm --filter @gerlines/i18n compile` (turbo runs it before `typecheck` and `test`) |
 | `src/locale.ts` | the locale store: `currentLocale`, `changeLocale`, `subscribeLocale`, locale names and BCP 47 tags |
 | `src/copy-lint.ts` | the copy lint as a pure function (`lintCopy`), with `copy-lint.test.ts`; the command is `scripts/lint-copy.ts` at the repository root |
+| `same-as-english.json` | keys that may read exactly as in English: `*` for every language (names, units), one list per locale for words the language shares with English |
+| `scripts/locale-tool.ts` | the translation tool, see Adding or updating a language |
 | `copy-lint.allow.json` | allow list for the copy lint, empty by default: `{ "allow": [{ "key", "rule", "locale"?, "reason" }] }` |
 | `src/copy.ts` | `copyFor(locale)`: every string of the entry (shell, card, legend, map error, attribution) in one nested object, built once per locale |
 | `src/copy-stats.ts`, `copy-legal.ts`, `copy-journeys.ts`, `copy-predict.ts`, `copy-playback.ts`, `copy-profile.ts`, `copy-status.ts` and their hooks `src/stats.ts`, `legal.ts`, `journeys.ts`, `predict.ts`, `playback.ts`, `profile.ts`, `status.ts` | the statistics, legal, planner, forecast, playback, segment profile and data status strings and `useStatsCopy()`, `useLegalCopy()`, `useJourneysCopy()`, `usePredictCopy()`, `usePlaybackCopy()`, `useProfileCopy()`, `useStatusCopy()` (subpaths `@gerlines/i18n/stats`, `/legal`, `/journeys`, `/predict`, `/playback`, `/profile`, `/status`): imported only by the lazily loaded panels, pages and card blocks, so their messages stay out of the entry chunk; the entry copy keeps `stats.open`, `journeys.open` and the four footer links of `legal` |
@@ -65,8 +67,28 @@ comes from the browser, then English.
 
 ## Add a message or a language
 
-1. Add the key to `messages/en.json`, then to `de.json` and `pl.json` (same placeholders; `messages.test.ts` fails
+1. Add the key to `messages/en.json`, then to the other eight files (same placeholders; `messages.test.ts` fails
    otherwise). Polish plurals need `one`, `few`, `many` and `other`.
 2. Expose it in `src/copy.ts` (or the lazy `copy-*.ts` of its panel; `scripts/lint-copy.ts` lists the wiring files) under the matching section and run `pnpm turbo run lint typecheck test --filter=@gerlines/i18n`.
 3. A new language needs its code in `project.inlang/settings.json`, `LOCALE_NAMES` and `LOCALE_TAGS` in `src/locale.ts`,
    its plural categories in `messages.test.ts` and a file in `messages/`. Each language costs about 0.9 KB gzip.
+
+## Adding or updating a language
+
+The picker order is the order of `locales` in `project.inlang/settings.json`: English, German, then the rest by their own
+names in alphabetical order. A new locale also needs its name and BCP 47 tag in `src/locale.ts`. English is the source;
+German and Polish are the reference translations. `node packages/i18n/scripts/locale-tool.ts`:
+
+- `chunks <locale> --out <dir> [--size 250]` writes the keys the locale lacks, with the English, German and Polish text,
+  into `<locale>-NN.source.json` files; `--since <git ref>` limits them to English keys added or changed since that ref.
+- `merge <locale> <files...>` merges translated chunks (`key: message`) into `messages/<locale>.json` in English key order.
+- `check [locales]` reports missing or extra keys, placeholders, plural shapes and categories (`Intl.PluralRules` of the
+  locale), copy rule characters, soft hyphens, outer spaces, and text that reads as in English without an entry in
+  `same-as-english.json`. `allow-same <locale> <keys.json>` adds such entries.
+- `lengths [locales] [--ratio 1.5] [--max 24]` lists short English strings (buttons, tabs, chips) that grew a lot.
+- `drop-changed --since <git ref> [locales]` removes from the new locales the keys whose English changed, so `chunks`
+  offers them again.
+
+To catch up after keys were added in English, German and Polish only: `chunks <locale> --out <dir>` for each new
+locale, translate, `merge`, `check`, then `pnpm --filter @gerlines/i18n test`. The only apostrophe the copy lint accepts
+is the typographic one inside a word (French and Italian elision, `l’arrêt`).

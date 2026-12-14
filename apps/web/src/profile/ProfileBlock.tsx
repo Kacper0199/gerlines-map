@@ -1,13 +1,18 @@
 import { LOCALE_TAGS } from "@gerlines/i18n";
 import { useProfileCopy } from "@gerlines/i18n/profile";
 import { useFormatters, useLocale } from "@gerlines/i18n/react";
+import { useTrainCardCopy } from "@gerlines/i18n/train-card";
 import type { StatsTrainSegments } from "@gerlines/schema/stats";
-import { Button, Notice, ToggleGroup, ToggleGroupItem } from "@gerlines/ui";
-import { Layers } from "lucide-react";
+import { STATS_SEGMENT_MIN_RUNS } from "@gerlines/schema/stats";
+import { Button, InfoTip, Notice, ToggleGroup, ToggleGroupItem } from "@gerlines/ui";
+import { ProfileIcon } from "@gerlines/ui/icons";
 import { useAppStore } from "../state/store.ts";
 import { useCooldown } from "../stats/use-cooldown.ts";
+import type { ProfileLeg } from "./model.ts";
 import { ProfileLegend } from "./ProfileLegend.tsx";
 import { ProfileLegList } from "./ProfileLegList.tsx";
+import { ProfileStrip } from "./ProfileStrip.tsx";
+import { allTrainsOnly, profileStrip } from "./strip.ts";
 import type { ProfileCardSubject } from "./subject.ts";
 import { useProfileLegs } from "./use-profile-legs.ts";
 import { useProfileRange } from "./use-profile-range.ts";
@@ -23,29 +28,133 @@ function Groups({ data }: { data: StatsTrainSegments }) {
   return (
     <>
       {shown ? (
-        <p className="type-caption text-ink-muted">
+        <span>
           {profile
             .group(badge, shown.operator?.name ?? "", profile.runs(shown.runs))
             .replace(/ {2,}/g, " ")}
-        </p>
+        </span>
       ) : null}
-      {others > 0 ? <p className="type-caption text-ink-muted">{profile.others(others)}</p> : null}
+      {others > 0 ? <span>{profile.others(others)}</span> : null}
     </>
   );
 }
 
-function Body({ subject }: { subject: ProfileCardSubject }) {
+/**
+ * Where this train has too few runs, the strip shows all trains in neutral: one line says so. When no section has runs
+ * enough, the line only counts them, as the strip's own label then says all trains are shown.
+ */
+function useFallbackText(legs: readonly ProfileLeg[]): string | null {
+  const { profile } = useProfileCopy();
+  const card = useTrainCardCopy();
+  const quantile = useAppStore((state) => state.profileQuantile);
+  const strip = profileStrip(legs, quantile);
+  const { fallback } = strip;
+  if (fallback === null) return null;
+  const runs = profile.runs(fallback.trainRuns);
+  const min = String(STATS_SEGMENT_MIN_RUNS);
+  return allTrainsOnly(strip) ? card.depthTooFew(runs, min) : profile.fallback(runs, min);
+}
+
+/** Where the map shows the profile, its colour scale and the curtain sit behind the info tip of that line. */
+function OnMap({ curtain }: { curtain: boolean }) {
   const copy = useProfileCopy();
-  const { profile } = copy;
+  const card = useTrainCardCopy();
+  const theme = useAppStore((state) => state.theme);
+  return (
+    <p data-slot="profile-on-map" className="type-caption flex items-center gap-1 text-ink-muted">
+      {card.profileOnMap}
+      <InfoTip label={card.depthMapInfo} align="start" className="-my-1">
+        <ProfileLegend
+          copy={copy.profile}
+          theme={theme}
+          unit={copy.delay.minutes}
+          curtain={curtain}
+        />
+      </InfoTip>
+    </p>
+  );
+}
+
+/** One line over the strip, the period or why all trains are shown; the group, the ids and the method behind info. */
+function ProfileHead({
+  period,
+  fallback,
+  data,
+  otherIds,
+}: {
+  period: string;
+  fallback: string | null;
+  data: StatsTrainSegments | null;
+  otherIds: number;
+}) {
+  const { profile } = useProfileCopy();
+  return (
+    <div className="flex items-start gap-1">
+      {fallback === null ? (
+        <p className="type-caption pt-1 text-ink-muted">{period}</p>
+      ) : (
+        <p data-slot="profile-fallback" className="type-caption pt-1 text-ink">
+          {fallback}
+        </p>
+      )}
+      <InfoTip label={profile.infoLabel}>
+        <span className="flex flex-col gap-1.5">
+          {fallback === null ? null : <span>{period}</span>}
+          {data === null ? null : <Groups data={data} />}
+          {otherIds > 0 ? <span>{profile.idsDiffer(otherIds)}</span> : null}
+          <span>{profile.note}</span>
+        </span>
+      </InfoTip>
+    </div>
+  );
+}
+
+/** The strip, where the map shows it, and the list of every leg. */
+function Figures({
+  legs,
+  placed,
+  current,
+}: {
+  legs: readonly ProfileLeg[];
+  placed: boolean;
+  current: number | null;
+}) {
+  const copy = useProfileCopy();
   const locale = LOCALE_TAGS[useLocale()];
   const theme = useAppStore((state) => state.theme);
   const quantile = useAppStore((state) => state.profileQuantile);
+  return (
+    <>
+      {placed ? null : <p className="type-caption text-ink-muted">{copy.profile.notPlaced}</p>}
+      <ProfileStrip
+        legs={legs}
+        quantile={quantile}
+        theme={theme}
+        current={current}
+        unit={copy.delay.minutes}
+        locale={locale}
+      />
+      {placed ? <OnMap curtain /> : null}
+      <ProfileLegList
+        legs={legs}
+        copy={copy.profile}
+        unit={copy.delay.minutes}
+        locale={locale}
+        theme={theme}
+      />
+    </>
+  );
+}
+
+function Body({ subject, current }: { subject: ProfileCardSubject; current: number | null }) {
+  const { profile } = useProfileCopy();
   const view = useAppStore((state) => state.profileView);
   const routeStops = useAppStore((state) => state.routeStops);
   const retry = useAppStore((state) => state.retryProfile);
   const range = useProfileRange();
   const { day } = useFormatters();
   const built = useProfileLegs(subject, view.state === "ready" ? view.data : null, routeStops);
+  const fallback = useFallbackText(built?.legs ?? []);
   const waiting = useCooldown(view.state === "failed" ? view.retryAfterS : undefined, view);
   if (view.state === "idle" || view.state === "loading") {
     return (
@@ -73,35 +182,17 @@ function Body({ subject }: { subject: ProfileCardSubject }) {
   const empty = view.data.segments.length === 0;
   const from = day(Date.parse(`${range.from}T12:00:00Z`));
   const to = day(Date.parse(`${range.to}T12:00:00Z`));
+  const period = profile.period(from, to);
   return (
     <>
-      <p className="type-caption text-ink-muted">{profile.period(from, to)}</p>
-      {empty ? <p className="type-body">{profile.empty}</p> : <Groups data={view.data} />}
-      {empty ? null : (
-        <>
-          {built.placed ? null : <p className="type-caption text-ink-muted">{profile.notPlaced}</p>}
-          <ProfileLegend
-            copy={profile}
-            theme={theme}
-            unit={copy.delay.minutes}
-            curtain={built.placed}
-          />
-          <ProfileLegList
-            legs={built.legs}
-            quantile={quantile}
-            copy={profile}
-            unit={copy.delay.minutes}
-            locale={locale}
-            theme={theme}
-          />
-          {built.sameNameOtherIds > 0 ? (
-            <p className="type-caption text-ink-muted">
-              {profile.idsDiffer(built.sameNameOtherIds)}
-            </p>
-          ) : null}
-          <p className="type-caption text-ink-muted">{profile.note}</p>
-        </>
-      )}
+      <ProfileHead
+        period={period}
+        fallback={empty ? null : fallback}
+        data={empty ? null : view.data}
+        otherIds={built.sameNameOtherIds}
+      />
+      {empty ? <p className="type-body">{profile.empty}</p> : null}
+      {empty ? null : <Figures legs={built.legs} placed={built.placed} current={current} />}
     </>
   );
 }
@@ -115,9 +206,7 @@ function Body({ subject }: { subject: ProfileCardSubject }) {
 export default function ProfileBlock({ subject }: { subject: ProfileCardSubject }) {
   const { profile } = useProfileCopy();
   const on = useAppStore((state) => state.profileOn);
-  const quantile = useAppStore((state) => state.profileQuantile);
   const setOn = useAppStore((state) => state.setProfileOn);
-  const setQuantile = useAppStore((state) => state.setProfileQuantile);
   return (
     <section aria-label={profile.title} className="flex flex-col gap-2 border-t px-4 pt-3 pb-3">
       <div className="flex items-center justify-between gap-3">
@@ -127,30 +216,45 @@ export default function ProfileBlock({ subject }: { subject: ProfileCardSubject 
           aria-pressed={on}
           onClick={() => setOn(!on)}
         >
-          <Layers aria-hidden="true" />
+          <ProfileIcon aria-hidden="true" />
           {on ? profile.close : profile.open}
         </Button>
       </div>
-      {on ? (
-        <>
-          <ToggleGroup
-            aria-label={profile.measure.label}
-            value={[quantile]}
-            onValueChange={(value) => {
-              if (value[0] === "median" || value[0] === "p80") setQuantile(value[0]);
-            }}
-            className="w-full shadow-none"
-          >
-            <ToggleGroupItem value="median" className="h-target flex-1">
-              {profile.measure.median}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="p80" className="h-target flex-1">
-              {profile.measure.p80}
-            </ToggleGroupItem>
-          </ToggleGroup>
-          <Body subject={subject} />
-        </>
-      ) : null}
+      {on ? <ProfileContent subject={subject} /> : null}
     </section>
+  );
+}
+
+/** The measure switch and the answer of the profile that is on: the period, the legend and every leg. */
+export function ProfileContent({
+  subject,
+  current = null,
+}: {
+  subject: ProfileCardSubject;
+  /** The section the train is on, as an index into the subject's stops; null when it is not under way. */
+  current?: number | null;
+}) {
+  const { profile } = useProfileCopy();
+  const quantile = useAppStore((state) => state.profileQuantile);
+  const setQuantile = useAppStore((state) => state.setProfileQuantile);
+  return (
+    <>
+      <ToggleGroup
+        aria-label={profile.measure.label}
+        value={[quantile]}
+        onValueChange={(value) => {
+          if (value[0] === "shares" || value[0] === "minutes") setQuantile(value[0]);
+        }}
+        className="w-full shadow-none"
+      >
+        <ToggleGroupItem value="shares" className="h-target flex-1">
+          {profile.measure.shares}
+        </ToggleGroupItem>
+        <ToggleGroupItem value="minutes" className="h-target flex-1">
+          {profile.measure.minutes}
+        </ToggleGroupItem>
+      </ToggleGroup>
+      <Body subject={subject} current={current} />
+    </>
   );
 }

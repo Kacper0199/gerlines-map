@@ -93,7 +93,7 @@ class PhotoRecord(Strict):
     licence_name: Text
     licence_url: HttpUrl | None = None
     attribution_required: bool
-    found_by: Literal["wikidata-p18", "commons-category"]
+    found_by: Literal["wikidata-p18", "commons-category", "commons-file"]
     retrieved_at: datetime
     focus: tuple[Fraction, Fraction] = (0.5, 0.5)
     approval: Approval

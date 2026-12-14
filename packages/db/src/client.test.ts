@@ -13,9 +13,16 @@ describe("poolConfig", () => {
     ).toMatchObject({ statement_timeout: 30_000, query_timeout: 35_000, max: 10 });
   });
 
+  it("passes a lock timeout, so a statement queued behind a lock fails instead of waiting", () => {
+    expect(
+      poolConfig({ databaseUrl: "postgres://u@h/db", applicationName: "x", lockTimeoutMs: 5_000 }),
+    ).toMatchObject({ lock_timeout: 5_000 });
+  });
+
   it("leaves the timeouts out when none are asked for", () => {
     const config = poolConfig({ databaseUrl: "postgres://u@h/db", applicationName: "x" });
     expect("statement_timeout" in config).toBe(false);
+    expect("lock_timeout" in config).toBe(false);
     expect("query_timeout" in config).toBe(false);
     expect("connectionTimeoutMillis" in config).toBe(false);
   });

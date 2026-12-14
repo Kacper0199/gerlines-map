@@ -1,7 +1,7 @@
 # @gerlines/live-frame
 
 Binary contracts between the live engine (`services/live`) and the client worker: keyframes, deltas, the head and
-shape packs. [FORMAT.md](FORMAT.md) is the specification (version 1.4); this package encodes, decodes and validates
+shape packs. [FORMAT.md](FORMAT.md) is the specification (version 1.5); this package encodes, decodes and validates
 it, in Node and in browsers (no Node or DOM API in `src`).
 
 ## Use
@@ -59,9 +59,10 @@ lists them. They cover every kind, both shape id forms with the shape epoch, fie
 removal-only delta, sections at odd offsets, a 1.3 keyframe and delta with the vehicle columns (`keyframe-vehicle`,
 `delta-vehicle`), a 1.3 keyframe with an unknown section and a 1.2 delta with unknown sections that 1.0 must read, the 1.1 head counts (one head with counts, one with rows of an unknown metric and category that decoders skip),
 the head right after a timetable change or a restart (no delta at the keyframe), the 1.4 head with pack sets
-(`head-pack-sets`) and the 1.4 compact pack (`shape-pack-compact`, the stub pack in the compact coding), and fifteen
+(`head-pack-sets`), the 1.4 compact pack (`shape-pack-compact`, the stub pack in the compact coding) and the 1.5
+pack with a simplified shape (`shape-pack-simplified`), and sixteen
 invalid inputs (one per decoder rule family: container, critical section, head gap, head count order, delta base, stop
-flags, one-stop plan, shape epoch, pack arc length, compact pack arc length). Another implementation of the format passes when it
+flags, one-stop plan, shape epoch, pack arc length, compact pack arc length, a simplified shape without limits). Another implementation of the format passes when it
 decodes each `.bin` to its JSON, also from an odd byte offset, and encodes each valid JSON to its `.bin` (except
 `keyframe-unaligned` and the future-version vectors, which encoders do not write).
 

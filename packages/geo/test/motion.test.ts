@@ -5,10 +5,13 @@ import { DEFAULT_CONTROLLER, TrainMotion } from "../src/motion.ts";
 import { buildMotionPlan, type MotionPlan, type PlanStop } from "../src/plan.ts";
 import type { TrainDynamics } from "../src/profile.ts";
 import { createShape, type Shape } from "../src/shape.ts";
-import { FRANKFURT_MERCATOR, PROPERTY_SEED } from "./arbitraries.ts";
+import { FRANKFURT_MERCATOR, PROPERTY_SEED, propertyRuns } from "./arbitraries.ts";
 import { type FrameRecord, type PlanUpdate, simulateFrames } from "./simulate.ts";
 
 const DYNAMICS: TrainDynamics = { maxSpeed: 44.4, acceleration: 0.7, deceleration: 0.8 };
+const TOP_SPEED_BOUND = 1.1 * DYNAMICS.maxSpeed;
+const CHASE_SPEED_BOUND = 1.25 * DYNAMICS.maxSpeed;
+const CHASE_DISTANCE = 1000;
 const FPS = 60;
 
 function straightShape(lengthMetres: number): Shape {
@@ -129,12 +132,103 @@ describe("TrainMotion updates", () => {
   it("catches up within the speed bound when the target jumps ahead", () => {
     const motion = new TrainMotion(SHAPE, plan(STOPS), 0);
     const frames = run(motion, [{ time: 900, plan: plan(delayed(STOPS, -45, 1)) }], 1290);
-    const bound = (f: FrameRecord) =>
-      DEFAULT_CONTROLLER.speedFactor * f.targetV + DEFAULT_CONTROLLER.speedOffset;
-    expect(frames.every((f) => f.v <= bound(f) + 1e-9)).toBe(true);
+    expect(frames.every((f) => f.v <= CHASE_SPEED_BOUND + 1e-9)).toBe(true);
     expect(frames.every((f) => f.alpha === 1 || f.time < 1)).toBe(true);
     const last = frames[frames.length - 1] as FrameRecord;
     expect(Math.abs(last.targetS - last.s)).toBeLessThan(1);
+  });
+
+  it("is drawn at most 1.25 times the top speed far behind a target at top speed, 1.1 times within 1 km", () => {
+    const slow: PlanStop[] = [
+      { s: 0, departure: 100 },
+      { s: 40_000, arrival: 1150 },
+    ];
+    const fast: PlanStop[] = [
+      { s: 0, departure: 100 },
+      { s: 40_000, arrival: 1063 },
+    ];
+    const motion = new TrainMotion(SHAPE, plan(slow), 0);
+    const frames = run(motion, [{ time: 500, plan: plan(fast) }], 1100);
+    const chasing = frames.filter((f) => f.time > 520 && f.time < 540);
+    expect(Math.min(...chasing.map((f) => f.targetV))).toBeGreaterThan(0.99 * DYNAMICS.maxSpeed);
+    expect(Math.min(...chasing.map((f) => f.targetS - f.s))).toBeGreaterThan(CHASE_DISTANCE);
+    expect(Math.max(...chasing.map((f) => f.v))).toBeGreaterThan(TOP_SPEED_BOUND);
+    expect(frames.every((f) => f.v <= CHASE_SPEED_BOUND + 1e-9)).toBe(true);
+    const near = frames.filter((f, n) => {
+      const before = frames[n - 1];
+      return before !== undefined && f.targetS - f.s <= CHASE_DISTANCE && f.v > before.v;
+    });
+    expect(near.every((f) => f.v <= TOP_SPEED_BOUND + 1e-9)).toBe(true);
+    const last = frames[frames.length - 1] as FrameRecord;
+    expect(Math.abs(last.targetS - last.s)).toBeLessThan(1);
+  });
+
+  it("keeps to the speed limit of the leg the display is in", () => {
+    const limited = (arrival: number) =>
+      buildMotionPlan({
+        stops: [
+          { s: 0, departure: 100 },
+          { s: 12_000, arrival, departure: arrival + 60 },
+          { s: 30_000, arrival: arrival + 700 },
+        ],
+        dynamics: DYNAMICS,
+        legSpeedLimits: [20, undefined],
+      });
+    const motion = new TrainMotion(SHAPE, limited(950), 0);
+    const frames = run(motion, [{ time: 400, plan: limited(760) }], 760);
+    const behind = frames.filter((f) => f.time > 420 && f.time < 520);
+    expect(Math.min(...behind.map((f) => f.targetS - f.s))).toBeGreaterThan(50);
+    expect(Math.max(...behind.map((f) => f.targetS - f.s))).toBeGreaterThan(CHASE_DISTANCE);
+    expect(frames.every((f) => f.alpha === 1 || f.time < 1)).toBe(true);
+    expect(Math.max(...frames.map((f) => f.v))).toBeLessThanOrEqual(1.25 * 20 + 1e-9);
+    expect(Math.max(...frames.map((f) => f.v))).toBeGreaterThan(1.1 * 20);
+  });
+
+  it("crossfades a display that has been more than 1 km behind for 60 s, hidden by then", () => {
+    const slow: PlanStop[] = [
+      { s: 0, departure: 100 },
+      { s: 60_000, arrival: 1850 },
+    ];
+    const fast: PlanStop[] = [
+      { s: 0, departure: 100 },
+      { s: 60_000, arrival: 1513 },
+    ];
+    const motion = new TrainMotion(SHAPE, plan(slow), 0);
+    const frames = run(motion, [{ time: 440, plan: plan(fast) }], 700);
+    const atUpdate = frames.find((f) => f.time >= 440.1) as FrameRecord;
+    expect(atUpdate.targetS - atUpdate.s).toBeGreaterThan(2500);
+    expect(atUpdate.targetS - atUpdate.s).toBeLessThan(DEFAULT_CONTROLLER.crossfadeDistance);
+    const swap = frames.find((f) => f.swapped) as FrameRecord;
+    expect(motion.lastCrossfade).toBe("lag");
+    expect(swap.alpha).toBe(0);
+    expect(swap.time).toBeGreaterThan(440 + 59);
+    expect(swap.time).toBeLessThanOrEqual(440 + 60 + 2 / FPS);
+    const shownFarBehind = frames.filter((f) => f.alpha > 0 && f.targetS - f.s > CHASE_DISTANCE);
+    expect(Math.max(...shownFarBehind.map((f) => f.time))).toBeLessThanOrEqual(440 + 60 + 2 / FPS);
+    expect(frames.every((f) => f.v <= CHASE_SPEED_BOUND + 1e-9)).toBe(true);
+    const last = frames[frames.length - 1] as FrameRecord;
+    expect(last.alpha).toBe(1);
+    expect(Math.abs(last.targetS - last.s)).toBeLessThan(1);
+  });
+
+  it("runs to a target that waits far ahead at line speed, without crawling", () => {
+    const waiting: PlanStop[] = [
+      { s: 0, departure: 100 },
+      { s: 12_000, arrival: 600, departure: 1500 },
+      { s: 30_000, arrival: 2200 },
+    ];
+    const early = waiting.map((stop, i) => (i === 1 ? { ...stop, arrival: 450 } : stop));
+    const motion = new TrainMotion(SHAPE, plan(waiting), 0);
+    const frames = run(motion, [{ time: 520, plan: plan(early) }], 640);
+    const atUpdate = frames.find((f) => f.time >= 520.1) as FrameRecord;
+    expect(atUpdate.targetV).toBe(0);
+    expect(atUpdate.targetS - atUpdate.s).toBeGreaterThan(1500);
+    const after = frames.filter((f) => f.time > 520);
+    expect(Math.max(...after.map((f) => f.v))).toBeGreaterThan(0.8 * DYNAMICS.maxSpeed);
+    expect(after.every((f) => f.v <= CHASE_SPEED_BOUND + 1e-9)).toBe(true);
+    expect(after.every((f) => f.alpha === 1)).toBe(true);
+    const there = frames.find((f) => f.time > 520 && Math.abs(f.targetS - f.s) < 1);
+    expect(there?.time).toBeLessThan(620);
   });
 
   it("crossfades instead of jumping when the error exceeds the crossfade distance", () => {
@@ -254,7 +348,7 @@ interface Scenario {
 }
 
 const CONVERGENCE_BOUND = 1000;
-const PROPERTY_RUNS = 200;
+const PROPERTY_RUNS = propertyRuns({ full: 200, quick: 50 });
 
 const scenarioArbitrary: fc.Arbitrary<Scenario> = fc
   .record({
@@ -334,7 +428,7 @@ function frameViolation(frame: FrameRecord, previous: FrameRecord): string | und
   if (step > frame.v * dt + 1e-9) return "step above speed";
   const line = frame.cap + DEFAULT_CONTROLLER.passedStopTolerance;
   if (previous.s <= line && frame.s > line + 1e-3) return "passed the cap";
-  const ceiling = DEFAULT_CONTROLLER.speedFactor * frame.targetV + DEFAULT_CONTROLLER.speedOffset;
+  const ceiling = Math.max(CHASE_SPEED_BOUND, frame.targetV);
   if (frame.v > previous.v && frame.v > ceiling + 1e-9) return "speed rose above the ceiling";
   return undefined;
 }

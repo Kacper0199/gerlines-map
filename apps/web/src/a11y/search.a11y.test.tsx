@@ -5,9 +5,12 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axeViolations } from "../../test/helpers/axe.ts";
+import { boundForPanels } from "../../test/helpers/load.ts";
 import { SearchBox } from "../search/SearchBox.tsx";
 import { resetPlaceStore } from "../state/place-store.ts";
 import { initialState, useAppStore } from "../state/store.ts";
+
+boundForPanels();
 
 const STATION: SearchResult = {
   kind: "station",

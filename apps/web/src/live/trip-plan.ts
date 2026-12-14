@@ -24,7 +24,7 @@ export function stopsOf(trip: TripRecord, shapeStops: ArrayLike<number>): Motion
 /** The motion plan of a trip on its shape, null when it has no usable one (counted by the caller). */
 export function planOfTrip(trip: TripRecord, shape: LoadedShape): MotionPlan | null {
   try {
-    return motionPlanOf(stopsOf(trip, shape.stops), trip.category, shape.length);
+    return motionPlanOf(stopsOf(trip, shape.stops), trip.category, shape.length, shape.shape);
   } catch {
     return null;
   }

@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 from shapely.geometry import shape
 from shapely.prepared import prep
 
-_EARTH_M = 6_371_000.0
+EARTH_RADIUS_M = 6_371_000.0
 _CELL_DEG = 0.02
 _METRES_PER_DEGREE_LAT = 111_320.0
 
@@ -21,7 +21,7 @@ def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * _EARTH_M * math.asin(math.sqrt(h))
+    return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(h))
 
 
 class Located(Protocol):

@@ -1,33 +1,42 @@
 import type { TrainDetail } from "@gerlines/schema";
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { returnToMap } from "../../a11y/focus.ts";
+import { useEscape, useEscapeFirst } from "../../hooks/use-escape.ts";
 import { seedTripOfKey, useTripOfKey } from "../../hooks/use-frame-trip.ts";
 import { liveKeyOf, liveTrainId } from "../../live/train-ids.ts";
+import { atOf } from "../../playback/playback-url.ts";
 import { usePlaybackStore } from "../../playback/store.ts";
 import { useAppStore } from "../../state/store.ts";
 import { CardFallback } from "./card/CardFallback.tsx";
 import { FrameTrainCard } from "./FrameTrainCard.tsx";
 
+const PlaybackSelection = lazy(() =>
+  import("./PlaybackSelection.tsx").then((module) => ({ default: module.PlaybackSelection })),
+);
+
 const LiveTrainCard = lazy(() =>
   import("./card/LiveTrainCard.tsx").then((module) => ({ default: module.LiveTrainCard })),
 );
 
-function useCloseOnEscape(): void {
-  const select = useAppStore((state) => state.select);
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        select(null);
-        returnToMap();
-      }
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [select]);
+/** Follow is the layer above every card and panel, so the first Escape ends it and the focus stays. */
+function endFollowOnEscape(event: KeyboardEvent): boolean {
+  const store = useAppStore.getState();
+  if (!store.following) return false;
+  event.preventDefault();
+  store.setFollowing(false);
+  return true;
+}
+
+function closeOnEscape(): void {
+  useAppStore.getState().select(null);
+  returnToMap();
 }
 
 /** The card counts minutes with the engine's clock, in steps of 15 s like the device clock it replaces. */
 const ENGINE_CLOCK_STEP_MS = 15_000;
+
+/** A train read from the recorded history is read as of the map's minute. */
+const RECORDED_STEP_MS = 60_000;
 
 const TRIP_INSTANCE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,9 +49,27 @@ export function selectedCardKey(id: string): string {
   return isTripInstanceId(id) || liveKeyOf(id) !== null ? "detail" : id;
 }
 
-/** A playback shows only what the frames of that moment knew, and nothing for a pick whose detail is of today. */
-function PlaybackSelection({ phone, byFrame }: { phone: boolean; byFrame: boolean }) {
-  return byFrame ? <FrameTrainCard phone={phone} playback /> : null;
+/**
+ * A trip instance the live data does not hold, one that has finished or not yet started, is read from the recorded
+ * history as of the map's minute; only when that does not know it either is it not found. `recordedAtMs` is that
+ * minute while the selected train is read so, else null; `waiting` while the map has no instant yet to read it at.
+ */
+function useRecordedFallback(selectedId: string | null) {
+  const markTrainMissing = useAppStore((state) => state.markTrainMissing);
+  const [recordedId, setRecordedId] = useState<string | null>(null);
+  const minute = useAppStore((state) =>
+    recordedId === null || state.status.dataTimeMs === undefined
+      ? null
+      : Math.floor(state.status.dataTimeMs / RECORDED_STEP_MS),
+  );
+  const onNotFound = useCallback(() => {
+    if (!isTripInstanceId(selectedId)) return;
+    if (recordedId !== selectedId) setRecordedId(selectedId);
+    else markTrainMissing(selectedId);
+  }, [selectedId, recordedId, markTrainMissing]);
+  const recorded = recordedId !== null && recordedId === selectedId;
+  const recordedAtMs = recorded && minute !== null ? minute * RECORDED_STEP_MS : null;
+  return { recordedAtMs, waiting: recorded && minute === null, onNotFound };
 }
 
 /**
@@ -56,6 +83,7 @@ function DetailSelection({ phone }: { phone: boolean }) {
   const selectedId = useAppStore((state) => state.selectedId);
   const following = useAppStore((state) => state.following);
   const select = useAppStore((state) => state.select);
+  const carry = useAppStore((state) => state.carry);
   const setFollowing = useAppStore((state) => state.setFollowing);
   const requestRoute = useAppStore((state) => state.requestRoute);
   const engineQuarter = useAppStore((state) =>
@@ -66,28 +94,30 @@ function DetailSelection({ phone }: { phone: boolean }) {
   const drawn = useAppStore((state) => state.selectedDrawn);
   const key = liveKeyOf(selectedId);
   const onMap = key !== null && drawn === true;
-  const playback = usePlaybackStore((store) => store.state !== null);
-  const lookup = useTripOfKey(playback ? null : key);
+  const lookup = useTripOfKey(key);
   const close = useCallback(() => {
     select(null);
     returnToMap();
   }, [select]);
+  const setSelectedKeyless = useAppStore((state) => state.setSelectedKeyless);
+  const markTrainFound = useAppStore((state) => state.markTrainFound);
+  const { recordedAtMs, waiting, onNotFound } = useRecordedFallback(selectedId);
   const onDetail = useCallback(
     (detail: TrainDetail) => {
-      if (isTripInstanceId(selectedId) && detail.frameKey !== null) {
-        seedTripOfKey(detail.frameKey, detail.tripInstanceId);
-        select(liveTrainId(detail.frameKey));
-      }
+      if (!isTripInstanceId(selectedId)) return;
+      markTrainFound(selectedId);
+      if (detail.frameKey === null) return setSelectedKeyless(selectedId);
+      seedTripOfKey(detail.frameKey, detail.tripInstanceId);
+      carry(liveTrainId(detail.frameKey));
     },
-    [selectedId, select],
+    [selectedId, carry, setSelectedKeyless, markTrainFound],
   );
   const tripInstanceId = isTripInstanceId(selectedId)
     ? selectedId
     : lookup.status === "ready"
       ? lookup.tripInstanceId
       : null;
-  if (playback) return <PlaybackSelection phone={phone} byFrame={key !== null} />;
-  if (tripInstanceId === null) {
+  if (tripInstanceId === null || waiting) {
     return lookup.status === "missing" ? (
       <FrameTrainCard phone={phone} detailUnavailable />
     ) : (
@@ -97,7 +127,8 @@ function DetailSelection({ phone }: { phone: boolean }) {
   return (
     <Suspense fallback={<CardFallback phone={phone} onClose={close} />}>
       <LiveTrainCard
-        key={tripInstanceId}
+        key={recordedAtMs === null ? tripInstanceId : `${tripInstanceId}@recorded`}
+        {...(recordedAtMs === null ? {} : { recordedAtMs })}
         tripInstanceId={tripInstanceId}
         phone={phone}
         onClose={close}
@@ -108,7 +139,37 @@ function DetailSelection({ phone }: { phone: boolean }) {
         {...(key !== null && drawn === false ? { notDrawn: true } : {})}
         {...(onMap ? { onFollowChange: setFollowing, onRoute: requestRoute } : {})}
         onDetail={onDetail}
+        onNotFound={onNotFound}
         {...(onMap ? { unavailable: <FrameTrainCard phone={phone} detailUnavailable /> } : {})}
+      />
+    </Suspense>
+  );
+}
+
+type Clock = "live" | "playback" | "pending";
+
+/** A moment in the address with no playback state yet is a playback that is starting: no detail of today meanwhile. */
+function clockOf(playing: boolean): Clock {
+  if (playing) return "playback";
+  return atOf(window.location.search) === null ? "live" : "pending";
+}
+
+function CardFor({ phone, selectedId }: { phone: boolean; selectedId: string }) {
+  const clock = usePlaybackStore((store) => clockOf(store.state !== null));
+  const select = useAppStore((state) => state.select);
+  const close = useCallback(() => {
+    select(null);
+    returnToMap();
+  }, [select]);
+  if (clock === "live") return <DetailSelection phone={phone} />;
+  const fallback = <CardFallback phone={phone} onClose={close} />;
+  if (clock === "pending") return fallback;
+  return (
+    <Suspense fallback={fallback}>
+      <PlaybackSelection
+        phone={phone}
+        frameKey={liveKeyOf(selectedId)}
+        tripInstanceId={isTripInstanceId(selectedId) ? selectedId : null}
       />
     </Suspense>
   );
@@ -116,9 +177,10 @@ function DetailSelection({ phone }: { phone: boolean }) {
 
 export function SelectedTrain({ phone }: { phone: boolean }) {
   const selectedId = useAppStore((state) => state.selectedId);
-  useCloseOnEscape();
-  if (isTripInstanceId(selectedId) || liveKeyOf(selectedId) !== null) {
-    return <DetailSelection phone={phone} />;
+  useEscapeFirst(endFollowOnEscape);
+  useEscape(closeOnEscape);
+  if (selectedId !== null && (isTripInstanceId(selectedId) || liveKeyOf(selectedId) !== null)) {
+    return <CardFor phone={phone} selectedId={selectedId} />;
   }
   return null;
 }

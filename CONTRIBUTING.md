@@ -56,7 +56,8 @@ These rules come from the requirements of the project. A pull request that break
 - **Design.** Visual changes follow [DESIGN.md](DESIGN.md). Propose a change to DESIGN.md in the pull request
   rather than working around it.
 - **Interface text** is concrete and short, and has no double dashes, slashes, quotation marks, semicolons or middle
-  dots. Every message exists in English, German and Polish (`packages/i18n`).
+  dots. Every message exists in all nine languages; write the English one first
+  (`packages/i18n/README.md`).
 - **Migrations** are plain SQL in `packages/db`. The runner refuses a migration numbered below the highest one
   applied, so ask in the issue which number range to use.
 

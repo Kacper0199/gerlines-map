@@ -1,9 +1,9 @@
-# Vehicle series, priority list of R01 rolling-stock section 3. Facts come from Wikidata (CC0)
+# Vehicle series, priority list of the rolling-stock research of 2026-10-23, section 3. Facts come from Wikidata (CC0)
 # for wikidata_qid; where Wikidata has no single value, from the infobox of the German
 # Wikipedia article in dewiki_title (CC BY-SA 4.0, revisions in the sources file).
 # Operators are the catalogue operators whose Wikidata item is an operator (P137) of the series.
 # unit_kind, traction and double_deck come from the item's Wikidata classes (P31, P279 and their
-# P279 ancestors, P930), checked by `gerlines-catalog series-classes`; family from R01 section 3
+# P279 ancestors, P930), checked by `gerlines-catalog series-classes`; family from that research, section 3
 # (source gerlines); cars_min and cars_max only where the German article states them. Every empty
 # field names its reason in missing.
 - series_id: db-401
@@ -2014,3 +2014,118 @@
     unit_kind: no Wikidata item for this series
     unit_length_m: no Wikidata item and no article read for this series
     wikidata_qid: no Wikidata item for this series found by German article sitelink or by search on 2026-10-25
+- series_id: flixtrain-ld
+  name: FlixTrain
+  priority: P2
+  family: FlixTrain
+  unit_kind: locomotive
+  traction: electric
+  double_deck: false
+  cars_min: 7
+  operators:
+  - flixtrain-de
+  commons_category: Rolling stock of FlixTrain
+  dewiki_title: Flixtrain
+  source: wikipedia-de-flixtrain
+  field_sources:
+    family: gerlines
+    unit_kind: commons-flixtrain-duesseldorf-flughafen
+    traction: commons-flixtrain-duesseldorf-flughafen
+    cars_min: giga-flixtrain-wagenreihung
+  missing:
+    cars_max: no source read gives the longest formation; some trains run with an eighth coach on photos
+    wikidata_qid: the series is a train of an operator, a Vectron with rebuilt Interregio coaches, and has no
+      Wikidata item of its own
+    max_speed_kmh: the article states no top speed of the coach sets
+    unit_length_m: the article gives the coaches and their number, not the length of the train
+- series_id: pesa-link
+  name: Pesa Link
+  br: 632, 633
+  priority: P2
+  family: Pesa Link
+  operators:
+  - db-regio-ag-nrw
+  - db-regio-ag-mitte-region-hessen
+  wikidata_qid: Q822508
+  commons_category: DB Class 633 (Pesa Link)
+  dewiki_title: Pesa Link
+  source: gerlines
+  missing:
+    cars_max: not read yet; the German article lists two- and three-car units (632, 633)
+    cars_min: not read yet; the German article lists two- and three-car units (632, 633)
+    double_deck: not read from Wikidata classes yet
+    max_speed_kmh: not read from Wikidata yet
+    traction: not read from Wikidata classes yet
+    unit_kind: not read from Wikidata classes yet
+    unit_length_m: Wikidata has no single length for the family
+- series_id: bombardier-talent-3
+  name: Bombardier Talent 3
+  br: '6442'
+  priority: P2
+  family: Talent
+  wikidata_qid: Q41337750
+  commons_category: Bombardier Talent 3
+  dewiki_title: Bombardier Talent 3
+  source: gerlines
+  missing:
+    cars_max: not read yet
+    cars_min: not read yet
+    double_deck: not read from Wikidata classes yet
+    max_speed_kmh: not read from Wikidata yet
+    traction: not read from Wikidata classes yet
+    unit_kind: not read from Wikidata classes yet
+    unit_length_m: Wikidata has no single length for the family
+- series_id: avg-net-2012
+  name: NET 2012
+  priority: P3
+  family: Tramlink
+  operators:
+  - albtal-verkehrs-gesellschaft
+  wikidata_qid: Q16006216
+  commons_category: NET 2012
+  dewiki_title: NET 2012
+  source: gerlines
+  missing:
+    cars_max: not read yet
+    cars_min: not read yet
+    double_deck: not read from Wikidata classes yet
+    max_speed_kmh: not read from Wikidata yet
+    traction: not read from Wikidata classes yet
+    unit_kind: not read from Wikidata classes yet
+    unit_length_m: not read yet
+- series_id: avg-gt8-100c-2s
+  name: GT8-100C/2S
+  priority: P3
+  family: GT8-100
+  operators:
+  - albtal-verkehrs-gesellschaft
+  wikidata_qid: Q1487246
+  commons_category: GT8-100C/2S
+  dewiki_title: GT8-100C/2S
+  source: gerlines
+  missing:
+    cars_max: not read yet
+    cars_min: not read yet
+    double_deck: not read from Wikidata classes yet
+    max_speed_kmh: not read from Wikidata yet
+    traction: not read from Wikidata classes yet
+    unit_kind: not read from Wikidata classes yet
+    unit_length_m: not read yet
+- series_id: avg-et-2010
+  name: ET 2010
+  priority: P3
+  family: Citylink
+  operators:
+  - albtal-verkehrs-gesellschaft
+  wikidata_qid: Q19885574
+  commons_category: ET 2010
+  dewiki_title: ET 2010
+  source: gerlines
+  missing:
+    cars_max: not read yet
+    cars_min: not read yet
+    double_deck: not read from Wikidata classes yet
+    max_speed_kmh: not read from Wikidata yet
+    traction: not read from Wikidata classes yet
+    unit_kind: not read from Wikidata classes yet
+    unit_length_m: not read yet

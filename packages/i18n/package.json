@@ -2,7 +2,7 @@
   "name": "@gerlines/i18n",
   "version": "0.0.0",
   "private": true,
-  "description": "Messages in English, German and Polish",
+  "description": "Messages in English, German, Czech, Danish, Spanish, French, Italian, Dutch and Polish",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "exports": {
@@ -20,11 +20,21 @@
     "./inview": "./src/inview.ts",
     "./signature": "./src/signature.ts",
     "./vehicle": "./src/vehicle.ts",
-    "./colour-key": "./src/colour-key.ts"
+    "./colour-key": "./src/colour-key.ts",
+    "./map-layers": "./src/map-layers.ts",
+    "./assistant": "./src/assistant.ts",
+    "./board": "./src/board.ts",
+    "./station-card": "./src/station-card.ts",
+    "./reach": "./src/reach.ts",
+    "./causes": "./src/causes.ts",
+    "./outlook": "./src/outlook.ts",
+    "./lines": "./src/lines.ts",
+    "./train-card": "./src/train-card.ts",
+    "./shell-words": "./src/shell-words.ts"
   },
   "scripts": {
     "compile": "paraglide-js compile --project ./project.inlang --silent",
-    "lint": "biome check . && node ../../scripts/lint-copy.ts",
+    "lint": "biome check --error-on-warnings . && node ../../scripts/lint-copy.ts",
     "lint:copy": "node ../../scripts/lint-copy.ts",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc"

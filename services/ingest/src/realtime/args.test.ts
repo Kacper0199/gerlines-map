@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REALTIME_SOURCES } from "./adapters.ts";
-import { instantArg, irisMatchArgs, numberArg, sourcesArg } from "./args.ts";
+import { instantArg, irisMatchArgs, numberArg, platformFillArgs, sourcesArg } from "./args.ts";
 
 describe("realtime command arguments", () => {
   it("reads an instant and refuses a typo", () => {
@@ -38,5 +38,19 @@ describe("realtime command arguments", () => {
     expect(() => irisMatchArgs({ ...values, dir: "probe" })).toThrow(/absolute/);
     expect(() => irisMatchArgs({ ...values, "feed-version-ids": "1,x" })).toThrow(/versions/);
     expect(() => irisMatchArgs({ dir: "/tmp/probe" })).toThrow(/versions/);
+  });
+
+  it("counts platform fills unless --apply is given and needs named days and versions", () => {
+    const values = { days: "2026-11-13,2026-11-11", "feed-version-ids": "53" };
+    expect(platformFillArgs(values)).toEqual({
+      days: ["2026-11-11", "2026-11-13"],
+      feedVersionIds: [53],
+      apply: false,
+      allowShared: false,
+    });
+    expect(platformFillArgs({ ...values, apply: true }).apply).toBe(true);
+    expect(() => platformFillArgs({ ...values, days: "2026-02-30" })).toThrow(/--days/);
+    expect(() => platformFillArgs({ "feed-version-ids": "53" })).toThrow(/--days/);
+    expect(() => platformFillArgs({ days: "2026-11-13" })).toThrow(/versions/);
   });
 });

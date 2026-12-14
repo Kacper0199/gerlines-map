@@ -5,7 +5,7 @@ import re
 import sys
 from collections import Counter
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import psycopg
@@ -185,7 +185,11 @@ def fleet_section(
         "# with semicolons, rows joined with a bar. A row naming a vehicle the catalogue lacks",
         "# gets no rule. match_share is the share of the pair's trips that start or end at a",
         f"# station of the row's route; a rule needs {fleet_lists.MATCH_SHARE_FLOOR}",
-        f"# (exceptions: {exceptions}).",
+        f"# (exceptions: {exceptions}). When one line key names several lines of one",
+        "# operator (RE 11 of DB Regio Südost in two Länder) and only their rows together reach",
+        "# that share, each line gets its own rule limited to train_numbers: the numbers of the",
+        "# trips whose end stations lie on its route alone, read over",
+        f"# {fleet_lists.NUMBER_DAYS} days from that day.",
         "# An IC2 of the IC lists is the Twindexx Intercity 2 because the IC list says DB sold its",
         "# KISS to ÖBB in June 2025; the command stops when the cited revision no longer says so.",
     ]
@@ -246,6 +250,11 @@ def fleet_ic_regional_lines(  # noqa: PLR0913
             )
             return 1
         timetable = fleet_lists.timetable_pairs(conn, feed_version, day)
+        week = [day + timedelta(days=n) for n in range(1, fleet_lists.NUMBER_DAYS)]
+        timetable = fleet_lists.with_numbers_of(timetable, (
+            fleet_lists.timetable_pairs(conn, feed_version, other)
+            for other in week if feed.covers(other)
+        ))  # fmt: skip
     series = yaml.safe_load((catalog_dir / "vehicle-series.yaml").read_text(encoding="utf-8"))
     operators = yaml.safe_load((catalog_dir / "operators.yaml").read_text(encoding="utf-8"))
     generated = fleet_lists.build_rules(

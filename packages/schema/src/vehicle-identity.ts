@@ -18,6 +18,11 @@ export const LAYER_CONFIDENCE = {
   L2: { single: 0.8, dominant: 0.5, floor: 0.3, spread: 0.9 },
   L3: { min: 0.3, max: 0.5 },
   L4: 0.1,
+  /**
+   * A rule past its end date, until a rule of the new year replaces it: its confidence less `penalty`, never above
+   * `max`, which stays below the 0.9 from which the card says Confirmed.
+   */
+  carriedOver: { penalty: 0.1, max: 0.85 },
 } as const;
 
 const label = z.string().trim().min(1);

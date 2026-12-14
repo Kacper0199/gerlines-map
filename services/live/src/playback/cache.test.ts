@@ -232,6 +232,42 @@ describe("PlaybackCache", () => {
     expect(await cache.index(START)).toMatchObject({ revision: c.revision });
   });
 
+  it("keeps the frame keys of a render beside its objects, and gives a window with keys its own revision", async () => {
+    const plain = await rendered(START);
+    const without = await cache.put(plain.window, plain.dir);
+    expect(await cache.keys(START, without.revision)).toBeNull();
+    const trip = "3f2b6c1e-8d4a-5b7c-9e0f-1a2b3c4d5e6f";
+    const keyed = await rendered(START);
+    const withKeys = await cache.put({ ...keyed.window, keys: [[27_000_001, trip]] }, keyed.dir);
+    expect(withKeys.revision).not.toBe(without.revision);
+    const keys = await cache.keys(START, withKeys.revision);
+    expect(keys?.tripOf(27_000_001)).toBe(trip);
+    expect(keys?.tripOf(27_000_002)).toBeNull();
+    expect(keys?.keyOf(trip)).toBe(27_000_001);
+    expect(keys?.keyOf("11111111-2222-5333-8444-555555555555")).toBeNull();
+    expect(await cache.keys(START, "ffffffffffff")).toBeNull();
+    expect(await cache.keys(START, "../../etc")).toBeNull();
+  });
+
+  it("reads a broken keys file as no keys without a stray rejection, and reads a revision's keys once", async () => {
+    const stray: unknown[] = [];
+    const onStray = (reason: unknown) => void stray.push(reason);
+    process.on("unhandledRejection", onStray);
+    try {
+      const plain = await rendered(START);
+      const index = await cache.put(plain.window, plain.dir);
+      const file = join(root, "w", String(START), index.revision, "keys.json");
+      await writeFile(file, "{not json");
+      expect(await cache.keys(START, index.revision)).toBeNull();
+      await writeFile(file, JSON.stringify({ format: 1, keys: [[1, "a"]] }));
+      expect(await cache.keys(START, index.revision)).toBeNull();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(stray).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onStray);
+    }
+  });
+
   it("sees a window that another process rendered again", async () => {
     const first = await rendered(START);
     const a = await cache.put(first.window, first.dir);

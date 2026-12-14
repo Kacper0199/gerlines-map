@@ -7,8 +7,7 @@ import { axeViolations } from "../../test/helpers/axe.ts";
 import { takeCardFocus } from "../a11y/card-focus.ts";
 import { SkipLink } from "../a11y/SkipLink.tsx";
 import { DesktopShell } from "../components/shell/DesktopShell.tsx";
-import { LayersPopover } from "../components/shell/LayersPopover.tsx";
-import { LegendCard } from "../components/shell/LegendCard.tsx";
+import { NowInGermany } from "../components/shell/home/NowInGermany.tsx";
 import { PhoneShell } from "../components/shell/PhoneShell.tsx";
 import type { NearTrain } from "../motion/protocol.ts";
 import { resetPanelStore, usePanelStore } from "../state/panel-store.ts";
@@ -81,7 +80,23 @@ describe("trains in view panel", () => {
     expect(items[2]?.textContent).toContain("ICE 4003");
     expect(items[2]?.textContent).toContain("Line ICE 5");
     expect(items[2]?.textContent).toContain("460 m to the north-east");
-    expect(items[2]?.textContent).toContain("2min early");
+    expect(items[2]?.textContent).toContain("2 min early");
+  });
+
+  it("cuts each delay to whole minutes as DB counts them", async () => {
+    attach(
+      answer([
+        train(1, { distanceM: 100, delaySeconds: 359 }),
+        train(2, { distanceM: 200, delaySeconds: -90 }),
+        train(3, { distanceM: 300, delaySeconds: 50 }),
+      ]),
+    );
+    render(<InViewPanel phone={false} />);
+    const list = await screen.findByRole("list", { name: "Trains in view" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items[0]?.textContent).toContain("+5");
+    expect(items[1]?.textContent).toContain("1 min early");
+    expect(items[2]?.textContent).toContain("On time");
   });
 
   it("opens the card of the train that is picked", async () => {
@@ -220,9 +235,9 @@ describe("entry points", () => {
     expect(usePanelStore.getState().active).toBeNull();
   });
 
-  it("is in the legend header, next to the totals", () => {
-    render(<LegendCard />);
-    const legend = screen.getByRole("region", { name: "Trains on the map" });
+  it("is in the head of Now in Germany, beside the count", () => {
+    render(<NowInGermany />);
+    const legend = screen.getByRole("region", { name: "Now in Germany" });
     expect(within(legend).getByRole("button", { name: "Trains in view" })).toBeTruthy();
   });
 
@@ -249,36 +264,6 @@ describe("entry points", () => {
     cleanup();
     render(<PhoneShell />);
     expect(await screen.findByRole("list", { name: "Trains in view" })).toBeTruthy();
-  });
-
-  it("closes the layers popover of the phone when the list opens from its legend", async () => {
-    attach(answer([train(1)]));
-    const user = userEvent.setup();
-    render(<LayersPopover />);
-    await user.click(screen.getByRole("button", { name: "Map layers" }));
-    await user.click(await screen.findByRole("button", { name: "Trains in view" }));
-    expect(usePanelStore.getState().active).toBe("inview");
-    await waitFor(() =>
-      expect(screen.queryByRole("button", { name: "Trains in view" })).toBeNull(),
-    );
-  });
-
-  it("sends the focus back to the Layers button when the popover closes with the list open", async () => {
-    attach(answer([train(1)]));
-    const user = userEvent.setup();
-    usePanelStore.getState().open("inview");
-    render(
-      <>
-        <LayersPopover />
-        <InViewPanel phone />
-      </>,
-    );
-    await screen.findByRole("list");
-    const trigger = screen.getByRole("button", { name: "Map layers" });
-    await user.click(trigger);
-    await screen.findByRole("group", { name: "Language" });
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 
   it("is the two skip links, search first", () => {

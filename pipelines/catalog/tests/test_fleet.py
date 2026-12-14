@@ -182,6 +182,35 @@ def test_rules_overlap_only_on_shared_lines_and_days() -> None:
     assert not first.overlaps(other_category)
 
 
+def test_line_rules_limited_to_train_numbers_overlap_only_on_shared_numbers() -> None:
+    thale = FleetRule.model_validate({**LINE, "train_numbers": ["80514", "80519"]})
+    erfurt = FleetRule.model_validate({**LINE, "rule_id": "th", "train_numbers": ["16610"]})
+    every = FleetRule.model_validate({**LINE, "rule_id": "all"})
+    assert not thale.overlaps(erfurt)
+    assert thale.overlaps(every)
+    assert thale.overlaps(
+        FleetRule.model_validate({**LINE, "rule_id": "bb", "train_numbers": ["80519"]})
+    )
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"train_numbers": ["080514"]}, "digits without leading zeros"),
+        ({"train_numbers": ["RE 11"]}, "digits without leading zeros"),
+        ({"train_numbers": ["1", "1"]}, "repeat a train number"),
+    ],
+)
+def test_train_numbers_are_resolver_keys(change: dict, message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        FleetRule.model_validate({**LINE, **change})
+
+
+def test_only_line_rules_take_train_numbers() -> None:
+    with pytest.raises(ValidationError, match="takes no lines"):
+        FleetRule.model_validate({**OPERATOR, "train_numbers": ["1"]})
+
+
 def test_the_ice_list_parser_reads_the_vehicle_cell_of_current_lines_only() -> None:
     found = [(entry.line, entry.articles) for entry in ice_line_vehicles(ICE_LIST)]
     assert found == [

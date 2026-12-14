@@ -18,6 +18,7 @@ const HAMBURG: PlannerStation = {
   lon: 10.0,
   lat: 53.55,
 };
+const FLAKY = "44444444-4444-4444-8444-444444444444";
 const STATIONS = new Map([BREMEN, HAMBURG].map((station) => [station.id, station]));
 
 function browser(search: string) {
@@ -55,16 +56,18 @@ function browser(search: string) {
         pops.push(listener);
         return () => undefined;
       },
-      loadStation: async (id: string) => STATIONS.get(id) ?? null,
+      loadStation: async (id: string) =>
+        id === FLAKY ? ("failed" as const) : (STATIONS.get(id) ?? ("not-found" as const)),
     },
   };
 }
 
-function planner() {
+function planner(shownAt: () => number | null = () => null) {
   const panel = createPanelStore();
   const searches: string[] = [];
   const store = createPlannerStore({
     panel,
+    shownAt,
     fetch: async (input: string) => {
       if (input.includes("/reliability")) return Response.json(FIXTURES.reliabilityBremenHamburg);
       searches.push(input);
@@ -98,6 +101,32 @@ describe("planner address sync", () => {
     expect(page.entries).toHaveLength(1);
     expect(page.location.search).toContain(`jsel=${third}`);
     expect(page.location.search).toContain("lang=de");
+  });
+
+  it("runs a linked search only once the map's instant is known, so it carries the world's clock", async () => {
+    let shown: number | null = null;
+    let known = () => {};
+    const page = browser(`?plan=1&jfrom=${BREMEN.id}&jto=${HAMBURG.id}&jtime=2026-12-10T09:00`);
+    const { store, searches } = planner(() => shown);
+    startPlannerSync(
+      {
+        ...page.environment,
+        untilShown: () => new Promise<void>((resolve) => (known = resolve)),
+      },
+      store,
+    );
+    await settle();
+    await settle();
+    expect(store.getState().from?.id).toBe(BREMEN.id);
+    expect(searches).toHaveLength(0);
+    shown = Date.parse("2026-11-13T17:07:31Z");
+    known();
+    await settle();
+    await settle();
+    expect(searches).toHaveLength(1);
+    const asked = new URL(searches[0] as string, "http://x").searchParams;
+    expect(asked.get("at")).toBe("2026-11-13T17:07:00.000Z");
+    expect(asked.get("time")).toBe("2026-12-10T08:00:00.000Z");
   });
 
   it("keeps a linked address intact while it is applied, also when the sync starts twice", async () => {
@@ -254,5 +283,64 @@ describe("planner address sync", () => {
     panel.getState().open("stats");
     store.getState().reset();
     expect(page.location.search).toBe("?lang=en");
+  });
+
+  it("drops station ids it cannot read from the address and keeps the rest", async () => {
+    const page = browser("?lang=de&plan=1&jfrom=bad&jto=bad&jtime=soon");
+    const store = plannerStore();
+    startPlannerSync(page.environment, store);
+    await settle();
+    await settle();
+    expect(store.getState().open).toBe(true);
+    expect(page.location.search).toBe("?lang=de&plan=1");
+    expect(page.entries).toHaveLength(1);
+  });
+
+  it("drops a station id that names no station once the lookup answers", async () => {
+    const nowhere = "33333333-3333-4333-8333-333333333333";
+    const page = browser(`?plan=1&jfrom=${BREMEN.id}&jto=${nowhere}`);
+    const store = plannerStore();
+    startPlannerSync(page.environment, store);
+    await settle();
+    await settle();
+    expect(store.getState().from?.name).toBe("Bremen Hbf");
+    expect(store.getState().to).toBeNull();
+    expect(page.location.search).toBe(`?plan=1&jfrom=${BREMEN.id}`);
+    expect(page.entries).toHaveLength(1);
+  });
+
+  it("says a station of the link is missing when one leaves the address, and not when a lookup only failed", async () => {
+    const cases = [
+      { search: "?plan=1&jfrom=bad&jto=bad", said: 1 },
+      { search: `?plan=1&jfrom=${BREMEN.id}&jto=33333333-3333-4333-8333-333333333333`, said: 1 },
+      { search: `?plan=1&jfrom=${BREMEN.id}&jto=${FLAKY}`, said: 0 },
+      { search: `?plan=1&jfrom=${BREMEN.id}&jto=${HAMBURG.id}`, said: 0 },
+    ];
+    for (const { search, said } of cases) {
+      const page = browser(search);
+      let missing = 0;
+      startPlannerSync(
+        {
+          ...page.environment,
+          onStationMissing: () => {
+            missing += 1;
+          },
+        },
+        plannerStore(),
+      );
+      await settle();
+      await settle();
+      expect(missing, search).toBe(said);
+    }
+  });
+
+  it("keeps a station id in the address when its lookup fails for a moment", async () => {
+    const page = browser(`?plan=1&jfrom=${BREMEN.id}&jto=${FLAKY}`);
+    const store = plannerStore();
+    startPlannerSync(page.environment, store);
+    await settle();
+    await settle();
+    expect(store.getState().to).toBeNull();
+    expect(page.location.search).toBe(`?plan=1&jfrom=${BREMEN.id}&jto=${FLAKY}`);
   });
 });

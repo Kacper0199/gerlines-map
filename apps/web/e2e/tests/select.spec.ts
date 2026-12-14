@@ -1,19 +1,11 @@
-import { FIXTURE } from "../support/fixture.ts";
+import { dwellingTrain, FIXTURE } from "../support/fixture.ts";
 import { expect, test } from "../support/test.ts";
-
-const KEY = FIXTURE.detailedKeys.regional;
-
-function dwelling() {
-  const train = FIXTURE.trips.find((entry) => entry.key === KEY);
-  if (!train?.dwelling) throw new Error(`train ${KEY} does not dwell at the fixture time`);
-  return { train, ...train.dwelling };
-}
 
 test("a click selects a train, Escape, the empty map and Close deselect it, Back selects it again", async ({
   app,
   page,
 }) => {
-  const { train, lon, lat } = dwelling();
+  const { train, lon, lat } = dwellingTrain(FIXTURE.detailedKeys.regional);
   await app.open();
   await app.view(lon, lat, 14);
   const at = await app.project(lon, lat);
@@ -32,14 +24,14 @@ test("a click selects a train, Escape, the empty map and Close deselect it, Back
   await page.mouse.click(again.x, again.y);
   await expect(card).toBeVisible();
 
-  await page.mouse.click(again.x, again.y - 150);
+  await page.mouse.click(again.x - 120, again.y - 30);
   await expect(card).toBeHidden();
 
   await app.view(lon, lat, 14);
   const third = await app.project(lon, lat);
   await page.mouse.click(third.x, third.y);
   await expect(card).toBeVisible();
-  await page.getByRole("button", { name: "Close" }).first().click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(card).toBeHidden();
 
   await page.goBack();

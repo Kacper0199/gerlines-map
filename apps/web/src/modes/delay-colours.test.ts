@@ -156,20 +156,15 @@ describe.each(["dark", "light"] as const)("delay colours in %s", (theme) => {
 });
 
 describe("delay colours against the land", () => {
-  const rgb = (hex: string) =>
-    [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
-
   it("reads the severe class strongest on the dark map: more contrast than the missing data class", () => {
-    const delay = trainPalette("dark").delay;
-    const land = rgb("#1A1B1D");
+    const { delay, land } = trainPalette("dark");
     const severe = contrast(delay?.severe ?? [], land);
     expect(severe).toBeGreaterThanOrEqual(MIN_DARK_CONTRAST_OF_SEVERE);
     expect(severe).toBeGreaterThan(contrast(delay?.none ?? [], land));
   });
 
   it("reads the severe class strongest on the light map: more contrast than the major class", () => {
-    const delay = trainPalette("light").delay;
-    const land = rgb("#EDEBE5");
+    const { delay, land } = trainPalette("light");
     expect(contrast(delay?.severe ?? [], land)).toBeGreaterThan(contrast(delay?.major ?? [], land));
   });
 });

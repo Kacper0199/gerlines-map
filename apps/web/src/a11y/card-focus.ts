@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect } from "react";
 import { useAppStore } from "../state/store.ts";
+import { focusIsLost } from "./focus.ts";
 
 let pending: string | null = null;
 let stop: (() => void) | null = null;
@@ -29,10 +30,6 @@ export function takeCardFocus(): boolean {
   return mine;
 }
 
-function focusIsFree(): boolean {
-  return document.activeElement === null || document.activeElement === document.body;
-}
-
 /**
  * Gives the focus to a card heading (tabindex -1) when the list asked for it and the focus is free
  * (a user who moved on is never pulled back). When the heading that holds the focus unmounts while
@@ -41,7 +38,7 @@ function focusIsFree(): boolean {
  */
 export function useCardHeadingFocus(heading: RefObject<HTMLElement | null>): void {
   useEffect(() => {
-    if (takeCardFocus() && focusIsFree()) heading.current?.focus({ preventScroll: true });
+    if (takeCardFocus() && focusIsLost()) heading.current?.focus({ preventScroll: true });
   }, [heading]);
   useLayoutEffect(() => {
     const node = heading.current;

@@ -1,11 +1,11 @@
 # Keys and accounts
 
-Most data in this project is keyless. This page lists the few keys and accounts the user provides, where to get
+Most data in this project is keyless. This page lists the few keys and accounts an operator provides, where to get
 them, the env var names, and which work waits for them (key gating, D-004). Values go only into `.env` at the
 project root (git-ignored). Start from the template: `cp .env.example .env`, fill in, then run
 `bash scripts/check-keys.sh`. The script never prints secret values.
 
-## Needed before the first build wave
+## Needed first
 
 ### APP_NAME and APP_CONTACT (no registration)
 
@@ -25,10 +25,14 @@ data) and FaSta (lift and escalator status). Licence of the data: CC BY 4.0.
    customer account and sends an e-mail code.
 2. Under Applications, create a new application (any name, for example `germany-map-local`). The page shows the
    **Client ID** and the **Client Secret (API key)**. The secret is shown only once; copy it immediately.
-3. In the API catalogue, subscribe this application to three products:
+3. In the API catalogue, subscribe this application to these products:
    - Timetables, plan **Free** (60 requests per minute)
    - StaDa Station Data, plan **Free4All**
    - FaSta Station Facilities Status, plan **Free4All**
+   - OpenBoards, plan **Free** (10 requests per second): departure and arrival boards with RIS cause codes and
+     disruption texts. No licence is published; the product page refers to the terms of DB's web station board, which
+     name only viewing and checking. DB is named as the source. The board command and its comparison use it
+     (`docs/architecture.md` section 5), and the board route can (`BOARDS_OPENBOARDS=1`, off by default)
    - optional: OpenStation (station infrastructure as NeTEx, open data), if its page offers a free plan; the same
      data is on Mobilithek (offer 879076212433727488), which DB recommends for production use
    Do not subscribe to the RIS products, ISR Data Service (1,846 EUR per year, railway undertakings only), Bonvoyo,
@@ -40,6 +44,9 @@ data) and FaSta (lift and escalator status). Licence of the data: CC BY 4.0.
    ```
    Requests send them as the headers `DB-Client-Id` and `DB-Api-Key`.
 
+`bash scripts/check-keys.sh` probes all four products; it fails when OpenBoards answers 401 or 403, which means the
+application has no OpenBoards Free subscription. `--env-file <path>` reads the keys from another file.
+
 Waits for K1: SP-2 (realtime coverage check), WP-2.4 (DB adapters), parts of WP-6 and WP-7 validation.
 
 ## Recommended now, needed later
@@ -49,7 +56,7 @@ Waits for K1: SP-2 (realtime coverage check), WP-2.4 (DB adapters), parts of WP-
 Mobilithek is the national mobility data portal. These offers matter (checked in a browser on 2026-10-24):
 
 - DELFI GTFS-RT, the official realtime feed for all 16 Länder and all modes, updated every minute. Public offer,
-  but "Abonnement erforderlich": DELFI e.V. approves each organisation. Until then we use the community mirror.
+  but "Abonnement erforderlich": DELFI e.V. approves each organisation. Until then the community mirror is used.
   https://mobilithek.info/offers/858688352316981248
 - Bahn-Vorhersage datasets (ODbL), visible only when logged in:
   - parsed train delays since 2021 with forecast history, for ML training: https://mobilithek.info/offers/938616012299546624
@@ -77,9 +84,15 @@ Steps (from the BASt guide to Mobilithek, checked 2026-10-24):
    certificate issued by Mobilithek (technical interface description 1.3.2 of 2025-11-07, chapter 8). The
    organisation administrator requests it under "My Organisation", tab "Machine Accounts"; it arrives by e-mail and
    its password by SMS to the phone number given in the form. Keep the certificate file and its password out of the
-   repository and out of chat. The spec says the server certificate is signed by Mobilithek; on 2026-10-28 port 8443
+   repository and out of any shared text. The spec says the server certificate is signed by Mobilithek; on 2026-10-28 port 8443
    presented a public chain (`*.mobilithek.info`, Telekom Security OV RSA CA 26A, Telekom Security TLS RSA Root 2023),
-   so the default trust store works and the CA certificates inside the `.p12` only sign client certificates.
+   so the default trust store works.
+   Known and accepted low risk: Node trusts the CA certificates inside a `.p12` passed as `pfx` as roots for the
+   server's certificate too, next to the default store (measured with the test CA of `tls.test-support.ts`: a client
+   `.p12` bundling it reached a server signed by it without any `ca` option). For the Mobilithek connection, a server certificate
+   signed by Mobilithek's own client CA would therefore be accepted. That CA is the provider's own, so the risk is
+   accepted. The real fix is to load the client key and certificate as PEM (`key` and `cert`) instead of `pfx`, so only
+   the default store, or an explicit `ca`, decides which servers are trusted.
 7. Put the certificate at `secrets/mobilithek/gerlines-recorder.p12` (ignored by git) and fill `.env`:
    ```
    MOBILITHEK_CERT_P12=secrets/mobilithek/gerlines-recorder.p12
@@ -90,19 +103,19 @@ Steps (from the BASt guide to Mobilithek, checked 2026-10-24):
    `read -rs "P?Mobilithek password: " && printf "\nMOBILITHEK_CERT_PASSWORD='%s'\n" "$P" >> .env && unset P`.
    `bash scripts/check-keys.sh` then checks K3 with one conditional request.
 
-The DELFI GTFS-RT subscription was activated at once on 2026-10-28 (no provider approval), read with a machine
-account certificate. The subscription page shows delivery mode Pull and the access
-point `…/api/v1.0/container/subscription?subscriptionID=<Subscription-ID>`. Measured on 2026-10-28: an HTTPS GET with
-the client certificate and `Accept-Encoding: gzip` returned 200, `application/octet-stream`, `Content-Encoding: gzip`,
-1,188,505 bytes, which decode to a plain GTFS-RT FeedMessage of 5,054,531 bytes (version 2.0, full dataset, 16,925 trip
-updates, 98,368 stop time updates, header timestamp 61 s before the response), not the XML container of the spec. The
-response carries `Last-Modified` and `ETag`; `If-Modified-Since` returns 304 without a body. Without a client
-certificate the endpoint answers 400. Leave "Relevant according to MDV/PBefG" unticked.
+The DELFI GTFS-RT subscription is read with a machine account certificate. The subscription page shows delivery mode
+Pull and the access point `…/api/v1.0/container/subscription?subscriptionID=<Subscription-ID>`. Measured on
+2026-10-28: an HTTPS GET with the client certificate and `Accept-Encoding: gzip` returned 200,
+`application/octet-stream`, `Content-Encoding: gzip`, 1,188,505 bytes, which decode to a plain GTFS-RT FeedMessage of
+5,054,531 bytes (version 2.0, full dataset, 16,925 trip updates, 98,368 stop time updates, header timestamp 61 s
+before the response), not the XML container of the spec. The response carries `Last-Modified` and `ETag`;
+`If-Modified-Since` returns 304 without a body. Without a client certificate the endpoint answers 400. Leave "Relevant
+according to MDV/PBefG" unticked.
 
 Recorded as `delfi-mobilithek-rt` (primary DELFI source, D-041) since WP-1.3b: 60 s at hh:mm:12, about 1.49 MB gzip a
 minute, a 304 for an unchanged minute; the password is read from the environment only.
 
-The Bahn-Vorhersage delays subscription was approved on 2026-10-29. It needs no variables: the subscription page shows
+The Bahn-Vorhersage delays subscription needs no variables: the subscription page shows
 no delivery mode, and the files appear on the offer's "Data Access" tab only for a logged-in subscriber, downloaded in
 the browser (no direct URL). Yearly `.tar` archives of daily Parquet files: 2021 1.8 GB, 2022 5.2 GB, 2023 8.3 GB,
 2024 20.6 GB, 2025 19.9 GB (55.8 GB in total, listed 2026-10-29), schema at
@@ -111,7 +124,8 @@ Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline and DELFI.
 
 ### K2 opentransportdata.swiss key (free, optional)
 
-Swiss realtime for trains near Basel, Schaffhausen and Lake Constance. Plan GTFS-RT: five calls per minute, unlimited quota (checked 2026-10-24).
+Swiss realtime for trains near Basel, Schaffhausen and Lake Constance. Plan GTFS-RT: five calls per minute, unlimited
+quota (checked 2026-10-24).
 
 1. Register at https://api-manager.opentransportdata.swiss/ (e-mail, name, password of at least 12 characters with
    a number and a special character) and confirm the e-mail.
@@ -151,16 +165,18 @@ the calls are counted as keyed.
 
 ### IRIS polling by the recorder or the CLI (K1)
 
-`RECORDER_DB_APIS=1` lets the recorder poll IRIS for the long-distance cover of D-041 (`IRIS_LONG_DISTANCE_COVER`: 50
-cover stations and 5 meta EVAs, 55 EVAs), capped at 41 per rolling minute in its own lane (one token every 1.5 s, every
-IRIS source paused together after a 429 or 503), plus StaDa and FaSta once a day. Budget:
+`RECORDER_DB_APIS=1` lets the recorder poll IRIS for the long-distance cover of D-041 (`IRIS_LONG_DISTANCE_COVER`: 94
+cover stations and 6 meta EVAs, 100 EVAs, at least two in every Land since WP-12.1a), capped at 41 per rolling minute
+in its own lane (one token every 1.5 s, every IRIS source paused together after a 429 or 503), plus StaDa
+once a day and FaSta every 15 minutes. Budget:
 
 | Item | Requests |
 | --- | --- |
-| Full changes (`fchg`) every 3 minutes per EVA | 55 / 3 = 18.33 a minute |
-| Plan of the hour 3 hours ahead, once an hour per EVA | 55 / 60 = 0.92 a minute |
-| Steady total | 55 x (1/3 + 1/60) = **19.25 a minute**, under the 41 of the bucket and the 60 of the plan |
-| Start without a plan in the last hour: plans of the current hour and the two after it | 3 x 55 = 165 once, about 4 minutes at 40 a minute |
+| Full changes (`fchg`) every 3 minutes per EVA | 100 / 3 = 33.33 a minute |
+| Plan of the hour 3 hours ahead, once an hour per EVA | 100 / 60 = 1.67 a minute |
+| Steady total | 100 x (1/3 + 1/60) = **35 a minute**, under the 41 of the bucket and the 60 of the plan |
+| Start without a plan in the last hour: plans of the current hour and the two after it | 3 x 100 = 300 once; with the regular requests about 500 queue at once, the bucket drains them at 40 a minute, full changes come up to 8 minutes apart for the first 22 minutes (`services/ingest/src/recorder/iris-cold-start.test.ts`) |
+| Plan hours a gap left unstored (WP-12.1d; in the running recorder from its next rebuild; `RECORDER_IRIS_CATCH_UP=0` turns it off) | on top of the regular requests, one at a time, at most one every 12 s, the oldest hour first, inside the 41 a minute of the bucket; a gap of 7 hours owes about 700 requests for 100 stations, stored in about 3.2 hours; an hour older than DB's 13-hour window answers 404 once and is not asked again |
 | Ceiling at this cadence | 41 / (1/3 + 1/60) = about **117 EVAs** |
 
 A larger cover needs a slower full-changes cadence first. The cover is recomputed over a full weekday with
@@ -168,15 +184,39 @@ A larger cover needs a slower full-changes cadence first. The cover is recompute
 process may poll IRIS: the recorder and `pnpm db-apis sample` or `iris-run` share the lease file
 `data/recordings/.db-timetables.lease`, and the CLI needs `--recordings <host recordings folder>` to find it. The CLI
 refuses to start while the recorder holds the lease, and the recorder skips IRIS while the CLI holds it. A lease frees
-itself 90 s after its poller stops; remove a stale file only when no poller runs.
+itself 90 s after its poller stops; remove a stale file only when no poller runs. The journey check
+`apps/web/scripts/journey-plausibility.ts` uses the same key: with `--fetch` it needs `--recordings` too, refuses to
+start while another process holds the lease and stops before its next request when one takes it (one request every
+2.1 s, 28.6 a minute, would pass the plan's 60 together with the recorder's 35).
+
+### K4 Anthropic API key for the assistant (optional)
+
+The assistant ([assistant.md](assistant.md)) calls a language model in live mode only. **Without a key it answers the
+listed questions from recorded streams**, which needs no account and costs nothing; `pnpm world:up` always runs it that
+way and passes no key on. Every other part of the product works without the key.
+
+1. In the Console (https://platform.claude.com) create a workspace for this project, for example `gerlines-dev`, and
+   give it a monthly spend limit. The Default workspace takes no spend limit, and a workspace of its own keeps this
+   project's spending apart from other applications that use the same organisation.
+2. Create an API key in that workspace and put it in `.env`:
+
+   ```
+   ANTHROPIC_API_KEY=
+   ```
+
+3. Run `bash scripts/check-keys.sh`. The K4 line lists the models with the key, which spends no tokens.
+
+The key is read on the server only and never reaches the browser. A second workspace with its own key and limit
+(`gerlines-prod`) comes with the deployment. Other providers (Amazon Bedrock, OpenAI) are a configuration change
+planned for later and need their own credentials then.
 
 ## Only when publishing (milestone M10)
 
-Nothing here is needed while the site runs locally. The maintainer decides on each of these.
+Nothing here is needed while the site runs locally.
 
 | Service | Purpose | Env vars |
 | --- | --- | --- |
-| GitHub (`Kacper0199/gerlines-map`) | code hosting, CI | none (the `gh` CLI is signed in) |
+| GitHub | code hosting, CI | none (the `gh` CLI is signed in) |
 | Domain registrar | the site's domain | none |
 | Cloudflare (free plan) | DNS, CDN, R2 storage for map tiles, frames, archive and backups | `CLOUDFLARE_API_TOKEN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `TILES_BASE_URL` |
 | Hetzner Cloud | the server | `HCLOUD_TOKEN` |

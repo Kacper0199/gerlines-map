@@ -1,0 +1,522 @@
+[
+  {
+    "id": "rv.good2.s.sta.pl",
+    "case": "station-today.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Średnie opóźnienie na Köln Hbf wyniosło dziś prawie 7 minut, a punktualnych było 76,2% przyjazdów.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.sta.de",
+    "case": "station-today.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "In Köln Hbf waren heute rund 76 Prozent der Ankünfte pünktlich, im Schnitt betrug die Verspätung knapp 7 Minuten. 3,2 Prozent der Halte fielen aus.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.sta.en",
+    "case": "station-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "At Köln Hbf just over 76% of arrivals were punctual today, the average delay was just over 6 minutes, and 3.2% of stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.delay.de",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Der Zug ist gut eine Stunde zu spät, er hat Hamm (Westf) Hbf passiert und erreicht Drensteinfurt gegen 17:09 Uhr.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.hour.de",
+    "case": "land-worst-hour.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Am unpünktlichsten war es in NRW zwischen sieben und acht Uhr morgens: Nur 48,9 % der Ankünfte waren pünktlich.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.hour.en",
+    "case": "land-worst-hour.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "In NRW the worst hour today was from 7:00 to 8:00, when just 48.9% of arrivals were punctual.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW",
+          "include": ["byCategory", "byHour"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.final.pl",
+    "case": "live-final-stop.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "S1 dojedzie do Rödermark-Ober-Roden punktualnie, o 18:03.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.net.en",
+    "case": "network-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Today's punctuality by type of train:\n1. S-Bahn: 93.8%\n2. Regional: 89.5%\n3. High-speed: 57.1%\nOverall 89.6% of arrivals were less than 6 minutes late and 3% of stops were cancelled; the figures can be up to 40 minutes behind.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.net.de",
+    "case": "network-today.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Knapp 90 Prozent der Ankünfte waren heute pünktlich, genau 89,6 Prozent, und 3 Prozent der Halte fielen aus. Die Zahlen können bis zu 40 Minuten hinterherhinken.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.net.pl",
+    "case": "network-today.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Prawie 9 na 10 przyjazdów było dziś punktualnych (89,6%), a odwołano 3% postojów. Dane mogą się spóźniać nawet o 40 minut.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.jo.en",
+    "case": "journey-options.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Take ICE 606 from platform 6 at 07:37; it reaches Hamburg Hbf at 09:24, a 107-minute trip with no change. The 2nd option leaves at 7:57 with a change at Berlin Gesundbrunnen.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Berlin Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Hamburg Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.tt.en",
+    "case": "train-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "ICE 104 made 1 run today with 14 observed arrivals, and 42.9% of them were less than 6 minutes late; the median delay was 6 minutes.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.ds.en",
+    "case": "data-status-live.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "No. At my check on November 12, 2026 at 21:50 the live feeds were down; DELFI last sent data on October 29, 2026 at 21:24.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.ds.de",
+    "case": "data-status-live.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Nein. Bei der Prüfung am 12.11.2026 um 21:50 Uhr waren die Live-Quellen ausgefallen, DELFI hat zuletzt am 29. Oktober um 21:24 Uhr geliefert.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.ds.pl",
+    "case": "data-status-live.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Nie. Przy sprawdzeniu 12.11.2026 o godz. 21:50 źródła na żywo nie działały, a DELFI ostatnio przysłało dane 29 października o 21:24.",
+    "toolCalls": [
+      {
+        "tool": "data_status",
+        "input": {}
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.jw.en",
+    "case": "journey-without-high-speed.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Without ICEs, the fastest trip leaves Frankfurt (Main) Hbf at 9:50 am and reaches Dresden Hbf at 2:50 pm: about 5 hours (300 minutes) with 2 changes, ending with IC 2443.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Frankfurt (Main) Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "Dresden Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "journeys",
+        "input": {
+          "from": "S1",
+          "to": "S2",
+          "time": "2026-10-27T07:00:00+01:00",
+          "categories": ["ld", "night", "rfast", "reg", "sbahn"],
+          "results": 5
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.rm.de",
+    "case": "reliability-month.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Der ICE 194 war im November 2025 nur bei einem Drittel der Ankünfte pünktlich (33,3 %), der IC 41 dagegen bei 92,8 %.",
+    "toolCalls": [
+      {
+        "tool": "journey_reliability",
+        "input": {
+          "trains": [
+            {
+              "category": "ld",
+              "number": "41"
+            },
+            {
+              "category": "hsr",
+              "number": "194"
+            },
+            {
+              "category": "hsr",
+              "number": "151"
+            },
+            {
+              "category": "hsr",
+              "number": "1001"
+            },
+            {
+              "category": "hsr",
+              "number": "1002"
+            },
+            {
+              "category": "hsr",
+              "number": "1003"
+            },
+            {
+              "category": "hsr",
+              "number": "1004"
+            },
+            {
+              "category": "hsr",
+              "number": "1005"
+            },
+            {
+              "category": "hsr",
+              "number": "1006"
+            },
+            {
+              "category": "hsr",
+              "number": "1007"
+            }
+          ]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.nm.pl",
+    "case": "network-month.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "W listopadzie 2025 r. średnie opóźnienie pociągów dalekobieżnych wyniosło 11 minut, a mediana 4 minuty. Punktualnych było 52,8%, w ciągu 16 minut 75,4%, a odwołano 4,7% postojów.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "network",
+          "from": "2025-11-01",
+          "to": "2025-11-30",
+          "include": ["byCategory", "byDay", "byHour", "byLand", "byOperator", "delayHistogram"]
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.lo.pl",
+    "case": "line-operators.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Najwięcej, bo 163 pociągi dziś, kursuje u Ostdeutsche Eisenbahn GmbH, potem National Express z 91 i DB Regio AG Nordost z 47.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "RE1",
+          "limit": 8
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.fc.en",
+    "case": "live-forecast-stop.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Expect it at Münster (Westf) Hbf around 17:24, about 62 minutes late; the forecast puts the delay between 62 and 65 minutes in 80% of similar runs.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.fc.de",
+    "case": "live-forecast-stop.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Ankunft in Münster (Westf) Hbf voraussichtlich gegen 17:24 Uhr, rund 62 Minuten zu spät, in vier von fünf vergleichbaren Fahrten höchstens 65 Minuten.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.plat.en",
+    "case": "live-platform.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Platform 102 at Frankfurt (Main) Hbf tief, departing 17:20 (1 min late).",
+    "footer": "Sources: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.plat.pl",
+    "case": "live-platform.pl",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Odjazd z Frankfurt (Main) Hbf tief o 17:20 z toru nr 102, z jednominutowym opóźnieniem.",
+    "footer": "Źródła: DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror, LicenseRef-dcat-ap-de-cc-by-sa; prognoza piebro/deutsche-bahn-data, CC-BY-4.0. Stan na 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.good2.s.op.de",
+    "case": "station-least-punctual-operator.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set good2",
+    "answer": "Die DB Fernverkehr AG war mit 24,4 % am schlechtesten, also war nicht einmal jede vierte Ankunft pünktlich, DB Regio AG NRW kam auf 91,5 %.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "Köln Hbf",
+          "kinds": ["station"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "station",
+          "station": "S1",
+          "include": ["byCategory", "byOperator"]
+        }
+      }
+    ],
+    "refusal": null
+  }
+]

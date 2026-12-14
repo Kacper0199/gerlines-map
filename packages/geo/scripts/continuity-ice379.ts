@@ -145,6 +145,7 @@ function randomRuns(name: string, params: ControllerParams, mode: string): void 
     stop: 0,
     gap: 0,
     invalid: 0,
+    lag: 0,
   };
   for (const r of results)
     for (const key of Object.keys(crossfades) as CrossfadeReason[])

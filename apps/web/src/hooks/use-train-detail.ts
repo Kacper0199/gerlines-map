@@ -1,5 +1,6 @@
 import { TrainDetail, trainDetailPath } from "@gerlines/schema";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "../api-fetch.ts";
 
 export type TrainDetailErrorCode = "unreachable" | "server_error" | "unreadable";
 
@@ -16,6 +17,8 @@ export interface FetchTrainDetailOptions {
   readonly baseUrl?: string;
   readonly etag?: string | null;
   readonly signal?: AbortSignal;
+  /** A past instant (epoch ms): the detail as the recorded history knew it then. */
+  readonly at?: number | null;
 }
 
 /**
@@ -31,11 +34,11 @@ function parseDetail(body: unknown): ReturnType<typeof TrainDetail.safeParse> {
 
 export async function fetchTrainDetail(
   tripInstanceId: string,
-  { fetch, baseUrl = "", etag = null, signal }: FetchTrainDetailOptions,
+  { fetch, baseUrl = "", etag = null, signal, at = null }: FetchTrainDetailOptions,
 ): Promise<TrainDetailFetch> {
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}${trainDetailPath(tripInstanceId)}`, {
+    response = await fetch(`${baseUrl}${trainDetailPath(tripInstanceId, at)}`, {
       headers: { accept: "application/json", ...(etag ? { "if-none-match": etag } : {}) },
       ...(signal ? { signal } : {}),
     });
@@ -84,9 +87,13 @@ export interface UseTrainDetailOptions {
   readonly baseUrl?: string;
   readonly refreshMs?: number;
   readonly clock?: () => number;
+  /** A past instant (epoch ms) to read the recorded detail at; a new instant asks again at once. */
+  readonly at?: number | null;
 }
 
 export const TRAIN_DETAIL_REFRESH_MS = 10_000;
+/** While the API still waits for its fleet data the detail is asked for again this soon. */
+export const VEHICLE_PENDING_REFRESH_MS = 2_000;
 export const MAX_BACKOFF_MS = 60_000;
 const MISSES_BEFORE_GONE = 2;
 
@@ -129,6 +136,12 @@ function olderThanHeld(held: TrainDetail | null, next: TrainDetail): boolean {
   );
 }
 
+/** An answer whose fleet data came too late keeps the vehicle and the photo the train already had. */
+function withHeldVehicle(held: TrainDetail | null, next: TrainDetail): TrainDetail {
+  if (next.vehiclePending !== true || held === null || held.vehicle === null) return next;
+  return { ...next, vehicle: held.vehicle, photo: held.photo, vehiclePending: false };
+}
+
 function ready(state: PollState, refreshError: TrainDetailErrorCode | null): Snapshot {
   return state.detail
     ? { status: "ready", detail: state.detail, refreshError, fetchedAtMs: state.fetchedAtMs }
@@ -140,7 +153,13 @@ export function pollStep(result: TrainDetailFetch, state: PollState, nowMs: numb
     case "ok": {
       const next: PollState = olderThanHeld(state.detail, result.detail)
         ? { ...state, fetchedAtMs: nowMs, misses: 0, failures: 0 }
-        : { detail: result.detail, etag: result.etag, fetchedAtMs: nowMs, misses: 0, failures: 0 };
+        : {
+            detail: withHeldVehicle(state.detail, result.detail),
+            etag: result.etag,
+            fetchedAtMs: nowMs,
+            misses: 0,
+            failures: 0,
+          };
       return { snapshot: ready(next, null), state: next, again: true };
     }
     case "not-modified": {
@@ -171,7 +190,8 @@ export function pollStep(result: TrainDetailFetch, state: PollState, nowMs: numb
   }
 }
 
-export function nextPollDelay(refreshMs: number, failures: number): number {
+export function nextPollDelay(refreshMs: number, failures: number, pending = false): number {
+  if (pending && failures === 0) return Math.min(refreshMs, VEHICLE_PENDING_REFRESH_MS);
   return Math.min(refreshMs * 2 ** failures, Math.max(refreshMs, MAX_BACKOFF_MS));
 }
 
@@ -196,7 +216,13 @@ function pageHidden(): boolean {
 
 export function useTrainDetail(
   tripInstanceId: string | null,
-  { fetch, baseUrl, refreshMs = TRAIN_DETAIL_REFRESH_MS, clock }: UseTrainDetailOptions = {},
+  {
+    fetch,
+    baseUrl,
+    refreshMs = TRAIN_DETAIL_REFRESH_MS,
+    clock,
+    at = null,
+  }: UseTrainDetailOptions = {},
 ): TrainDetailResult {
   const [attempt, setAttempt] = useState(0);
   const [snapshot, setSnapshot] = useState<Keyed>({
@@ -233,12 +259,13 @@ export function useTrainDetail(
     }
 
     async function load(): Promise<void> {
-      const fetcher = fetchRef.current ?? ((input, init) => globalThis.fetch(input, init));
+      const fetcher = fetchRef.current ?? ((input, init) => apiFetch(input, init));
       const result = await fetchTrainDetail(id, {
         fetch: fetcher,
         ...(baseUrl !== undefined ? { baseUrl } : {}),
         etag: state.etag,
         signal: controller.signal,
+        at,
       }).catch(() => null);
       if (result === null || controller.signal.aborted) {
         return;
@@ -253,7 +280,7 @@ export function useTrainDetail(
           : { id, attempt, value: step.snapshot },
       );
       if (step.again) {
-        schedule(nextPollDelay(refreshMs, state.failures));
+        schedule(nextPollDelay(refreshMs, state.failures, state.detail?.vehiclePending));
       }
     }
 
@@ -271,7 +298,7 @@ export function useTrainDetail(
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [tripInstanceId, baseUrl, refreshMs, attempt]);
+  }, [tripInstanceId, baseUrl, refreshMs, attempt, at]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 

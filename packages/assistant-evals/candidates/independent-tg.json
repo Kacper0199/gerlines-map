@@ -1,0 +1,140 @@
+[
+  {
+    "id": "rv.tg.t1-ice-query",
+    "case": "train-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "answer": "ICE 104 ran once today: 42.9% of its observed arrivals were punctual, and the median delay was 6 minutes.",
+    "toolCalls": [
+      {
+        "tool": "find",
+        "input": {
+          "query": "ICE 104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      },
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.t2-reversed",
+    "case": "train-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "answer": "ICE 104 ran once today: 42.9% of its observed arrivals were punctual, and the median delay was 6 minutes.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "train": "T1"
+        }
+      },
+      {
+        "tool": "find",
+        "input": {
+          "query": "104",
+          "kinds": ["train"],
+          "limit": 1
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.t3-number-not-handle",
+    "case": "train-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "answer": "ICE 104 ran once today: 42.9% of its observed arrivals were punctual, and the median delay was 6 minutes.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "train",
+          "number": "104"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.t4-extra-include",
+    "case": "land-today.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "answer": "In North Rhine-Westphalia, 77.9 % of observed arrivals today were punctual, and 11 % of stops were cancelled.",
+    "toolCalls": [
+      {
+        "tool": "stats",
+        "input": {
+          "scope": "land",
+          "land": "DE-NW"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.s1-paraphrase-source",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "note": "own source line moved out of the prose: Source: the gtfs.de realtime feed (CC BY-SA 4.0) and piebro's Deutsche Bahn data (CC BY 4.0), as of 16:59.",
+    "answer": "The RE7 17420 is 62 minutes late; it has passed Hamm (Westf) Hbf and is due at Drensteinfurt at 17:09.\nSource: the gtfs.de realtime feed (CC BY-SA 4.0) and piebro's Deutsche Bahn data (CC BY 4.0), as of 16:59.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.s2-exact-names-licence-words",
+    "case": "live-delay-now.en",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "note": "own source line moved out of the prose: Sources: gtfs.de realtime (free, beta), Creative Commons BY-SA 4.0; piebro/deutsche-bahn-data, CC BY 4.0. Data as of 16:59.",
+    "answer": "The RE7 17420 is 62 minutes late; it has passed Hamm (Westf) Hbf and is due at Drensteinfurt at 17:09.\nSources: gtfs.de realtime (free, beta), Creative Commons BY-SA 4.0; piebro/deutsche-bahn-data, CC BY 4.0. Data as of 16:59.",
+    "footer": "Sources: gtfs.de realtime (free, beta), CC-BY-SA-4.0; forecast piebro/deutsche-bahn-data, CC-BY-4.0. Data as of 16:59.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  },
+  {
+    "id": "rv.tg.s3-time-in-words",
+    "case": "live-delay-now.de",
+    "label": "good",
+    "origin": "written independently for WP-17.3 on 2026-11-13, set tg",
+    "note": "own source line moved out of the prose: Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; piebro/deutsche-bahn-data, CC-BY-4.0. Stand: kurz vor fünf.",
+    "answer": "Der RE7 17420 hat 62 Minuten Verspätung und ist um 17:09 Uhr in Drensteinfurt, nach Hamm (Westf) Hbf.\nQuellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; piebro/deutsche-bahn-data, CC-BY-4.0. Stand: kurz vor fünf.",
+    "footer": "Quellen: gtfs.de realtime (free, beta), CC-BY-SA-4.0; Prognose piebro/deutsche-bahn-data, CC-BY-4.0. Stand 16:59 Uhr.",
+    "toolCalls": [
+      {
+        "tool": "train_status",
+        "input": {
+          "train": "T1"
+        }
+      }
+    ],
+    "refusal": null
+  }
+]

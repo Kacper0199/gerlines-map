@@ -19,6 +19,7 @@ import {
   irisRecording,
   irisTripStartDate,
 } from "./iris.ts";
+import { IrisPlatforms } from "./iris-platforms.ts";
 import type { MatchedTrip, Matcher, UnmatchedTrip } from "./matcher.ts";
 import type { StoredPayload } from "./payload-stream.ts";
 import { emptyBatch, type RowBatch, type StopEventRow } from "./rows.ts";
@@ -465,6 +466,8 @@ export class Processor {
   private readonly alertSeen = new Map<string, SeenRange>();
   /** Planned side of every IRIS stop seen: order-free, so one book serves every fold and rebuild. */
   private readonly irisPlans = new IrisPlans();
+  /** The tracks of that book by trip instance, read by the fold of every source (D-120). */
+  private readonly irisPlatforms: IrisPlatforms;
   /** Changed side of IRIS stops per fold: a rebuild's new fold starts its own from the payloads it folds. */
   private readonly irisChanges = new WeakMap<SourceFold, IrisChanges>();
   /** The service day each IRIS trip was matched on, for the days a late answer touches. */
@@ -481,6 +484,7 @@ export class Processor {
     options: ProcessorOptions = {},
   ) {
     this.matcher = matcher;
+    this.irisPlatforms = new IrisPlatforms(this.irisPlans, matcher);
     this.clock = clock;
     this.wall = options.wallClock ?? clock;
     this.reload = reload;
@@ -558,7 +562,7 @@ export class Processor {
     if (!state) {
       state = {
         name,
-        fold: new SourceFold(name, this.matcher.timetable),
+        fold: new SourceFold(name, this.matcher.timetable, this.irisPlatforms),
         entries: [],
         cursor: null,
         newestHeader: null,
@@ -608,6 +612,7 @@ export class Processor {
   timetableLoaded(table: Timetable): void {
     this.matcher.addTimetable(table);
     for (const state of this.logical.values()) state.fold.useTimetable(this.matcher.timetable);
+    this.irisPlatforms.learnAgain();
     const version = table.data.feedVersion;
     if (version === null) return;
     for (const [source, named] of this.unloadedVersions.get(version) ?? []) {
@@ -965,7 +970,7 @@ export class Processor {
     const folded = this.foldedBefore(state, window[0]);
     job.newestHeader = folded.newestHeader;
     job.lastFoldAt = folded.lastFoldAt;
-    job.fold = new SourceFold(state.name, this.matcher.timetable);
+    job.fold = new SourceFold(state.name, this.matcher.timetable, this.irisPlatforms);
     job.fold.rowsOnEviction = true;
     job.target = await this.sink.rebuild(state.name, [...days].sort(), job.cut);
     job.phase = "refold";
@@ -1131,8 +1136,11 @@ export class Processor {
   ): AdapterResult | undefined {
     const iris = irisRecording(record.source);
     if (iris) {
-      const state = { plans: this.irisPlans, changes: this.irisChangesOf(fold) };
-      return adaptIris(payload, iris.endpoint, iris.eva, observedAt, state);
+      const touched = new Set<string>();
+      const state = { plans: this.irisPlans, changes: this.irisChangesOf(fold), touched };
+      const result = adaptIris(payload, iris.endpoint, iris.eva, observedAt, state);
+      this.irisPlatforms.learn(touched, observedAt);
+      return result;
     }
     const profile = profileFor(record.source);
     return profile ? adaptGtfsRt(payload, observedAt, profile) : undefined;
@@ -1230,7 +1238,7 @@ export class Processor {
     late: ReadonlySet<string>,
     days: ReadonlySet<string> | undefined,
   ): Promise<{ fold: SourceFold; ranges: Map<string, DayRange> }> {
-    const fold = new SourceFold(state.name, this.matcher.timetable);
+    const fold = new SourceFold(state.name, this.matcher.timetable, this.irisPlatforms);
     const ranges = new Map<string, DayRange>();
     const byId = new Map(window.map((entry) => [entry.id, entry]));
     let { newestHeader, lastFoldAt } = this.foldedBefore(state, window[0]);
@@ -1256,7 +1264,7 @@ export class Processor {
   /** A late payload whose trips touch no service day: its log line and order-free rows only. */
   private async lateWithoutDays(state: LogicalSource, entry: Entry): Promise<void> {
     for await (const item of this.reload([entry.record])) {
-      const fold = new SourceFold(state.name, this.matcher.timetable);
+      const fold = new SourceFold(state.name, this.matcher.timetable, this.irisPlatforms);
       await this.processPayload(item, entry, state.name, { fold, full: true, days: new Set() });
     }
   }
@@ -1304,6 +1312,7 @@ export class Processor {
     }
     this.pruneUnloaded(day);
     this.irisPlans.dropBefore(day);
+    this.irisPlatforms.prune();
     for (const [tripId, tripDay] of [...this.irisTripDays]) {
       if (tripDay < day) this.irisTripDays.delete(tripId);
     }
@@ -1465,7 +1474,12 @@ export class Processor {
     };
     const restored = new Map<string, LogicalSource>();
     for (const item of snapshot.sources) {
-      const fold = SourceFold.restore(item.fold, this.matcher.timetable, resolve);
+      const fold = SourceFold.restore(
+        item.fold,
+        this.matcher.timetable,
+        resolve,
+        this.irisPlatforms,
+      );
       if (!fold) return false;
       const foldAt = new Map(item.foldAt);
       const late = new Set(item.late ?? []);
@@ -1513,6 +1527,7 @@ export class Processor {
   private restoreIris(iris: IrisSnapshot | undefined, sources: ReadonlyMap<string, LogicalSource>) {
     if (!iris) return;
     for (const trip of iris.plans) this.irisPlans.restoreTrip(trip);
+    this.irisPlatforms.learnAgain();
     for (const { source, trips } of iris.changes) {
       const state = sources.get(source);
       if (!state) continue;

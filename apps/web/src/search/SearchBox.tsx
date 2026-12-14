@@ -1,6 +1,7 @@
 import { useA11yCopy } from "@gerlines/i18n/a11y";
 import { useCopy, useFormatters, useLocale } from "@gerlines/i18n/react";
-import type { SearchLocale, SearchResult } from "@gerlines/schema/search";
+import { searchLocaleFor } from "@gerlines/schema/constants";
+import type { SearchResult, SearchTrain } from "@gerlines/schema/search";
 import {
   Button,
   CategoryMark,
@@ -10,10 +11,12 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@gerlines/ui";
-import { MapPin, SearchIcon, TrainFront, XIcon } from "lucide-react";
+import { CloseIcon, PlaceIcon, SearchIcon, StationIcon } from "@gerlines/ui/icons";
 import {
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -21,22 +24,31 @@ import {
   useState,
 } from "react";
 import { useShortcutsStore } from "../a11y/shortcuts.ts";
-import { useNow } from "../hooks/use-now.ts";
-import { chooseResult } from "./choose.ts";
+import { tripOfSelection } from "../assistant/screen/selection.ts";
+import { useBoardStore } from "../board/store.ts";
+import { apiTrainTitle } from "../components/train/bare-name.ts";
+import { useShownTime } from "../layers/shown-time.ts";
+import { useLinesStore } from "../lines/store.ts";
+import { usePlaceStore } from "../state/place-store.ts";
+import { useAppStore } from "../state/store.ts";
+import { chooseResult, type OpenNow, stillOpen } from "./choose.ts";
 import {
   categoryKeyOf,
+  chipSummaryOf,
   flatOrder,
   groupResults,
+  lineTitleOf,
   type ResultGroup,
+  type TrainTiming,
   trainTimingOf,
-  trainTitleOf,
 } from "./result-view.ts";
 import { type FetchLike, searchQueryOf } from "./search-client.ts";
+import { useSearchHint } from "./search-hint.ts";
 import { useFittingPlaceholder } from "./use-fitting-placeholder.ts";
 import { useRetryWait } from "./use-retry-wait.ts";
 import { type SearchState, useSearch } from "./use-search.ts";
 
-const VISIBLE_LINES = 5;
+const VISIBLE_LINES = 3;
 const NO_RESULTS: readonly SearchResult[] = [];
 
 function isTyping(target: EventTarget | null): boolean {
@@ -46,8 +58,8 @@ function isTyping(target: EventTarget | null): boolean {
   );
 }
 
-/** `/` focuses the search field from anywhere outside another field. */
-function useSlashShortcut(input: React.RefObject<HTMLInputElement | null>): void {
+/** `/` focuses the search field from anywhere outside another field, while the shortcuts are on. */
+export function useSlashShortcut(focusSearch: () => void): void {
   const enabled = useShortcutsStore((state) => state.enabled);
   useEffect(() => {
     if (!enabled) return;
@@ -55,11 +67,11 @@ function useSlashShortcut(input: React.RefObject<HTMLInputElement | null>): void
       if (event.key !== "/" || event.defaultPrevented || isTyping(event.target)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
-      input.current?.focus();
+      focusSearch();
     };
     window.addEventListener("keydown", focus);
     return () => window.removeEventListener("keydown", focus);
-  }, [input, enabled]);
+  }, [focusSearch, enabled]);
 }
 
 function ResultIcon({ result }: { result: SearchResult }) {
@@ -68,32 +80,50 @@ function ResultIcon({ result }: { result: SearchResult }) {
   }
   if (result.kind === "line")
     return <CategoryMark category={categoryKeyOf(result.category)} size={12} />;
-  if (result.kind === "station") return <TrainFront aria-hidden="true" className="size-4" />;
-  return <MapPin aria-hidden="true" className="size-4" />;
+  if (result.kind === "station") return <StationIcon aria-hidden="true" className="size-4" />;
+  return <PlaceIcon aria-hidden="true" className="size-4" />;
 }
 
-function useResultText(nowMs: number) {
+/** The line naming the alias a result was found through, when it was (WP-13.5). */
+function foundAsLine(foundAs: string | undefined, line: (name: string) => string): string[] {
+  return foundAs === undefined ? [] : [line(foundAs)];
+}
+
+function trainWhen(
+  timing: TrainTiming,
+  train: SearchTrain,
+  words: ReturnType<typeof useCopy>["search"],
+  clock: (ms: number) => string,
+): string {
+  switch (timing) {
+    case "running":
+      return words.trainRunning(clock(Date.parse(train.arrival)));
+    case "later":
+      return words.trainDeparts(clock(Date.parse(train.departure)));
+    case "ended":
+      return words.trainDue(clock(Date.parse(train.arrival)));
+    case "timetable":
+      return words.trainDue(clock(Date.parse(train.arrival)));
+  }
+}
+
+function useResultText() {
+  const nowMs = useShownTime(60_000);
   const copy = useCopy();
   const { clock } = useFormatters();
   const search = copy.search;
   return (result: SearchResult): { title: string; detail: readonly string[] } => {
     switch (result.kind) {
       case "train": {
-        const timing = trainTimingOf(result, nowMs);
-        const when =
-          timing === "running"
-            ? search.trainRunning(clock(Date.parse(result.arrival)))
-            : timing === "later"
-              ? search.trainDeparts(clock(Date.parse(result.departure)))
-              : search.trainArrived(clock(Date.parse(result.arrival)));
+        const when = trainWhen(trainTimingOf(result, nowMs), result, search, clock);
         return {
-          title: trainTitleOf(result, search.trainNumber),
+          title: apiTrainTitle(result, copy.train),
           detail: [search.trainRoute(result.origin.name, result.destination.name), when],
         };
       }
       case "line":
         return {
-          title: result.line,
+          title: lineTitleOf(result, copy.train.line),
           detail: [
             [result.operator, search.trainsToday(result.trainsToday)].filter(Boolean).join(", "),
           ],
@@ -102,9 +132,10 @@ function useResultText(nowMs: number) {
         return {
           title: result.name,
           detail: [
+            ...foundAsLine(result.foundAs, search.foundAs),
             [
-              result.lines.slice(0, VISIBLE_LINES).join(", "),
               search.trainsToday(result.trainsToday),
+              chipSummaryOf(result, VISIBLE_LINES, search.linesAndMore),
             ]
               .filter(Boolean)
               .join(", "),
@@ -113,7 +144,10 @@ function useResultText(nowMs: number) {
       case "place":
         return {
           title: result.name,
-          detail: [result.type === "land" ? search.land : (result.region ?? "")].filter(Boolean),
+          detail: [
+            ...foundAsLine(result.foundAs, search.foundAs),
+            result.type === "land" ? search.land : (result.region ?? ""),
+          ].filter(Boolean),
         };
     }
   };
@@ -186,7 +220,7 @@ function ResultOption({
       onClick={onChoose}
       onMouseMove={onHover}
       className={cn(
-        "flex min-h-target cursor-pointer items-start gap-3 px-4 py-2",
+        "press-row flex min-h-target cursor-pointer items-start gap-3 px-4 py-2",
         active && "bg-raised shadow-[inset_3px_0_0_var(--gl-focus)]",
       )}
     >
@@ -223,6 +257,7 @@ function ResultList({
   onHover: (index: number) => void;
 }) {
   const copy = useCopy();
+  const locale = useLocale();
   return (
     <div
       id={listId}
@@ -239,8 +274,14 @@ function ResultList({
           aria-labelledby={`${listId}-${group.kind}`}
           className="py-1"
         >
-          <div id={`${listId}-${group.kind}`} className="type-label px-4 py-1 text-ink-muted">
-            {copy.search.groups[group.kind]}
+          <div
+            id={`${listId}-${group.kind}`}
+            className="type-label flex items-baseline justify-between gap-3 px-4 py-1 text-ink-muted"
+          >
+            <span>{copy.search.groups[group.kind]}</span>
+            {group.kind === "place" && searchLocaleFor(locale) !== locale ? (
+              <span className="type-caption">{copy.search.namesInEnglish}</span>
+            ) : null}
           </div>
           {group.results.map(({ result, index }) => (
             <ResultOption
@@ -264,16 +305,39 @@ function ClearButton({ onClear }: { onClear: () => void }) {
   return (
     <InputGroupAddon align="inline-end">
       <InputGroupButton aria-label={copy.search.clear} onClick={onClear}>
-        <XIcon aria-hidden="true" />
+        <CloseIcon aria-hidden="true" />
       </InputGroupButton>
     </InputGroupAddon>
   );
 }
 
+/** The placeholder of an errand (a station for Departures) while one is running, else the longest that fits. */
+function useShownPlaceholder(
+  input: RefObject<HTMLInputElement | null>,
+  placeholder: string | readonly [string, ...string[]],
+): string {
+  const errand = useSearchHint((state) => state.placeholder);
+  const fitted = useFittingPlaceholder(
+    input,
+    typeof placeholder === "string" ? [placeholder] : placeholder,
+  );
+  return errand ?? fitted;
+}
+
+function useOpenNow(): OpenNow {
+  const selectedId = useAppStore((state) => state.selectedId);
+  const stationId = usePlaceStore((state) => state.station?.id ?? null);
+  const lineId = useLinesStore((state) => state.lineId);
+  const trainId = tripOfSelection(selectedId) ?? selectedId;
+  return useMemo(() => ({ trainId, stationId, lineId }), [trainId, stationId, lineId]);
+}
+
 /**
- * The search field of the shell as a combobox: results grouped by kind under the field, arrow keys
- * move through them, Enter picks the active one (or the first), Escape closes the list and then
- * clears the field, and the slash key focuses the field from anywhere.
+ * The search field of the shell as a combobox: results grouped by kind under the field (stations
+ * first while Departures asks for one, whose board a chosen station then opens), arrow keys move
+ * through them, Enter picks the active one (or the first), Escape closes the list and then
+ * clears the field, and the slash key focuses the field from anywhere. A chosen result's name stays
+ * in the field while what it opened is open and goes when that closes.
  */
 export function SearchBox({
   placeholder,
@@ -288,34 +352,50 @@ export function SearchBox({
 }) {
   const copy = useCopy();
   const a11y = useA11yCopy();
-  const locale = useLocale() as SearchLocale;
+  const locale = searchLocaleFor(useLocale());
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [hovered, setActive] = useState(-1);
   const [attempt, setAttempt] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const shownPlaceholder = useFittingPlaceholder(
-    input,
-    typeof placeholder === "string" ? [placeholder] : placeholder,
-  );
+  const shownPlaceholder = useShownPlaceholder(input, placeholder);
   const listId = useId();
-  const nowMs = useNow(60_000);
   const state = useSearch(text, locale, attempt, fetch ? { fetch } : {});
   const waiting = useRetryWait(state.status === "error" ? state.retryAt : undefined);
   const results = state.status === "ready" ? state.results : NO_RESULTS;
-  const groups = useMemo(() => groupResults(results), [results]);
+  const errand = useSearchHint((hint) => hint.errand);
+  const groups = useMemo(
+    () => groupResults(results, errand === "departures" ? "station" : undefined),
+    [results, errand],
+  );
   const order = useMemo(() => flatOrder(groups), [groups]);
-  const textOf = useResultText(nowMs);
-  useSlashShortcut(input);
+  const textOf = useResultText();
+  useSlashShortcut(useCallback(() => input.current?.focus(), []));
 
   const active = hovered < order.length ? hovered : -1;
   const expanded = open && state.status !== "idle";
   const query = searchQueryOf(text);
   const current = state.status === "ready" && state.query === query;
   const [pendingEnter, setPendingEnter] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<SearchResult | null>(null);
+  const openNow = useOpenNow();
+
+  useEffect(() => {
+    if (chosen !== null && !stillOpen(chosen, openNow)) {
+      setChosen(null);
+      setText("");
+    }
+  }, [chosen, openNow]);
 
   const choose = (result: SearchResult) => {
+    if (errand === "departures" && result.kind === "station") {
+      const board = useBoardStore.getState();
+      board.enter(result.id);
+      board.setView("departures");
+      useSearchHint.getState().endErrand();
+    }
     chooseResult(result);
+    setChosen(result);
     setText(textOf(result).title);
     setOpen(false);
     setActive(-1);
@@ -394,6 +474,7 @@ export function SearchBox({
             spellCheck={false}
             maxLength={80}
             onChange={(event) => {
+              setChosen(null);
               setText(event.currentTarget.value);
               setActive(-1);
               setOpen(true);

@@ -29,6 +29,16 @@ describe("nearestTrains", () => {
     expect(found[0]?.lon).toBeCloseTo(7.7, 4);
   });
 
+  it("tells which way each train's track runs and how it is drawn", () => {
+    const one = group([[7.6, 50.4]]);
+    one.iconAngles[0] = -217;
+    one.fillColors.set([31, 94, 176, 128], 0);
+    const [train] = nearestTrains([one], [["a"]], [7.6, 50.4], 1);
+    expect(train?.bearing).toBeCloseTo(217);
+    expect(train?.colour).toEqual([31, 94, 176, 128]);
+    expect(train?.group).toBe(0);
+  });
+
   it("skips trains whose id was never sent and stops at the limit", () => {
     const groups = [
       group([[7.6, 50.4]]),

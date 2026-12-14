@@ -1,0 +1,491 @@
+{
+  "id": "delayed-ice.de",
+  "origin": "recorded",
+  "locale": "de",
+  "question": "Welcher ICE hat gerade die größte Verspätung, und wo ist er?",
+  "questionId": "delayed-ice",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "1924bf35-bba0-49be-983b-ef6fdf4c7b5c",
+      "messageMetadata": {
+        "turnId": "1924bf35-bba0-49be-983b-ef6fdf4c7b5c",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "delayed-ice",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": 979
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Sehe mir die fahrenden Züge an",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Sehe mir die fahrenden Züge an",
+        "tool": "running_trains",
+        "call": 0,
+        "ms": 919
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Lese den Status von ICE 788",
+        "tool": "train_status",
+        "call": 1,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "train",
+            "trainId": "a71885b8-9134-56c1-b5ff-cfc38ab87335"
+          }
+        },
+        "label": "ICE 788 auf der Karte zeigen",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-1",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Lese den Status von ICE 788",
+        "tool": "train_status",
+        "call": 1,
+        "ms": 65
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-2"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Die größte Verspätung "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "hat aktuell der "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "ICE 788 von "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "München Hbf nach "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Hamburg Hbf: 146 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Minuten Verspätung. Er "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "fährt zwischen Fulda "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "und Hannover Messe/Laatzen. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "Fulda hat er "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "zuletzt passiert, und "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "in Hannover Messe/Laatzen "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "wird er um "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "18:49"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " Uhr erwartet. Ich "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "habe ihn auf "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "der Karte "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "eingeblendet.\n\nDanach folgen "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "der ICE 690 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "mit 74 Minuten"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " und der ICE "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "1254"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": "mit 65 Minuten"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-2",
+      "delta": " Verspätung."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-2"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": 405
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 38,
+            "end": 45,
+            "text": "ICE 788",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "title",
+            "path": "data.trains.0.title"
+          },
+          {
+            "start": 80,
+            "end": 91,
+            "text": "146 Minuten",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "delayMinutes",
+            "path": "data.trains.0.delayMinutes"
+          },
+          {
+            "start": 228,
+            "end": 233,
+            "text": "18:49",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "nextArrival",
+            "path": "data.trains.0.nextArrival"
+          },
+          {
+            "start": 308,
+            "end": 315,
+            "text": "ICE 690",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "title",
+            "path": "data.trains.1.title"
+          },
+          {
+            "start": 320,
+            "end": 330,
+            "text": "74 Minuten",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "delayMinutes",
+            "path": "data.trains.1.delayMinutes"
+          },
+          {
+            "start": 339,
+            "end": 347,
+            "text": "ICE 1254",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "title",
+            "path": "data.trains.2.title"
+          },
+          {
+            "start": 352,
+            "end": 362,
+            "text": "65 Minuten",
+            "status": "value",
+            "call": 0,
+            "tool": "running_trains",
+            "field": "delayMinutes",
+            "path": "data.trains.2.delayMinutes"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "train",
+            "id": "a71885b8-9134-56c1-b5ff-cfc38ab87335",
+            "label": "ICE 788",
+            "at": {
+              "start": 38,
+              "end": 45,
+              "text": "ICE 788"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "2770abc6-d875-5362-86c9-0d7aad881d02",
+            "label": "ICE 690",
+            "at": {
+              "start": 308,
+              "end": 315,
+              "text": "ICE 690"
+            }
+          },
+          {
+            "kind": "train",
+            "id": "713ad91e-e998-5811-b45c-cab449b2320d",
+            "label": "ICE 1254",
+            "at": {
+              "start": 339,
+              "end": 347,
+              "text": "ICE 1254"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz",
+            "attribution": "Správa železnic, via motis.obehy.cz",
+            "licence": "LicenseRef-unstated",
+            "licenceUrl": null
+          },
+          {
+            "role": "data",
+            "name": "DB Timetables (IRIS) realtime of the long-distance station cover",
+            "attribution": "Deutsche Bahn AG",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy",
+            "attribution": "SNCF, via transport.data.gouv.fr",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          {
+            "role": "observations",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "PKP Intercity GTFS-RT shim (gtfs.kasznia.net)",
+            "attribution": "PKP Intercity and PKP Polskie Linie Kolejowe S.A. (data via mkuran.pl), via gtfs.kasznia.net",
+            "licence": "CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse",
+            "licenceUrl": "https://bip.plk-sa.pl/ponowne-wykorzystywanie"
+          },
+          {
+            "role": "vehicle",
+            "name": "Wikipedia (de), Liste der Intercity-Express-Linien",
+            "attribution": null,
+            "licence": null,
+            "licenceUrl": null
+          }
+        ],
+        "dataTimes": [],
+        "text": "Quellen: DELFI national GTFS timetable (CC-BY-4.0), Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz (LicenseRef-unstated), DB Timetables (IRIS) realtime of the long-distance station cover (CC-BY-4.0), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa), SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy (ODbL-1.0), gtfs.de realtime (free, beta) (CC-BY-SA-4.0), PKP Intercity GTFS-RT shim (gtfs.kasznia.net) (CC-BY-4.0 AND LicenseRef-PKP-PLK-reuse), Wikipedia (de), Liste der Intercity-Express-Linien."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Welche Züge sind gerade am stärksten verspätet?",
+            "questionId": "most-delayed"
+          },
+          {
+            "text": "Gibt es gerade Wetterwarnungen in Schleswig-Holstein?",
+            "questionId": "warnings-land"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "1924bf35-bba0-49be-983b-ef6fdf4c7b5c",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "delayed-ice",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 6942,
+          "totalMs": 7332
+        }
+      }
+    }
+  ]
+}

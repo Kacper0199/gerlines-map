@@ -8,6 +8,8 @@ export interface DatabaseOptions {
   maxConnections?: number;
   /** Postgres cancels a statement that runs longer. */
   statementTimeoutMs?: number;
+  /** Postgres cancels a statement that waits longer than this for a lock. */
+  lockTimeoutMs?: number;
   /** The client gives up waiting for an answer after this long. */
   queryTimeoutMs?: number;
   /** Acquiring a pooled connection or connecting fails after this long (pg waits forever otherwise). */
@@ -26,6 +28,7 @@ export function poolConfig(options: DatabaseOptions): pg.PoolConfig {
     ...(options.statementTimeoutMs === undefined
       ? {}
       : { statement_timeout: options.statementTimeoutMs }),
+    ...(options.lockTimeoutMs === undefined ? {} : { lock_timeout: options.lockTimeoutMs }),
     ...(options.queryTimeoutMs === undefined ? {} : { query_timeout: options.queryTimeoutMs }),
     ...(options.connectionTimeoutMs === undefined
       ? {}

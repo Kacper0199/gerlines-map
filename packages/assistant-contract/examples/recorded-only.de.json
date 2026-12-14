@@ -1,0 +1,43 @@
+{
+  "id": "recorded-only.de",
+  "origin": "composed",
+  "locale": "de",
+  "question": "Welche Züge fahren morgen früh nach Leipzig?",
+  "questionId": null,
+  "note": "Free text in recorded mode: the fixed sentence that only the listed questions are answered",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "example-recorded-only.de",
+      "messageMetadata": {
+        "turnId": "example-recorded-only.de",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": null,
+        "at": null
+      }
+    },
+    {
+      "type": "data-notice",
+      "id": "notice",
+      "data": {
+        "kind": "recorded_only",
+        "text": "Diese Demo läuft ohne Sprachmodell. Sie beantwortet die aufgelisteten Fragen mit aufgezeichneten Antworten. Freie Fragen gehen, sobald ein Modellschlüssel gesetzt ist."
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "example-recorded-only.de",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": null,
+        "at": null,
+        "timing": {
+          "firstTextMs": null,
+          "totalMs": 4
+        }
+      }
+    }
+  ]
+}

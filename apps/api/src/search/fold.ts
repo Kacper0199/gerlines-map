@@ -50,8 +50,13 @@ export function wordsOf(text: string): string[] {
  * Bahnhof), so a query typed either way meets a name written either way.
  */
 export function tokensOf(text: string): string[] {
+  return withOtherForms(wordsOf(text));
+}
+
+/** The words, each abbreviation followed by its other form. */
+export function withOtherForms(words: readonly string[]): string[] {
   const tokens: string[] = [];
-  for (const word of wordsOf(text)) {
+  for (const word of words) {
     tokens.push(word);
     const other = OTHER_FORM.get(word);
     if (other !== undefined) tokens.push(other);

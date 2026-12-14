@@ -30,6 +30,20 @@ describe("parseWindowIndex", () => {
     expect(parsed?.heads).toHaveLength(4);
   });
 
+  it("reads the parts of the window's pack set, and no set from a count it cannot use", () => {
+    const withSet = (shapeSet: unknown, shapeEpoch = 4) =>
+      parseWindowIndex({ data: { ...index, shapeEpoch, shapeSet } });
+    expect(parseWindowIndex({ data: index })?.setParts).toBeUndefined();
+    expect(withSet({ parts: 5, shapes: 2800, absent: 3, bytes: 1 })?.setParts).toBe(5);
+    expect(withSet({ parts: 64 })?.setParts).toBe(64);
+    for (const shapeSet of [{ parts: 0 }, { parts: 65 }, { parts: 1.5 }, { parts: "2" }, {}, 3]) {
+      const parsed = withSet(shapeSet);
+      expect(parsed?.revision).toBe("ff5f3b97dbd1");
+      expect(parsed?.setParts).toBeUndefined();
+    }
+    expect(withSet({ parts: 2 }, 0)?.setParts).toBeUndefined();
+  });
+
   it("refuses an index that is misaligned, has no heads or has heads out of order", () => {
     expect(parseWindowIndex({ data: { ...index, start: START + 1 } })).toBeNull();
     expect(parseWindowIndex({ data: { ...index, heads: [] } })).toBeNull();

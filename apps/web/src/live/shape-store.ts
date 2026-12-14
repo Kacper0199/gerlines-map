@@ -3,6 +3,7 @@ import {
   decodeShapePack,
   FrameDecodeError,
   openShapePack,
+  type PackTolerance,
   type ShapePolyline,
   shapePolyline,
 } from "@gerlines/live-frame";
@@ -18,11 +19,20 @@ export interface LoadedShape {
   /** Stop arc positions in metres, in the shape's stop list. */
   readonly stops: Float64Array;
   readonly length: number;
+  /**
+   * The limits of a simplified shape from a pack set (FORMAT.md 5.6): every arc length is the full
+   * shape's, the drawn point lies within them. Absent on the full shape.
+   */
+  readonly simplified?: PackTolerance;
 }
 
 export interface ShapeStoreOptions {
   readonly fetchPack: PackFetcher;
   readonly onLoaded: (id: string) => void;
+  /** Hears a simplified shape that its full shape replaced (`refine`). */
+  readonly onRefined?: (id: string) => void;
+  /** Hears a shape that will not come: its pack is not on the server, does not decode, or a set names it absent. */
+  readonly onMissing?: (id: string) => void;
   readonly now?: () => number;
   readonly concurrency?: number;
   readonly capacity?: number;
@@ -47,6 +57,11 @@ export interface SetLoad {
   readonly failure: string | null;
 }
 
+/** This many packs failing in a row show a server that is down: the rest of the queue waits, one pack asks for it. */
+export const OUTAGE_FAILURES = 8;
+const OUTAGE_PAUSE_MS = 2_000;
+const OUTAGE_PAUSE_MAX_MS = 15_000;
+
 /** The priority of a shape that must not wait for pack sets (the selected train's). */
 export const URGENT_PRIORITY = -1;
 
@@ -55,6 +70,8 @@ export interface ShapeStoreStats {
   readonly pending: number;
   readonly inFlight: number;
   readonly missing: number;
+  /** Loaded shapes that are simplified (their full shape was not asked for or has not come). */
+  readonly simplified: number;
 }
 
 interface Pending {
@@ -88,11 +105,24 @@ export function shapeIdOf(epoch: number, shapeId: number | string): string {
   return `${epoch}/${shapeId}`;
 }
 
+function loadedShape(id: string, polyline: ShapePolyline): LoadedShape {
+  return {
+    id,
+    hash: polyline.hash,
+    shape: createShape(polyline),
+    stops: polyline.stops,
+    length: polyline.length,
+    ...(polyline.simplified ? { simplified: polyline.simplified } : {}),
+  };
+}
+
 /**
  * Shape packs by (epoch, number) or (0, hash prefix): shapes are immutable, so a built kernel shape
  * is kept for as long as a train uses it and a while after (least recently released first out).
  * Fetches are limited in number, ordered by priority (lower first), retried with backoff after a
  * network failure and not repeated for a pack the server does not have until the retry time.
+ * A pack set gives simplified shapes; `refine` reads the single pack of one and puts the full
+ * shape in its place.
  */
 export class ShapeStore {
   private readonly options: ShapeStoreOptions;
@@ -107,7 +137,13 @@ export class ShapeStore {
   private readonly pending = new Map<string, Pending>();
   private readonly inFlight = new Set<string>();
   private readonly missing = new Map<string, number>();
+  /** Where the single pack of each loaded simplified shape is. */
+  private readonly sources = new Map<string, { epoch: number; shapeId: number | string }>();
+  /** Simplified shapes whose single pack did not come, with the time to ask again. */
+  private readonly unrefined = new Map<string, number>();
   private held: boolean;
+  private failuresInRow = 0;
+  private quietUntil = 0;
   private setsLoading = 0;
   private readonly heldSets: (() => void)[] = [];
   private partStartedAt = 0;
@@ -141,17 +177,21 @@ export class ShapeStore {
    * loads, so no shape is fetched twice, except urgent ones (the selected train) and, once a part
    * has taken longer than `setHoldMs`, a few at a time; they fetch what the sets lack afterwards.
    * While the store is held the sets wait for `resume()`. Resolves with the shapes added, the parts
-   * read and why reading stopped; it stops at the first part that cannot be read.
+   * read and why reading stopped; it stops at the first part that cannot be read. A `base` set
+   * sets how many shapes the store keeps (a quarter more than it holds); a set that comes `beside`
+   * the base (the tracks of a played hour) only ever raises that, so the live shapes stay for the
+   * way back.
    */
   loadSets(
     epoch: number,
     parts: readonly (() => Promise<Uint8Array | null>)[],
-    options: { readonly base?: boolean } = {},
+    options: { readonly base?: boolean; readonly beside?: boolean } = {},
   ): Promise<SetLoad> {
     this.setsLoading++;
     return new Promise((resolve) => {
       const start = () => {
-        void this.readParts(epoch, parts, options.base === true)
+        const room = options.base === true ? "base" : options.beside === true ? "beside" : null;
+        void this.readParts(epoch, parts, room)
           .then(resolve)
           .finally(() => {
             this.setsLoading--;
@@ -171,19 +211,24 @@ export class ShapeStore {
   private async readParts(
     epoch: number,
     parts: readonly (() => Promise<Uint8Array | null>)[],
-    base: boolean,
+    room: "base" | "beside" | null,
   ): Promise<SetLoad> {
     let added = 0;
     let read = 0;
     let shapes = 0;
-    for (const fetch of parts) {
+    let next = parts[0]?.();
+    for (let index = 0; next !== undefined; index++) {
       this.partStartedAt = this.now();
       try {
-        const bytes = await fetch();
+        const bytes = await next;
         if (!bytes) return { added, read, failure: "not_found" };
+        next = parts[index + 1]?.();
+        next?.catch(() => undefined);
         added += await this.readSet(epoch, bytes, (count) => {
           shapes += count;
-          if (base) this.capacity = Math.max(this.baseCapacity, Math.ceil(shapes * 1.25));
+          const wanted = Math.ceil(shapes * 1.25);
+          if (room === "base") this.capacity = Math.max(this.baseCapacity, wanted);
+          if (room === "beside") this.capacity = Math.max(this.capacity, wanted);
         });
         read++;
       } catch (error) {
@@ -225,7 +270,7 @@ export class ShapeStore {
 
   /**
    * Shapes a set names as without a pack are not fetched one by one until a newer set no longer
-   * names them, or for one window and its lead at most.
+   * names them, or for one window and its lead at most. One being fetched alone is left to that fetch.
    */
   private markAbsent(epoch: number, absent: Uint32Array): void {
     const listed = new Set<string>();
@@ -234,9 +279,10 @@ export class ShapeStore {
     this.absentBySet = listed;
     const until = this.now() + ABSENT_MS;
     for (const id of listed) {
-      if (this.shapes.has(id)) continue;
+      if (this.shapes.has(id) || this.inFlight.has(id)) continue;
       this.pending.delete(id);
       this.missing.set(id, until);
+      this.options.onMissing?.(id);
     }
   }
 
@@ -245,13 +291,8 @@ export class ShapeStore {
     if (this.shapes.has(id) || this.inFlight.has(id)) return false;
     this.pending.delete(id);
     this.missing.delete(id);
-    this.shapes.set(id, {
-      id,
-      hash: polyline.hash,
-      shape: createShape(polyline),
-      stops: polyline.stops,
-      length: polyline.length,
-    });
+    this.shapes.set(id, loadedShape(id, polyline));
+    if (polyline.simplified) this.sources.set(id, { epoch, shapeId: polyline.number as number });
     this.options.onLoaded(id);
     return true;
   }
@@ -277,15 +318,33 @@ export class ShapeStore {
   request(epoch: number, shapeId: number | string, priority = 0): void {
     const id = shapeIdOf(epoch, shapeId);
     if (this.shapes.has(id) || this.inFlight.has(id) || this.isMissing(id)) return;
-    const waiting = this.pending.get(id);
-    if (waiting) {
-      waiting.priority = Math.min(waiting.priority, priority);
-      if (priority <= URGENT_PRIORITY) this.pump();
-      return;
-    }
+    if (this.raise(id, priority)) return;
     this.missing.delete(id);
     this.pending.set(id, { epoch, shapeId, priority, readyAt: 0, failures: 0 });
     this.pump();
+  }
+
+  /**
+   * Asks for the full shape of a loaded simplified one: its single pack is fetched like any
+   * other (after the sets, unless urgent) and replaces it, and `onRefined` hears it. Nothing
+   * happens for a shape that is full, not loaded, on its way, or whose pack did not come a
+   * moment ago.
+   */
+  refine(id: string, priority = 0): void {
+    const source = this.sources.get(id);
+    if (!source || this.inFlight.has(id) || this.raise(id, priority)) return;
+    if (this.now() < (this.unrefined.get(id) ?? 0)) return;
+    this.pending.set(id, { ...source, priority, readyAt: 0, failures: 0 });
+    this.pump();
+  }
+
+  /** Whether the pack is queued already; its place moves up to `priority`. */
+  private raise(id: string, priority: number): boolean {
+    const waiting = this.pending.get(id);
+    if (!waiting) return false;
+    waiting.priority = Math.min(waiting.priority, priority);
+    if (priority <= URGENT_PRIORITY) this.pump();
+    return true;
   }
 
   retain(id: string): void {
@@ -315,7 +374,10 @@ export class ShapeStore {
     if (this.shapes.size <= this.capacity) return;
     for (const id of this.shapes.keys()) {
       if (this.shapes.size <= this.capacity) return;
-      if (!this.references.has(id)) this.shapes.delete(id);
+      if (this.references.has(id)) continue;
+      this.shapes.delete(id);
+      this.sources.delete(id);
+      this.unrefined.delete(id);
     }
   }
 
@@ -326,12 +388,16 @@ export class ShapeStore {
       pending: this.pending.size,
       inFlight: this.inFlight.size,
       missing: [...this.missing.values()].filter((until) => this.now() < until).length,
+      simplified: this.sources.size,
     };
   }
 
   /** Starts fetches while slots are free; call it again when a retry time may have passed. */
   pump(): void {
-    while (!this.held && this.inFlight.size < this.concurrency) {
+    const down = this.failuresInRow >= OUTAGE_FAILURES;
+    if (down && this.now() < this.quietUntil) return;
+    const slots = down ? 1 : this.concurrency;
+    while (!this.held && this.inFlight.size < slots) {
       const next = this.next(this.inFlight.size >= this.singlesBesideSets());
       if (!next) return;
       const [id, entry] = next;
@@ -362,19 +428,23 @@ export class ShapeStore {
   private async load(id: string, entry: Pending): Promise<void> {
     try {
       const bytes = await this.options.fetchPack(entry.epoch, entry.shapeId);
-      if (bytes === null) {
-        this.markMissing(id);
-        return;
-      }
-      const loaded = this.build(id, entry, bytes);
+      this.failuresInRow = 0;
+      const loaded = bytes === null ? null : this.build(id, entry, bytes);
+      const refining = this.sources.has(id);
       if (!loaded) {
-        this.markMissing(id);
+        if (refining) this.unrefined.set(id, this.now() + this.missingRetryMs);
+        else this.markMissing(id);
         return;
       }
       this.shapes.set(id, loaded);
-      this.options.onLoaded(id);
+      if (refining) {
+        this.sources.delete(id);
+        this.unrefined.delete(id);
+        this.options.onRefined?.(id);
+      } else this.options.onLoaded(id);
       this.enforceCapacity();
     } catch {
+      this.countFailure();
       this.retryLater(id, entry);
     } finally {
       this.inFlight.delete(id);
@@ -389,13 +459,7 @@ export class ShapeStore {
       const polyline = shapePolyline(view, 0);
       if (entry.epoch > 0 && polyline.number !== entry.shapeId) return null;
       if (entry.epoch === 0 && !polyline.hash.startsWith(String(entry.shapeId))) return null;
-      return {
-        id,
-        hash: polyline.hash,
-        shape: createShape(polyline),
-        stops: polyline.stops,
-        length: polyline.length,
-      };
+      return loadedShape(id, polyline);
     } catch {
       return null;
     }
@@ -404,6 +468,7 @@ export class ShapeStore {
   private markMissing(id: string): void {
     this.pruneMissing();
     this.missing.set(id, this.now() + this.missingRetryMs);
+    this.options.onMissing?.(id);
   }
 
   private pruneMissing(): void {
@@ -411,6 +476,16 @@ export class ShapeStore {
     for (const [id, until] of this.missing) {
       if (now >= until) this.missing.delete(id);
     }
+  }
+
+  /** Failures of packs already on their way when the pause began say nothing new. */
+  private countFailure(): void {
+    const now = this.now();
+    if (this.failuresInRow >= OUTAGE_FAILURES && now < this.quietUntil) return;
+    this.failuresInRow++;
+    const pauses = this.failuresInRow - OUTAGE_FAILURES;
+    if (pauses < 0) return;
+    this.quietUntil = now + Math.min(OUTAGE_PAUSE_MS * 2 ** pauses, OUTAGE_PAUSE_MAX_MS);
   }
 
   private retryLater(id: string, entry: Pending): void {

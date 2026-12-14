@@ -1,0 +1,26 @@
+<timetable station="Frankfurt(Main)Hbf" eva="8000105">
+<s id="-740193782669832940-2611110554-1" eva="8000105">
+    <dp ppth="Mannheim Hbf|Kaiserslautern Hbf|Saarbrücken Hbf|Forbach(F)|Paris Est" cp="1" pp="3" ct="2611110709" pt="2611110554" fb="ICE 9558">
+        <m id="-6779858250635568723--1951245977473832581" t="d" c="36" ts="2611110545" ts-tts="26-11-11 05:45:21.774"/>
+        <m id="5721916425729573636-" t="f" c="0" ts="2611110604" ts-tts="26-11-11 06:04:05.735"/>
+        <m id="-3513800766866547788-" t="f" c="0" ts="2611110628" ts-tts="26-11-11 06:28:25.837"/>
+        <m id="7069022894609014678-" t="f" c="0" ts="2611110642" ts-tts="26-11-11 06:42:24.900"/>
+        <m id="5114635005561792719-" t="f" c="0" ts="2611110648" ts-tts="26-11-11 06:48:50.233"/>
+    </dp>
+    <tl f="F" t="p" o="80" c="ICE" n="9558"/>
+</s>
+<s id="-3780156030550027616-2611110639-22" eva="8000105">
+    <ar ct="2611110812" l="RB67">
+        <m id="-4979455215809432392-4937287548107318534" t="q" c="82" ts="2611110007" ts-tts="26-11-11 00:07:14.615"/>
+    </ar>
+</s>
+<s id="7134750937782579863-2611111001-8" eva="8000105">
+    <ar cpth="Amsterdam Centraal|Utrecht Centraal|s-Hertogenbosch|Venlo|Mönchengladbach Hbf|Köln Hbf|Siegburg/Bonn|Frankfurt(M) Flughafen Fernbf" ct="2611111443"/>
+</s>
+<s id="7677711505024571572-2611112232-11" eva="8000105">
+    <ar cpth="" cs="c" clt="2611110230" l="RB40"/>
+</s>
+<s id="7545576513225867998-2611111113-4" eva="8000105">
+    <m id="1b1a8499-d60a-4e7c-ba31-e6383a42f39f" t="h" from="2611110717" to="2611111500" cat="URSACHE_UNSPEZIFIZIERT" ts="2611110759" ts-tts="26-11-11 07:59:49.574" pr="1" del="1"/>
+</s>
+</timetable>

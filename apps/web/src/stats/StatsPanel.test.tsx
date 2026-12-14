@@ -6,17 +6,19 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetPanelStore, usePanelStore } from "../state/panel-store.ts";
 import { initialState, useAppStore } from "../state/store.ts";
+import { configureApiPresent } from "../state/world-clock.ts";
 import land from "./fixtures/land-by-2025-11.json" with { type: "json" };
 import network from "./fixtures/network-2025-11.json" with { type: "json" };
 import station from "./fixtures/station-2025-11.json" with { type: "json" };
 import today from "./fixtures/today.json" with { type: "json" };
 import train from "./fixtures/train-596-2025-11.json" with { type: "json" };
-import { binClass } from "./model.ts";
+import { markAddressedPeriod } from "./future-period.ts";
 import { StatsBody } from "./StatsBody.tsx";
 import StatsPanel from "./StatsPanel.tsx";
 import { initialStatsState, useStatsStore } from "./store.ts";
 
 const NET = network as unknown as StatsNetwork;
+const SCOPE = { area: { kind: "train", number: "596" }, shownDay: "2025-11-30" } as const;
 const NOVEMBER = { kind: "month", year: 2025, month: 11 } as const;
 
 function respond(status: number, body: unknown): Response {
@@ -34,12 +36,20 @@ interface Call {
   readonly url: string;
 }
 
+/** The reads of the sections under the figures: the hours, the station list and the year. */
+function isSideRead(url: string): boolean {
+  const { pathname, searchParams } = new URL(url, "http://localhost");
+  if (/\/stats\/(rhythm|stations)$/.test(pathname)) return true;
+  const [from, to] = ["from", "to"].map((name) => Date.parse(searchParams.get(name) ?? ""));
+  return Number(to) - Number(from) === 365 * 86_400_000;
+}
+
 function stubApi(answer: (url: string) => Response | Promise<Response>): Call[] {
   const calls: Call[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string) => {
-      if (input.startsWith("/api/v1/stats")) calls.push({ url: input });
+      if (input.startsWith("/api/v1/stats") && !isSideRead(input)) calls.push({ url: input });
       return answer(input);
     }),
   );
@@ -82,6 +92,7 @@ function row(label: string): HTMLElement {
 beforeEach(async () => {
   await changeLocale("en");
   useAppStore.setState(initialState());
+  useAppStore.setState(({ status }) => ({ status: { ...status, dataTimeMs: Date.now() } }));
   resetPanelStore();
   usePanelStore.getState().open("stats");
   useStatsStore.setState({ ...initialStatsState(), period: NOVEMBER });
@@ -154,7 +165,11 @@ describe("Germany over a month", () => {
       expect(textOf(item as HTMLElement)).toContain("No data");
       expect(item?.querySelector('[data-slot="category-bar"]')).toBeNull();
     }
-    expect(screen.getByText(/The headline counts every category above that has data/)).toBeTruthy();
+    expect(screen.queryByText(/The headline counts every category above that has data/)).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "About By category" }));
+    expect(
+      await screen.findByText(/The headline counts every category above that has data/),
+    ).toBeTruthy();
   });
 
   it("paints each category bar from the map colours and night as the outlined bar of the legend", async () => {
@@ -170,54 +185,79 @@ describe("Germany over a month", () => {
     expect(list.innerHTML).not.toContain("--gl-cat-night");
   });
 
-  it("draws the delay bars per minute, so the wide bins after 16 minutes show no bump", async () => {
+  it("draws the delay distribution as the seven bands of the Delay classes with the share on each cap", async () => {
     stubApi(byFixture);
     render(<StatsPanel phone={false} />);
     await screen.findByTestId("punctual6");
     const chart = screen.getByRole("group", { name: "Delay distribution" });
-    const heights = Array.from(chart.querySelectorAll<SVGPathElement>("path[data-bin]")).map(
-      (bar) => Number(bar.dataset.height),
+    const bands = Array.from(chart.querySelectorAll<SVGGElement>("g[data-band]"));
+    expect(bands.map((band) => band.dataset.band)).toEqual([
+      "early",
+      "b0",
+      "b3",
+      "b6",
+      "b15",
+      "b30",
+      "b60",
+    ]);
+    const ticks = bands.map((band) => band.querySelectorAll("text")[1]?.textContent);
+    expect(ticks).toEqual([
+      "Early",
+      "0\u20132",
+      "3\u20135",
+      "6\u201314",
+      "15\u201329",
+      "30\u201359",
+      "60+",
+    ]);
+    const total = NET.summary.observed;
+    const sumOf = (from: number, to: number) =>
+      (NET.delayHistogram as StatsDelayBin[])
+        .filter((bin) => (bin.fromS ?? -1) >= from && (bin.fromS ?? -1) < to)
+        .reduce((sum, bin) => sum + bin.count, 0);
+    const caps = bands.map((band) => band.querySelectorAll("text")[0]?.textContent);
+    expect(caps[3]).toBe(percentOfCount(sumOf(360, 900), total));
+    expect(caps[4]).toBe(percentOfCount(sumOf(900, 1800), total));
+    const heights = bands.map((band) =>
+      Number(band.querySelector<SVGPathElement>("path")?.dataset.height ?? 0),
     );
-    expect(heights).toHaveLength(NET.delayHistogram.length);
-    const at = (fromS: number) =>
-      heights[NET.delayHistogram.findIndex((bin) => bin.fromS === fromS)] ?? Number.NaN;
-    expect(at(960)).toBeLessThan(at(900));
-    expect(at(1200)).toBeLessThan(at(960));
-    expect(at(3600)).toBeLessThan(at(1800));
-    const peak = Math.max(...heights);
-    expect(at(0)).toBe(peak);
-    expect(chart.querySelector('[data-slot="axis-break"]')).not.toBeNull();
-    const labels = Array.from(chart.querySelectorAll("text"))
-      .map((text) => text.textContent)
-      .filter((text) => text !== null && !text.includes("%"));
-    expect(labels).toEqual(["\u221230", "\u22125", "0", "5", "10", "16", "60", "120+"]);
-    expect(chart.querySelectorAll('[data-slot="axis-break"]')).toHaveLength(2);
+    expect(Math.max(...heights)).toBe(heights[1]);
+    expect(heights.every((height) => height === 0 || height >= 2)).toBe(true);
+    expect(chart.querySelector('[data-slot="axis-break"]')).toBeNull();
   });
 
-  it("sums the delay legend from the histogram bins and the shares add to the observed stops", async () => {
+  it("keeps the method behind an info button and names the observed stops in one line", async () => {
     stubApi(byFixture);
     render(<StatsPanel phone={false} />);
-    const legend = await screen.findByRole("list", { name: "Share of observed stops" });
-    const sums: Record<string, number> = { ok: 0, minor: 0, major: 0, severe: 0 };
-    for (const bin of NET.delayHistogram as StatsDelayBin[]) {
-      const key = binClass(bin);
-      sums[key] = (sums[key] ?? 0) + bin.count;
-    }
-    const total = NET.summary.observed;
-    expect(Object.values(sums).reduce((a, b) => a + b, 0)).toBe(total);
-    const items = within(legend).getAllByRole("listitem");
-    const expected = [
-      ["On time, under 3 min", sums.ok],
-      ["Late, 3 to 5 min", sums.minor],
-      ["Late, 6 to 14 min", sums.major],
-      ["Late, 15 min or more", sums.severe],
-    ] as const;
-    expect(items).toHaveLength(expected.length);
-    expected.forEach(([name, sum], index) => {
-      const text = textOf(items[index] as HTMLElement);
-      expect(text).toContain(name);
-      expect(text).toContain(percentOfCount(sum as number, total));
+    await screen.findByTestId("punctual6");
+    const section = screen.getByRole("region", { name: "Delay distribution" });
+    expect(
+      within(section).getByText(
+        `Share of ${en(NET.summary.observed)} observed stops, arrivals and departures`,
+      ),
+    ).toBeTruthy();
+    expect(
+      within(section).getByRole("button", { name: "About the delay distribution" }),
+    ).toBeTruthy();
+    expect(within(section).queryByText(/Bar height is the share/)).toBeNull();
+  });
+
+  it("reads a chart band to a screen reader with the arrow keys and in the readout", async () => {
+    stubApi(byFixture);
+    render(<StatsPanel phone={false} />);
+    const chart = await screen.findByRole("group", { name: "Delay distribution" });
+    chart.focus();
+    fireEvent.keyDown(chart, { key: "ArrowRight" });
+    const early = (NET.delayHistogram as StatsDelayBin[])
+      .filter((bin) => bin.fromS === null || bin.fromS < 0)
+      .reduce((sum, bin) => sum + bin.count, 0);
+    await waitFor(() => {
+      const live = chart.querySelector("[aria-live]");
+      expect(textOf(live as HTMLElement)).toContain(en(early));
     });
+    const readout = chart.querySelector("[data-slot=band-readout]") as HTMLElement;
+    expect(textOf(readout)).toContain("Early");
+    expect(chart.querySelector("[data-slot=chart-tip]")).toBeNull();
   });
 
   it("offers every chart as a table with the same values", async () => {
@@ -237,27 +277,17 @@ describe("Germany over a month", () => {
     const bins = within(screen.getByRole("table", { name: "Delay distribution" }))
       .getAllByRole("row")
       .slice(1);
-    expect(bins).toHaveLength(NET.delayHistogram.length);
+    expect(bins).toHaveLength(7);
+    const early = (NET.delayHistogram as StatsDelayBin[])
+      .filter((bin) => bin.fromS === null || bin.fromS < 0)
+      .reduce((sum, bin) => sum + bin.count, 0);
+    expect(textOf(within(bins[0] as HTMLElement).getByRole("rowheader"))).toBe("Early");
     const first = within(bins[0] as HTMLElement).getAllByRole("cell");
-    expect(textOf(first[0] as HTMLElement)).toBe(en(NET.delayHistogram[0]?.count ?? 0));
+    expect(textOf(first[0] as HTMLElement)).toBe(en(early));
     const days = within(screen.getByRole("table", { name: "By day" }))
       .getAllByRole("row")
       .slice(1);
     expect(days).toHaveLength(NET.byDay.length);
-  });
-
-  it("reads a chart bar to a screen reader with the arrow keys", async () => {
-    stubApi(byFixture);
-    render(<StatsPanel phone={false} />);
-    const chart = await screen.findByRole("group", { name: "Delay distribution" });
-    chart.focus();
-    fireEvent.keyDown(chart, { key: "ArrowRight" });
-    const first = NET.delayHistogram[0] as StatsDelayBin;
-    await waitFor(() => {
-      const live = chart.querySelector("[aria-live]");
-      expect(textOf(live as HTMLElement)).toContain(en(first.count));
-    });
-    expect(chart.querySelector("[data-slot=chart-tip]")).not.toBeNull();
   });
 
   it("shows the source, the refresh state and the lag from the API's own fields", async () => {
@@ -289,6 +319,19 @@ describe("phone sheet", () => {
   });
 });
 
+describe("Escape", () => {
+  it("closes the statistics, unless a control inside has used the key", async () => {
+    stubApi(byFixture);
+    render(<StatsPanel phone={false} />);
+    const used = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    used.preventDefault();
+    window.dispatchEvent(used);
+    expect(usePanelStore.getState().active).toBe("stats");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(usePanelStore.getState().active).toBeNull();
+  });
+});
+
 describe("freshness", () => {
   it("shows the refresh time the API gives, in Berlin time", async () => {
     const refreshed = {
@@ -305,11 +348,14 @@ describe("freshness", () => {
 
 describe("missing data", () => {
   it("says why a period has nothing instead of showing zeros", async () => {
+    useAppStore.setState({
+      status: { ...useAppStore.getState().status, dataTimeMs: Date.parse("2026-11-08T01:30:00Z") },
+    });
     useStatsStore.setState({ period: { kind: "today" } });
-    const calls = stubApi(byFixture);
+    const calls = stubApi(() => respond(200, today));
     render(<StatsPanel phone={false} />);
     expect(await screen.findByText("No data for this period")).toBeTruthy();
-    expect(calls[0]?.url).toBe("/api/v1/stats/today");
+    expect(calls[0]?.url).toContain("/api/v1/stats/period?from=2026-11-08&to=2026-11-08&at=");
     expect(screen.getByText("No stop was recorded here in this period.")).toBeTruthy();
     expect(screen.queryByTestId("punctual6")).toBeNull();
     expect(screen.queryByRole("group", { name: "Delay distribution" })).toBeNull();
@@ -342,6 +388,179 @@ describe("missing data", () => {
     expect(textOf(row("Mean delay"))).toContain("No data");
     expect(textOf(row("Cancelled stops"))).toContain(en(NET.summary.cancelled));
   });
+});
+
+describe("the map's clock", () => {
+  const MAP_AT = Date.parse("2026-11-13T01:30:00Z");
+  const DEVICE_AT = Date.parse("2026-12-11T10:00:00Z");
+  beforeEach(() => {
+    useAppStore.setState(({ status }) => ({ status: { ...status, dataTimeMs: undefined } }));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    configureApiPresent();
+  });
+
+  const statusAt = (at: string) =>
+    respond(200, {
+      at,
+      live: { confirmedAt: null, frameAgeSeconds: null, staleAfterSeconds: 30, state: "down" },
+      sources: [],
+    });
+
+  it("keeps a month picked in the panel when a playback then shows an earlier day", async () => {
+    useAppStore.setState({
+      status: { ...useAppStore.getState().status, dataTimeMs: Date.parse("2026-11-20T15:00:00Z") },
+    });
+    markAddressedPeriod({ kind: "today" });
+    const picked = { kind: "month", year: 2026, month: 11 } as const;
+    useStatsStore.setState({ period: picked });
+    stubApi(byFixture);
+    render(<StatsPanel phone={false} />);
+    act(() =>
+      useAppStore.setState({
+        status: {
+          ...useAppStore.getState().status,
+          dataTimeMs: Date.parse("2026-10-30T09:00:00Z"),
+        },
+      }),
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(useStatsStore.getState().period).toBe(picked);
+  });
+
+  it("falls back to today when a link names a month after the day the map shows", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEVICE_AT);
+    useAppStore.setState({
+      status: { ...useAppStore.getState().status, dataTimeMs: Date.parse("2026-11-13T15:00:00Z") },
+    });
+    const december = { kind: "month", year: 2026, month: 12 } as const;
+    useStatsStore.setState({ period: december });
+    markAddressedPeriod(december);
+    const calls = stubApi(() =>
+      respond(200, {
+        ...today,
+        period: { from: "2026-11-13", to: "2026-11-13", days: 1 },
+        generatedAt: "2026-11-13T14:58:00Z",
+      }),
+    );
+    render(<StatsPanel phone={false} />);
+    await waitFor(() => expect(useStatsStore.getState().period).toEqual({ kind: "today" }));
+    expect(await screen.findByText("No data for this period")).toBeTruthy();
+    expect(screen.queryByText("December 2026")).toBeNull();
+    expect(calls.at(-1)?.url).toContain("from=2026-11-13");
+  });
+
+  it("counts today from the API's present when the live data is out from the first load", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEVICE_AT);
+    configureApiPresent({ monotonic: () => 20_000 });
+    useAppStore.setState({ status: { ...useAppStore.getState().status, state: "error" } });
+    useStatsStore.setState({ period: { kind: "today" } });
+    const calls = stubApi((url) =>
+      url === "/api/v1/status"
+        ? statusAt("2026-11-13T15:00:00Z")
+        : respond(200, {
+            ...today,
+            period: { from: "2026-11-13", to: "2026-11-13", days: 1 },
+            generatedAt: "2026-11-13T14:58:00Z",
+          }),
+    );
+    render(<StatsPanel phone={false} />);
+    expect(await screen.findByText("No data for this period")).toBeTruthy();
+    expect(calls[0]?.url).toContain("from=2026-11-13");
+    expect(calls.some((call) => call.url.includes("2026-12"))).toBe(false);
+  });
+
+  it("says the time is not known, with Try again, when the API cannot name it either", async () => {
+    configureApiPresent({ monotonic: () => 20_000 });
+    useAppStore.setState({ status: { ...useAppStore.getState().status, state: "error" } });
+    useStatsStore.setState({ period: { kind: "today" } });
+    let statusUp = false;
+    const calls = stubApi((url) =>
+      url === "/api/v1/status"
+        ? statusUp
+          ? statusAt("2026-11-13T15:00:00Z")
+          : respond(503, {})
+        : respond(200, {
+            ...today,
+            period: { from: "2026-11-13", to: "2026-11-13", days: 1 },
+            generatedAt: "2026-11-13T14:58:00Z",
+          }),
+    );
+    render(<StatsPanel phone={false} />);
+    expect(await screen.findByText("The time on the map is not known")).toBeTruthy();
+    expect(calls).toEqual([]);
+    statusUp = true;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("No data for this period")).toBeTruthy();
+    expect(calls[0]?.url).toContain("from=2026-11-13");
+  });
+
+  it("says a new day has begun by the day the map shows, not by the device's day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEVICE_AT);
+    useAppStore.setState({ status: { ...useAppStore.getState().status, dataTimeMs: MAP_AT } });
+    useStatsStore.setState({ period: { kind: "today" } });
+    const calls = stubApi(() =>
+      respond(200, {
+        ...today,
+        period: { from: "2026-11-13", to: "2026-11-13", days: 1 },
+        generatedAt: "2026-11-13T01:01:10.389Z",
+      }),
+    );
+    render(<StatsPanel phone={false} />);
+    expect(await screen.findByText("No data for this period")).toBeTruthy();
+    expect(calls[0]?.url).toContain("from=2026-11-13");
+    expect(calls[0]?.url).not.toContain("2026-12");
+    expect(screen.getByText(/A new service day has just begun/)).toBeTruthy();
+  });
+
+  it("gives no new day hint in the afternoon the map shows, whenever the answer was made", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(DEVICE_AT);
+    useAppStore.setState({
+      status: { ...useAppStore.getState().status, dataTimeMs: Date.parse("2026-11-13T15:00:00Z") },
+    });
+    useStatsStore.setState({ period: { kind: "today" } });
+    stubApi(() =>
+      respond(200, {
+        ...today,
+        period: { from: "2026-11-13", to: "2026-11-13", days: 1 },
+        generatedAt: "2026-11-13T01:01:10.389Z",
+      }),
+    );
+    render(<StatsPanel phone={false} />);
+    expect(await screen.findByText("No data for this period")).toBeTruthy();
+    expect(screen.queryByText(/A new service day has just begun/)).toBeNull();
+  });
+
+  it.each([
+    [{ kind: "today" }],
+    [{ kind: "days", count: 7 }],
+    [{ kind: "days", count: 30 }],
+    [{ kind: "month", year: 2026, month: 11 }],
+  ] as const)(
+    "waits for the map's instant before it reads or names any period, never taking the device's day (%o)",
+    async (period) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(DEVICE_AT);
+      useStatsStore.setState({ period });
+      const calls = stubApi(byFixture);
+      render(<StatsPanel phone={false} />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+      expect(calls).toEqual([]);
+      expect(document.body.textContent).not.toMatch(/December/);
+      useAppStore.setState({ status: { ...useAppStore.getState().status, dataTimeMs: MAP_AT } });
+      await waitFor(() => expect(calls.length).toBeGreaterThan(0));
+      expect(calls[0]?.url).toContain("to=2026-11-13");
+    },
+  );
 });
 
 describe("failures", () => {
@@ -425,7 +644,7 @@ describe("one Land, one station, one train", () => {
     expect(textOf(screen.getByTestId("punctual6"))).toBe(
       percentDigits(group?.summary.punctual6 as number),
     );
-    expect(screen.getByText("DB Fernverkehr AG, ICE and high speed")).toBeTruthy();
+    expect(screen.getByText("DB Fernverkehr AG, High speed")).toBeTruthy();
     expect(screen.queryByRole("group", { name: "By hour of day" })).toBeNull();
   });
 
@@ -457,9 +676,16 @@ describe("one Land, one station, one train", () => {
     useStatsStore.setState({ kind: "land", area: null });
     const calls = stubApi(byFixture);
     render(<StatsPanel phone={false} />);
-    const select = (await screen.findByLabelText("Choose a German state")) as HTMLSelectElement;
-    expect(select.selectedOptions[0]?.textContent).toBe("No state picked yet");
+    const menu = await screen.findByRole("button", {
+      name: "Choose a German state: No state picked yet",
+    });
+    expect(menu.textContent).toBe("No state picked yet");
     expect(calls).toHaveLength(0);
+    const user = userEvent.setup();
+    await user.click(menu);
+    await user.click(await screen.findByRole("menuitemradio", { name: "Bavaria" }));
+    expect(useStatsStore.getState().area).toEqual({ kind: "land", code: "DE-BY" });
+    expect(screen.getByRole("button", { name: "Choose a German state: Bavaria" })).toBeTruthy();
   });
 
   it("tells what to type into the line and train fields", async () => {
@@ -489,6 +715,24 @@ describe("one Land, one station, one train", () => {
 });
 
 describe("period", () => {
+  it("says how many days of the period hold data when the answer has fewer than the period", async () => {
+    const oneDay = { ...NET, byDay: NET.byDay.slice(-1) };
+    stubApi((url) => (url.includes("/stats/period") ? respond(200, oneDay) : byFixture(url)));
+    render(<StatsPanel phone={false} />);
+    await screen.findByTestId("punctual6");
+    const header = screen.getByRole("heading", { level: 2 }).parentElement as HTMLElement;
+    expect(textOf(header)).toContain("1 of 30 days with data");
+  });
+
+  it("says the number of days alone when every day holds data", async () => {
+    stubApi(byFixture);
+    render(<StatsPanel phone={false} />);
+    await screen.findByTestId("punctual6");
+    const header = screen.getByRole("heading", { level: 2 }).parentElement as HTMLElement;
+    expect(textOf(header)).toContain("30 days");
+    expect(textOf(header)).not.toContain("with data");
+  });
+
   it("asks for a custom range and refuses one that is back to front", async () => {
     useStatsStore.setState({ period: { kind: "custom", from: "2025-11-03", to: "2025-11-09" } });
     const calls = stubApi(byFixture);
@@ -529,20 +773,43 @@ describe("desktop head", () => {
   });
 });
 
-describe("area tabs in the head", () => {
-  it("sit in the sticky desktop head, still tied to their panel, and switch the area", async () => {
+describe("area and period menus", () => {
+  it("sit in one row in the sticky desktop head, each naming its choice, and switch the area", async () => {
     stubApi(byFixture);
     render(<StatsPanel phone={false} />);
     await screen.findByTestId("punctual6");
     const head = document.querySelector<HTMLElement>("[data-slot=stats-head]") as HTMLElement;
-    const tabs = within(head).getByRole("tablist", { name: "Area" });
-    expect(within(tabs).getAllByRole("tab")).toHaveLength(5);
-    const station = within(tabs).getByRole("tab", { name: "Station" });
-    await userEvent.setup().click(station);
-    expect(station.getAttribute("aria-selected")).toBe("true");
-    const panel = document.getElementById(station.getAttribute("aria-controls") as string);
-    expect(panel?.getAttribute("role")).toBe("tabpanel");
-    expect(head.contains(panel)).toBe(false);
+    const row = within(head).getByRole("button", { name: "Area: Germany" }).parentElement;
+    expect(row?.getAttribute("data-slot")).toBe("stats-choosers");
+    expect(within(row as HTMLElement).getByRole("button", { name: "Period: Month" })).toBeTruthy();
+    expect(within(head).queryAllByRole("tab")).toHaveLength(0);
+    const user = userEvent.setup();
+    await user.click(within(head).getByRole("button", { name: "Area: Germany" }));
+    const items = await screen.findAllByRole("menuitemradio");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Germany",
+      "State",
+      "Station",
+      "Line",
+      "Train",
+    ]);
+    await user.click(screen.getByRole("menuitemradio", { name: "Station" }));
+    expect(useStatsStore.getState().kind).toBe("station");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(within(head).getByRole("button", { name: "Area: Station" })).toBeTruthy();
+    expect(await screen.findByLabelText("Search for a station")).toBeTruthy();
+  });
+
+  it("picks a period from its menu", async () => {
+    const calls = stubApi(byFixture);
+    const user = userEvent.setup();
+    render(<StatsPanel phone={false} />);
+    await screen.findByTestId("punctual6");
+    await user.click(screen.getByRole("button", { name: "Period: Month" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Custom" }));
+    expect(useStatsStore.getState().period.kind).toBe("custom");
+    expect(await screen.findByLabelText("From")).toBeTruthy();
+    await waitFor(() => expect(calls.length).toBeGreaterThan(1));
   });
 
   it("stay in the scrolling content of the phone sheet", async () => {
@@ -550,29 +817,18 @@ describe("area tabs in the head", () => {
     render(<StatsPanel phone />);
     expect(document.querySelector("[data-slot=stats-head]")).toBeNull();
     const sheet = document.querySelector<HTMLElement>("[data-slot=bottom-sheet]") as HTMLElement;
-    expect(within(sheet).getByRole("tablist", { name: "Area" })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Area: Germany" })).toBeTruthy();
   });
 });
 
-describe("tabs have panels", () => {
-  function expectPanelsResolve(): void {
-    for (const tab of screen.getAllByRole("tab")) {
-      const id = tab.getAttribute("aria-controls");
-      if (tab.getAttribute("aria-selected") !== "true") continue;
-      expect(id).not.toBeNull();
-      expect(document.getElementById(id as string)?.getAttribute("role")).toBe("tabpanel");
-    }
-  }
+async function pickGroup(name: RegExp): Promise<void> {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: /^Operator and category: / }));
+  await user.click(await screen.findByRole("menuitemradio", { name }));
+}
 
-  it("ties the selected area tab and period tab to a panel", async () => {
-    stubApi(byFixture);
-    render(<StatsPanel phone={false} />);
-    await screen.findByTestId("punctual6");
-    expectPanelsResolve();
-    expect(screen.getAllByRole("tabpanel").length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("ties the picked run group to a panel that holds its figures", async () => {
+describe("run groups", () => {
+  it("picks a run group from one menu and shows its figures", async () => {
     useStatsStore.setState({ area: { kind: "train", number: "596" }, kind: "train" });
     const second = { ...train.groups[0], operator: { id: "x", name: "Other Operator" } };
     stubApi((url) =>
@@ -582,10 +838,14 @@ describe("tabs have panels", () => {
     );
     render(<StatsPanel phone={false} />);
     await screen.findByTestId("punctual6");
-    expectPanelsResolve();
-    const group = screen.getByRole("tab", { name: /DB Fernverkehr AG/ });
-    const panel = document.getElementById(group.getAttribute("aria-controls") as string);
-    expect(panel?.querySelector("[data-testid=punctual6]")).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: /^Operator and category: DB Fernverkehr AG/ }),
+    ).toBeTruthy();
+    await pickGroup(/Other Operator/);
+    expect(
+      screen.getByRole("button", { name: /^Operator and category: Other Operator/ }),
+    ).toBeTruthy();
+    expect(screen.getByTestId("punctual6")).toBeTruthy();
   });
 });
 
@@ -630,30 +890,29 @@ describe("run groups", () => {
   const data = { ...train, groups: [train.groups[0], second] } as unknown as StatsTrain;
 
   it("keeps the picked group by its name when a new answer lists the groups in another order", async () => {
-    const user = userEvent.setup();
-    const view = render(<StatsBody data={data} tables={false} earlyHint={false} />);
-    await user.click(screen.getByRole("tab", { name: /Other Operator/ }));
-    expect(screen.getByRole("tab", { name: /Other Operator/ }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
+    const view = render(<StatsBody {...SCOPE} data={data} tables={false} earlyHint={false} />);
+    await pickGroup(/Other Operator/);
+    expect(
+      screen.getByRole("button", { name: /^Operator and category: Other Operator/ }),
+    ).toBeTruthy();
     const reordered = { ...data, groups: [second, train.groups[0]] } as unknown as StatsTrain;
-    view.rerender(<StatsBody data={reordered} tables={false} earlyHint={false} />);
-    expect(screen.getByRole("tab", { name: /Other Operator/ }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
+    view.rerender(<StatsBody {...SCOPE} data={reordered} tables={false} earlyHint={false} />);
+    expect(
+      screen.getByRole("button", { name: /^Operator and category: Other Operator/ }),
+    ).toBeTruthy();
   });
 
   it("falls back to the first group when the picked one is gone", async () => {
-    const user = userEvent.setup();
-    const view = render(<StatsBody data={data} tables={false} earlyHint={false} />);
-    await user.click(screen.getByRole("tab", { name: /Other Operator/ }));
+    const view = render(<StatsBody {...SCOPE} data={data} tables={false} earlyHint={false} />);
+    await pickGroup(/Other Operator/);
     view.rerender(
       <StatsBody
+        {...SCOPE}
         data={{ ...data, groups: [train.groups[0]] } as unknown as StatsTrain}
         tables={false}
         earlyHint={false}
       />,
     );
-    expect(screen.getByText("DB Fernverkehr AG, ICE and high speed")).toBeTruthy();
+    expect(screen.getByText("DB Fernverkehr AG, High speed")).toBeTruthy();
   });
 });

@@ -39,6 +39,11 @@ export class TrainMotion {
     return this.fleet.v[SLOT] as number;
   }
 
+  /** The speed bound (m/s) the last step held the display to (MotionFleet.speedCeiling). */
+  get speedCeiling(): number {
+    return this.fleet.speedCeiling[SLOT] as number;
+  }
+
   get alpha(): number {
     return this.fleet.alpha[SLOT] as number;
   }

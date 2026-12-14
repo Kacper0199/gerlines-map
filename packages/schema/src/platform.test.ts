@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDistrictStopNumber, normalizePlatform } from "./platform.ts";
+import { isDistrictStopNumber, normalizePlatform, sameTrack } from "./platform.ts";
 
 const DELFI_PLATFORMS: readonly (readonly [string, string])[] = [
   ["Gl. 1", "1"],
@@ -336,5 +336,32 @@ describe("normalizePlatform with the stop's DHID", () => {
   ] as const)("agrees with normalizePlatform for %j at %s", (raw, dhid) => {
     const dropped = normalizePlatform(raw) !== null && normalizePlatform(raw, dhid) === null;
     expect(isDistrictStopNumber(raw, dhid)).toBe(dropped);
+  });
+});
+
+describe("sameTrack", () => {
+  it.each([
+    ["7A-D", "7G-I"],
+    ["2 A - D", "2 D - G"],
+    ["10A-C", "10"],
+    ["8 Nord", "8"],
+    ["5 A-C", "5 D-G"],
+    ["7", "7 D-G"],
+    ["Gl. 4", "4"],
+    [null, null],
+  ] as const)("reads %j and %j, IRIS forms of one track, as one track", (a, b) => {
+    expect(sameTrack(a, b)).toBe(true);
+    expect(sameTrack(b, a)).toBe(true);
+  });
+
+  it.each([
+    ["5 A-C", "4 A-C"],
+    ["9 D-G", "8 D-G"],
+    ["Regio 1", "5"],
+    ["1a", "1"],
+    ["10", "1"],
+    ["5", null],
+  ] as const)("reads %j and %j as different tracks", (a, b) => {
+    expect(sameTrack(a, b)).toBe(false);
   });
 });

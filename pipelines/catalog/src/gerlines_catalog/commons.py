@@ -23,6 +23,7 @@ PUBLIC_DOMAIN = "LicenseRef-Public-Domain"
 STORED_WIDTHS = (330, 960)
 MIN_ORIGINAL_WIDTH = 960
 CATEGORY_FILES = 50
+NAMED_FILE = "commons-file"
 _ENTITY_BATCH = 50
 _TITLE_BATCH = 25
 ACCEPTED_MIMES = {"image/jpeg": "jpg", "image/png": "png"}

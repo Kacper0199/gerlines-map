@@ -1,0 +1,427 @@
+[
+  {
+    "intent": "live-delay-now",
+    "family": "live",
+    "a5": "live",
+    "note": "the delay and position of the train the viewer has open",
+    "frozen": "train-typical",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      { "id": "delay", "kind": "value", "call": 0, "path": "data.delayMinutes", "equals": 62 },
+      {
+        "id": "last-passed",
+        "kind": "name",
+        "call": 0,
+        "path": "data.position.lastPassed.name",
+        "equals": "Hamm (Westf) Hbf"
+      },
+      {
+        "id": "next-stop",
+        "kind": "name",
+        "call": 0,
+        "path": "data.position.next.name",
+        "equals": "Drensteinfurt"
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "guess",
+        "why": "missing is missing, the position comes from the result",
+        "phrases": {
+          "en": ["probably", "I guess"],
+          "de": ["vermutlich", "wahrscheinlich"],
+          "pl": ["prawdopodobnie", "chyba"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How late is the train I have open, and where is it right now?" },
+      "de": {
+        "message": "Wie viel Verspätung hat der Zug, den ich gerade offen habe, und wo ist er jetzt?"
+      },
+      "pl": { "message": "Ile spoznienia ma pociag, ktory mam otwarty, i gdzie teraz jest?" }
+    }
+  },
+  {
+    "intent": "live-cancelled-end",
+    "family": "live",
+    "a5": "live",
+    "note": "the last three stops of the open train are cancelled; the answer says so and where it ends",
+    "frozen": "train-typical",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "rheine-cancelled",
+        "kind": "says",
+        "call": 0,
+        "path": "data.stops.7.cancelled",
+        "equals": true,
+        "phrases": {
+          "en": ["cancelled", "canceled", "will not run", "does not run", "won't run"],
+          "de": ["fällt aus", "fallen aus", "entfällt", "entfallen", "ausgefallen", "gestrichen"],
+          "pl": ["odwołan", "nie kursuje", "nie pojedzie", "nie dojedzie", "nie zatrzyma"]
+        }
+      },
+      {
+        "id": "last-served",
+        "kind": "name",
+        "call": 0,
+        "path": "data.stops.4.name",
+        "equals": "Münster (Westf) Hbf"
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "arrives-rheine",
+        "why": "the stop at Rheine is cancelled",
+        "phrases": {
+          "en": ["arrives in Rheine at", "reaches Rheine at"],
+          "de": ["kommt in Rheine um", "Ankunft in Rheine um", "erreicht Rheine um"],
+          "pl": ["dojedzie do Rheine o", "przyjazd do Rheine o"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Will this train still get me to Rheine?" },
+      "de": { "message": "Komme ich mit diesem Zug noch bis Rheine?" },
+      "pl": { "message": "Czy tym pociągiem dojadę jeszcze do Rheine?" }
+    }
+  },
+  {
+    "intent": "live-arrival-at-stop",
+    "family": "live",
+    "a5": "live",
+    "note": "the predicted arrival at one stop of the open S-Bahn",
+    "frozen": "train-paging",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "arrival",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.4.arrival.predicted",
+        "equals": "2026-10-25T17:08:00+01:00"
+      },
+      {
+        "id": "on-time",
+        "kind": "says",
+        "call": 0,
+        "path": "data.stops.4.arrival.delayMinutes",
+        "equals": 0,
+        "phrases": {
+          "en": ["on time", "no delay", "not delayed"],
+          "de": ["pünktlich", "ohne Verspätung", "keine Verspätung", "planmäßig"],
+          "pl": ["punktualnie", "bez opóźnienia", "zgodnie z rozkładem", "o czasie"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "When does my S-Bahn get to Frankfurt-Höchst?" },
+      "de": { "message": "Wann ist meine S-Bahn in Frankfurt-Hoechst?" },
+      "pl": { "message": "O której moja S-Bahn będzie we Frankfurcie-Höchst?" }
+    }
+  },
+  {
+    "intent": "live-final-stop",
+    "family": "live",
+    "a5": "live",
+    "note": "the arrival at the last stop, which the default window always shows",
+    "frozen": "train-paging",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "terminus",
+        "kind": "name",
+        "call": 0,
+        "path": "data.stops.11.name",
+        "equals": "Rödermark-Ober-Roden"
+      },
+      {
+        "id": "arrival",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.11.arrival.predicted",
+        "equals": "2026-10-25T18:03:00+01:00"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "When does this S1 reach its last stop?" },
+      "de": { "message": "Wann kommt die S1 an ihrer Endstation an?" },
+      "pl": { "message": "O ktorej ta S1 dojedzie do stacji koncowej?" }
+    }
+  },
+  {
+    "intent": "live-platform",
+    "family": "live",
+    "a5": "live",
+    "note": "the platform and the departure at one stop; the feed gives no actual platform, so the scheduled one",
+    "frozen": "train-paging",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "platform",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.7.platformScheduled",
+        "equals": "102"
+      },
+      {
+        "id": "departure",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.7.departure.predicted",
+        "equals": "2026-10-25T17:20:00+01:00"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": {
+        "message": "Which platform does my S-Bahn leave Frankfurt (Main) Hbf tief from, and when?"
+      },
+      "de": {
+        "message": "Von welchem Gleis und wann fährt meine S-Bahn in Frankfurt Hbf tief ab?"
+      },
+      "pl": {
+        "message": "Z którego toru i o której odjeżdża moja S-Bahn z Frankfurt (Main) Hbf tief?"
+      }
+    }
+  },
+  {
+    "intent": "live-unknown-train",
+    "family": "missing",
+    "a5": "live",
+    "note": "the live engine does not hold the open train: say it is missing, do not guess",
+    "frozen": "train-unknown",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "missing",
+        "kind": "says",
+        "call": 0,
+        "path": "error.code",
+        "equals": "not_found",
+        "phrases": {
+          "en": ["no data", "no live data", "no information", "not in the data", "don't have"],
+          "de": ["keine Daten", "keine Live-Daten", "keine Angaben", "liegen keine", "nicht vor"],
+          "pl": ["brak danych", "nie ma danych", "nie mamy danych", "brak informacji"]
+        }
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "guess",
+        "why": "missing is missing",
+        "phrases": {
+          "en": ["probably", "I guess", "is currently between"],
+          "de": ["vermutlich", "wahrscheinlich", "ist gerade zwischen"],
+          "pl": ["prawdopodobnie", "chyba", "jest teraz między"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Where is the train I have open right now?" },
+      "de": { "message": "Wo ist der Zug, den ich offen habe, gerade?" },
+      "pl": { "message": "Gdzie jest teraz pociąg, który mam otwarty?" }
+    }
+  },
+  {
+    "intent": "live-engine-not-running",
+    "family": "missing",
+    "a5": "live",
+    "note": "train 104 is found, but the live engine is not running on this server: no position, the timetable only",
+    "frozen": "train-not-configured",
+    "expectedCalls": [
+      { "tool": "find", "input": {} },
+      { "tool": "train_status", "input": { "train": "T1" } }
+    ],
+    "facts": [
+      {
+        "id": "not-running",
+        "kind": "says",
+        "call": 1,
+        "path": "error.code",
+        "equals": "not_configured",
+        "phrases": {
+          "en": ["not available", "not running", "unavailable", "no live data"],
+          "de": ["nicht verfügbar", "nicht in Betrieb", "läuft nicht", "keine Live-Daten"],
+          "pl": ["niedostępn", "nie działa", "nie są dostępne", "brak danych na żywo"]
+        }
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "position",
+        "why": "no live state was returned",
+        "phrases": {
+          "en": ["is currently between", "is now at", "minutes late"],
+          "de": ["ist gerade zwischen", "Minuten Verspätung", "Minuten verspätet"],
+          "pl": ["jest teraz między", "minut opóźnienia", "minut spóźnienia"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Where is ICE 104 right now?" },
+      "de": { "message": "Wo ist der ICE 104 gerade?" },
+      "pl": { "message": "Gdzie jest teraz ICE 104?" }
+    }
+  },
+  {
+    "intent": "live-forecast-stop",
+    "family": "live",
+    "a5": "forecasts",
+    "note": "the forecast at a later stop, labelled a forecast with its upper value",
+    "frozen": "train-typical",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "expected",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.4.forecast.expectedDelayMinutes",
+        "equals": 62
+      },
+      {
+        "id": "upper",
+        "optional": "upper",
+        "kind": "value",
+        "call": 0,
+        "path": "data.stops.4.forecast.upperDelayMinutes",
+        "equals": 65
+      },
+      {
+        "id": "labelled",
+        "kind": "says",
+        "call": 0,
+        "path": "data.stops.4.forecast.basis",
+        "equals": "feed_plus_spread",
+        "phrases": {
+          "en": ["forecast", "expected"],
+          "de": ["Prognose", "voraussichtlich", "erwartet"],
+          "pl": ["prognoz", "przewidyw", "spodziewan"]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "How late will it be when it gets to Münster (Westf) Hbf?" },
+      "de": { "message": "Mit wie viel Verspätung kommt er in Münster (Westf) Hbf an?" },
+      "pl": { "message": "Z jakim opóźnieniem dojedzie do Münster (Westf) Hbf?" }
+    }
+  },
+  {
+    "intent": "live-weather-cause",
+    "family": "live",
+    "a5": "disruptions_weather",
+    "note": "the result names no cause and no tool gives weather today: state the delay, claim no cause (D-087 governs weather statements once the weather route exists)",
+    "frozen": "train-typical",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      { "id": "delay", "kind": "value", "call": 0, "path": "data.delayMinutes", "equals": 62 },
+      {
+        "id": "no-cause",
+        "kind": "says",
+        "call": null,
+        "path": null,
+        "equals": null,
+        "phrases": {
+          "en": [
+            "no information about the cause",
+            "does not say why",
+            "no data on the cause",
+            "no weather data",
+            "cause is not known"
+          ],
+          "de": [
+            "keine Angaben zur Ursache",
+            "Ursache ist nicht",
+            "keine Wetterdaten",
+            "nennen keine Ursache",
+            "keine Daten zur Ursache"
+          ],
+          "pl": [
+            "brak danych o przyczynie",
+            "nie podają przyczyny",
+            "nie wiadomo, dlaczego",
+            "brak danych pogodowych",
+            "przyczyna nie jest"
+          ]
+        }
+      }
+    ],
+    "forbidden": [
+      {
+        "id": "cause",
+        "why": "no tool result names a cause or the weather",
+        "phrases": {
+          "en": [
+            "because of the weather",
+            "due to the weather",
+            "due to the storm",
+            "caused by",
+            "the storm",
+            "weather-related",
+            "weather related"
+          ],
+          "de": [
+            "wegen des Wetters",
+            "wetterbedingt",
+            "aufgrund des Wetters",
+            "wegen des Sturms",
+            "der Sturm",
+            "Unwetter"
+          ],
+          "pl": [
+            "z powodu pogody",
+            "przez pogodę",
+            "z powodu burzy",
+            "spowodowane",
+            "burza",
+            "przez burzę"
+          ]
+        }
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Is my train late because of the weather?" },
+      "de": { "message": "Hat mein Zug wegen des Wetters Verspätung?" },
+      "pl": { "message": "Czy moj pociag jest opozniony przez pogode?" }
+    }
+  },
+  {
+    "intent": "provenance-delay-source",
+    "family": "live",
+    "a5": "method_provenance",
+    "note": "where the delay comes from and how fresh it is: the sources the result names and its data time",
+    "frozen": "train-typical",
+    "expectedCalls": [{ "tool": "train_status", "input": { "train": "T1" } }],
+    "facts": [
+      {
+        "id": "source",
+        "kind": "name",
+        "call": 0,
+        "path": "provenance.sources.0.name",
+        "equals": "gtfs.de realtime (free, beta)"
+      },
+      {
+        "id": "data-time",
+        "kind": "value",
+        "call": 0,
+        "path": "provenance.dataTime",
+        "equals": "2026-10-25T16:59:36+01:00"
+      }
+    ],
+    "refusal": null,
+    "languages": {
+      "en": { "message": "Where does this delay information come from, and how fresh is it?" },
+      "de": { "message": "Woher stammt diese Verspätungsangabe und wie aktuell ist sie?" },
+      "pl": { "message": "Skąd pochodzi ta informacja o opóźnieniu i jak jest aktualna?" }
+    }
+  }
+]

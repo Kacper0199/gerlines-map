@@ -9,7 +9,27 @@ export const FONT_SOURCES: readonly FontFamilySource[] = [
   { family: "Overpass Mono", packageName: "overpass-mono", weights: [400, 600] },
 ];
 
+/**
+ * Monospace is for numbers only (DESIGN.md Typography). The numerals face carries the digits and the plus and minus signs
+ * from Overpass Mono; every other character in a number style (separators, colons, units, words, spaces, the percent
+ * sign) falls back to Overpass with tabular figures, so 2 h 27 min, 85,0 % and 6. Sept. keep mono digits with
+ * proportional punctuation and words. Times still align: every time holds the one colon at the same place.
+ */
+export const NUMERAL_FAMILY = "Overpass Numerals";
+export const NUMERAL_RANGE = "U+002B,U+0030-0039,U+2212";
+
 export const KEPT_SUBSETS: readonly string[] = ["latin-ext", "latin"];
+
+/**
+ * Overpass ships ascent 0.883, descent 0.383 and cap height 0.70 em, so its caps sit 0.10 em above the centre of a
+ * line box. Safari ignores `ascent-override` and `descent-override`, so the centred metrics are written into the font
+ * files (`scripts/centre_fonts.py`, hhea and OS/2 typo), which every engine reads. The descent that centres caps was
+ * measured in Chromium, which rounds the metrics to whole pixels: at 0.18 em (the arithmetic answer) caps still sat up to
+ * 1.5 px high at 15 px; at 0.12 em every size from 11 to 16 px lies within the half pixel a 1x raster allows.
+ */
+export const CENTRED_METRICS = { ascent: 0.88, descent: 0.12 } as const;
+
+export const CENTRED_FONT_DIR = "../fonts";
 
 const FACE = /\/\* (\S+)-(\d+)-normal \*\/\s*@font-face\s*\{([^}]*)\}/g;
 const UNICODE_RANGE = /unicode-range:\s*([^;]+);/;
@@ -36,15 +56,15 @@ export function parseFontsourceFaces(css: string, packageName: string): FontFace
   return faces;
 }
 
-function faceCss(source: FontFamilySource, face: FontFace): string {
+function faceCss(source: FontFamilySource, face: FontFace, family: string = source.family): string {
   const file = `${source.packageName}-${face.subset}-${face.weight}-normal.woff2`;
   return [
     "@font-face {",
-    `  font-family: "${source.family}";`,
+    `  font-family: "${family}";`,
     "  font-style: normal;",
     "  font-display: swap;",
     `  font-weight: ${face.weight};`,
-    `  src: url("../../node_modules/@fontsource/${source.packageName}/files/${file}") format("woff2");`,
+    `  src: url("${CENTRED_FONT_DIR}/${file}") format("woff2");`,
     `  unicode-range: ${face.unicodeRange};`,
     "}",
   ].join("\n");
@@ -68,6 +88,14 @@ export function fontsCss(readWeightCss: (packageName: string, weight: number) =>
         }
         blocks.push(faceCss(source, face));
       }
+    }
+  }
+  const mono = FONT_SOURCES.find((source) => source.family === "Overpass Mono");
+  for (const weight of mono?.weights ?? []) {
+    if (mono) {
+      blocks.push(
+        faceCss(mono, { subset: "latin", weight, unicodeRange: NUMERAL_RANGE }, NUMERAL_FAMILY),
+      );
     }
   }
   return `${blocks.join("\n\n")}\n`;

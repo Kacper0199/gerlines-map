@@ -1,6 +1,6 @@
-# History backfill (WP-7.1)
+# History backfill
 
-The months before our recorder started come from
+The months before the project's recorder started come from
 [piebro/deutsche-bahn-data](https://huggingface.co/datasets/piebro/deutsche-bahn-data): DB Timetables
 (IRIS) plan and change snapshots of every DB station, collected hourly and published as one processed
 Parquet file per month, all DB stations from 2025-11 on (the months before cover a few stations
@@ -80,14 +80,14 @@ in a read-only transaction, writes nothing to the database, prints the count per
 
 ## Validation
 
-Spot check [M]: the Fernverkehr finals of November 2025 from Bahn-Vorhersage (an independent IRIS
+Spot check: the Fernverkehr finals of November 2025 from Bahn-Vorhersage (an independent IRIS
 collection, ODbL), joined on train number, EVA number and scheduled UTC arrival: 187,912 common
 arrivals, 93.1 % with identical delay, mean difference -0.46 s, punctuality 52.58 % from piebro and
 52.48 % from Bahn-Vorhersage on the same arrivals. The two sources differ in coverage, not in values:
 39,169 arrivals only in piebro (44.9 % punctual, at big hubs) and 27,566 only in Bahn-Vorhersage (60.1 %,
 mostly stations abroad). 135 of 14.08 million stops of November appear under two run ids.
 
-Spot check against our own realtime [M] (`pipelines/backfill/scripts/spot_check.py`): the backfilled
+Spot check against our own realtime (`pipelines/backfill/scripts/spot_check.py`): the backfilled
 2026-10-27 against the `gtfsde-rt` and `delfi-gtfs-rt` stop events our ingest wrote for that day
 (live finals only), matched on train number, EVA number and scheduled time: 381,405 events, 53.3 %
 identical, 80.3 % within 60 s (whole minutes against seconds), median absolute difference 0 s, p95
@@ -125,7 +125,7 @@ Personenverkehr abgezogen" (DB AG in the Federal Government's answer, Bundestag
 IRIS gives planned and changed times in whole minutes, piebro fills a missing change time with the
 planned time, and the converter's delay is changed minus planned, a multiple of 60 s. Our rule, delay
 under 360 s, is therefore delay at most 5 whole minutes, which is DB's rule: IRIS minutes are the
-second-accurate time truncated (V-71, 4,831 arrivals of 2026-10-27 with second-accurate live finals: a
+second-accurate time truncated (4,831 arrivals of 2026-10-27 with second-accurate live finals: a
 live 5:30 to 5:59 is IRIS 5). Whole minutes do not undercount; the rule stays as it is for every
 source.
 
@@ -220,7 +220,7 @@ What is left, and how sure it is:
   Fernverkehr and 2.7 to 4.1 in Nahverkehr (the full scope of WP-7.1); the DB method above is a
   comparison, not a change of the rollups.
 
-Through the whole chain [M]: November 2025 loaded into a scratch database (1,272,914 runs, 14,212,261
+Through the whole chain, measured: November 2025 loaded into a separate database (1,272,914 runs, 14,212,261
 stops, 12,328,591 legs, equal to the converted counts), rollups refreshed: `land_category_day` over
 the Länder gives per category exactly the observed arrivals and arrivals under 6 minutes of the
 converter's summary, and `gerlines-rollups check` finds every stop rollup equal to its recomputation.
@@ -271,7 +271,7 @@ recent window. The refresh of a month's stop rollups takes about 9 minutes and i
 a small disk refresh and archive a few days at a time (archive refreshes each day itself before it drops it).
 
 Our own recordings cost more per day than a backfilled day (measured by replaying 2026-11-06 from 23:00 to
-14:00 UTC, 62.5 % of that weekday's realtime payload, into a scratch database, scaled to the whole day): about
+14:00 UTC, 62.5 % of that weekday's realtime payload, into a separate database, scaled to the whole day): about
 2.6 GB a day pass through the rowstore (2.1 GB of realtime rows, a third of them forecasts, and 0.46 GB of rollups)
 and about 0.45 GB a day stay after the columnstore policies (forecasts 155 MB, stop events 77, legs 51, outbox events
 21, rollups 42, plain tables about 100), so about 14 GB a month. `stop_event_forecast` and `event` feed no rollup, so

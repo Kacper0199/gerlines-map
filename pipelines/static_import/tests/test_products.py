@@ -1,9 +1,12 @@
+import re
 import zipfile
 from pathlib import Path
 
 import pytest
 
 from gerlines_static_import.products import (
+    CANONICAL,
+    PRODUCT_CODES,
     GtfsdeIndex,
     TimetableTrip,
     TripProduct,
@@ -155,6 +158,20 @@ def test_gtfsde_match_names_db_long_distance_lines(gtfsde: GtfsdeIndex) -> None:
 def test_a_gtfsde_trip_must_reach_the_destination_after_the_origin(gtfsde: GtfsdeIndex) -> None:
     reversed_trip = trip("reversed", origin=MUNICH, destination=ALTONA)
     assert resolve_products([reversed_trip], gtfsde) == []
+
+
+SHARED_PRODUCTS = Path(__file__).resolve().parents[3] / "packages/schema/src/products.ts"
+
+
+def test_the_product_codes_equal_those_the_train_detail_and_journey_legs_read() -> None:
+    text = SHARED_PRODUCTS.read_text(encoding="utf-8")
+    codes = re.search(r"PRODUCT_CODES[^=]*= new Set\(\[(.*?)\]\)", text, re.DOTALL)
+    canonical = re.search(r"CANONICAL_PRODUCTS[^=]*= new Map\(\[(.*?)\]\);", text, re.DOTALL)
+    assert codes is not None
+    assert canonical is not None
+    assert frozenset(re.findall(r'"([^"]+)"', codes.group(1))) == PRODUCT_CODES
+    pairs = re.findall(r'\["([^"]+)", "([^"]+)"\]', canonical.group(1))
+    assert dict(pairs) == CANONICAL
 
 
 def test_coverage_counts_trips_with_a_product_per_rule() -> None:

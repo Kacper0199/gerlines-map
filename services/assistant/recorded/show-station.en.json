@@ -1,0 +1,280 @@
+{
+  "id": "show-station.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "Show me Berlin Hbf on the map.",
+  "questionId": "show-station",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "0e22ac8a-556e-40fe-896c-c16c7a02bb4c",
+      "messageMetadata": {
+        "turnId": "0e22ac8a-556e-40fe-896c-c16c7a02bb4c",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "show-station",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 884
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Looking up Berlin Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Looking up Berlin Hbf",
+        "tool": "find",
+        "call": 0,
+        "ms": 121
+      }
+    },
+    {
+      "type": "data-action",
+      "id": "action-0",
+      "data": {
+        "action": {
+          "type": "flyTo",
+          "target": {
+            "kind": "station",
+            "stationId": "da2d8861-8c0b-51b0-99ee-18fc198221b7"
+          }
+        },
+        "label": "Show Berlin Hbf on the map",
+        "apply": true
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-3"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "The map now "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "shows Berlin Hbf. "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "I picked the "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "main station entry, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "which has 1,682 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "trains today. The "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "other entry with "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "the same name "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "is much smaller "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "and only lists "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-3",
+      "delta": "Flix services."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-3"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 219
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 73,
+            "end": 78,
+            "text": "1,682",
+            "status": "value",
+            "call": 0,
+            "tool": "find",
+            "field": "trainsToday",
+            "path": "data.results.0.trainsToday"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-objects",
+      "id": "objects",
+      "data": {
+        "items": [
+          {
+            "kind": "station",
+            "id": "2ef2363b-d131-56c6-8485-40ba8b3ec761",
+            "label": "Berlin Hbf",
+            "at": {
+              "start": 18,
+              "end": 28,
+              "text": "Berlin Hbf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "timetable",
+            "name": "gtfs.de static GTFS, long distance rail",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Sources: DELFI national GTFS timetable (CC-BY-4.0), gtfs.de static GTFS, long distance rail (CC-BY-4.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Show me the most delayed train on the map.",
+            "questionId": "show-delayed-train"
+          },
+          {
+            "text": "How much is a ticket from Berlin to Munich?",
+            "questionId": "ticket-price"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "0e22ac8a-556e-40fe-896c-c16c7a02bb4c",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "show-station",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 5523,
+          "totalMs": 5745
+        }
+      }
+    }
+  ]
+}

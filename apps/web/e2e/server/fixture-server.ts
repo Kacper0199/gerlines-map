@@ -2,6 +2,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ASSISTANT_PATHS } from "@gerlines/assistant-contract";
+import { EXAMPLE_HEADERS, sseEvents } from "@gerlines/assistant-contract/examples";
+import { emptyHour } from "./empty-hours.ts";
+import { apiDelay, FAULT_HEADER, faultedLive, switchFault } from "./faults.ts";
+import { assistantAnswer, inventedAnswer } from "./invented.ts";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const FIXTURE = join(HERE, "..", "fixture", "data");
@@ -207,8 +212,42 @@ function assets(dist: string, path: string, response: ServerResponse): void {
   send(response, 200, index, { "Content-Type": TYPES[".html"] as string });
 }
 
+function invented(url: URL, response: ServerResponse): boolean {
+  const answer = inventedAnswer(url);
+  if (answer === undefined) return false;
+  sendJson(response, 200, answer);
+  return true;
+}
+
+async function chat(request: IncomingMessage, response: ServerResponse, miss: Miss): Promise<void> {
+  const parts: Buffer[] = [];
+  for await (const part of request) parts.push(part as Buffer);
+  const answer = assistantAnswer(Buffer.concat(parts).toString("utf8"));
+  if (answer) {
+    send(response, 200, sseEvents(answer.chunks).join(""), EXAMPLE_HEADERS);
+    return;
+  }
+  miss("POST chat without an example stream");
+  sendJson(response, 404, { error: "not_found" });
+}
+
+function playbackHour(path: string, response: ServerResponse): boolean {
+  const hour = emptyHour(path);
+  if (hour === null) return false;
+  if ("json" in hour) sendJson(response, 200, hour.json);
+  else send(response, 200, Buffer.from(hour.bytes), { "Content-Type": "application/octet-stream" });
+  return true;
+}
+
 function answerApi(url: URL, response: ServerResponse, miss: () => void): void {
-  if (search(url, response) || api(url.pathname, response)) return;
+  if (
+    search(url, response) ||
+    invented(url, response) ||
+    api(url.pathname, response) ||
+    playbackHour(url.pathname, response)
+  ) {
+    return;
+  }
   miss();
   sendJson(response, 404, { error: "not_found" });
 }
@@ -217,10 +256,16 @@ function control(
   url: URL,
   unmatched: readonly Unmatched[],
   dist: string,
+  fault: string | undefined,
   response: ServerResponse,
 ): boolean {
   if (url.pathname === "/__e2e/info") {
     sendJson(response, 200, { dist });
+    return true;
+  }
+  if (url.pathname === "/__e2e/fault") {
+    if (fault === undefined) sendJson(response, 400, { error: `no ${FAULT_HEADER} header` });
+    else sendJson(response, 200, switchFault(fault, url.searchParams));
     return true;
   }
   if (url.pathname !== "/__e2e/unmatched") return false;
@@ -236,26 +281,56 @@ function control(
   return true;
 }
 
+interface Served {
+  readonly dist: string;
+  readonly unmatched: Unmatched[];
+  readonly origin: string;
+}
+
+function faultKey(request: IncomingMessage): string | undefined {
+  const header = request.headers[FAULT_HEADER];
+  return typeof header === "string" && header !== "" ? header : undefined;
+}
+
+function read(served: Served, url: URL, request: IncomingMessage, response: ServerResponse): void {
+  const miss: Miss = (what) =>
+    served.unmatched.push({ test: String(request.headers[TEST_HEADER] ?? ""), request: what });
+  const fault = faultKey(request);
+  if (control(url, served.unmatched, served.dist, fault, response)) return;
+  if (url.pathname.startsWith("/live/v1/")) {
+    if (!faultedLive(fault, url.pathname, join(FIXTURE, "live"), response)) {
+      live(url.pathname, response);
+    }
+  } else if (/^\/(api|playback|assistant)\/v1\//.test(url.pathname)) {
+    const answer = () => answerApi(url, response, () => miss(`${request.method} ${request.url}`));
+    const delay = apiDelay(fault, url.pathname);
+    if (delay > 0) setTimeout(answer, delay);
+    else answer();
+  } else if (!basemap(url.pathname, served.origin, response, miss)) {
+    assets(served.dist, url.pathname, response);
+  }
+}
+
+function handle(served: Served, request: IncomingMessage, response: ServerResponse): void {
+  const url = new URL(request.url ?? "/", served.origin);
+  if (request.method === "POST" && url.pathname === ASSISTANT_PATHS.chat) {
+    const miss: Miss = (what) =>
+      served.unmatched.push({ test: String(request.headers[TEST_HEADER] ?? ""), request: what });
+    chat(request, response, miss).catch((error: unknown) => response.destroy(error as Error));
+  } else if (request.method !== "GET" && request.method !== "HEAD") {
+    sendJson(response, 405, { error: "method_not_allowed" });
+  } else {
+    read(served, url, request, response);
+  }
+}
+
 export function startFixtureServer(options: FixtureServerOptions): Promise<FixtureServer> {
   const dist = (options.dist ?? DEFAULT_DIST).replace(/\/$/, "");
   const unmatched: Unmatched[] = [];
   const origin = `http://127.0.0.1:${options.port}`;
-  const server: Server = createServer((request: IncomingMessage, response: ServerResponse) => {
-    const url = new URL(request.url ?? "/", origin);
-    const miss: Miss = (what) =>
-      unmatched.push({ test: String(request.headers[TEST_HEADER] ?? ""), request: what });
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      sendJson(response, 405, { error: "method_not_allowed" });
-    } else if (control(url, unmatched, dist, response)) {
-      return;
-    } else if (url.pathname.startsWith("/live/v1/")) {
-      live(url.pathname, response);
-    } else if (url.pathname.startsWith("/api/v1/")) {
-      answerApi(url, response, () => miss(`${request.method} ${request.url}`));
-    } else if (!basemap(url.pathname, origin, response, miss)) {
-      assets(dist, url.pathname, response);
-    }
-  });
+  const server: Server = createServer((request: IncomingMessage, response: ServerResponse) =>
+    handle({ dist, unmatched, origin }, request, response),
+  );
   return new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(options.port, "127.0.0.1", () =>

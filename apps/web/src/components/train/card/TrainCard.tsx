@@ -3,13 +3,12 @@ import type { TrainDetail } from "@gerlines/schema";
 import {
   BottomSheet,
   Button,
-  cn,
   IconButton,
   Notice,
   SHEET_PEEK_HEIGHT,
   useSheetState,
 } from "@gerlines/ui";
-import { ChevronDown, CircleSlash, X } from "lucide-react";
+import { CancelledIcon, ChevronDownIcon, CloseIcon } from "@gerlines/ui/icons";
 import {
   lazy,
   type ReactNode,
@@ -23,25 +22,40 @@ import {
   useRef,
   useState,
 } from "react";
+import { showSearch } from "../../../a11y/focus.ts";
 import { setSheetPeek } from "../../../map/view-padding.ts";
 import { ProfileHost } from "../../../profile/ProfileHost.tsx";
+import { StandaloneOnly } from "../../shell/panel/host.tsx";
 import { ForecastBlock } from "../forecast/ForecastBlock.tsx";
-import { buildCardModel, type Freshness, type StopRow, type TrainCardModel } from "../model.ts";
+import {
+  buildCardModel,
+  type Freshness,
+  type StopRow,
+  standsAtStation,
+  type TrainCardModel,
+} from "../model.ts";
 import { SelectedSpeed } from "../SpeedRow.tsx";
 import { CardActions, type TrainActionHandlers } from "./CardActions.tsx";
 import { CardHead, CategoryBadge, trainTitle } from "./CardHead.tsx";
 import { CardLoading, CardMessage } from "./CardStates.tsx";
+import { DepthSections } from "./DepthSections.tsx";
+import { OffMapNote } from "./OffMapNote.tsx";
 import { Provenance } from "./Provenance.tsx";
 import { StationCard } from "./StationCard.tsx";
 import { StopStrip } from "./StopStrip.tsx";
-import { StuckTitle, useScrolledAway } from "./StuckTitle.tsx";
-import { VehicleBlock, VehicleSummary } from "./VehicleBlock.tsx";
+import { StuckTitle } from "./StuckTitle.tsx";
+import { VehicleBlock } from "./VehicleBlock.tsx";
 
 export type TrainCardState =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly detail: TrainDetail; readonly freshness?: Freshness }
-  | { readonly status: "not-found" }
+  /** Not found: `ended` when this card showed the train before (it ran and left the data), else it was never known. */
+  | { readonly status: "not-found"; readonly ended?: boolean }
   | { readonly status: "error"; readonly retry?: () => void };
+
+function messageKind(state: TrainCardState & { status: "not-found" | "error" }) {
+  return state.status === "not-found" && state.ended ? "ended" : state.status;
+}
 
 export interface TrainCardProps {
   readonly state: TrainCardState;
@@ -110,33 +124,38 @@ function ProfileSlot({ model }: { model: TrainCardModel }) {
   ) : null;
 }
 
+/** Closes the card, then puts the focus in the search field, once its view is back if closing had to bring it. */
+function searchAfter(close: () => void): void {
+  close();
+  const field = showSearch();
+  if (field) field.focus();
+  else requestAnimationFrame(() => showSearch()?.focus());
+}
+
 function CloseButton({ onClose }: { onClose: () => void }) {
   const copy = useCopy();
   return (
-    <IconButton label={copy.card.close} onClick={onClose}>
-      <X aria-hidden="true" />
+    <IconButton label={copy.card.close} variant="secondary" onClick={onClose}>
+      <CloseIcon aria-hidden="true" />
     </IconButton>
   );
 }
 
+/** With every stop shown, the band that folds the strip again; it stays in sight at the bottom of the card. */
 function StopsToggle({
   open,
-  count,
   controls,
   onToggle,
 }: {
   open: boolean;
-  count: number;
   controls: string;
   onToggle: () => void;
 }) {
   const train = useCopy().train;
   return (
     <div
-      className={cn(
-        "px-4 pl-[52px]",
-        open && "sticky -bottom-4 z-20 -my-3 bg-surface py-3 shadow-[0_-1px_0_var(--gl-hairline)]",
-      )}
+      data-slot="stops-toggle"
+      className="sticky -bottom-4 z-20 -my-3 bg-surface px-4 py-3 pl-[52px] shadow-[0_-1px_0_var(--gl-hairline)]"
     >
       <Button
         variant="quiet"
@@ -145,14 +164,8 @@ function StopsToggle({
         onClick={onToggle}
         className="-ml-3 text-ink"
       >
-        {open ? train.fewerStops : train.allStops(count)}
-        <ChevronDown
-          aria-hidden="true"
-          className={cn(
-            "transition-transform duration-(--gl-duration-panel)",
-            open && "rotate-180",
-          )}
-        />
+        {train.fewerStops}
+        <ChevronDownIcon aria-hidden="true" className="rotate-180" />
       </Button>
     </div>
   );
@@ -162,7 +175,7 @@ function CancelledNotice() {
   const train = useCopy().train;
   return (
     <div className="px-4">
-      <Notice tone="error" icon={<CircleSlash />}>
+      <Notice tone="error" icon={<CancelledIcon />}>
         {train.cancelledNote}
       </Notice>
     </div>
@@ -227,31 +240,34 @@ function PanelBody({
   const scroller = useRef<HTMLDivElement>(null);
   const revealOnOpen = useRef(false);
   const [head, setHead] = useState<HTMLDivElement | null>(null);
-  const headScrolledAway = useScrolledAway(head);
   useReturnFocus(scroller, returnTo);
   useEffect(() => {
     if (stopsOpen && revealOnOpen.current) {
       revealOnOpen.current = false;
       revealCurrentRow(scroller.current);
+      scroller.current
+        ?.querySelector<HTMLElement>("[data-slot=stops-toggle] button")
+        ?.focus({ preventScroll: true });
     }
   }, [stopsOpen]);
   return (
-    <>
-      <div
-        ref={scroller}
-        className="flex min-h-0 flex-1 scroll-pt-12 scroll-pb-16 flex-col gap-3 overflow-y-auto overscroll-contain pb-4"
-      >
-        <div ref={setHead}>
-          <CardHead model={model} peek={false} closeSlot={close} headingId={headingId} />
-        </div>
-        {headScrolledAway ? (
-          <StuckTitle
-            model={model}
-            closeSlot={close}
-            onLeaveWithFocus={() => head?.querySelector("button")?.focus({ preventScroll: true })}
-          />
-        ) : null}
-        {model.cancelled ? <CancelledNotice /> : null}
+    <div
+      ref={scroller}
+      className="flex min-h-0 flex-1 scroll-pt-12 scroll-pb-16 flex-col gap-3 overflow-y-auto overscroll-contain pb-4"
+    >
+      <StuckTitle
+        model={model}
+        head={head}
+        closeSlot={close}
+        onLeaveWithFocus={() => head?.querySelector("button")?.focus({ preventScroll: true })}
+      />
+      <div ref={setHead}>
+        <CardHead model={model} peek={false} closeSlot={close} headingId={headingId} />
+      </div>
+      <CardActions onMap={model.onMap} handlers={handlers} className="shrink-0" />
+      <OffMapNote model={model} className="-mt-1" />
+      {model.cancelled ? <CancelledNotice /> : null}
+      <div className="border-t pt-2">
         <StopStrip
           id={stripId}
           model={model}
@@ -259,32 +275,18 @@ function PanelBody({
           mode={stopsOpen ? "all" : "focus"}
           compact={false}
           onStopSelect={onStation}
-        />
-        <StopsToggle
-          open={stopsOpen}
-          count={model.stops.length}
-          controls={stripId}
-          onToggle={() => {
-            revealOnOpen.current = !stopsOpen;
-            onStopsOpen(!stopsOpen);
+          onExpand={() => {
+            revealOnOpen.current = true;
+            onStopsOpen(true);
           }}
         />
-        {stopsOpen ? (
-          <VehicleBlock vehicle={model.vehicle} photo={model.photo} wide />
-        ) : model.vehicle ? (
-          <VehicleSummary vehicle={model.vehicle} />
-        ) : null}
-        {stopsOpen && model.forecast ? <ForecastBlock forecast={model.forecast} /> : null}
-        <ProfileSlot model={model} />
-        <SelectedSpeed />
-        <Provenance model={model} />
       </div>
-      <CardActions
-        onMap={model.onMap}
-        handlers={handlers}
-        className="shrink-0 border-t pt-3 pb-4"
-      />
-    </>
+      {stopsOpen ? (
+        <StopsToggle open controls={stripId} onToggle={() => onStopsOpen(false)} />
+      ) : null}
+      <DepthSections model={model} />
+      <Provenance model={model} />
+    </div>
   );
 }
 
@@ -302,9 +304,11 @@ export function TrainPanel({
   const [stopsOpen, setStopsOpen] = useState(defaultStopsOpen);
   const headingId = useId();
   const closeSlot = (
-    <div className="-mr-3">
-      <CloseButton onClose={onClose} />
-    </div>
+    <StandaloneOnly>
+      <div className="-mr-3">
+        <CloseButton onClose={onClose} />
+      </div>
+    </StandaloneOnly>
   );
   let body: ReactNode;
   if (state.status === "loading") {
@@ -313,8 +317,9 @@ export function TrainPanel({
     body = (
       <CardMessage
         closeSlot={closeSlot}
-        kind={state.status}
+        kind={messageKind(state)}
         {...(state.status === "error" && state.retry ? { onRetry: state.retry } : {})}
+        onSearch={() => searchAfter(onClose)}
       />
     );
   } else if (model && station) {
@@ -379,7 +384,6 @@ function SheetContent({
   const measured = useMeasuredHeight(onPeekSize);
   const expanded = useRef<HTMLDivElement>(null);
   const [head, setHead] = useState<HTMLDivElement | null>(null);
-  const headScrolledAway = useScrolledAway(head);
   useReturnFocus(expanded, returnTo);
   useEffect(() => {
     if (peek || returnTo !== null) {
@@ -410,11 +414,13 @@ function SheetContent({
           </div>
         ) : null}
         <CardActions onMap={model.onMap} handlers={handlers} className="mt-3" />
+        <OffMapNote model={model} className="mt-2" />
       </div>
     );
   }
   return (
     <div ref={expanded} className="flex flex-col gap-3">
+      <StuckTitle model={model} head={head} />
       <div ref={setHead}>
         <CardHead
           model={model}
@@ -424,13 +430,18 @@ function SheetContent({
           headingId={headingId}
         />
       </div>
-      {headScrolledAway ? <StuckTitle model={model} /> : null}
+      <OffMapNote model={model} className="-mt-1" />
       {model.cancelled ? <CancelledNotice /> : null}
       <StopStrip model={model} nowMs={nowMs} mode="all" compact={false} onStopSelect={onStation} />
-      <VehicleBlock vehicle={model.vehicle} photo={model.photo} wide />
+      <VehicleBlock
+        vehicle={model.vehicle}
+        pending={model.vehiclePending}
+        photo={model.photo}
+        wide
+      />
       {model.forecast ? <ForecastBlock forecast={model.forecast} /> : null}
       <ProfileSlot model={model} />
-      <SelectedSpeed />
+      <SelectedSpeed atStation={standsAtStation(model.position)} />
       <Provenance model={model} />
       <CardActions
         onMap={model.onMap}
@@ -528,8 +539,9 @@ export function TrainSheet({
     body = (
       <CardMessage
         closeSlot={null}
-        kind={state.status}
+        kind={messageKind(state)}
         {...(state.status === "error" && state.retry ? { onRetry: state.retry } : {})}
+        onSearch={() => searchAfter(onClose)}
       />
     );
   } else if (model && station) {

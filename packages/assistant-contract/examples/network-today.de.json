@@ -1,0 +1,313 @@
+{
+  "id": "network-today.de",
+  "origin": "composed",
+  "locale": "de",
+  "question": "Wie pünktlich waren die Züge heute in Deutschland?",
+  "questionId": "network-today",
+  "note": "The network of one day in German: numbers in the German form, no screen action",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "example-network-today.de",
+      "messageMetadata": {
+        "turnId": "example-network-today.de",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "network-today",
+        "at": "2026-10-25T16:00:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Frage wird geprüft",
+        "tool": null,
+        "call": null,
+        "ms": 240
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Lese die Statistik des Netzes",
+        "tool": "stats",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Lese die Statistik des Netzes",
+        "tool": "stats",
+        "call": 0,
+        "ms": 90
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-0"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "Am 25. Oktober 2026 "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "waren 89,6 % "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "der beobachteten Ankünfte in Deutschland pünktlich (weniger "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "als 6 Minuten"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": " Verspätung), 3,0 % der "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "Halte fielen aus (9.591"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": " von 320.732). "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "Die Statistik kann bis zu 40 Minuten "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-0",
+      "delta": "hinter der Live-Karte liegen."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-0"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Antwort wird geschrieben",
+        "tool": null,
+        "call": null,
+        "ms": 1100
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 3,
+            "end": 19,
+            "text": "25. Oktober 2026",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "from",
+            "path": "data.period.from"
+          },
+          {
+            "start": 26,
+            "end": 32,
+            "text": "89,6 %",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "punctual6Percent",
+            "path": "data.summary.punctual6Percent"
+          },
+          {
+            "start": 97,
+            "end": 106,
+            "text": "6 Minuten",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "meanDelayMinutes",
+            "path": "data.byCategory.2.meanDelayMinutes"
+          },
+          {
+            "start": 120,
+            "end": 125,
+            "text": "3,0 %",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "cancelledPercent",
+            "path": "data.summary.cancelledPercent"
+          },
+          {
+            "start": 148,
+            "end": 153,
+            "text": "9.591",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "cancelled",
+            "path": "data.summary.cancelled"
+          },
+          {
+            "start": 158,
+            "end": 165,
+            "text": "320.732",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "stops",
+            "path": "data.summary.stops"
+          },
+          {
+            "start": 194,
+            "end": 204,
+            "text": "40 Minuten",
+            "status": "value",
+            "call": 0,
+            "tool": "stats",
+            "field": "maxLagMinutes",
+            "path": "data.freshness.maxLagMinutes"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "timetable",
+            "name": "DELFI national GTFS timetable",
+            "attribution": "DELFI e.V.",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz",
+            "attribution": "Správa železnic, via motis.obehy.cz",
+            "licence": "LicenseRef-unstated",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror",
+            "attribution": "DELFI e.V., mirrored by traines.eu",
+            "licence": "LicenseRef-dcat-ap-de-cc-by-sa",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy",
+            "attribution": "SNCF, via transport.data.gouv.fr",
+            "licence": "ODbL-1.0",
+            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          },
+          {
+            "role": "observations",
+            "name": "gtfs.de realtime (free, beta)",
+            "attribution": "DELFI e.V. and GTFS.de",
+            "licence": "CC-BY-SA-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Quellen: DELFI national GTFS timetable (CC-BY-4.0), Czech national rail GTFS-RT (CZPTT) via motis.obehy.cz (LicenseRef-unstated), DELFI GTFS-RT (Prognosedaten) via the traines.eu community mirror (LicenseRef-dcat-ap-de-cc-by-sa), SNCF GTFS-RT trip updates via the transport.data.gouv.fr proxy (ODbL-1.0), gtfs.de realtime (free, beta) (CC-BY-SA-4.0)."
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Wie pünktlich sind die Züge heute in Köln Hbf?",
+            "questionId": "station-today"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        }
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "example-network-today.de",
+        "mode": "recorded",
+        "language": "de",
+        "questionId": "network-today",
+        "at": "2026-10-25T16:00:00Z",
+        "timing": {
+          "firstTextMs": 1400,
+          "totalMs": 2600
+        }
+      }
+    }
+  ]
+}

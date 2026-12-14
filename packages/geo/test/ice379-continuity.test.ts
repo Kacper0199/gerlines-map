@@ -78,8 +78,10 @@ describe("ICE 379 with injected delay steps (60 fps)", () => {
     expect(DEFAULT_CONTROLLER).toMatchObject({
       gainTime: 4,
       accelerationLimit: 1.2,
-      speedFactor: 1.5,
-      speedOffset: 8,
+      topSpeedFactor: 1.1,
+      chaseSpeedFactor: 1.25,
+      chaseDistance: 1000,
+      lagTimeout: 60,
       crossfadeDistance: 3000,
       fadeOutDuration: 0.25,
     });

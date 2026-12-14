@@ -72,7 +72,7 @@ day with hours 0 to 4.
   its delay was copied forward). Both lean towards punctual; report figures with and without them.
 - **Delay gain** (`segment_day.gain_hist`): arrival delay at the next stop minus departure delay. Legs
   are built whatever the quality of their ends, so legs after a feed drop have a gain of exactly 0
-  until WP-2.3b adds a leg quality (review F-06); WP-7.2 and WP-7.4 must state this bias.
+  until a leg quality exists; the statistics state this bias.
 - **Counts that do not add up**: `n_runs` counts distinct trip instances, so it cannot be summed over
   days, places or Länder; the Land views therefore have no `n_runs`.
 

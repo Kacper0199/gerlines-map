@@ -23,6 +23,41 @@ function TabsList({ className, ...props }: TabsPrimitive.List.Props) {
   );
 }
 
+/** Tabs of equal width on a track, the chosen one on a thumb that slides to it. */
+function TabsSegments({ className, children, ...props }: TabsPrimitive.List.Props) {
+  return (
+    <TabsPrimitive.List
+      data-slot="tabs-segments"
+      className={cn(
+        "relative isolate grid auto-cols-fr grid-flow-col rounded-pill bg-raised p-0.5",
+        className,
+      )}
+      {...props}
+    >
+      <TabsPrimitive.Indicator
+        renderBeforeHydration
+        className="absolute inset-y-0.5 left-0 -z-10 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-pill bg-switch-thumb shadow-thumb transition-[translate] duration-(--gl-duration-switch) ease-out motion-reduce:transition-none"
+      />
+      {children}
+    </TabsPrimitive.List>
+  );
+}
+
+function TabsSegment({ className, ...props }: TabsPrimitive.Tab.Props) {
+  return (
+    <TabsPrimitive.Tab
+      data-slot="tabs-segment"
+      className={cn(
+        "type-label focus-ring min-h-target min-w-0 truncate rounded-pill px-3 text-ink-muted transition-colors focus-visible:outline-offset-[-2px]!",
+        "hover:text-ink data-active:text-ink aria-disabled:pointer-events-none aria-disabled:opacity-60",
+        "forced-colors:data-active:underline forced-colors:data-active:decoration-2 forced-colors:data-active:underline-offset-4",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
@@ -49,4 +84,4 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   );
 }
 
-export { Tabs, TabsContent, TabsList, TabsTrigger };
+export { Tabs, TabsContent, TabsList, TabsSegment, TabsSegments, TabsTrigger };

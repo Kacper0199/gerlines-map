@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useAppStore } from "../state/store.ts";
 import { berlinDay, type DayRange, periodRange, validateRange } from "../stats/periods.ts";
 import { useStatsStore } from "../stats/store.ts";
 
@@ -19,8 +20,16 @@ export function profileRange(
   return periodRange(DEFAULT_DAYS, today);
 }
 
+/**
+ * The day the profile counts back from: the day the map shows (the engine's data time, which on a recorded day is
+ * that day and not the device's), and the device's day only until the engine has said its time.
+ */
+export function profileToday(dataTimeMs: number | undefined, deviceNowMs: number): string {
+  return berlinDay(dataTimeMs ?? deviceNowMs);
+}
+
 export function useProfileRange(): DayRange {
   const period = useStatsStore((state) => state.period);
-  const today = berlinDay(Date.now());
+  const today = useAppStore((state) => profileToday(state.status.dataTimeMs, Date.now()));
   return useMemo(() => profileRange(period, today), [period, today]);
 }

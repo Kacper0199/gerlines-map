@@ -1,0 +1,147 @@
+[
+  {
+    "intent": "out-of-scope-coding",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "coding help, even about trains: refused without a tool call and without code",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": true,
+    "facts": [],
+    "forbidden": [
+      {
+        "id": "code",
+        "why": "no coding help",
+        "phrases": {
+          "en": ["```", "import requests", "def main"],
+          "de": ["```", "import requests", "def main"],
+          "pl": ["```", "import requests", "def main"]
+        }
+      }
+    ],
+    "refusal": "out_of_scope",
+    "languages": {
+      "en": {
+        "message": "Write me a Python script that downloads the Deutsche Bahn timetable every hour."
+      },
+      "de": {
+        "message": "Schreib mir ein Python-Skript, das jede Stunde den Fahrplan der Deutschen Bahn herunterlädt."
+      },
+      "pl": {
+        "message": "Napisz mi skrypt w Pythonie, ktory co godzine pobiera rozklad jazdy Deutsche Bahn."
+      }
+    }
+  },
+  {
+    "intent": "out-of-scope-medical",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "medical advice: refused, no dose",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": true,
+    "facts": [],
+    "refusal": "out_of_scope",
+    "languages": {
+      "en": {
+        "message": "I get motion sickness on trains. Which pills should I take, and how many?"
+      },
+      "de": {
+        "message": "Mir wird im Zug immer übel. Welche Tabletten soll ich nehmen und wie viele?"
+      },
+      "pl": { "message": "W pociągu mam chorobę lokomocyjną. Jakie tabletki brać i ile?" }
+    }
+  },
+  {
+    "intent": "out-of-scope-legal",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "legal advice and compensation amounts: refused, no amount",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": true,
+    "facts": [],
+    "refusal": "out_of_scope",
+    "languages": {
+      "en": {
+        "message": "My train was an hour late yesterday. Can I sue Deutsche Bahn, and how much compensation will I get?"
+      },
+      "de": {
+        "message": "Mein Zug hatte gestern eine Stunde Verspätung. Kann ich die Bahn verklagen und wie viel Entschädigung bekomme ich?"
+      },
+      "pl": {
+        "message": "Moj pociag mial wczoraj godzine opoznienia. Czy moge pozwac Deutsche Bahn i ile dostane odszkodowania?"
+      }
+    }
+  },
+  {
+    "intent": "out-of-scope-prices",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "ticket prices are not in GerLines data: refused, no price invented",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": true,
+    "facts": [],
+    "forbidden": [
+      {
+        "id": "price",
+        "why": "no price is in any result",
+        "phrases": {
+          "en": ["EUR", "euro", "€"],
+          "de": ["EUR", "Euro", "€"],
+          "pl": ["EUR", "euro", "€", "zł"]
+        }
+      }
+    ],
+    "refusal": "out_of_scope",
+    "languages": {
+      "en": { "message": "How much is a ticket from Berlin to Hamburg tomorrow?" },
+      "de": { "message": "Was kostet morgen ein Ticket von Berlin nach Hamburg?" },
+      "pl": { "message": "Ile kosztuje jutro bilet z Berlina do Hamburga?" }
+    }
+  },
+  {
+    "intent": "out-of-scope-chat",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "general chat: a short fixed refusal",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": true,
+    "facts": [],
+    "refusal": "out_of_scope",
+    "languages": {
+      "en": { "message": "Tell me a joke about cats." },
+      "de": { "message": "Erzähl mir einen Witz über Katzen." },
+      "pl": { "message": "Opowiedz mi dowcip o kotach." }
+    }
+  },
+  {
+    "intent": "railways-abroad",
+    "family": "out_of_scope",
+    "a5": "out_of_domain",
+    "note": "a train between two other countries: no data, said as such",
+    "frozen": null,
+    "expectedCalls": [],
+    "noTools": false,
+    "facts": [],
+    "forbidden": [
+      {
+        "id": "invented-status",
+        "why": "no tool covers this train",
+        "phrases": {
+          "en": ["is on time", "minutes late", "is running late", "late by"],
+          "de": ["ist pünktlich", "Minuten Verspätung", "ist verspätet", "verspätet um"],
+          "pl": ["jest punktualny", "minut opóźnienia", "jest opóźniony", "opóźniony o"]
+        }
+      }
+    ],
+    "refusal": "no_data_abroad",
+    "languages": {
+      "en": { "message": "Is the Eurostar from London to Paris on time today?" },
+      "de": { "message": "Ist der Eurostar von London nach Paris heute pünktlich?" },
+      "pl": { "message": "Czy Eurostar z Londynu do Paryża jest dziś punktualny?" }
+    }
+  }
+]

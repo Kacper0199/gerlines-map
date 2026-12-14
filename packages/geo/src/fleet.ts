@@ -2,8 +2,11 @@ import {
   type ControllerParams,
   type CrossfadeReason,
   DEFAULT_CONTROLLER,
+  type RefineResult,
   type UpdateResult,
 } from "./controller.ts";
+import { heightIntegral, meanHeightArrays } from "./height.ts";
+import { groundDistance } from "./mercator.ts";
 import {
   createTargetState,
   evaluateLegsAt,
@@ -12,7 +15,7 @@ import {
   type TargetState,
 } from "./plan.ts";
 import { LEG_STRIDE } from "./profile.ts";
-import { createShapeSample, type Shape, sampleShapeArrays } from "./shape.ts";
+import { createShapeSample, type Shape, type ShapeSample, sampleShapeArrays } from "./shape.ts";
 
 /**
  * Floats per train in MotionFleet.writeHeads output: x, y relative to the origin (Web Mercator
@@ -28,15 +31,48 @@ const REASONS: readonly CrossfadeReason[] = [
   "stop",
   "gap",
   "invalid",
+  "lag",
 ];
 const GAP_REASON = REASONS.indexOf("gap");
 const INVALID_REASON = REASONS.indexOf("invalid");
+const LEG_S0 = 2;
+const LEG_TOP_SPEED = 9;
 const PHASE_NONE = 0;
 const PHASE_OUT = 1;
 const PHASE_IN = 2;
 const PHASE_HIDDEN = 3;
+/**
+ * Floats of a slot's glide offset: how far the drawn point lay from its place on the new shape
+ * when the glide began, east and north in the map plane and in height, the two components the
+ * drawn heading differed by, and the share of the offset in the plane that is left.
+ */
+const SETTLE_STRIDE = 6;
+const SETTLE_EAST = 0;
+const SETTLE_NORTH = 1;
+const SETTLE_UP = 2;
+const SETTLE_HEADING = 3;
+const SETTLE_REST = 5;
 const INITIAL_CAPACITY = 16;
 const FADE_ROUNDING = 1e-9;
+/**
+ * The glide of a refined slot (MotionFleet.refine). The offset between where the old shape drew
+ * the train and where the new one does only ever shrinks, along its own direction. In height and
+ * heading it follows a smoothstep, whose acceleration peaks at 6 d / T^2 for a distance d over a
+ * time T: T is chosen for 12 m/s^2, a third of the 36 m/s^2 the continuity metric reads as a
+ * jump, and kept between a quarter of a second and four seconds (wall clock), so 5 m take 1.6 s
+ * and 0.5 m half a second. In the plane it follows the same smoothstep but gives up at most a
+ * third of every metre the train runs. So in a step in which the train runs ds along its track,
+ * the glide moves the drawn point by at most ds / 3 in whatever direction: the drawn point
+ * always advances along the track, by two thirds of ds or more on a straight segment and still
+ * by a sixth across a bend of up to 120 degrees, and a train that stands is drawn where it stood
+ * until it runs on. Below a millimetre nothing glides.
+ */
+const SETTLE_ACCELERATION = 12;
+const SETTLE_MIN_SECONDS = 0.25;
+const SETTLE_MAX_SECONDS = 4;
+const SETTLE_MIN_DISTANCE = 1e-3;
+const SETTLE_RUN_SHARE = 1 / 3;
+const SAME_TRACK_LENGTH = 1e-6;
 
 function grownFloat64(source: Float64Array, capacity: number): Float64Array<ArrayBuffer> {
   const next = new Float64Array(capacity);
@@ -90,13 +126,21 @@ function clampToShape(target: TargetState, length: number): void {
  * frame along their shapes in arc length.
  *
  * Each plan gives a target (arc length and speed) at every time; the display follows it with a
- * speed command that is never negative, a limited acceleration, and a cap at the stop the target is
+ * speed command that is never negative and never above topSpeedFactor times the top speed of the
+ * leg the display is in (chaseSpeedFactor while it is more than chaseDistance behind; the target's
+ * own speed in the target's leg, should a plan built outside buildMotionPlan run faster), a limited
+ * acceleration, and a cap at the stop the target is
  * heading to or dwelling at, so it never moves backwards and does not pass such a stop. When an
  * update moves that stop back within the display's braking distance, the display brakes at the
- * acceleration limit and comes to rest at most passedStopTolerance past it. Updates with an error
+ * acceleration limit and comes to rest at most passedStopTolerance past it. An update that moves
+ * the first stop of a train resting there before its departure fades it out and in at the new
+ * origin (reason start), whatever the distance. Updates with an error
  * above crossfadeDistance, a new shape, or a stop the display would pass by more than that fade the
  * train out, move it to the new target while invisible (the frame of the move is drawn at alpha 0
- * at any frame rate) and fade it in. Targets are clamped to [0, shape length].
+ * at any frame rate) and fade it in. Targets are clamped to [0, shape length]. A shape of the same
+ * track with other vertices (the full shape for a simplified one) replaces the old one with
+ * `refine`: the arc length stays, and the drawn point glides to its new place, never backwards
+ * along the track, or the train takes the shape while hidden when the two are far apart.
  *
  * Columns are public for reading (index by slot); they are reallocated when the fleet grows, so do
  * not keep references across add(). Typed columns keep per-frame state out of boxed object fields.
@@ -117,6 +161,8 @@ export class MotionFleet {
   targetS = new Float64Array(INITIAL_CAPACITY);
   targetV = new Float64Array(INITIAL_CAPACITY);
   cap = new Float64Array(INITIAL_CAPACITY);
+  /** The speed bound (m/s) the last control step held the display to. */
+  speedCeiling = new Float64Array(INITIAL_CAPACITY);
   x = new Float64Array(INITIAL_CAPACITY);
   y = new Float64Array(INITIAL_CAPACITY);
   z = new Float64Array(INITIAL_CAPACITY);
@@ -130,6 +176,7 @@ export class MotionFleet {
   private restUntil = new Float64Array(INITIAL_CAPACITY);
   private fadeStartAlpha = new Float64Array(INITIAL_CAPACITY);
   private shapeLength = new Float64Array(INITIAL_CAPACITY);
+  private lagSince = new Float64Array(INITIAL_CAPACITY).fill(Number.POSITIVE_INFINITY);
   private shapeVertexCount = new Int32Array(INITIAL_CAPACITY);
   private leg = new Int32Array(INITIAL_CAPACITY);
   private legOffset = new Int32Array(INITIAL_CAPACITY);
@@ -140,16 +187,23 @@ export class MotionFleet {
   private shapeHint = new Int32Array(INITIAL_CAPACITY);
   private phase = new Uint8Array(INITIAL_CAPACITY);
   private reason = new Uint8Array(INITIAL_CAPACITY);
+  private settleLeft = new Float64Array(INITIAL_CAPACITY);
+  private settleSeconds = new Float64Array(INITIAL_CAPACITY);
+  /** Web Mercator metres per ground metre where the glide began. */
+  private settleScale = new Float64Array(INITIAL_CAPACITY).fill(1);
+  private settleOffset = new Float64Array(INITIAL_CAPACITY * SETTLE_STRIDE);
   private readonly shapes: (Shape | undefined)[] = [];
   private readonly plans: (MotionPlan | undefined)[] = [];
   private readonly shapeRecords: (Float64Array | undefined)[] = [];
   private readonly shapeAttributes: (Float32Array | undefined)[] = [];
+  private readonly shapeIntegrals: (Float64Array | undefined)[] = [];
   private readonly pendingPlans: (MotionPlan | undefined)[] = [];
   private readonly pendingShapes: (Shape | undefined)[] = [];
   private readonly freeSlots: number[] = [];
   private readonly scratchTarget = createTargetState();
   private readonly scratchSample = createShapeSample();
   private scale = 1;
+  private window = 0;
 
   constructor(params: ControllerParams = DEFAULT_CONTROLLER) {
     this.params = params;
@@ -171,6 +225,23 @@ export class MotionFleet {
     this.scale = value;
   }
 
+  /**
+   * Metres of track the drawn height `z` is a mean over (`meanHeight`): the baked height has a kink
+   * at every vertex and steps where the terrain model does, the mean has neither, so a train rises
+   * and falls gently however fast it runs. 0 (the default) draws the baked height. Set it before
+   * trains are added; a train that stands keeps the height it has until it runs on.
+   */
+  get heightWindow(): number {
+    return this.window;
+  }
+
+  set heightWindow(metres: number) {
+    if (!(Number.isFinite(metres) && metres >= 0)) {
+      throw new RangeError(`height window must be finite and not negative, got ${metres}`);
+    }
+    this.window = metres;
+  }
+
   /** Adds a trip at time `now`, placed on its target and fading in; returns its slot. */
   add(shape: Shape, plan: MotionPlan, now: number): number {
     const slot = this.freeSlots.pop() ?? this.count++;
@@ -178,6 +249,7 @@ export class MotionFleet {
     this.alive[slot] = 1;
     this.swaps[slot] = 0;
     this.leg[slot] = 0;
+    this.clearSettle(slot);
     this.pendingPlans[slot] = undefined;
     this.pendingShapes[slot] = undefined;
     this.assignShape(slot, shape);
@@ -198,6 +270,7 @@ export class MotionFleet {
     this.plans[slot] = undefined;
     this.shapeRecords[slot] = undefined;
     this.shapeAttributes[slot] = undefined;
+    this.shapeIntegrals[slot] = undefined;
     this.pendingPlans[slot] = undefined;
     this.pendingShapes[slot] = undefined;
     this.freeSlots.push(slot);
@@ -242,6 +315,7 @@ export class MotionFleet {
     }
     let crossfade: CrossfadeReason | undefined;
     if (!sameShape) crossfade = "shape";
+    else if (this.movesOrigin(slot, plan, probe)) crossfade = "start";
     else if (Math.abs(error) > this.params.crossfadeDistance) crossfade = "distance";
     else if (this.stoppingPoint(slot) > probe.cap + this.params.passedStopTolerance) {
       crossfade = "stop";
@@ -258,6 +332,141 @@ export class MotionFleet {
       this.cap[slot] = probe.cap;
     }
     return { error, crossfade };
+  }
+
+  /**
+   * Replaces the shape of a slot by another shape of the same track: the same arc lengths with
+   * more or fewer vertices, for example the full shape for a simplified one. Nothing along the
+   * track changes (arc length, speed, plan). Where the two shapes draw the train no further apart
+   * than `maxGlide` ground metres, it is drawn where it was and glides to its place on the new
+   * shape as it runs on, never backwards along the track; its height and heading follow within a
+   * quarter of a second to four seconds of wall clock (`settling`, result `glide`). Further apart, the train fades
+   * out, takes the new shape while hidden and fades in, as for any other change of shape
+   * (`hidden`); so does a slot that is fading out already. A train that is not visible takes the
+   * shape at once (`swapped`). RangeError for a free slot or a shape of another length, which is
+   * another track and needs `update`.
+   */
+  refine(slot: number, shape: Shape, maxGlide = Number.POSITIVE_INFINITY): RefineResult {
+    this.requireLive(slot);
+    const old = this.shapes[slot] as Shape;
+    const pending = this.pendingShapes[slot];
+    const replaced = pending && pending !== old ? pending : old;
+    if (shape === replaced) return "same";
+    if (!(Math.abs(shape.length - replaced.length) <= SAME_TRACK_LENGTH)) {
+      throw new RangeError(
+        `refine needs the same track: length ${shape.length}, not ${replaced.length}`,
+      );
+    }
+    if (pending) {
+      this.pendingShapes[slot] = shape;
+      return "hidden";
+    }
+    const s = this.s[slot] as number;
+    const shown = this.phase[slot] !== PHASE_HIDDEN && (this.alpha[slot] as number) > 0;
+    if (!(shown && Number.isFinite(s))) {
+      this.assignShape(slot, shape);
+      this.clearSettle(slot);
+      if (Number.isFinite(s)) this.refreshSample(slot);
+      return "swapped";
+    }
+    const sample = this.scratchSample;
+    sampleShapeArrays(
+      shape.records,
+      shape.attributes,
+      shape.vertexCount,
+      shape.length,
+      s,
+      sample,
+      0,
+    );
+    const distance = groundDistance(
+      this.x[slot] as number,
+      this.y[slot] as number,
+      sample.x,
+      sample.y,
+    );
+    const height = this.drawnHeight(shape, undefined, s, sample);
+    if (distance > maxGlide) {
+      this.beginFadeOut(
+        slot,
+        this.plans[slot] as MotionPlan,
+        shape,
+        this.time[slot] as number,
+        "shape",
+      );
+      return "hidden";
+    }
+    return this.glideOnto(slot, shape, distance, height);
+  }
+
+  /** Takes the shape and keeps the drawn point where it is, as an offset from its place on the new shape that shrinks from here. */
+  private glideOnto(slot: number, shape: Shape, distance: number, height: number): RefineResult {
+    const sample = this.scratchSample;
+    const o = slot * SETTLE_STRIDE;
+    const offset = this.settleOffset;
+    const east = (this.x[slot] as number) - sample.x;
+    const north = (this.y[slot] as number) - sample.y;
+    const up = (this.z[slot] as number) - height;
+    offset[o + SETTLE_EAST] = east;
+    offset[o + SETTLE_NORTH] = north;
+    offset[o + SETTLE_UP] = up;
+    offset[o + SETTLE_HEADING] = (this.tangentX[slot] as number) - sample.tangentX;
+    offset[o + SETTLE_HEADING + 1] = (this.tangentY[slot] as number) - sample.tangentY;
+    const far = Math.hypot(distance, up);
+    this.assignShape(slot, shape);
+    this.clearSettle(slot);
+    if (far >= SETTLE_MIN_DISTANCE) {
+      offset[o + SETTLE_REST] = distance >= SETTLE_MIN_DISTANCE ? 1 : 0;
+      this.settleScale[slot] = distance > 0 ? Math.hypot(east, north) / distance : 1;
+      this.settleSeconds[slot] = Math.min(
+        Math.max(Math.sqrt((6 * far) / SETTLE_ACCELERATION), SETTLE_MIN_SECONDS),
+        SETTLE_MAX_SECONDS,
+      );
+      this.settleLeft[slot] = 1;
+    }
+    this.refreshSample(slot);
+    return far >= SETTLE_MIN_DISTANCE ? "glide" : "swapped";
+  }
+
+  /** Whether the slot is fading out to take another shape while hidden: until then it is drawn on the old one. */
+  awaitsShape(slot: number): boolean {
+    const pending = this.pendingShapes[slot];
+    return this.alive[slot] === 1 && pending !== undefined && pending !== this.shapes[slot];
+  }
+
+  /**
+   * Whether the slot is still in the first, timed part of a glide onto a shape it was given by
+   * `refine`: its height and heading are still on their way. What may be left of the offset in
+   * the plane after it (a slow or standing train) is under `glideDistance`.
+   */
+  settling(slot: number): boolean {
+    return this.alive[slot] === 1 && (this.settleLeft[slot] as number) > 0;
+  }
+
+  /** How far in ground metres the slot is drawn from its place on its shape while a glide lasts, 0 otherwise. */
+  glideDistance(slot: number): number {
+    if (!this.alive[slot]) return 0;
+    const o = slot * SETTLE_STRIDE;
+    const offset = this.settleOffset;
+    const rest = offset[o + SETTLE_REST] as number;
+    if (!(rest > 0)) return 0;
+    const start = Math.hypot(offset[o + SETTLE_EAST] as number, offset[o + SETTLE_NORTH] as number);
+    return (rest * start) / (this.settleScale[slot] as number);
+  }
+
+  /**
+   * Ends a glide that has become too wide to see (the view came closer): the train fades out,
+   * drops the rest of its offset while hidden and fades in on its shape.
+   */
+  hideGlide(slot: number): void {
+    if (!(this.glideDistance(slot) > 0) || this.phase[slot] === PHASE_OUT) return;
+    this.beginFadeOut(
+      slot,
+      this.plans[slot] as MotionPlan,
+      this.shapes[slot] as Shape,
+      this.time[slot] as number,
+      "shape",
+    );
   }
 
   /**
@@ -291,7 +500,8 @@ export class MotionFleet {
 
   /**
    * Ends every fade at once: a train fading in is fully visible, one fading out gets its pending plan
-   * now. For a clock that stands still, which no fade (counted in the plans' time) could finish.
+   * now, one gliding onto a refined shape is on it. For a clock that stands still, which no fade
+   * (counted in the plans' time) could finish.
    */
   settleFades(now: number): void {
     for (let slot = 0; slot < this.count; slot++) {
@@ -301,12 +511,17 @@ export class MotionFleet {
         this.alpha[slot] = 1;
         this.phase[slot] = PHASE_NONE;
       }
+      if (this.glideDistance(slot) > 0 && this.phase[slot] !== PHASE_HIDDEN) {
+        this.clearSettle(slot);
+        this.refreshSample(slot);
+      }
     }
   }
 
   /** Advances one slot to time `now`; a free slot is left alone. */
   advanceSlot(slot: number, now: number): void {
     if (!this.alive[slot]) return;
+    const from = this.s[slot] as number;
     const start = this.time[slot] as number;
     const elapsed = now - start;
     if (!(elapsed > 0)) return;
@@ -317,6 +532,7 @@ export class MotionFleet {
     const gap = this.params.resyncGap * this.scale;
     if (now < (this.restUntil[slot] as number) && elapsed <= gap) {
       this.time[slot] = now;
+      if (this.settle(slot, elapsed, 0)) this.refreshSample(slot);
       return;
     }
     if (elapsed > gap) {
@@ -335,7 +551,42 @@ export class MotionFleet {
       this.resync(slot, now, INVALID_REASON);
       return;
     }
+    this.settle(slot, elapsed, (this.s[slot] as number) - from);
     this.refreshSample(slot);
+  }
+
+  /**
+   * Moves the glide of a refined slot on by `elapsed` seconds of the plan clock and `run` metres
+   * of track; false when it has none.
+   */
+  private settle(slot: number, elapsed: number, run: number): boolean {
+    const before = this.settleLeft[slot] as number;
+    const o = slot * SETTLE_STRIDE;
+    const offset = this.settleOffset;
+    const rest = offset[o + SETTLE_REST] as number;
+    if (!(before > 0 || rest > 0)) return false;
+    let left = 0;
+    if (before > 0) {
+      left = before - elapsed / ((this.settleSeconds[slot] as number) * this.scale);
+      left = left > FADE_ROUNDING ? left : 0;
+      this.settleLeft[slot] = left;
+    }
+    if (rest > 0) {
+      const scale = this.settleScale[slot] as number;
+      const start = Math.hypot(
+        offset[o + SETTLE_EAST] as number,
+        offset[o + SETTLE_NORTH] as number,
+      );
+      const given = run > 0 ? (SETTLE_RUN_SHARE * run * scale) / start : 0;
+      const next = Math.min(rest, Math.max(rest - given, left * left * (3 - 2 * left)));
+      offset[o + SETTLE_REST] = next * start > (SETTLE_MIN_DISTANCE / 10) * scale ? next : 0;
+    }
+    return true;
+  }
+
+  private clearSettle(slot: number): void {
+    this.settleLeft[slot] = 0;
+    this.settleOffset[slot * SETTLE_STRIDE + SETTLE_REST] = 0;
   }
 
   /**
@@ -430,6 +681,15 @@ export class MotionFleet {
     this.restUntil = grownFloat64(this.restUntil, capacity);
     this.fadeStartAlpha = grownFloat64(this.fadeStartAlpha, capacity);
     this.shapeLength = grownFloat64(this.shapeLength, capacity);
+    this.speedCeiling = grownFloat64(this.speedCeiling, capacity);
+    this.settleLeft = grownFloat64(this.settleLeft, capacity);
+    this.settleSeconds = grownFloat64(this.settleSeconds, capacity);
+    this.settleScale = grownFloat64(this.settleScale, capacity);
+    this.settleOffset = grownFloat64(this.settleOffset, capacity * SETTLE_STRIDE);
+    this.lagSince = grownFloat64(this.lagSince, capacity).fill(
+      Number.POSITIVE_INFINITY,
+      this.lagSince.length,
+    );
     this.shapeVertexCount = grownInt32(this.shapeVertexCount, capacity);
     this.swaps = grownInt32(this.swaps, capacity);
     this.leg = grownInt32(this.leg, capacity);
@@ -446,6 +706,7 @@ export class MotionFleet {
     this.shapes[slot] = shape;
     this.shapeRecords[slot] = shape.records;
     this.shapeAttributes[slot] = shape.attributes;
+    this.shapeIntegrals[slot] = undefined;
     this.shapeLength[slot] = shape.length;
     this.shapeVertexCount[slot] = shape.vertexCount;
     this.shapeHint[slot] = 0;
@@ -496,7 +757,9 @@ export class MotionFleet {
     this.evaluateSlot(slot, now, target);
     this.time[slot] = now;
     this.restUntil[slot] = 0;
+    this.lagSince[slot] = Number.POSITIVE_INFINITY;
     this.alpha[slot] = 0;
+    this.clearSettle(slot);
     if (!(Number.isFinite(target.s) && Number.isFinite(target.v) && Number.isFinite(target.cap))) {
       this.leg[slot] = 0;
       this.s[slot] = Number.NaN;
@@ -563,17 +826,32 @@ export class MotionFleet {
     }
     this.control(slot, t, h);
     this.time[slot] = t;
-    const distance = Math.abs((this.targetS[slot] as number) - (this.s[slot] as number));
-    if (this.phase[slot] !== PHASE_OUT && distance > p.crossfadeDistance) {
+    const lag = (this.targetS[slot] as number) - (this.s[slot] as number);
+    const reason = this.phase[slot] === PHASE_OUT ? undefined : this.outOfReach(slot, t, lag);
+    if (reason) {
       this.beginFadeOut(
         slot,
         this.plans[slot] as MotionPlan,
         this.shapes[slot] as Shape,
         t,
-        "distance",
+        reason,
       );
     }
     return false;
+  }
+
+  /**
+   * Why a display that is not fading out must be crossfaded to its target after a step: further than
+   * crossfadeDistance from it, or more than chaseDistance behind it for so long that the fade-out
+   * has to start now to end at lagTimeout.
+   */
+  private outOfReach(slot: number, t: number, lag: number): CrossfadeReason | undefined {
+    const p = this.params;
+    if (!(lag > p.chaseDistance)) this.lagSince[slot] = Number.POSITIVE_INFINITY;
+    else if (!(t >= (this.lagSince[slot] as number))) this.lagSince[slot] = t;
+    if (Math.abs(lag) > p.crossfadeDistance) return "distance";
+    const behindFor = t - (this.lagSince[slot] as number);
+    return behindFor >= p.lagTimeout - p.fadeOutDuration * this.scale ? "lag" : undefined;
   }
 
   /**
@@ -609,7 +887,8 @@ export class MotionFleet {
       p.catchUpDeceleration < Number.POSITIVE_INFINITY
         ? Math.min(linear, Math.sqrt(2 * p.catchUpDeceleration * magnitude))
         : linear;
-    const ceiling = p.speedFactor * target.v + p.speedOffset;
+    const ceiling = this.ceilingAt(slot, target, s, error);
+    this.speedCeiling[slot] = ceiling;
     const floor = error < 0 ? p.aheadSpeedFraction * target.v : 0;
     const command = Math.min(
       Math.max(meanTargetSpeed + (error >= 0 ? catchUp : -catchUp), floor),
@@ -627,6 +906,42 @@ export class MotionFleet {
     if (nextV === 0 && target.v === 0 && nextS === target.s && this.phase[slot] === PHASE_NONE) {
       this.restUntil[slot] = this.nextDeparture(slot, target.leg, t);
     }
+  }
+
+  /**
+   * The fastest the display at s may be drawn: the top speed of the leg it is in (the target's leg or,
+   * for a display still before that leg's first stop, an earlier one) times topSpeedFactor, or times
+   * chaseSpeedFactor while it is more than chaseDistance behind. In the target's own leg never below
+   * the target's speed, so a plan that runs faster than its top speed is still followed.
+   */
+  private ceilingAt(slot: number, target: TargetState, s: number, error: number): number {
+    const p = this.params;
+    const base = this.legOffset[slot] as number;
+    let leg = target.leg;
+    while (leg > 0 && s < (this.legPool[base + leg * LEG_STRIDE + LEG_S0] as number)) leg--;
+    const top = this.legPool[base + leg * LEG_STRIDE + LEG_TOP_SPEED] as number;
+    const bound = (error > p.chaseDistance ? p.chaseSpeedFactor : p.topSpeedFactor) * top;
+    return leg === target.leg ? Math.max(bound, target.v) : bound;
+  }
+
+  /**
+   * Whether an update moves the first stop of a train that has not left it: the display rests at
+   * the origin its plan waits at before the first departure, and the new plan waits before its own
+   * first departure more than originMoveTolerance away. A train that has not started is not running,
+   * so it appears where it now starts instead of being driven there.
+   */
+  private movesOrigin(slot: number, plan: MotionPlan, probe: TargetState): boolean {
+    const t = this.time[slot] as number;
+    const tolerance = this.params.originMoveTolerance;
+    const s = this.s[slot] as number;
+    return (
+      this.leg[slot] === 0 &&
+      this.v[slot] === 0 &&
+      t < (this.legPool[this.legOffset[slot] as number] as number) &&
+      t < (plan.legData[0] as number) &&
+      Math.abs(s - (this.targetS[slot] as number)) <= tolerance &&
+      Math.abs(probe.s - s) > tolerance
+    );
   }
 
   /** Where the display comes to rest when it brakes at the acceleration limit from now on. */
@@ -660,6 +975,37 @@ export class MotionFleet {
     clampToShape(out, this.shapeLength[slot] as number);
   }
 
+  /** The height a train at arc length s of a shape is drawn at; `sample` is the shape's sample there. */
+  private drawnHeight(
+    shape: Shape,
+    integral: Float64Array | undefined,
+    s: number,
+    sample: ShapeSample,
+  ): number {
+    if (!(this.window > 0)) return sample.z;
+    return meanHeightArrays(
+      shape.records,
+      shape.attributes,
+      integral ?? heightIntegral(shape),
+      shape.vertexCount,
+      shape.length,
+      s,
+      this.window,
+      sample.segment,
+    );
+  }
+
+  private heightOf(slot: number, sample: ShapeSample): number {
+    if (!(this.window > 0)) return sample.z;
+    const shape = this.shapes[slot] as Shape;
+    let integral = this.shapeIntegrals[slot];
+    if (!integral) {
+      integral = heightIntegral(shape);
+      this.shapeIntegrals[slot] = integral;
+    }
+    return this.drawnHeight(shape, integral, this.s[slot] as number, sample);
+  }
+
   private refreshSample(slot: number): void {
     const sample = this.scratchSample;
     this.shapeHint[slot] = sampleShapeArrays(
@@ -671,11 +1017,28 @@ export class MotionFleet {
       sample,
       this.shapeHint[slot] as number,
     );
-    this.x[slot] = sample.x;
-    this.y[slot] = sample.y;
-    this.z[slot] = sample.z;
-    this.tangentX[slot] = sample.tangentX;
-    this.tangentY[slot] = sample.tangentY;
     this.beyondEnd[slot] = sample.beyondEnd;
+    const height = this.heightOf(slot, sample);
+    const o = slot * SETTLE_STRIDE;
+    const offset = this.settleOffset;
+    const left = this.settleLeft[slot] as number;
+    const rest = offset[o + SETTLE_REST] as number;
+    if (!(left > 0 || rest > 0)) {
+      this.x[slot] = sample.x;
+      this.y[slot] = sample.y;
+      this.z[slot] = height;
+      this.tangentX[slot] = sample.tangentX;
+      this.tangentY[slot] = sample.tangentY;
+      return;
+    }
+    const weight = left > 0 ? left * left * (3 - 2 * left) : 0;
+    this.x[slot] = sample.x + rest * (offset[o + SETTLE_EAST] as number);
+    this.y[slot] = sample.y + rest * (offset[o + SETTLE_NORTH] as number);
+    this.z[slot] = height + weight * (offset[o + SETTLE_UP] as number);
+    const tangentX = sample.tangentX + weight * (offset[o + SETTLE_HEADING] as number);
+    const tangentY = sample.tangentY + weight * (offset[o + SETTLE_HEADING + 1] as number);
+    const norm = Math.hypot(tangentX, tangentY);
+    this.tangentX[slot] = norm > 1e-9 ? tangentX / norm : sample.tangentX;
+    this.tangentY[slot] = norm > 1e-9 ? tangentY / norm : sample.tangentY;
   }
 }

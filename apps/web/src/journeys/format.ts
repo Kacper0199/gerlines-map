@@ -41,6 +41,23 @@ export function formatDay(locale: Locale, day: string): string {
   return format.format(new Date(`${day}T00:00:00Z`));
 }
 
+const weekdays = new Map<Locale, Intl.DateTimeFormat>();
+
+/** The Berlin day of an instant with its weekday (Tue 10 Nov, Di., 10. Nov., wt., 10 lis). */
+export function formatWeekday(locale: Locale, ms: number): string {
+  let format = weekdays.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALE_TAGS[locale], {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "Europe/Berlin",
+    });
+    weekdays.set(locale, format);
+  }
+  return format.format(ms);
+}
+
 export function formatChanges(copy: JourneysCopy, transfers: number): string {
   return transfers === 0 ? copy.direct : copy.changes(transfers);
 }

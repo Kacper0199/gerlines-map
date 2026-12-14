@@ -26,10 +26,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:05Z'
+    by: user
+    at: '2026-12-11T01:51:09Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -63,10 +63,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:48Z'
+    by: user
+    at: '2026-12-11T01:51:10Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -101,10 +101,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:49Z'
+    by: user
+    at: '2026-12-11T01:51:12Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -139,10 +139,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:40Z'
+    by: user
+    at: '2026-12-11T01:51:13Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -177,10 +177,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:02Z'
+    by: user
+    at: '2026-12-11T01:51:14Z'
     reason: the series image on Wikidata (P18), a Coradia Stream of NS, illustrates the series shape
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -192,6 +192,121 @@
     height: 639
     bytes: 253283
     sha256: 400e3e94498cec522537c4f9ea2632a9a6d9b4de786303e828984c2752a9d3fa
+- photo_id: avg-et-2010-p1
+  series_id: avg-et-2010
+  rank: 1
+  file_title: File:Stadtbahn Karlsruhe in Germersheim.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Stadtbahn_Karlsruhe_in_Germersheim.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/3/3c/Stadtbahn_Karlsruhe_in_Germersheim.jpg
+  original_width: 3264
+  original_height: 2448
+  mime: image/jpeg
+  commons_sha1: fb7a70539d19f4bf2d758e1d3280325164e9bccc
+  author: Leiflive
+  author_url: https://commons.wikimedia.org/wiki/User:Leiflive
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:52Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:16Z'
+    reason: AVG 927, an ET 2010, on S 52 at Germersheim; number on the cab; Commons ET 2010 and AVG 927
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 29499
+    sha256: 9d902361acf94eb8969e11a489265ce36a87ffda2f52f261d29c2b87dbb73635
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 196902
+    sha256: 6311c3cf0fd64ef7b6ad9716857dca6c3d95d1230a74cc0e43958730cac6843b
+- photo_id: avg-gt8-100c-2s-p1
+  series_id: avg-gt8-100c-2s
+  rank: 1
+  file_title: File:J31 815 WÜ Im Bödel, ET 823.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:J31_815_W%C3%9C_Im_B%C3%B6del,_ET_823.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/3/36/J31_815_W%C3%9C_Im_B%C3%B6del%2C_ET_823.jpg
+  original_width: 5604
+  original_height: 3736
+  mime: image/jpeg
+  commons_sha1: b92918d729ef66667835140f3787638279f0e079
+  author: Falk2
+  author_url: https://de.wikipedia.org/wiki/User:Falk2
+  licence: CC-BY-SA-3.0-DE
+  licence_name: CC BY-SA 3.0 de
+  licence_url: https://creativecommons.org/licenses/by-sa/3.0/de/deed.en
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:44Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:17Z'
+    reason: AVG 823, a GT8-100C/2S, at Wörth in 2018; number on the cab and in the file name; Commons
+      GT8-100C/2S and AVG 823
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 32832
+    sha256: d617e66e9a50a2ef639adb3d1438ef5d5950e31709100021a3aa2a3731d7edd7
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 218082
+    sha256: 85e7fbb7c89c6f87d4bb3b90b7d1ccb71ac19bf49d7d0061c3b9094ce6f3aa31
+- photo_id: avg-gt8-100c-2s-p2
+  series_id: avg-gt8-100c-2s
+  rank: 2
+  file_title: File:Odenheim.JPG
+  page_url: https://commons.wikimedia.org/wiki/File:Odenheim.JPG
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/01/Odenheim.JPG
+  original_width: 2272
+  original_height: 1704
+  mime: image/jpeg
+  commons_sha1: f76a21049495c66ada7c8c8d7ee11f038787a9b6
+  author: AF666
+  author_url: https://de.wikipedia.org/wiki/Benutzer:AF666
+  licence: CC-BY-SA-3.0
+  licence_name: CC BY-SA 3.0
+  licence_url: https://creativecommons.org/licenses/by-sa/3.0/
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:48Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:19Z'
+    reason: AVG 833, a GT8-100C/2S, on S 31 at Odenheim; number on the cab; Commons AVG 833
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 28486
+    sha256: 167017c5b52531bfe096efb81cd2a4fcfedf450695cdfa1c2d0ac9996f1fd3e8
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 190980
+    sha256: 5350cf8d24e48d263e5fd3ead2c783a1ef6b37e1ba751ce30bcd6da91ef9c919
 - photo_id: avg-gt8-100d-2s-m-p1
   series_id: avg-gt8-100d-2s-m
   rank: 1
@@ -215,10 +330,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:04Z'
+    by: user
+    at: '2026-12-11T01:51:20Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -230,6 +345,111 @@
     height: 868
     bytes: 279276
     sha256: d833a8cd14543c7eed7480df062bc393f9ef395dfbead3498b1a48636983524b
+- photo_id: avg-net-2012-p1
+  series_id: avg-net-2012
+  rank: 1
+  file_title: File:AVG Einsystem-Stadtbahnfahrzeug 369 in Ettlingen Albgaubad.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:AVG_Einsystem-Stadtbahnfahrzeug_369_in_Ettlingen_Albgaubad.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/19/AVG_Einsystem-Stadtbahnfahrzeug_369_in_Ettlingen_Albgaubad.jpg
+  original_width: 4000
+  original_height: 2250
+  mime: image/jpeg
+  commons_sha1: e2908c9dbcb5a52afbe452a6c92f63753d76329b
+  author: 0AgentSmith
+  author_url: https://commons.wikimedia.org/wiki/User:0AgentSmith
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T03:01:04Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:21Z'
+    reason: AVG 369, a single-system NET 2012, at Ettlingen Albgaubad on S 1 in 2026; number on the cab;
+      Commons NET 2012 and AVG 369
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 29128
+    sha256: 37a536ad466b49f6341a3284862856aa04edb607f52633aa8848292b519f4505
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 193757
+    sha256: 3996f3e1861a0dcc8ba0774b2358fce91d772c0c37a71ec0d9cdd3c53056edbe
+- photo_id: avg-net-2012-p2
+  series_id: avg-net-2012
+  rank: 2
+  file_title: File:AVG Einsystem-Stadtbahnfahrzeug 390 in Hochstetten.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:AVG_Einsystem-Stadtbahnfahrzeug_390_in_Hochstetten.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/4/4c/AVG_Einsystem-Stadtbahnfahrzeug_390_in_Hochstetten.jpg
+  original_width: 4000
+  original_height: 2250
+  mime: image/jpeg
+  commons_sha1: 54c8e50bf6746f78b91884b4b69214dde166c657
+  author: 0AgentSmith
+  author_url: https://commons.wikimedia.org/wiki/User:0AgentSmith
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T03:01:08Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:23Z'
+    reason: AVG 390, a single-system NET 2012, at Hochstetten in 2026; number on the cab; Commons NET
+      2012 and AVG 390
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 27131
+    sha256: d4484c58355eaaf164bcd8c20437375d48d191d24338c75f6c1ad6132f654f82
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 170044
+    sha256: fb994bdc62d6cdb36cd93ef794d9b542a0795f6aa90c5c422b7f5d132c0609c2
+- photo_id: avg-net-2012-p3
+  series_id: avg-net-2012
+  file_title: File:Ittersbach Rathaus railway-stations.org.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Ittersbach_Rathaus_railway-stations.org.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/6/6f/Ittersbach_Rathaus_railway-stations.org.jpg
+  original_width: 1920
+  original_height: 1080
+  mime: image/jpeg
+  commons_sha1: 27b27babd33e64a0b692a4f0b4ab5b8389614795
+  author: Pieter
+  author_url: https://zug.network/@Nordkommission
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T03:00:31Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: reject
+    by: user
+    at: '2026-12-11T01:51:24Z'
+    reason: the NET 2012 is a small speck behind the platform; the body is not readable
+    user_review: done
+  files: []
 - photo_id: bombardier-talent-p1
   series_id: bombardier-talent
   rank: 1
@@ -252,10 +472,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:50Z'
+    by: user
+    at: '2026-12-11T01:51:26Z'
     reason: the series image on Wikidata (P18), a Talent of MAV, illustrates the series shape
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -290,10 +510,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:05Z'
+    by: user
+    at: '2026-12-11T01:51:27Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -305,6 +525,84 @@
     height: 640
     bytes: 229042
     sha256: 0a9d9f08305ca2917b9197dca2b333259c511532ca9137a400cdf7a7de23d634
+- photo_id: bombardier-talent-3-p1
+  series_id: bombardier-talent-3
+  rank: 1
+  file_title: File:Heilbronn Hbf 6442 419.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Heilbronn_Hbf_6442_419.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/6/6e/Heilbronn_Hbf_6442_419.jpg
+  original_width: 4037
+  original_height: 3039
+  mime: image/jpeg
+  commons_sha1: 97585a0c2e8c33d7568b81a99bf2df01bdc89201
+  author: MOs810
+  author_url: https://commons.wikimedia.org/wiki/User:MOs810
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:20Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:28Z'
+    reason: Talent 3 6442 419 at Heilbronn Hbf in 2026; number on the cab and in the file name; Commons
+      Bombardier Talent 3
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 33349
+    sha256: aa2b763e6179d1f7a678f6bad9cfb57d34cc8b62b9475b86513c41fd3d2249d6
+  - width_class: 960
+    width: 960
+    height: 723
+    bytes: 212227
+    sha256: dd9fdb9e488dca87f8428fd26beb5281a9ee7697f35d441f978978a564f24f7d
+- photo_id: bombardier-talent-3-p2
+  series_id: bombardier-talent-3
+  rank: 2
+  file_title: File:04.06.26 Pforzheim Hbf 6442410.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:04.06.26_Pforzheim_Hbf_6442410.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/4/4f/04.06.26_Pforzheim_Hbf_6442410.jpg
+  original_width: 5672
+  original_height: 3745
+  mime: image/jpeg
+  commons_sha1: 3c59f55274c0e989e7d76e195d781294f4600a69
+  author: Phil Richards
+  author_url: https://www.flickr.com/people/13035092@N00
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:28Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:30Z'
+    reason: Talent 3 6442 410 at Pforzheim Hbf in 2026; number in the file name; Commons Bombardier Talent
+      3
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 218
+    bytes: 23130
+    sha256: 7d4975afd4bb45a7297f46bc2fb95464f73fcc90713e4a45b13285a08d154946
+  - width_class: 960
+    width: 960
+    height: 634
+    bytes: 139861
+    sha256: 603eeb78b65b5a1255a3a94f693fd6728027d6ed65ba0c5921fa57efc11afde9
 - photo_id: bombardier-twindexx-vario-p1
   series_id: bombardier-twindexx-vario
   rank: 1
@@ -328,10 +626,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:20Z'
+    by: user
+    at: '2026-12-11T01:51:31Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -366,10 +664,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:51Z'
+    by: user
+    at: '2026-12-11T01:51:33Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -404,10 +702,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:52Z'
+    by: user
+    at: '2026-12-11T01:51:34Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -442,10 +740,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:57Z'
+    by: user
+    at: '2026-12-11T01:51:36Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -457,6 +755,201 @@
     height: 638
     bytes: 228458
     sha256: d507dee202570b617cbac9dd14a68dd54505583838d98a979f5c372ab8a2edd2
+- photo_id: db-1428-p1
+  series_id: db-1428
+  rank: 1
+  file_title: File:Stadler Flirt 3 DB-Baurehe 1428 008 2024-09-02 JM 5D414197.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Stadler_Flirt_3_DB-Baurehe_1428_008_2024-09-02_JM_5D414197.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/18/Stadler_Flirt_3_DB-Baurehe_1428_008_2024-09-02_JM_5D414197.jpg
+  original_width: 6744
+  original_height: 4502
+  mime: image/jpeg
+  commons_sha1: a3a95eacc57251e04de1b2f41749041d1a34b5a3
+  author: Johannes Maximilian
+  author_url: https://commons.wikimedia.org/wiki/User:Johannes_Maximilian
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:45Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:37Z'
+    reason: 1428 008 of DB Regio NRW in 2024; four-car FLIRT 3 and number on the cab; Commons DBAG Class
+      1428
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 29184
+    sha256: c3e97dbdf3f54316a4120d048606677c70822fb0182aad26dd0718bdbb572ca9
+  - width_class: 960
+    width: 960
+    height: 641
+    bytes: 177444
+    sha256: 518cf63c5d00d6013c38042cbcb44d905b92b9a78f841c1c01098d5113d73be6
+- photo_id: db-1428-p2
+  series_id: db-1428
+  rank: 2
+  file_title: File:Muenchen Hbf RE96 1428029GABY.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Muenchen_Hbf_RE96_1428029GABY.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/19/Muenchen_Hbf_RE96_1428029GABY.jpg
+  original_width: 3968
+  original_height: 2976
+  mime: image/jpeg
+  commons_sha1: 17956fda32c8edb190cffdbc0bce42c819f8a276
+  author: Bh116k
+  author_url: https://commons.wikimedia.org/wiki/User:Bh116k
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:51Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:38Z'
+    reason: 1428 029 of Go-Ahead Bayern, now Arverio Bayern, on RE 96 at München Hbf; number in the file
+      name; Commons Stadler Flirt 3 of Go-Ahead Bayern
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 28849
+    sha256: c4ce346a33fd02ae2fa0db1d50c5f983e1708ea00978988840ec74f54bb7d2fc
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 183331
+    sha256: 3c9bc9fe3192e229400675ab17ff6757823ef6120fc92827953da31ce57f3698
+- photo_id: db-1429-p1
+  series_id: db-1429
+  rank: 1
+  file_title: File:29.03.17 Elmshorn ET 5.07-1429.007 (33853064255).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:29.03.17_Elmshorn_ET_5.07-1429.007_(33853064255).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/1a/29.03.17_Elmshorn_ET_5.07-1429.007_%2833853064255%29.jpg
+  original_width: 6016
+  original_height: 4000
+  mime: image/jpeg
+  commons_sha1: de9b0466e074c6a0d409e89829467af686e42254
+  author: Phil Richards from London, UK
+  author_url: https://www.flickr.com/people/13035092@N00
+  licence: CC-BY-SA-2.0
+  licence_name: CC BY-SA 2.0
+  licence_url: https://creativecommons.org/licenses/by-sa/2.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:00Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:40Z'
+    reason: nordbahn ET 5.07, numbered 1429 007, a five-car FLIRT 3 at Elmshorn; the description names
+      class 1429
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 219
+    bytes: 26272
+    sha256: 1bb595b6e9df5779f8a7b13c1ced235c9d32810a14e29fac800191aeda9d4a9f
+  - width_class: 960
+    width: 960
+    height: 638
+    bytes: 181097
+    sha256: 7c19ac58d510e0df8cf64e4dac42c7ab211e21d02c984acc7770f1b42f2f8f29
+- photo_id: db-143-p1
+  series_id: db-143
+  rank: 1
+  file_title: File:20180630-DB-143925.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:20180630-DB-143925.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/6/60/20180630-DB-143925.jpg
+  original_width: 5184
+  original_height: 3456
+  mime: image/jpeg
+  commons_sha1: 1b00e0c6ef7ca9e406433c858faf8659d9588fdc
+  author: Alex Noble
+  author_url: https://commons.wikimedia.org/wiki/User:Alex_Noble
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:26:37Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:41Z'
+    reason: 143 925 in Verkehrsrot with double-deck coaches at Köln Hbf; number on the cab and in the
+      file name; Commons DB Class 143 in Verkehrsrot livery
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 34320
+    sha256: 94d98a958ae430182747f4d38b91bdf698e9b19af3c47c2e3157f6565400feee
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 240128
+    sha256: ec9f2fc801e8875fd02c8d61e6d55fa0b57b812e950fc5a84a9ea4943ed0e5dd
+- photo_id: db-143-p2
+  series_id: db-143
+  rank: 2
+  file_title: File:DBAG Baureihe 143 184-0.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DBAG_Baureihe_143_184-0.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/10/DBAG_Baureihe_143_184-0.jpg
+  original_width: 3888
+  original_height: 2592
+  mime: image/jpeg
+  commons_sha1: d5be55d33e535c42542fcd166329fcc2685ecb77
+  author: Nicolas17
+  author_url: https://commons.wikimedia.org/wiki/User:Nicolas17
+  licence: CC-BY-SA-2.0-DE
+  licence_name: CC BY-SA 2.0 de
+  licence_url: https://creativecommons.org/licenses/by-sa/2.0/de/deed.en
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:26:41Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:42Z'
+    reason: 143 184-0 in Verkehrsrot heading double-deck coaches; number on the cab; Commons DB Class
+      143 with double-decker trains
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 28524
+    sha256: 8ec7a70e5a34b20b8b5ca971bba6157fe3acb97ee5f9636f39f91dd3d855ae4a
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 164077
+    sha256: 08a53f57ca799afcf477692ae5e0d4025a453e14dce4856755fb7322ec43004b
 - photo_id: db-1440-p1
   series_id: db-1440
   rank: 1
@@ -480,10 +973,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:06Z'
+    by: user
+    at: '2026-12-11T01:51:44Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -518,10 +1011,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:07Z'
+    by: user
+    at: '2026-12-11T01:51:45Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -533,9 +1026,46 @@
     height: 720
     bytes: 208221
     sha256: 4c27e19a4d4ba681dff1c33d3d869d5bfb061ec40b74dc9dd9772717258f0c9c
-- photo_id: db-146-p1
+- photo_id: db-146-p2
   series_id: db-146
   rank: 1
+  file_title: File:146 118 mit Regionalbahn im Haltepunkt Darmstadt Süd.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:146_118_mit_Regionalbahn_im_Haltepunkt_Darmstadt_S%C3%BCd.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/0b/146_118_mit_Regionalbahn_im_Haltepunkt_Darmstadt_S%C3%BCd.jpg
+  original_width: 4018
+  original_height: 2848
+  mime: image/jpeg
+  commons_sha1: 381be62a41eed942f92acbdc202b80902889a3d4
+  author: Joachim Seyferth
+  author_url: https://commons.wikimedia.org/wiki/User:Joachim_Seyferth
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:08:58Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:26Z'
+    reason: the loco with its train, no stamp
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 234
+    bytes: 27394
+    sha256: c5e8eadda302689ec07ccd71c066266f3f664a4eb3958ad0c7110fa875fa1d9a
+  - width_class: 960
+    width: 960
+    height: 680
+    bytes: 199743
+    sha256: 55a286475200a1762234019af917dd1332dd8ff86f9e870436e19641adf09370
+- photo_id: db-146-p1
+  series_id: db-146
   file_title: File:Electroloc-BR146-208.JPG
   page_url: https://commons.wikimedia.org/wiki/File:Electroloc-BR146-208.JPG
   original_url: https://upload.wikimedia.org/wikipedia/commons/0/02/Electroloc-BR146-208.JPG
@@ -553,22 +1083,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:53Z'
-    reason: the series image on Wikidata (P18), the whole unit in daylight, a date stamp sits in the corner
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 247
-    bytes: 33297
-    sha256: 59ad605f64683669cd92282d661fd20359d6f347bd57171d75387ed8e54b2b2f
-  - width_class: 960
-    width: 960
-    height: 720
-    bytes: 197786
-    sha256: cef53958e83a206eaf4763531aabc333b1d04da45383214e5e8890768a6421fc
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:25Z'
+    reason: a date stamp printed on the image and flash glare
+    user_review: done
+  files: []
 - photo_id: db-146-5-p1
   series_id: db-146-5
   rank: 1
@@ -592,10 +1112,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:54Z'
+    by: user
+    at: '2026-12-11T01:51:46Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -630,10 +1150,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:55Z'
+    by: user
+    at: '2026-12-11T01:51:48Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -668,10 +1188,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:56Z'
+    by: user
+    at: '2026-12-11T01:51:49Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -683,6 +1203,160 @@
     height: 640
     bytes: 207701
     sha256: 7072deeb6b90169a51fb3109a2c7d77ad404ad6bba5514e58e514adb6aa075f4
+- photo_id: db-1648-p1
+  series_id: db-1648
+  rank: 1
+  file_title: File:BRB 1648 166 in Lagerlechfeld 2021.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:BRB_1648_166_in_Lagerlechfeld_2021.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/19/BRB_1648_166_in_Lagerlechfeld_2021.jpg
+  original_width: 4290
+  original_height: 3012
+  mime: image/jpeg
+  commons_sha1: aff3f8832f8ee6ec45aae7b532188bdaa68f8f1f
+  author: Flummi-2011
+  author_url: https://commons.wikimedia.org/wiki/User:Flummi-2011
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:42Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:51Z'
+    reason: 1648 166 of Bayerische Regiobahn, a two-car LINT 41, in 2021; number in the file name
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 232
+    bytes: 25919
+    sha256: 3bc31bf46d7cfc090e6b94ed284ee6d08eb1fb360df0808046e8a7fbceeca8be
+  - width_class: 960
+    width: 960
+    height: 674
+    bytes: 207992
+    sha256: f9ccafb6052b942a67deb20c62b4eb15739d3215f0a433f555e57fcbcab1d283
+- photo_id: db-1648-p2
+  series_id: db-1648
+  rank: 2
+  file_title: File:L01 559 Bf Köthen, 1648 401.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:L01_559_Bf_K%C3%B6then,_1648_401.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/3/33/L01_559_Bf_K%C3%B6then%2C_1648_401.jpg
+  original_width: 6531
+  original_height: 4354
+  mime: image/jpeg
+  commons_sha1: 5fa768c2fa184a6d8e0e949925c56bae6d0bcf5b
+  author: Falk2
+  author_url: https://de.wikipedia.org/wiki/User:Falk2
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:46Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:52Z'
+    reason: 1648 401, a two-car LINT 41 in Saxony-Anhalt, at Köthen in 2023; number in the file name
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 27578
+    sha256: a74a2595bb1463715ada74c4dcb97116c3c202e81d7e2d36384cd7133c82aa20
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 186664
+    sha256: c2097518c6664f1dccee046aeb74bfc6c5c225a0653518e6d5b992196efe0fa7
+- photo_id: db-182-p1
+  series_id: db-182
+  rank: 1
+  file_title: File:DB 182 003 Berlin Ostbahnhof 11 25.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_182_003_Berlin_Ostbahnhof_11_25.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/7/7c/DB_182_003_Berlin_Ostbahnhof_11_25.jpg
+  original_width: 5133
+  original_height: 3422
+  mime: image/jpeg
+  commons_sha1: e9424e948503736dae74dec77e96e27090e873b1
+  author: Rainerhaufe
+  author_url: https://commons.wikimedia.org/wiki/User:Rainerhaufe
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:26:56Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:54Z'
+    reason: 182 003 in Verkehrsrot with double-deck coaches at Berlin Ostbahnhof in 2025; number on the
+      cab; Commons DBAG Class 182
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 34087
+    sha256: 7a1ab95b48543821af5271fb1dc889c7414aff0fd29e30525f0128d0b007fe41
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 219818
+    sha256: b03a118a5707879a6b303563cfde09cca08c58db7a7f78e592767dd91c685a5f
+- photo_id: db-182-p2
+  series_id: db-182
+  rank: 2
+  file_title: File:BR 182.017 Ostkreuz.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:BR_182.017_Ostkreuz.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/e/ec/BR_182.017_Ostkreuz.jpg
+  original_width: 5829
+  original_height: 3876
+  mime: image/jpeg
+  commons_sha1: fd0843ee5ef327177ad71642dd05d8d68d24d04f
+  author: RAIL P (RAIL.PHOTOGRAPHY)
+  author_url: https://commons.wikimedia.org/wiki/User:Rail01
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:12Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:55Z'
+    reason: 182 017 on RE 2 at Berlin Ostkreuz in 2025; number on the cab; Commons DBAG Class 182 and
+      RE 2 (VBB)
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 219
+    bytes: 27315
+    sha256: b550908a783441f8cf27b9c0f4bf05d235ed274e1e991c246bf5c2dfab48efcc
+  - width_class: 960
+    width: 960
+    height: 638
+    bytes: 162307
+    sha256: 95fd549b67ed7c60666ae5b9ecd29546c771320bed6bd4d67dce4afaae014970
 - photo_id: db-218-p1
   series_id: db-218
   rank: 1
@@ -705,10 +1379,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:57Z'
+    by: user
+    at: '2026-12-11T01:51:56Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -720,6 +1394,161 @@
     height: 638
     bytes: 223327
     sha256: 7a413573dc1a55afc21ce92225a1081d93f88a6d3890ad3aedaea50a4c70545d
+- photo_id: db-245-p1
+  series_id: db-245
+  rank: 1
+  file_title: File:DB 245 036 mit 3-DoSto-Wagen-RegioExpress in Donaueschingen (2025).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_245_036_mit_3-DoSto-Wagen-RegioExpress_in_Donaueschingen_(2025).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/0a/DB_245_036_mit_3-DoSto-Wagen-RegioExpress_in_Donaueschingen_%282025%29.jpg
+  original_width: 4800
+  original_height: 3200
+  mime: image/jpeg
+  commons_sha1: 37bfb02d57958f8d5626817a1bb7c434acaa256e
+  author: JoachimKohler-HB
+  author_url: https://commons.wikimedia.org/wiki/User:JoachimKohler-HB
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:16Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:58Z'
+    reason: 245 036 in Verkehrsrot with three double-deck coaches in 2025; number on the cab; Commons
+      DB Class 245
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 35258
+    sha256: fd1513e1a815a469bb4e83e146591f762542b454e6fa7db256468385bbb13116
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 235788
+    sha256: 86e23533004c3e9cd201be2d5bea848869d34aa30f493ee420469fa1da6a7348
+- photo_id: db-245-p2
+  series_id: db-245
+  rank: 2
+  file_title: File:20221002 DB 245035.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:20221002_DB_245035.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/8/8d/20221002_DB_245035.jpg
+  original_width: 6000
+  original_height: 4000
+  mime: image/jpeg
+  commons_sha1: bb15910b48795be1a050e70db3a8fe35a0afa387
+  author: Alex Noble
+  author_url: https://commons.wikimedia.org/wiki/User:Alex_Noble
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:22Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:51:59Z'
+    reason: 245 035 of DB Regio at Basel Badischer Bahnhof in 2022; number on the cab; Commons DB Class
+      245
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 25653
+    sha256: 72bd9ccc9773d1a08ed851a90b675bcb33bb8b43e9c4306576cccd97ac2ac3c1
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 177119
+    sha256: 254d569475f21961ed289469e6c112c6b45847e4f073c9bd7956f9e39e95dd9d
+- photo_id: db-3429-p1
+  series_id: db-3429
+  rank: 1
+  file_title: File:DB 3429 014 Oberhausen 2609141703.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_3429_014_Oberhausen_2609141703.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/1/1a/DB_3429_014_Oberhausen_2609141703.jpg
+  original_width: 4096
+  original_height: 1888
+  mime: image/jpeg
+  commons_sha1: 86c4fde918c818b1374c630ba3569a209338fad8
+  author: Clic
+  author_url: https://commons.wikimedia.org/wiki/User:Clic
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:05Z'
+  focus:
+  - 0.62
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:00Z'
+    reason: 3429 014 in the VRR S-Bahn design at Oberhausen in 2026; number on the cab; Commons DBAG Class
+      3429
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 152
+    bytes: 24407
+    sha256: ad4cec71cae884bc01df52817e415be02d4e9b55d3e84aa88ad4047ac9db21ee
+  - width_class: 960
+    width: 960
+    height: 442
+    bytes: 156830
+    sha256: a53f60f5d3e2075cb746bca9bf2eabbff9f7d705469544c6258f505a6166c4e4
+- photo_id: db-3429-p2
+  series_id: db-3429
+  rank: 2
+  file_title: File:Clp 20240605 94 80 3429 012-2 D-STAP Haltern am See.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Clp_20240605_94_80_3429_012-2_D-STAP_Haltern_am_See.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/a/a5/Clp_20240605_94_80_3429_012-2_D-STAP_Haltern_am_See.jpg
+  original_width: 4000
+  original_height: 3000
+  mime: image/jpeg
+  commons_sha1: 5e24e1e1a6e1970c443ae37b852675ecbcf2e944
+  author: Platte
+  author_url: https://commons.wikimedia.org/wiki/User:Platte
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:11Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:02Z'
+    reason: 3429 012 on S 9 at Haltern am See in 2024; number in the file name; Commons DBAG Class 3429
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 41323
+    sha256: 7d6583094b5181b35b9e670e66ee53f1ff63d260b0450e07ca39c0e1fe7a07ca
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 307113
+    sha256: 9340db6a5b342c06aecbf6ee6bc06e3570fbe8e818d05bde511f0e094f91110f
 - photo_id: db-401-p1
   series_id: db-401
   rank: 1
@@ -743,10 +1572,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:12Z'
+    by: user
+    at: '2026-12-11T01:52:03Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -781,10 +1610,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:15Z'
+    by: user
+    at: '2026-12-11T01:52:05Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -819,10 +1648,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:21Z'
+    by: user
+    at: '2026-12-11T01:52:06Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -857,10 +1686,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:24Z'
+    by: user
+    at: '2026-12-11T01:52:07Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -895,10 +1724,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:26Z'
+    by: user
+    at: '2026-12-11T01:52:09Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -933,11 +1762,11 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:28Z'
+    by: user
+    at: '2026-12-11T01:52:10Z'
     reason: the whole unit at a station in daylight, sharp and well lit, the Wikidata image is cropped
       tighter
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -972,10 +1801,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:30Z'
+    by: user
+    at: '2026-12-11T01:52:12Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1010,10 +1839,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:32Z'
+    by: user
+    at: '2026-12-11T01:52:13Z'
     reason: the whole unit from the side at a station, the Wikidata image is a narrow crop
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1025,9 +1854,45 @@
     height: 638
     bytes: 208388
     sha256: 5b378b54e2e3cb7e4a97d4379aba4f40116f10a1f84e3bcc9ba01a0e511b62af
-- photo_id: db-407-p2
+- photo_id: db-407-p3
   series_id: db-407
   rank: 2
+  file_title: File:DB ICE 3 Velaro D - Meerbusch - 2019-04-26 - Nicky Boogaard.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_ICE_3_Velaro_D_-_Meerbusch_-_2019-04-26_-_Nicky_Boogaard.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/a/a0/DB_ICE_3_Velaro_D_-_Meerbusch_-_2019-04-26_-_Nicky_Boogaard.jpg
+  original_width: 3768
+  original_height: 2120
+  mime: image/jpeg
+  commons_sha1: bcdc42d8f55e44cc28894676fecfdb48a98cf221
+  author: Nicky Boogaard
+  licence: CC-BY-2.0
+  licence_name: CC BY 2.0
+  licence_url: https://creativecommons.org/licenses/by/2.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:08:33Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:36Z'
+    reason: set 4702, the whole train
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 23633
+    sha256: c6323c42ac707600acf998ce82da1d0b831758e689a8693b0853e797b86d70ef
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 166122
+    sha256: f7af01906b28755eae7ef9804334ab514cf947e28f2424b06a6283dded6f0f9c
+- photo_id: db-407-p2
+  series_id: db-407
   file_title: File:At Frankfurt am Main 2024 033.jpg
   page_url: https://commons.wikimedia.org/wiki/File:At_Frankfurt_am_Main_2024_033.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/3/3e/At_Frankfurt_am_Main_2024_033.jpg
@@ -1047,22 +1912,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:35Z'
-    reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 247
-    bytes: 37447
-    sha256: 933ec57cb368d66a6f1c8175fff75377abdc495a79a31bab17d5965c1471a0f2
-  - width_class: 960
-    width: 960
-    height: 720
-    bytes: 264240
-    sha256: 7db389544fc3b600bb5fe37b8bd2d18559ada089622653042e2efd9cbe7da54e
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:34Z'
+    reason: the nose only
+    user_review: done
+  files: []
 - photo_id: db-408-p1
   series_id: db-408
   rank: 1
@@ -1086,10 +1941,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:40Z'
+    by: user
+    at: '2026-12-11T01:52:14Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1124,10 +1979,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:43Z'
+    by: user
+    at: '2026-12-11T01:52:16Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1162,10 +2017,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:44Z'
+    by: user
+    at: '2026-12-11T01:52:17Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1200,10 +2055,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:45Z'
+    by: user
+    at: '2026-12-11T01:52:18Z'
     reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1238,10 +2093,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:50Z'
+    by: user
+    at: '2026-12-11T01:52:20Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1275,10 +2130,10 @@
   - 0.5
   approval:
     decision: reject
-    by: pick:A5
-    at: '2026-11-08T01:22:09Z'
+    by: user
+    at: '2026-12-11T01:52:21Z'
     reason: the interior, not the vehicle
-    user_review: pending
+    user_review: done
   files: []
 - photo_id: db-412-p1
   series_id: db-412
@@ -1303,10 +2158,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:47Z'
+    by: user
+    at: '2026-12-11T01:52:22Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1340,10 +2195,10 @@
   - 0.5
   approval:
     decision: reject
-    by: pick:A5
-    at: '2026-11-08T01:22:10Z'
+    by: user
+    at: '2026-12-11T01:52:24Z'
     reason: an aerial city view with the train far away
-    user_review: pending
+    user_review: done
   files: []
 - photo_id: db-415-p1
   series_id: db-415
@@ -1368,10 +2223,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:46Z'
+    by: user
+    at: '2026-12-11T01:52:25Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1406,10 +2261,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:46Z'
+    by: user
+    at: '2026-12-11T01:52:27Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1443,10 +2298,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:26Z'
+    by: user
+    at: '2026-12-11T01:52:28Z'
     reason: the series image on Wikidata (P18), a 420 in the old orange and grey livery
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1480,10 +2335,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:23Z'
+    by: user
+    at: '2026-12-11T01:52:30Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1495,9 +2350,46 @@
     height: 721
     bytes: 238001
     sha256: b6615fb1c03ae8ef55e40b1d10df7f9b68d054030e14425b847360b18633651d
-- photo_id: db-422-p2
+- photo_id: db-422-p3
   series_id: db-422
   rank: 2
+  file_title: File:BR 422 Langenfeld.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:BR_422_Langenfeld.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/08/BR_422_Langenfeld.jpg
+  original_width: 3001
+  original_height: 1994
+  mime: image/jpeg
+  commons_sha1: a0abb6c056239bb76918c9e0cd95feac72f31890
+  author: EveryPicture
+  author_url: https://commons.wikimedia.org/wiki/User:EveryPicture
+  licence: CC-BY-3.0
+  licence_name: CC BY 3.0
+  licence_url: https://creativecommons.org/licenses/by/3.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:10:04Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:29Z'
+    reason: the whole unit in sunlight
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 219
+    bytes: 29856
+    sha256: f6a57cd51f5435eb397a416a282e58be00d7f9079afb7370064f755c28bae9d2
+  - width_class: 960
+    width: 960
+    height: 638
+    bytes: 201497
+    sha256: badc5037a698fbde30093759a9ecb501b5cd0e4cdb2f8481220fb6ba9e9ec9a8
+- photo_id: db-422-p2
+  series_id: db-422
   file_title: File:15BahnhofWuppertalSteinbeck.jpg
   page_url: https://commons.wikimedia.org/wiki/File:15BahnhofWuppertalSteinbeck.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/0/0e/15BahnhofWuppertalSteinbeck.jpg
@@ -1516,22 +2408,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:24Z'
-    reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 185
-    bytes: 24976
-    sha256: b1dd51db5aaff7acdd0e9b19dcf37d38dbd1ef45ec918497826a2a0caecb0ef2
-  - width_class: 960
-    width: 960
-    height: 540
-    bytes: 171302
-    sha256: 360545715f234466fa3d19f8823b063e9b262d4ad0edca9b255143cb94e59d97
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:28Z'
+    reason: the platform roof fills the frame, the train is small
+    user_review: done
+  files: []
 - photo_id: db-423-p1
   series_id: db-423
   rank: 1
@@ -1555,10 +2437,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:23Z'
+    by: user
+    at: '2026-12-11T01:52:32Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1593,10 +2475,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:27Z'
+    by: user
+    at: '2026-12-11T01:52:34Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1631,10 +2513,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:21Z'
+    by: user
+    at: '2026-12-11T01:52:36Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1669,10 +2551,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:22Z'
+    by: user
+    at: '2026-12-11T01:52:38Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1684,6 +2566,237 @@
     height: 540
     bytes: 189297
     sha256: ad03ce0be08a9b3841827d340adc851cdeebf5c0c99bb1260f4e3c32438f8155
+- photo_id: db-426-p1
+  series_id: db-426
+  rank: 1
+  file_title: File:BOB 426 042 in Ravensburg (2025).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:BOB_426_042_in_Ravensburg_(2025).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/5/5a/BOB_426_042_in_Ravensburg_%282025%29.jpg
+  original_width: 4200
+  original_height: 2800
+  mime: image/jpeg
+  commons_sha1: 0418d3977abe0324dd9c65dece49eecb4a06ae8a
+  author: JoachimKohler-HB
+  author_url: https://commons.wikimedia.org/wiki/User:JoachimKohler-HB
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:27Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:40Z'
+    reason: 426 042 of Bodensee-Oberschwaben-Bahn, the operator of the RB 91 rule, in 2025; two-car body
+      and number on the cab; Commons DBAG Class 426 of Bodensee-Oberschwaben-Bahn
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 36630
+    sha256: ccc938f259b68e1f1535b8a13f27a95112d8c941804b8113a1cb74f4315d815c
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 242522
+    sha256: 671a817e1c09c65f134b18a15922b03b2af2570935d6a314566c70c713a0f858
+- photo_id: db-426-p2
+  series_id: db-426
+  rank: 2
+  file_title: File:Clp 20240531 94 80 0426 021-2 D-DB Bochum Hbf.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Clp_20240531_94_80_0426_021-2_D-DB_Bochum_Hbf.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/8/85/Clp_20240531_94_80_0426_021-2_D-DB_Bochum_Hbf.jpg
+  original_width: 4000
+  original_height: 3000
+  mime: image/jpeg
+  commons_sha1: 2e5860394cd3b4a85c4553dd524ab9bffb8af7e4
+  author: Platte
+  author_url: https://commons.wikimedia.org/wiki/User:Platte
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:31Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:41Z'
+    reason: 426 021 of DB Regio NRW at Bochum Hbf in 2024; two-car body and number on the cab; Commons
+      DBAG Class 426 of DB Regio
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 28427
+    sha256: 2739cdd949e43de39829f066a123d176388b900a70e7f2970cbde55e7cbc474b
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 200811
+    sha256: 15c0fdc2dcd2084ba19db7e0b1aec89b9038e78e8067b04036686b9afbdb1e41
+- photo_id: db-428-p1
+  series_id: db-428
+  rank: 1
+  file_title: File:Clp 20240321 94 80 0428 129-1 D-CAN Bf Fulda.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Clp_20240321_94_80_0428_129-1_D-CAN_Bf_Fulda.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/f/f4/Clp_20240321_94_80_0428_129-1_D-CAN_Bf_Fulda.jpg
+  original_width: 4000
+  original_height: 3000
+  mime: image/jpeg
+  commons_sha1: 306c1a55805aaddbd42135ab78a4d21e6257aa38
+  author: Platte
+  author_url: https://commons.wikimedia.org/wiki/User:Platte
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:17Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:43Z'
+    reason: 428 129 of cantus at Fulda in 2024; four-car FLIRT and number in the file name
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 247
+    bytes: 36270
+    sha256: 1983b36d4e194c6747a5710c96f5e81d1073f738f10bec83a853b6e785838ef6
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 260071
+    sha256: db3762f11fa9fc951976c542d49b45fa95ed0f3cd092b00ee4d3534d7d2f30f3
+- photo_id: db-428-p2
+  series_id: db-428
+  rank: 2
+  file_title: File:Westoennen 428 108-5 1.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Westoennen_428_108-5_1.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/a/a3/Westoennen_428_108-5_1.jpg
+  original_width: 3074
+  original_height: 2049
+  mime: image/jpeg
+  commons_sha1: 8514ca6cdab0173eaadad625e323d240e535799d
+  author: MPW57
+  author_url: https://commons.wikimedia.org/wiki/User:MPW57
+  licence: LicenseRef-Public-Domain
+  licence_name: Public domain
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:22Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:44Z'
+    reason: 428 108 of eurobahn at Westönnen; four-car FLIRT and number in the file name
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 28416
+    sha256: 949020f5f6f7537602ec5331aa30802bacaa1b4c37026da9936bcf3d7c29bbcb
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 170977
+    sha256: a2a10ee94619db0a24397340ba0c0bc382ddb6baabcb855c531eb1b7f9dec307
+- photo_id: db-429-p1
+  series_id: db-429
+  rank: 1
+  file_title: File:2026-03-10 D500-2015 Achim-Lammerts Mannheim-Hbf-429-Track8.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:2026-03-10_D500-2015_Achim-Lammerts_Mannheim-Hbf-429-Track8.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/3/35/2026-03-10_D500-2015_Achim-Lammerts_Mannheim-Hbf-429-Track8.jpg
+  original_width: 5280
+  original_height: 3520
+  mime: image/jpeg
+  commons_sha1: 69f4ec4d2d9a2730ed7bc4e1609e2c6924db0d32
+  author: © Achim Lammerts (Syntaxys) / Wikimedia Commons
+  author_url: https://commons.wikimedia.org/wiki/User:Syntaxys
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:35Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:46Z'
+    reason: 429 602 in DB Regio red at Mannheim Hbf in 2026; five-car FLIRT 3 body and number on the cab;
+      Commons DBAG Class 429
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 26634
+    sha256: be6bc993dd7b2d3584c52b9da9aceb84d6cade9eee3723c941d9f3673fd6d176
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 160892
+    sha256: 7355a490d21b7a2ea34f3ff005e364ebac71d78dd8bac70ee9fee3767cb639e8
+- photo_id: db-429-p2
+  series_id: db-429
+  rank: 2
+  file_title: File:20230611 DB Regio 429123.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:20230611_DB_Regio_429123.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/f/fe/20230611_DB_Regio_429123.jpg
+  original_width: 6016
+  original_height: 4012
+  mime: image/jpeg
+  commons_sha1: 31348f95c2e800f4feed0414247abbff0b9cdb92
+  author: Alex Noble
+  author_url: https://commons.wikimedia.org/wiki/User:Alex_Noble
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:27:40Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:52:48Z'
+    reason: 429 123 in the SÜWEX white livery at Saarbrücken in 2023; number in the file name; Commons
+      Stadler Flirt 3 of Süwex
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 35045
+    sha256: 9f496e30c679d68a30ad4c845ec108b9f303372972cb12e0ed7e1b0c49b2a063
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 237850
+    sha256: a34894cce5e0eb4fd3adbdf4962217026d81425da1dfabfb6c30f61451a99c14
 - photo_id: db-430-p1
   series_id: db-430
   rank: 1
@@ -1707,10 +2820,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:25Z'
+    by: user
+    at: '2026-12-11T01:52:49Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1745,10 +2858,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:04Z'
+    by: user
+    at: '2026-12-11T01:52:51Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1783,10 +2896,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:17Z'
+    by: user
+    at: '2026-12-11T01:52:52Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1821,10 +2934,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:18Z'
+    by: user
+    at: '2026-12-11T01:52:54Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1859,10 +2972,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:18Z'
+    by: user
+    at: '2026-12-11T01:52:56Z'
     reason: front three-quarter view of the whole unit, clearer than the Wikidata side view
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1874,9 +2987,46 @@
     height: 540
     bytes: 166529
     sha256: e129a2480ffa06f391dfb2d0ca698686b2b0fc18cee03b35132d0c444773e1c5
-- photo_id: db-446-p2
+- photo_id: db-446-p3
   series_id: db-446
   rank: 2
+  file_title: File:2026-03-10 D500-2014 Achim-Lammerts Mannheim-Hbf-446-Track7a.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:2026-03-10_D500-2014_Achim-Lammerts_Mannheim-Hbf-446-Track7a.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/8/8a/2026-03-10_D500-2014_Achim-Lammerts_Mannheim-Hbf-446-Track7a.jpg
+  original_width: 5568
+  original_height: 3712
+  mime: image/jpeg
+  commons_sha1: 6c46cc2c49e01dd3733db4101a3c4730785e37e0
+  author: © Achim Lammerts (Syntaxys) / Wikimedia Commons
+  author_url: https://commons.wikimedia.org/wiki/User:Syntaxys
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:09:47Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:32Z'
+    reason: the cab front with the unit
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 30131
+    sha256: 4bc0e62446b52b3e1f17c19f03d67a66a5eb49165dbd8a8b8d6671841b8156b6
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 190460
+    sha256: 1b5a02dfd12f63b07c7934d84e62c431361794a8505da0d87afd712cb0ca2281
+- photo_id: db-446-p2
+  series_id: db-446
   file_title: File:446 031 Rückansicht Dresden Neustadt.jpg
   page_url: https://commons.wikimedia.org/wiki/File:446_031_R%C3%BCckansicht_Dresden_Neustadt.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/c/cf/446_031_R%C3%BCckansicht_Dresden_Neustadt.jpg
@@ -1896,22 +3046,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:19Z'
-    reason: the series image on Wikidata (P18), side view
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 247
-    bytes: 29977
-    sha256: 5d01a97d08ab2b4c89fd000b9e4e5f7d3ba89534eb6018ebe098efa0ad420b81
-  - width_class: 960
-    width: 960
-    height: 720
-    bytes: 213273
-    sha256: 6c38d50bb8d81396f7ece1c5e25f639424af8b0485ac5bf7cc1d193597102f27
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:31Z'
+    reason: the end car without a cab
+    user_review: done
+  files: []
 - photo_id: db-463-p1
   series_id: db-463
   rank: 1
@@ -1935,10 +3075,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:16Z'
+    by: user
+    at: '2026-12-11T01:52:57Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -1950,47 +3090,9 @@
     height: 630
     bytes: 198735
     sha256: ec375f8b5271c13176cb342fc434bb8cffeb7adaafe8eaf61d317cd361a67784
-- photo_id: db-474-p1
-  series_id: db-474
-  rank: 1
-  file_title: File:Type 474 HH-Diebsteich.jpg
-  page_url: https://commons.wikimedia.org/wiki/File:Type_474_HH-Diebsteich.jpg
-  original_url: https://upload.wikimedia.org/wikipedia/commons/e/ee/Type_474_HH-Diebsteich.jpg
-  original_width: 3689
-  original_height: 2671
-  mime: image/jpeg
-  commons_sha1: 3cd674b933402b5e52c9940a4c745903136d52d6
-  author: Jacek Rużyczka
-  author_url: https://commons.wikimedia.org/wiki/User:Jacek79
-  licence: CC-BY-SA-3.0
-  licence_name: CC BY-SA 3.0
-  licence_url: https://creativecommons.org/licenses/by-sa/3.0
-  attribution_required: true
-  found_by: wikidata-p18
-  retrieved_at: '2026-11-08T01:08:14Z'
-  focus:
-  - 0.5
-  - 0.5
-  approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:35Z'
-    reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 239
-    bytes: 39312
-    sha256: f9d2b6abeffc0aba3fe3f137ce2cf5aa503fbf1a47d004011d0d219d51b0fbbe
-  - width_class: 960
-    width: 960
-    height: 695
-    bytes: 295753
-    sha256: f4c6a4519d50057e59c97abc8dcb3149c8074dd7e2a9d7b248c9128a2310a45c
 - photo_id: db-474-p2
   series_id: db-474
-  rank: 2
+  rank: 1
   file_title: File:Baureihe 474 auf S 1 HH Wandsbeker Chaussee.jpg
   page_url: https://commons.wikimedia.org/wiki/File:Baureihe_474_auf_S_1_HH_Wandsbeker_Chaussee.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/3/39/Baureihe_474_auf_S_1_HH_Wandsbeker_Chaussee.jpg
@@ -2011,10 +3113,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:36Z'
+    by: user
+    at: '2026-12-11T01:52:59Z'
     reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2026,6 +3128,148 @@
     height: 640
     bytes: 270559
     sha256: d8a3b721c91c3e933d5c83c709c0b3d52dd8782c634fda8f0af7cb2435b359d6
+- photo_id: db-474-p3
+  series_id: db-474
+  rank: 2
+  file_title: File:DBAG 474.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DBAG_474.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/f/f4/DBAG_474.jpg
+  original_width: 2735
+  original_height: 1842
+  mime: image/jpeg
+  commons_sha1: ab82fc685b1bda355ea856f9c8b7045cb63386b4
+  author: Huhu at de.wikipedia
+  author_url: https://de.wikipedia.org/wiki/User:Huhu
+  licence: LicenseRef-Public-Domain
+  licence_name: Public domain
+  attribution_required: false
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:10:21Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:39Z'
+    reason: large and sharp, public domain
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 222
+    bytes: 28080
+    sha256: 7dc6922adf8d4593d33e16a8ded8e934c24cc22fe77b81693b6f5c4ca056e929
+  - width_class: 960
+    width: 960
+    height: 647
+    bytes: 171638
+    sha256: 5c5e7989d4b1c6829386e3adf503e80ef7186ecb84423250558be678c5b39373
+- photo_id: db-474-p1
+  series_id: db-474
+  file_title: File:Type 474 HH-Diebsteich.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Type_474_HH-Diebsteich.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/e/ee/Type_474_HH-Diebsteich.jpg
+  original_width: 3689
+  original_height: 2671
+  mime: image/jpeg
+  commons_sha1: 3cd674b933402b5e52c9940a4c745903136d52d6
+  author: Jacek Rużyczka
+  author_url: https://commons.wikimedia.org/wiki/User:Jacek79
+  licence: CC-BY-SA-3.0
+  licence_name: CC BY-SA 3.0
+  licence_url: https://creativecommons.org/licenses/by-sa/3.0
+  attribution_required: true
+  found_by: wikidata-p18
+  retrieved_at: '2026-11-08T01:08:14Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:37Z'
+    reason: heavy HDR and blur
+    user_review: done
+  files: []
+- photo_id: db-480-p1
+  series_id: db-480
+  rank: 1
+  file_title: File:480 560 Berlin Hbf (2025).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:480_560_Berlin_Hbf_(2025).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/2/2a/480_560_Berlin_Hbf_%282025%29.jpg
+  original_width: 6000
+  original_height: 4000
+  mime: image/jpeg
+  commons_sha1: f0448410097e35b3f9a26912245dd0b5fcac3e00
+  author: Fresoh
+  author_url: https://commons.wikimedia.org/wiki/User:Fresoh
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:25Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:01Z'
+    reason: 480 560 of S-Bahn Berlin in 2025; number in the file name; Commons Berlin S-Bahn train type
+      480
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 25154
+    sha256: 5bf45d96f6c16cd8a0541413816b2564483c4766a307e1d2aabd8ee64e531b3a
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 159218
+    sha256: e16032aad26790880e45b60ee4678338eadf2786acfee61336010a25a561666c
+- photo_id: db-480-p2
+  series_id: db-480
+  rank: 2
+  file_title: File:480 077-7 in Berlin Friedrichstraße, 2024 (01).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:480_077-7_in_Berlin_Friedrichstra%C3%9Fe,_2024_(01).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/c/c9/480_077-7_in_Berlin_Friedrichstra%C3%9Fe%2C_2024_%2801%29.jpg
+  original_width: 5425
+  original_height: 3620
+  mime: image/jpeg
+  commons_sha1: bd7b36ca3ccbfcd2015193a92b8e4e3e7b1be936
+  author: Bahnfrend
+  author_url: https://commons.wikimedia.org/wiki/User:Bahnfrend
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:29Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:03Z'
+    reason: 480 077 at Berlin Friedrichstraße in 2024; number in the file name; Commons Berlin S-Bahn
+      train type 480
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 28818
+    sha256: af49b4c4aa9f6e5e4bd37a09004e12ee6c054e1848ab4641394f4e3e1af4f1e9
+  - width_class: 960
+    width: 960
+    height: 641
+    bytes: 166348
+    sha256: 1ea6cfd7cc3b60e91ec3b464af6a48acc7722f0226124f969ef479a42b9d63e0
 - photo_id: db-481-p1
   series_id: db-481
   rank: 1
@@ -2049,10 +3293,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:27Z'
+    by: user
+    at: '2026-12-11T01:53:05Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2087,10 +3331,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:28Z'
+    by: user
+    at: '2026-12-11T01:53:07Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2125,10 +3369,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:29Z'
+    by: user
+    at: '2026-12-11T01:53:08Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2163,10 +3407,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:31Z'
+    by: user
+    at: '2026-12-11T01:53:10Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2201,10 +3445,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:32Z'
+    by: user
+    at: '2026-12-11T01:53:12Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2218,7 +3462,6 @@
     sha256: b1bc2139423ab03684bc4f88183dc6b454300ba99fac7e444f033fca2c44704a
 - photo_id: db-483-484-p2
   series_id: db-483-484
-  rank: 2
   file_title: File:Berlin S-Bahn Ostkreuz electrical spark.jpg
   page_url: https://commons.wikimedia.org/wiki/File:Berlin_S-Bahn_Ostkreuz_electrical_spark.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/b/bc/Berlin_S-Bahn_Ostkreuz_electrical_spark.jpg
@@ -2238,22 +3481,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:33Z'
-    reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 219
-    bytes: 31523
-    sha256: 2e3ee3530dbbfec61bb492c0134d5c5e7efab1e3472c75a65651e4071f0810c0
-  - width_class: 960
-    width: 960
-    height: 638
-    bytes: 191095
-    sha256: 49dd95ca88b02fe3d85cee07e97cdd07bfd23107d9262931df482112ba666be4
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:22Z'
+    reason: motion blur at dusk, a signal mast hides the cab
+    user_review: done
+  files: []
 - photo_id: db-490-p1
   series_id: db-490
   rank: 1
@@ -2277,10 +3510,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:37Z'
+    by: user
+    at: '2026-12-11T01:53:13Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2315,10 +3548,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:39Z'
+    by: user
+    at: '2026-12-11T01:53:15Z'
     reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2330,6 +3563,200 @@
     height: 638
     bytes: 308664
     sha256: 262ef5e2afd3416d36159ed610ffabf74232b1fd1d00bfed77a30cc4aee3609f
+- photo_id: db-563-p1
+  series_id: db-563
+  rank: 1
+  file_title: File:Frankfurt (Oder) Hbf 2026 2.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Frankfurt_(Oder)_Hbf_2026_2.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/4/44/Frankfurt_%28Oder%29_Hbf_2026_2.jpg
+  original_width: 5472
+  original_height: 3648
+  mime: image/jpeg
+  commons_sha1: 8e81aadd214c0c838ec82cf200a473fed5b3dfe5
+  author: Smiley.toerist
+  author_url: https://commons.wikimedia.org/wiki/User:Smiley.toerist
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:33Z'
+  focus:
+  - 0.62
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:16Z'
+    reason: 563 036, a NEB Mireo Plus B, at Frankfurt (Oder) in 2026; number on the side; Commons NEB
+      class 563
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 26800
+    sha256: 6f17d9e561c60a9047c15031187fff3b22d030f5f45ac0fc0babcb190d89b414
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 158658
+    sha256: 48c68b28f11ae89a1aacacadd6fec198df12304765e16191782d2da82c6c4a8a
+- photo_id: db-563-p2
+  series_id: db-563
+  rank: 2
+  file_title: File:Storkow station 2026.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Storkow_station_2026.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/2/2d/Storkow_station_2026.jpg
+  original_width: 5472
+  original_height: 3648
+  mime: image/jpeg
+  commons_sha1: e0766d694d28037152e362dae6e33650d29dbdd1
+  author: Smiley.toerist
+  author_url: https://commons.wikimedia.org/wiki/User:Smiley.toerist
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:37Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:18Z'
+    reason: NEB Mireo Plus B 563 at Storkow (Mark) in 2026; Commons NEB class 563
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 25407
+    sha256: 79b97ce5dbda8116d97253abdbfe9cff49fa78af49d9a6cbb0401fead7439017
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 163637
+    sha256: eb8ef3f5b27b089873752da3858671b601af565c27ef392d6f83cc0d3b2ace36
+- photo_id: db-612-p1
+  series_id: db-612
+  rank: 1
+  file_title: File:DB Class 612 022 at level crossing km 49.801, Holzlandbahn, Bad Klosterlausnitz.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_Class_612_022_at_level_crossing_km_49.801,_Holzlandbahn,_Bad_Klosterlausnitz.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/5/5e/DB_Class_612_022_at_level_crossing_km_49.801%2C_Holzlandbahn%2C_Bad_Klosterlausnitz.jpg
+  original_width: 3178
+  original_height: 2388
+  mime: image/jpeg
+  commons_sha1: c4886134cf577af9464d31bc6536179f84a33d1c
+  author: Steffen Mokosch
+  author_url: https://commons.wikimedia.org/wiki/User:Steffen_Mokosch
+  licence: CC-BY-SA-3.0
+  licence_name: CC BY-SA 3.0
+  licence_url: https://creativecommons.org/licenses/by-sa/3.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:48Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:19Z'
+    reason: 612 022 in Verkehrsrot on the Holzlandbahn; tilting two-car body; number in the file name;
+      Commons DBAG Class 612
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 38485
+    sha256: e77ae6330a90fb35381309dce20fdb8f8befbca88bdd0446ab86f59136059889
+  - width_class: 960
+    width: 960
+    height: 721
+    bytes: 326166
+    sha256: 069612d57382ca72443f96219d1cc255bfeb9472cd47b6a2c1155906516d0c4e
+- photo_id: db-620-p1
+  series_id: db-620
+  rank: 1
+  file_title: File:620 028 Köln-Deutz 2016-03-26-01.JPG
+  page_url: https://commons.wikimedia.org/wiki/File:620_028_K%C3%B6ln-Deutz_2016-03-26-01.JPG
+  original_url: https://upload.wikimedia.org/wikipedia/commons/b/be/620_028_K%C3%B6ln-Deutz_2016-03-26-01.JPG
+  original_width: 6000
+  original_height: 4000
+  mime: image/jpeg
+  commons_sha1: 8c59ee58468f4756ec7f4e463f17aef1c92985f9
+  author: Rolf Heinrich, Köln
+  author_url: https://commons.wikimedia.org/wiki/User:Rolf_H.
+  licence: CC-BY-3.0
+  licence_name: CC BY 3.0
+  licence_url: https://creativecommons.org/licenses/by/3.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:28:51Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:21Z'
+    reason: 620 028 of DB Regio NRW at Köln-Deutz; three-car LINT 81 and number in the file name; Commons
+      DBAG Class 620
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 37185
+    sha256: 32672b86a7823a8ac2f4a4e9d9d7c1c18d85765980683f9ec2910eec2fc0de9a
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 229652
+    sha256: 5d72b6f8c8d081da5cc6a8b3d815428ec559390fc1828b96e81b2a19cf7471d8
+- photo_id: db-622-p1
+  series_id: db-622
+  rank: 1
+  file_title: File:06.10.22 Bingen (Rhein) Stadt 622031 (52436498636).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:06.10.22_Bingen_(Rhein)_Stadt_622031_(52436498636).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/4/4d/06.10.22_Bingen_%28Rhein%29_Stadt_622031_%2852436498636%29.jpg
+  original_width: 5887
+  original_height: 3914
+  mime: image/jpeg
+  commons_sha1: 4f972cae11981230d909f36b8831aa0de37a2279
+  author: Phil Richards from London, UK
+  author_url: https://www.flickr.com/people/13035092@N00
+  licence: CC-BY-SA-2.0
+  licence_name: CC BY-SA 2.0
+  licence_url: https://creativecommons.org/licenses/by-sa/2.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:02Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:23Z'
+    reason: 622 031 of DB Regio Mitte at Bingen in 2022; two-car LINT 54 and number in the file name;
+      Commons DBAG Class 622
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 219
+    bytes: 22893
+    sha256: 09e87db16e470c176d315f748e3255a403eb1689b13af178db6707912a1c4c3c
+  - width_class: 960
+    width: 960
+    height: 638
+    bytes: 155366
+    sha256: f94e68e2033546b0f37a443f1e61bd2c06e35ff087cddfee930562ce98d63fd9
 - photo_id: db-623-p1
   series_id: db-623
   rank: 1
@@ -2353,10 +3780,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:45Z'
+    by: user
+    at: '2026-12-11T01:53:24Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2391,10 +3818,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:45Z'
+    by: user
+    at: '2026-12-11T01:53:26Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2429,10 +3856,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:00Z'
+    by: user
+    at: '2026-12-11T01:53:27Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2467,10 +3894,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:01Z'
+    by: user
+    at: '2026-12-11T01:53:29Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2505,10 +3932,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:43Z'
+    by: user
+    at: '2026-12-11T01:53:30Z'
     reason: a single car LINT 27 in DB red at a platform, the only close view among the first four
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2543,10 +3970,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:54Z'
+    by: user
+    at: '2026-12-11T01:53:32Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2581,10 +4008,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:55Z'
+    by: user
+    at: '2026-12-11T01:53:34Z'
     reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2618,10 +4045,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:50Z'
+    by: user
+    at: '2026-12-11T01:53:37Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2656,10 +4083,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:51Z'
+    by: user
+    at: '2026-12-11T01:53:40Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2694,10 +4121,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:52Z'
+    by: user
+    at: '2026-12-11T01:53:42Z'
     reason: the whole unit from the side in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2732,10 +4159,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:53Z'
+    by: user
+    at: '2026-12-11T01:53:43Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2770,10 +4197,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:41Z'
+    by: user
+    at: '2026-12-11T01:53:45Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2808,10 +4235,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:42Z'
+    by: user
+    at: '2026-12-11T01:53:47Z'
     reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2846,10 +4273,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:58Z'
+    by: user
+    at: '2026-12-11T01:53:48Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2884,10 +4311,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:59Z'
+    by: user
+    at: '2026-12-11T01:53:50Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2922,10 +4349,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:48Z'
+    by: user
+    at: '2026-12-11T01:53:51Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2960,10 +4387,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:49Z'
+    by: user
+    at: '2026-12-11T01:53:53Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -2975,6 +4402,123 @@
     height: 640
     bytes: 185591
     sha256: 0b653996b38cece9e4feed5c2317a21bcb051f3fbbece2ac480c7913defc691b
+- photo_id: db-intercity-2-p1
+  series_id: db-intercity-2
+  rank: 1
+  file_title: File:IC 2434 IC2 + 146 555-8 Oldenburg Tweelbäker Weg.JPG
+  page_url: https://commons.wikimedia.org/wiki/File:IC_2434_IC2_%2B_146_555-8_Oldenburg_Tweelb%C3%A4ker_Weg.JPG
+  original_url: https://upload.wikimedia.org/wikipedia/commons/b/bc/IC_2434_IC2_%2B_146_555-8_Oldenburg_Tweelb%C3%A4ker_Weg.JPG
+  original_width: 3827
+  original_height: 2616
+  mime: image/jpeg
+  commons_sha1: be45e61a924fc049c49ba5339bb6d123110b2f8d
+  author: Jacek Rużyczka
+  author_url: https://commons.wikimedia.org/wiki/User:Jacek79
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:07Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:54Z'
+    reason: an Intercity 2 double-deck set, cab car ahead and 146 555 behind, as IC 2434 near Oldenburg;
+      Commons Bombardier TwindexxVario-IC of Deutsche Bahn
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 226
+    bytes: 39756
+    sha256: aebff164f84c5b5a329f15bd26c56cdacab8e9cdb61823f0bcb8a2f7b4c6c607
+  - width_class: 960
+    width: 960
+    height: 656
+    bytes: 282436
+    sha256: 740b21b37f1072b7b5a36a3479371d3b0c79610401572555f649996b91406c1e
+- photo_id: db-intercity-2-p2
+  series_id: db-intercity-2
+  rank: 2
+  file_title: File:DB IC2 Oberhausen 2503300835.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_IC2_Oberhausen_2503300835.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/d/d8/DB_IC2_Oberhausen_2503300835.jpg
+  original_width: 4096
+  original_height: 1888
+  mime: image/jpeg
+  commons_sha1: 00bfc098c325a5467f76bc4d37fec3f0d5f8854f
+  author: Clic
+  author_url: https://commons.wikimedia.org/wiki/User:Clic
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:15Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:56Z'
+    reason: Intercity 2 double-deck cab car at Oberhausen in 2025; Commons Bombardier TwindexxVario-IC
+      of Deutsche Bahn
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 152
+    bytes: 23133
+    sha256: 1d7c9444d64c50d98add89ab22ddeba9ad2e67ab689766727b876e75553e4d15
+  - width_class: 960
+    width: 960
+    height: 442
+    bytes: 154939
+    sha256: 7c20890d7cb2b36b1188d588be2bc8868cdcc8d689d59846d015de211fd2f101
+- photo_id: doppelstockwagen-p3
+  series_id: doppelstockwagen
+  rank: 1
+  file_title: File:Hochrheinbahn Dosto + BR 245 007 - IRE 3 Frhafen Stadt (1).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Hochrheinbahn_Dosto_%2B_BR_245_007_-_IRE_3_Frhafen_Stadt_(1).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/4/4a/Hochrheinbahn_Dosto_%2B_BR_245_007_-_IRE_3_Frhafen_Stadt_%281%29.jpg
+  original_width: 3739
+  original_height: 2103
+  mime: image/jpeg
+  commons_sha1: 6a1adfa9d29f11e82ae376702bd7f03baac95c08
+  author: UnFUG-Fabi
+  author_url: https://commons.wikimedia.org/wiki/User:UnFUG-Fabi
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:21Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:53:58Z'
+    reason: a set of DB Regio double-deck coaches with their cab car on the Hochrheinbahn in 2024; Commons
+      Double-decker trains of Deutsche Bahn
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 33832
+    sha256: 28320f14163a30aba3c3a44d0ad592a2d8ebedb053cd5096671e2a64e813157c
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 185987
+    sha256: 99cdf650f99fa1e80e1d7c960c853e7e752f2827c626944a616cd236773233a1
 - photo_id: doppelstockwagen-p1
   series_id: doppelstockwagen
   file_title: File:M6rijtuig.JPG
@@ -2997,10 +4541,10 @@
   - 0.5
   approval:
     decision: reject
-    by: pick:A5
-    at: '2026-11-08T01:22:05Z'
-    reason: an NS M6 coach of the Netherlands, not a German double deck coach
-    user_review: pending
+    by: user
+    at: '2026-12-11T01:53:59Z'
+    reason: an SNCB M6 coach of Belgium, not a German double deck coach
+    user_review: done
   files: []
 - photo_id: doppelstockwagen-p2
   series_id: doppelstockwagen
@@ -3024,10 +4568,10 @@
   - 0.5
   approval:
     decision: reject
-    by: pick:A5
-    at: '2026-11-08T01:22:06Z'
-    reason: the double deck coach is far away behind a city view
-    user_review: pending
+    by: user
+    at: '2026-12-11T01:54:01Z'
+    reason: a New Mexico Rail Runner train of the United States, not a German double deck coach
+    user_review: done
   files: []
 - photo_id: eurostar-e320-p1
   series_id: eurostar-e320
@@ -3052,10 +4596,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:01Z'
+    by: user
+    at: '2026-12-11T01:54:02Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3089,10 +4633,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:02Z'
+    by: user
+    at: '2026-12-11T01:54:04Z'
     reason: front three-quarter view of the whole unit, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3104,6 +4648,160 @@
     height: 723
     bytes: 320859
     sha256: a18f8ef2586bb1cd3357737029c4d6c6411624b326eb3eab0a5f7dad30d7439d
+- photo_id: flixtrain-ld-p1
+  series_id: flixtrain-ld
+  rank: 1
+  file_title: File:Dusseldorf Flughafen Flixtrain (54617346460).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Dusseldorf_Flughafen_Flixtrain_(54617346460).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/0e/Dusseldorf_Flughafen_Flixtrain_%2854617346460%29.jpg
+  original_width: 5512
+  original_height: 3101
+  mime: image/jpeg
+  commons_sha1: 612ebc67cc9f2dd396f3c21004438be4fab3c844
+  author: Rob Dammers
+  author_url: https://www.flickr.com/people/robdammers/
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:37:42Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:07Z'
+    reason: a FlixTrain in its green livery, Vectron 193 with the green coach set, at Düsseldorf Flughafen
+      in 2025; Commons FlixTrain in Germany and Vectron of FlixTrain
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 30547
+    sha256: 8ac5b1af9c676fac80c232f9bbb5450f784cff50a469a92453eef3e82eed1409
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 220953
+    sha256: b2f4802d6fab880b89d80a3a2bac69f03b42123b9a42f124bef462c8b04f32ce
+- photo_id: flixtrain-ld-p2
+  series_id: flixtrain-ld
+  rank: 2
+  file_title: File:FlixTrain 193 437-1 in Berlin Hackescher Markt, 2024 (01).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:FlixTrain_193_437-1_in_Berlin_Hackescher_Markt,_2024_(01).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/6/62/FlixTrain_193_437-1_in_Berlin_Hackescher_Markt%2C_2024_%2801%29.jpg
+  original_width: 3691
+  original_height: 2060
+  mime: image/jpeg
+  commons_sha1: f0985f04fbe8dbb8b99c9f5d7a9a718d75137a38
+  author: Bahnfrend
+  author_url: https://commons.wikimedia.org/wiki/User:Bahnfrend
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:37:50Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:08Z'
+    reason: FlixTrain Vectron 193 437 with green coaches at Berlin Hackescher Markt in 2024; number in
+      the file name; Commons Vectron of FlixTrain
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 184
+    bytes: 27834
+    sha256: ac1343eb93aa28cbdd640aee364b950da05efa847b3fd130a51d6a6ec4f0bc0c
+  - width_class: 960
+    width: 960
+    height: 536
+    bytes: 184109
+    sha256: 3ced6cba3d4ae245ce0edacd60ed080d15b917112faef3ee1bd2d121a27c89dd
+- photo_id: obb-railjet-p1
+  series_id: obb-railjet
+  rank: 1
+  file_title: File:Railjet Trainset.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Railjet_Trainset.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/5/51/Railjet_Trainset.jpg
+  original_width: 2000
+  original_height: 1333
+  mime: image/jpeg
+  commons_sha1: 5af121586bb2d727fd90b7b73d98feb50bc74797
+  author: Samson Ng . D201@EAL
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:26Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:10Z'
+    reason: an ÖBB Railjet of the first generation led by its control car, red and grey livery; Commons
+      ÖBB Railjet 1; the photographer's mark sits in the lower left corner
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 36187
+    sha256: 31a41bd5afcf68cf4865babca6ade71f798cec1c1fd4f0221c09e90853abf6eb
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 285843
+    sha256: 3767da63f1f27acca325769e5616d9d220b6f2b95d799626d559d2efd5aa7b4f
+- photo_id: obb-railjet-p2
+  series_id: obb-railjet
+  rank: 2
+  file_title: File:Bahnhof Buchs (SG) (2025)-1.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Bahnhof_Buchs_(SG)_(2025)-1.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/3/3b/Bahnhof_Buchs_%28SG%29_%282025%29-1.jpg
+  original_width: 4272
+  original_height: 2848
+  mime: image/jpeg
+  commons_sha1: 0def15d5b58f0be972c2e16f5ce44b8d59e8b12e
+  author: Sneeuwvlakte
+  author_url: https://commons.wikimedia.org/wiki/User:Sneeuwvlakte
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T01:29:30Z'
+  focus:
+  - 0.6
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:11Z'
+    reason: an ÖBB Railjet of the first generation at Buchs SG in 2025; Commons ÖBB Railjet 1
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 220
+    bytes: 23036
+    sha256: b639938a259da14becae0e7b0d2369aaf899efbdea131506567e403b96206b73
+  - width_class: 960
+    width: 960
+    height: 640
+    bytes: 141020
+    sha256: 23db317afb0cc0866bb457afbee77ec2ed6d3e106fa2743a4b66fb4c96a286cf
 - photo_id: obb-railjet-2-p1
   series_id: obb-railjet-2
   rank: 1
@@ -3127,10 +4825,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:59Z'
+    by: user
+    at: '2026-12-11T01:54:13Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3165,10 +4863,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:00Z'
+    by: user
+    at: '2026-12-11T01:54:14Z'
     reason: the whole unit from the side in daylight, a second view next to the first photo
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3180,6 +4878,83 @@
     height: 640
     bytes: 166276
     sha256: ffe9755f6000dcb13449904f5ac12d861d663b2e1ef473fc524205b38f533984
+- photo_id: pesa-link-p1
+  series_id: pesa-link
+  rank: 1
+  file_title: File:2019-11 BR 633 Dieburg 1.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:2019-11_BR_633_Dieburg_1.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/0/07/2019-11_BR_633_Dieburg_1.jpg
+  original_width: 4016
+  original_height: 3016
+  mime: image/jpeg
+  commons_sha1: 286741427604f6fd652db96a80d767940f598930
+  author: Jannis Raabe
+  author_url: https://commons.wikimedia.org/wiki/User:Jonaes02
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:11Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:15Z'
+    reason: 633 006, a three-car Pesa Link III of DB Regio, at Dieburg in 2019; number on the cab; Commons
+      DB Class 633 (Pesa Link)
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 48101
+    sha256: aa47fe859e1f19dfaec27679b6df40e00d9daed768eb7e039c49ee9d6cd7cb83
+  - width_class: 960
+    width: 960
+    height: 721
+    bytes: 292482
+    sha256: 060d287daeea95f1245023586ab09bd3d01ed8244a143f578fe6ada7680b1b3f
+- photo_id: pesa-link-p2
+  series_id: pesa-link
+  rank: 2
+  file_title: File:Frankfurt Main Hbf (Central Station) (5).jpg
+  page_url: https://commons.wikimedia.org/wiki/File:Frankfurt_Main_Hbf_(Central_Station)_(5).jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/f/fb/Frankfurt_Main_Hbf_%28Central_Station%29_%285%29.jpg
+  original_width: 4080
+  original_height: 3072
+  mime: image/jpeg
+  commons_sha1: 3787691a693c8ac1b88b058134456fadfe110423
+  author: MOs810
+  author_url: https://commons.wikimedia.org/wiki/User:MOs810
+  licence: CC-BY-4.0
+  licence_name: CC BY 4.0
+  licence_url: https://creativecommons.org/licenses/by/4.0
+  attribution_required: true
+  found_by: commons-file
+  retrieved_at: '2026-12-08T02:58:16Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:54:17Z'
+    reason: 633 507 on RB 61 at Frankfurt Hbf in 2026; number on the cab; Commons DB Class 633 (Pesa Link)
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 41644
+    sha256: d9fac1a21433efefd4912e4309a8c40203c42406337533e04ea35c8a9cf6f35f
+  - width_class: 960
+    width: 960
+    height: 723
+    bytes: 286914
+    sha256: 6a901d3f93ca9a5e722e890521f1f1c94b4dfc150213fb65e69d283adb679392
 - photo_id: sbb-rabe-501-p1
   series_id: sbb-rabe-501
   rank: 1
@@ -3203,10 +4978,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:03Z'
+    by: user
+    at: '2026-12-11T01:54:18Z'
     reason: the series image on Wikidata (P18), the unit at a trade fair in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3241,10 +5016,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:56Z'
+    by: user
+    at: '2026-12-11T01:54:20Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3256,9 +5031,46 @@
     height: 608
     bytes: 144651
     sha256: 7c1e70281c9fd4d725798cec7833638427115ce7e0cd78ff39fae7cf29f41828
-- photo_id: siemens-desiro-classic-p2
+- photo_id: siemens-desiro-classic-p3
   series_id: siemens-desiro-classic
   rank: 2
+  file_title: File:SiemensDesiro642 Vlexx sarrebruckHauptbahnhof.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:SiemensDesiro642_Vlexx_sarrebruckHauptbahnhof.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/e/e5/SiemensDesiro642_Vlexx_sarrebruckHauptbahnhof.jpg
+  original_width: 1920
+  original_height: 1080
+  mime: image/jpeg
+  commons_sha1: e434c4a8f830b951365b343f6de81521a20d9eb7
+  author: MakotoVRC
+  author_url: https://commons.wikimedia.org/wiki/User:MakotoVRC
+  licence: CC0-1.0
+  licence_name: CC0
+  licence_url: https://creativecommons.org/publicdomain/zero/1.0/deed.en
+  attribution_required: false
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:10:53Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:42Z'
+    reason: the whole unit with nothing in front
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 186
+    bytes: 32281
+    sha256: 7fbd49d19fabaf8c3dac99a56f24d2400f81d93fd86bd8fcdd455823512e220b
+  - width_class: 960
+    width: 960
+    height: 540
+    bytes: 241570
+    sha256: 4893c1776a6c85fca5bbcbc0de93aad196c2af8dcd644546b65233654094dd41
+- photo_id: siemens-desiro-classic-p2
+  series_id: siemens-desiro-classic
   file_title: File:BR 642 (Desiro) Vlexx.jpg
   page_url: https://commons.wikimedia.org/wiki/File:BR_642_(Desiro)_Vlexx.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/a/a9/BR_642_%28Desiro%29_Vlexx.jpg
@@ -3278,22 +5090,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:57Z'
-    reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 185
-    bytes: 29323
-    sha256: b814289fcc35956d215f8d210996a3a57dead74f6e6145a46762d6a6fb6de11a
-  - width_class: 960
-    width: 960
-    height: 539
-    bytes: 178996
-    sha256: c5af9cc06852f39549963e3c0e742a5db717ebd0be492e4e7ffb6f7b56a59960
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:40Z'
+    reason: weeds and a signal post hide the train
+    user_review: done
+  files: []
 - photo_id: siemens-desiro-hc-p1
   series_id: siemens-desiro-hc
   rank: 1
@@ -3317,10 +5119,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:14Z'
+    by: user
+    at: '2026-12-11T01:54:21Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3355,10 +5157,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:03Z'
+    by: user
+    at: '2026-12-11T01:54:22Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3393,10 +5195,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:15Z'
+    by: user
+    at: '2026-12-11T01:54:24Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3408,47 +5210,9 @@
     height: 640
     bytes: 203929
     sha256: b3ecd6d530bf5a87c058e9fd831582f39e9af2d156aa3b0cd4b155eb6873e2cd
-- photo_id: siemens-vectron-p1
-  series_id: siemens-vectron
-  rank: 1
-  file_title: File:DB Baureihe 248 (Siemens Vectron Dual Mode) in Stuttgart.jpg
-  page_url: https://commons.wikimedia.org/wiki/File:DB_Baureihe_248_(Siemens_Vectron_Dual_Mode)_in_Stuttgart.jpg
-  original_url: https://upload.wikimedia.org/wikipedia/commons/f/f8/DB_Baureihe_248_%28Siemens_Vectron_Dual_Mode%29_in_Stuttgart.jpg
-  original_width: 5184
-  original_height: 3456
-  mime: image/jpeg
-  commons_sha1: 5ad6b5627173209174b4cdfda76c611383259be1
-  author: JoachimKohler-HB
-  author_url: https://commons.wikimedia.org/wiki/User:JoachimKohler-HB
-  licence: CC-BY-SA-4.0
-  licence_name: CC BY-SA 4.0
-  licence_url: https://creativecommons.org/licenses/by-sa/4.0
-  attribution_required: true
-  found_by: commons-category
-  retrieved_at: '2026-11-08T01:09:10Z'
-  focus:
-  - 0.5
-  - 0.5
-  approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:58Z'
-    reason: a Vectron of DB Fernverkehr in Intercity livery, closest to what runs in Germany
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 220
-    bytes: 35999
-    sha256: 7a7fbfd929d8c45b9ec6a6e8b73f0c604484e5c8c36fde1b9d1048adf5e948f1
-  - width_class: 960
-    width: 960
-    height: 640
-    bytes: 238873
-    sha256: f86f97e6e2e3c28e24412c15d87899febe7273774a3b9bd0ca04d9ab88471a83
 - photo_id: siemens-vectron-p2
   series_id: siemens-vectron
-  rank: 2
+  rank: 1
   file_title: File:MRCE 193 850 münchen 2013 2.JPG
   page_url: https://commons.wikimedia.org/wiki/File:MRCE_193_850_m%C3%BCnchen_2013_2.JPG
   original_url: https://upload.wikimedia.org/wikipedia/commons/a/a1/MRCE_193_850_m%C3%BCnchen_2013_2.JPG
@@ -3469,10 +5233,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:20:59Z'
+    by: user
+    at: '2026-12-11T01:54:25Z'
     reason: the series image on Wikidata (P18), a Vectron of MRCE
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3484,6 +5248,71 @@
     height: 565
     bytes: 134530
     sha256: f40d003ceed16ee38a1e01535071b4e275ac42e7f13363a6f2101bda237d388a
+- photo_id: siemens-vectron-p3
+  series_id: siemens-vectron
+  rank: 2
+  file_title: File:Elektrolok 7193005.JPG
+  page_url: https://commons.wikimedia.org/wiki/File:Elektrolok_7193005.JPG
+  original_url: https://upload.wikimedia.org/wikipedia/commons/8/89/Elektrolok_7193005.JPG
+  original_width: 5546
+  original_height: 4160
+  mime: image/jpeg
+  commons_sha1: 0c1377b2c8d7f419201473aa86a8fdb9ebd6b13b
+  author: TeWeBs
+  author_url: https://commons.wikimedia.org/wiki/User:TeWeBs
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:09:10Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:21Z'
+    reason: an electric Vectron, the whole loco in daylight
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 36238
+    sha256: 7ddb07b0bbaaa434910151572c7b937535d462e86b741fbaf45b9d162bc51423
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 236541
+    sha256: 66be799332656a354294055dc120f291645c45bdf188f9aefc63a0472fa5399c
+- photo_id: siemens-vectron-p1
+  series_id: siemens-vectron
+  file_title: File:DB Baureihe 248 (Siemens Vectron Dual Mode) in Stuttgart.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:DB_Baureihe_248_(Siemens_Vectron_Dual_Mode)_in_Stuttgart.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/f/f8/DB_Baureihe_248_%28Siemens_Vectron_Dual_Mode%29_in_Stuttgart.jpg
+  original_width: 5184
+  original_height: 3456
+  mime: image/jpeg
+  commons_sha1: 5ad6b5627173209174b4cdfda76c611383259be1
+  author: JoachimKohler-HB
+  author_url: https://commons.wikimedia.org/wiki/User:JoachimKohler-HB
+  licence: CC-BY-SA-4.0
+  licence_name: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:09:10Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:20Z'
+    reason: a class 248 dual-mode Vectron, not the electric 193 of this series
+    user_review: done
+  files: []
 - photo_id: sncf-tgv-duplex-p1
   series_id: sncf-tgv-duplex
   rank: 1
@@ -3507,10 +5336,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:02Z'
+    by: user
+    at: '2026-12-11T01:54:26Z'
     reason: the series image on Wikidata (P18), a TGV Duplex at Karlsruhe Hbf, people far and small
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3545,10 +5374,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:08Z'
+    by: user
+    at: '2026-12-11T01:54:28Z'
     reason: the series image on Wikidata (P18), a FLIRT of SBB, illustrates the series shape
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3583,10 +5412,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:09Z'
+    by: user
+    at: '2026-12-11T01:54:29Z'
     reason: the series image on Wikidata (P18), a WestfalenBahn unit in Germany
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3598,9 +5427,46 @@
     height: 540
     bytes: 138471
     sha256: af8dc6e540ca41c7b1fdfabb3ceca61b9730b5544274b8af48946c4b9ccdc237
-- photo_id: stadler-flirt-3-p2
+- photo_id: stadler-flirt-3-p3
   series_id: stadler-flirt-3
   rank: 2
+  file_title: File:ODEG ET022 Stadler Flirt3.jpg
+  page_url: https://commons.wikimedia.org/wiki/File:ODEG_ET022_Stadler_Flirt3.jpg
+  original_url: https://upload.wikimedia.org/wikipedia/commons/6/6d/ODEG_ET022_Stadler_Flirt3.jpg
+  original_width: 2615
+  original_height: 1962
+  mime: image/jpeg
+  commons_sha1: d9a8a0c577a415626eba674f6caa5c10a17def5c
+  author: Mirkone
+  author_url: https://commons.wikimedia.org/wiki/User:Mirkone
+  licence: CC-BY-SA-3.0
+  licence_name: CC BY-SA 3.0
+  licence_url: https://creativecommons.org/licenses/by-sa/3.0
+  attribution_required: true
+  found_by: commons-category
+  retrieved_at: '2026-11-08T01:09:35Z'
+  focus:
+  - 0.5
+  - 0.5
+  approval:
+    decision: approve
+    by: user
+    at: '2026-12-11T01:50:44Z'
+    reason: a German FLIRT 3, large and sharp
+    user_review: done
+  files:
+  - width_class: 330
+    width: 330
+    height: 248
+    bytes: 36427
+    sha256: 461a1bcb2ce450bc1033ac98476dc09dba985c59cf251f4981efc24fd27e846e
+  - width_class: 960
+    width: 960
+    height: 720
+    bytes: 234404
+    sha256: 28abc91d63790d40b4af119977e16395bef3dbe76254ab244e76e9a2fb949ec2
+- photo_id: stadler-flirt-3-p2
+  series_id: stadler-flirt-3
   file_title: File:Augsburg Hbf 2026 5.jpg
   page_url: https://commons.wikimedia.org/wiki/File:Augsburg_Hbf_2026_5.jpg
   original_url: https://upload.wikimedia.org/wikipedia/commons/8/8b/Augsburg_Hbf_2026_5.jpg
@@ -3620,22 +5486,12 @@
   - 0.5
   - 0.5
   approval:
-    decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:10Z'
-    reason: the whole unit at a station in daylight, sharp and well lit
-    user_review: pending
-  files:
-  - width_class: 330
-    width: 330
-    height: 220
-    bytes: 28311
-    sha256: 8cbf119e8864df3319374b93cffa188361dc53607d7c99a47c696b1c443f8766
-  - width_class: 960
-    width: 960
-    height: 640
-    bytes: 186516
-    sha256: b626627c2358320db8f26513ee4d9f3cd827e87108d4eec721959b22de06b289
+    decision: reject
+    by: user
+    at: '2026-12-11T01:50:43Z'
+    reason: the train is small behind the platform
+    user_review: done
+  files: []
 - photo_id: stadler-flirt-3-xl-p1
   series_id: stadler-flirt-3-xl
   rank: 1
@@ -3659,10 +5515,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:12Z'
+    by: user
+    at: '2026-12-11T01:54:30Z'
     reason: the series image on Wikidata (P18), the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3696,10 +5552,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:22:03Z'
+    by: user
+    at: '2026-12-11T01:54:32Z'
     reason: the series image on Wikidata (P18), a KISS of SBB, illustrates the series shape
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3734,10 +5590,10 @@
   - 0.5
   approval:
     decision: approve
-    by: pick:A5
-    at: '2026-11-08T01:21:57Z'
+    by: user
+    at: '2026-12-11T01:54:33Z'
     reason: the only exterior view among the candidates, the whole unit in daylight
-    user_review: pending
+    user_review: done
   files:
   - width_class: 330
     width: 330
@@ -3771,8 +5627,8 @@
   - 0.5
   approval:
     decision: reject
-    by: pick:A5
-    at: '2026-11-08T01:22:08Z'
+    by: user
+    at: '2026-12-11T01:54:34Z'
     reason: the driving cab inside, not the vehicle
-    user_review: pending
+    user_review: done
   files: []

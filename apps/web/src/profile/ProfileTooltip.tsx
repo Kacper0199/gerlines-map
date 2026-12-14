@@ -32,7 +32,7 @@ function TooltipBody({
   return (
     <div
       data-slot="profile-tooltip"
-      className="card-surface pointer-events-auto fixed z-30 flex w-72 flex-col gap-1 px-3 py-2"
+      className="popup-surface pointer-events-auto fixed z-30 flex w-72 flex-col gap-1 px-3 py-2"
       onPointerEnter={enter}
       onPointerLeave={leave}
       style={{ left, top }}
@@ -71,7 +71,7 @@ export default function ProfileTooltip() {
     return () => window.removeEventListener("keydown", onEscape, true);
   }, [dismiss, setProfileHover]);
   if (!(shown && profile && leg)) return null;
-  const text = describeLeg(leg, profile.quantile, copy.profile, copy.delay.minutes, locale);
+  const text = describeLeg(leg, copy.profile, copy.delay.minutes, locale);
   const room = window.innerWidth - shown.x - OFFSET_PX;
   const left = room >= WIDTH_PX ? shown.x + OFFSET_PX : Math.max(8, shown.x - OFFSET_PX - WIDTH_PX);
   return (

@@ -3,11 +3,14 @@ import type { TrainDetail } from "@gerlines/schema";
 import { TooltipProvider } from "@gerlines/ui";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { boundForPanels } from "../../../test/helpers/load.ts";
 import { clearTripCache, useTripOfKey } from "../../hooks/use-frame-trip.ts";
+import { clearPlaybackKeys } from "../../live/playback/trip-keys.ts";
 import type { DataStatus, LiveSelectionInfo } from "../../motion/protocol.ts";
 import { usePlaybackStore } from "../../playback/store.ts";
 import { initialState, useAppStore } from "../../state/store.ts";
 import { DesktopShell } from "../shell/DesktopShell.tsx";
+import { notePickedTrain } from "./picked-trains.ts";
 import { SelectedTrain } from "./SelectedTrain.tsx";
 import { MINUTE, T0, testDetail } from "./test-detail.ts";
 
@@ -100,9 +103,12 @@ function renderShell() {
 
 vi.setConfig({ testTimeout: 15_000 });
 
+boundForPanels();
+
 let api: Api;
 beforeAll(async () => {
   await import("./card/LiveTrainCard.tsx");
+  await import("./PickedTrainCard.tsx");
 });
 beforeEach(() => {
   clearTripCache();
@@ -211,7 +217,7 @@ describe("SelectedTrain and the map's view of the train", () => {
   });
 
   it.each([false, true])(
-    "writes the sentence under the destination, not in the provenance (phone %s)",
+    "writes the reason as one muted line under the actions, not in the head, and names no buttons (phone %s)",
     async (phone) => {
       serve(api);
       select(`live:${KEY}`, { selectedDrawn: false });
@@ -219,9 +225,13 @@ describe("SelectedTrain and the map's view of the train", () => {
 
       await screen.findByRole("heading", { name: "ICE 597" });
       const sentence = screen.getByText(/This train is not on the map/);
-      expect(sentence.closest("header")).not.toBeNull();
-      expect(sentence.textContent).not.toMatch(/Realtime data|Timetable from|Data from/);
-      expect(sentence.previousElementSibling?.textContent).toContain("To Hannover Hbf");
+      const note = sentence.closest("[data-slot=card-off-map]");
+      expect(sentence.closest("header")).toBeNull();
+      expect(note?.className).toContain("type-caption");
+      expect(note?.className).toContain("text-ink-muted");
+      expect(note?.previousElementSibling?.getAttribute("data-slot")).toBe("card-actions");
+      expect(note?.textContent).not.toMatch(/Follow|Route|Realtime data|Timetable from|Data from/);
+      expect(document.querySelectorAll("[data-slot=card-off-map]")).toHaveLength(1);
     },
   );
 
@@ -309,7 +319,9 @@ describe("SelectedTrain for a train of our frames, without the detail", () => {
 
     expect(await screen.findByText(/Stops and platforms are not available right now/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Train 597" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Route" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Route" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Follow" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
   });
 
   it("upgrades to the detail card when a later lookup finds the train", async () => {
@@ -347,7 +359,7 @@ describe("SelectedTrain for a train of our frames whose detail is missing", () =
         await screen.findByText(/Stops and platforms are not available right now/),
       ).toBeTruthy();
       expect(screen.getByRole("heading", { name: "Train 597" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "Route" })).toBeNull();
+      expect(screen.getByRole("button", { name: "Route" })).toBeTruthy();
     },
   );
 
@@ -410,7 +422,7 @@ describe("SelectedTrain opened from a shared link", () => {
     await vi.waitFor(() => expect(useAppStore.getState().selectedId).toBe(`live:${KEY}`));
 
     expect(screen.getByRole("heading", { name: "ICE 597" })).toBe(heading);
-    expect(api.calls.filter((call) => call.startsWith("/api/v1/trains/"))).toHaveLength(1);
+    expect(api.calls.filter((call) => /^\/api\/v1\/trains\/[^/]+$/.test(call))).toHaveLength(1);
     expect(api.calls.some((call) => call.startsWith("/api/v1/live/keys/"))).toBe(false);
   });
 
@@ -429,57 +441,195 @@ describe("SelectedTrain opened from a shared link", () => {
 });
 
 describe("SelectedTrain in a playback", () => {
+  const START = Math.floor(NOW / 3_600_000) * 3600;
+  const REVISION = "93df695e20fa";
+  const HOUR_KEY = 27338401;
+  const keysBase = `/playback/v1/w/${START}/${REVISION}`;
+
+  interface Playback {
+    keys: "found" | "none";
+    recorded: "found" | "none";
+  }
+
+  function servePlayback(playback: Playback) {
+    const fetch = vi.fn(async (input: string) => {
+      api.calls.push(input);
+      if (input.startsWith("/playback/v1/")) {
+        if (playback.keys === "none") return new Response("{}", { status: 404 });
+        return new Response(JSON.stringify({ data: { key: HOUR_KEY, tripInstanceId: ID } }), {
+          status: 200,
+        });
+      }
+      const at = new URL(input, "http://x").searchParams.get("at");
+      if (input.startsWith("/api/v1/trains/") && at !== null) {
+        if (playback.recorded === "none") return new Response("{}", { status: 404 });
+        const base = detail();
+        const recorded = { ...base, asOf: at, provenance: { ...base.provenance, recorded: true } };
+        return new Response(JSON.stringify(recorded), { status: 200 });
+      }
+      return new Response("", { status: 500 });
+    });
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  function playing(revision: string | null = REVISION) {
+    usePlaybackStore.setState({
+      state: {
+        phase: "playing",
+        playing: true,
+        position: NOW / 1000,
+        speed: 1,
+        windowStart: START,
+        windowEnd: START + 3600,
+        windowRevision: revision,
+        error: null,
+        notice: null,
+      },
+    });
+  }
+
+  const todayDetailAsked = () =>
+    api.calls.some((call) => call.startsWith("/api/v1/trains/") && !call.includes("?at="));
+
+  const detailCalls = () => api.calls.filter((call) => !call.includes("/notices"));
+
+  beforeEach(() => {
+    clearPlaybackKeys();
+  });
+
   afterEach(() => {
     usePlaybackStore.setState({ state: null });
   });
 
-  it("shows what the frames of that moment knew, with the playback time, and asks the API for nothing", async () => {
-    serve(api);
-    select(`live:${KEY}`);
-    usePlaybackStore.setState({
-      state: {
-        phase: "playing",
-        playing: true,
-        position: NOW / 1000,
-        speed: 1,
-        windowStart: 0,
-        windowEnd: 3600,
-        error: null,
-        notice: null,
-      },
-    });
+  it("shows what the frames of that moment knew when the hour was rendered without its keys", async () => {
+    servePlayback({ keys: "none", recorded: "found" });
+    select(`live:${HOUR_KEY}`);
+    playing();
     renderCard();
 
-    expect(screen.getByRole("heading", { name: "Train 597" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Train 597" })).toBeTruthy();
     expect(
       screen.getByText(/Playback shows the train as the frames of that moment knew it/),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Route" })).toBeNull();
-    expect(api.calls).toEqual([]);
+    expect(screen.getByRole("button", { name: "Route" })).toBeTruthy();
+    expect(api.calls).toEqual([`${keysBase}/keys/${HOUR_KEY}`]);
   });
 
-  it("asks for no detail, profile or curtain of today for a train picked by its trip while a playback runs", async () => {
-    const fetch = serve(api);
-    select(ID, { profileOn: true });
-    usePlaybackStore.setState({
-      state: {
-        phase: "playing",
-        playing: true,
-        position: NOW / 1000,
-        speed: 1,
-        windowStart: 0,
-        windowEnd: 3600,
-        error: null,
-        notice: null,
-      },
-    });
+  it("asks for no detail of today while a moment in the address still starts its playback", async () => {
+    servePlayback({ keys: "found", recorded: "found" });
+    window.history.replaceState(null, "", "/?at=2026-11-13T11:20:00Z");
+    select(ID, { liveSelection: null });
     renderCard();
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
     });
 
-    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Loading train");
     expect(api.calls).toEqual([]);
+    expect(useAppStore.getState().selectedId).toBe(ID);
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("asks nothing while the playback has not named the revision of its hour", async () => {
+    servePlayback({ keys: "found", recorded: "found" });
+    select(`live:${HOUR_KEY}`);
+    playing(null);
+    renderCard();
+
+    expect(await screen.findByRole("heading", { name: "Train 597" })).toBeTruthy();
+    expect(api.calls).toEqual([]);
+  });
+
+  it("opens the full card of a train of the frames as recorded at the instant, with Follow and Route", async () => {
+    servePlayback({ keys: "found", recorded: "found" });
+    select(`live:${HOUR_KEY}`, { profileOn: true });
+    playing();
+    renderCard();
+
+    expect(await screen.findByRole("heading", { name: "ICE 597" }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.getByText(/As recorded at/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Follow" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Route" })).toBeTruthy();
+    expect(detailCalls()).toEqual([
+      `${keysBase}/keys/${HOUR_KEY}`,
+      `/api/v1/trains/${ID}?at=${encodeURIComponent(new Date(Math.floor(NOW / 1000) * 1000).toISOString())}`,
+    ]);
+    expect(todayDetailAsked()).toBe(false);
+  });
+
+  it("moves a train picked from the list to its key in that hour, so the map selects the same train", async () => {
+    servePlayback({ keys: "found", recorded: "found" });
+    select(ID, { liveSelection: null });
+    playing();
+    renderCard();
+
+    await vi.waitFor(() => expect(useAppStore.getState().selectedId).toBe(`live:${HOUR_KEY}`));
+    expect(api.calls[0]).toBe(`${keysBase}/trips/${ID}`);
+    expect(todayDetailAsked()).toBe(false);
+  });
+
+  it("shows a train the hour does not draw with its recorded card, saying it is not on the map", async () => {
+    servePlayback({ keys: "none", recorded: "found" });
+    select(ID, { liveSelection: null, selectedDrawn: null });
+    playing();
+    renderCard();
+
+    expect(await screen.findByText("This train is not on the map at this time.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "ICE 597" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Follow" })).toBeNull();
     expect(useAppStore.getState().profile).toBeNull();
+    expect(todayDetailAsked()).toBe(false);
+  });
+
+  it("keeps the list's row of a picked train when the history holds no detail of it, never as not running", async () => {
+    servePlayback({ keys: "none", recorded: "none" });
+    notePickedTrain(
+      {
+        train: {
+          tripInstanceId: ID,
+          serviceDate: "2026-11-13",
+          title: "ICE 6",
+          productName: "ICE",
+          line: "20",
+          trainNumber: "6",
+          category: "hsr",
+          foreign: false,
+          operator: { id: "db-fernverkehr-ag", name: "DB Fernverkehr" },
+          lineId: "20.db-fernverkehr-ag",
+        },
+        origin: { stopPlaceId: "7d062e86-a7af-5199-98c3-b2b62cd9b516", name: "Basel SBB" },
+        destination: { stopPlaceId: "efa75307-7081-52d9-90a7-49ccda1ff516", name: "Hamburg Hbf" },
+        scheduledDeparture: "2026-11-13T09:46:00.000Z",
+        scheduledArrival: "2026-11-13T16:29:00.000Z",
+        delaySeconds: 0,
+        next: {
+          stopPlaceId: "07a60f1f-6304-5fdb-adcf-6e9f9f9e188a",
+          name: "Karlsruhe Hbf",
+          arrival: "2026-11-13T11:31:00.000Z",
+        },
+        onMap: true,
+      },
+      Date.parse("2026-11-13T11:00:00.000Z"),
+    );
+    select(ID, { liveSelection: null, selectedDrawn: null, selectionEnded: true });
+    playing();
+    renderCard();
+
+    expect(await screen.findByRole("heading", { name: "ICE 6" })).toBeTruthy();
+    expect(screen.getByText(/Hamburg Hbf/)).toBeTruthy();
+    expect(screen.getByText(/Karlsruhe Hbf/)).toBeTruthy();
+    expect(screen.queryByText(/does not run/)).toBeNull();
+    expect(todayDetailAsked()).toBe(false);
+  });
+
+  it("says in one line why a train picked elsewhere has no card in a playback, with the way out", async () => {
+    servePlayback({ keys: "none", recorded: "none" });
+    select("0b7d3c1e-1111-5222-8333-944455556666", { liveSelection: null });
+    playing();
+    renderCard();
+
+    expect(await screen.findByText(/Pick it on the map/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close train card" })).toBeTruthy();
   });
 });

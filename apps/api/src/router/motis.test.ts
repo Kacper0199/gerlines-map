@@ -83,6 +83,91 @@ describe("createRouterClient plan", () => {
     expect(calls[0]?.url.searchParams.get("maxTransfers")).toBe(String(maxTransfers));
   });
 
+  it("sends via stops with their stays, the transfer buffer, the step-free profile and the bicycle rule after the v1 parameters", async () => {
+    const { calls, router } = client(async () =>
+      json(loadPlanFixture("motis-plan-berlin-muenchen.json")),
+    );
+    await router.plan({
+      ...REQUEST,
+      via: ["de-DELFI_de:16051:8010101", "de-DELFI_de:09564:510"],
+      viaMinimumStay: [30, 0],
+      additionalTransferTime: 10,
+      pedestrianProfile: "WHEELCHAIR",
+      requireBikeTransport: true,
+    });
+    const params = [...(calls[0]?.url.searchParams ?? [])];
+    expect(params.slice(-5)).toEqual([
+      ["via", "de-DELFI_de:16051:8010101,de-DELFI_de:09564:510"],
+      ["viaMinimumStay", "30,0"],
+      ["additionalTransferTime", "10"],
+      ["pedestrianProfile", "WHEELCHAIR"],
+      ["requireBikeTransport", "true"],
+    ]);
+  });
+
+  it("sends none of the journeys v2 parameters for a v1 request", async () => {
+    const { calls, router } = client(async () =>
+      json(loadPlanFixture("motis-plan-berlin-muenchen.json")),
+    );
+    await router.plan(REQUEST);
+    const names = [...(calls[0]?.url.searchParams.keys() ?? [])];
+    for (const name of [
+      "via",
+      "viaMinimumStay",
+      "additionalTransferTime",
+      "pedestrianProfile",
+      "requireBikeTransport",
+    ]) {
+      expect(names, name).not.toContain(name);
+    }
+  });
+
+  it("reads the intermediate stops and parent stop ids of a recorded via answer", async () => {
+    const plan = loadPlanFixture("motis-plan-berlin-muenchen-via-erfurt-0.json");
+    const leg = plan.itineraries[0]?.legs.find((candidate) => candidate.mode === "HIGHSPEED_RAIL");
+    expect(leg?.intermediateStops?.map((stop) => stop.stopId)).toContain(
+      "de-DELFI_de:16051:8010101",
+    );
+    expect(leg?.to.parentId).toBe("de-DELFI_de:09162:100");
+  });
+
+  it("reads a walk leg whose intermediate stops are null", async () => {
+    const plan = loadPlanFixture("motis-plan-berlin-muenchen.json");
+    const first = plan.itineraries[0];
+    const leg = first?.legs[0];
+    if (!(first && leg)) throw new Error("fixture has no leg");
+    const { router } = client(async () =>
+      json({ ...plan, itineraries: [{ ...first, legs: [{ ...leg, intermediateStops: null }] }] }),
+    );
+    const answer = await router.plan(REQUEST);
+    expect(answer.itineraries[0]?.legs[0]?.intermediateStops).toBeNull();
+  });
+
+  it("reads an answer whose intermediate stops or parent ids are malformed, leaving out only those", async () => {
+    const plan = loadPlanFixture("motis-plan-berlin-muenchen-via-erfurt-0.json");
+    const first = plan.itineraries[0];
+    const [leg] = first?.legs ?? [];
+    if (!(first && leg?.intermediateStops)) throw new Error("fixture has a leg with stops");
+    const [good] = leg.intermediateStops;
+    const broken = {
+      ...first,
+      legs: [
+        {
+          ...leg,
+          to: { ...leg.to, parentId: 42 },
+          intermediateStops: [{ name: "no coordinates" }, good, "not a stop"],
+        },
+        { ...leg, intermediateStops: "not a list" },
+      ],
+    };
+    const { router } = client(async () => json({ ...plan, itineraries: [broken] }));
+    const answer = await router.plan(REQUEST);
+    const [parsed, second] = answer.itineraries[0]?.legs ?? [];
+    expect(parsed?.intermediateStops).toEqual([good]);
+    expect(parsed?.to.parentId).toBeUndefined();
+    expect(second?.intermediateStops).toBeNull();
+  });
+
   it("asks for leg lines without transfer lines when the request wants detailed legs", async () => {
     const { calls, router } = client(async () =>
       json({ itineraries: [], previousPageCursor: undefined }),

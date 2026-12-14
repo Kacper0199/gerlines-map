@@ -6,10 +6,11 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./detail-history": "./src/detail/history.ts"
   },
   "scripts": {
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "live": "node --env-file-if-exists=../../.env src/cli.ts",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "node --env-file-if-exists=../../.env node_modules/vitest/vitest.mjs run --test-timeout=120000 --hook-timeout=120000 integration",

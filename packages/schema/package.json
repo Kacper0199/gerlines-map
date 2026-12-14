@@ -14,14 +14,33 @@
     "./search": "./src/search.ts",
     "./stats": "./src/stats.ts",
     "./journeys": "./src/journeys.ts",
+    "./connection": "./src/connection.ts",
     "./vehicle-resolver": "./src/vehicle-resolver.ts",
     "./photos": "./src/photos.ts",
     "./platform": "./src/platform.ts",
+    "./products": "./src/products.ts",
     "./status": "./src/status.ts",
-    "./constants": "./src/constants.ts"
+    "./signals": "./src/signals.ts",
+    "./signals/persons": "./src/signals/persons.ts",
+    "./forecasts": "./src/forecasts.ts",
+    "./map-data": "./src/map-data.ts",
+    "./outlooks": "./src/outlooks.ts",
+    "./model-registry": "./src/model-registry.ts",
+    "./model-registry-file": "./src/model-registry-file.ts",
+    "./sources": "./src/sources.ts",
+    "./constants": "./src/constants.ts",
+    "./openboards": "./src/openboards.ts",
+    "./station-board": "./src/station-board.ts",
+    "./lines": "./src/lines.ts",
+    "./line-runs": "./src/line-runs.ts",
+    "./section-speed": "./src/section-speed.ts",
+    "./pickers": "./src/pickers.ts",
+    "./day-ribbon": "./src/day-ribbon.ts",
+    "./reach": "./src/reach.ts",
+    "./minutes": "./src/minutes.ts"
   },
   "scripts": {
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc"
   },
@@ -32,6 +51,7 @@
     "@biomejs/biome": "catalog:",
     "@gerlines/config": "workspace:*",
     "@types/node": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

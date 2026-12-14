@@ -1,10 +1,12 @@
 import type { SearchLocale, SearchResult } from "@gerlines/schema/search";
 import { useEffect, useState } from "react";
+import { apiFetch } from "../api-fetch.ts";
+import { useAppStore } from "../state/store.ts";
 import { type FetchLike, fetchSearch, searchQueryOf } from "./search-client.ts";
 
 export const SEARCH_DEBOUNCE_MS = 150;
 
-const browserFetch: FetchLike = (input, init) => globalThis.fetch(input, init);
+const browserFetch: FetchLike = (input, init) => apiFetch(input, init);
 
 export type SearchState =
   | { readonly status: "idle" }
@@ -20,7 +22,8 @@ export interface UseSearchOptions {
 /**
  * Results for the typed text: asked once the typing pauses, the previous request cancelled, the
  * last results kept on screen while the next ones load. `attempt` repeats a failed request; a
- * refusal that named a wait carries the time (`retryAt`) before which no repeat is made.
+ * refusal that named a wait carries the time (`retryAt`) before which no repeat is made. Trains are ranked for the
+ * instant the map shows when the request is made; its running clock repeats none.
  */
 export function useSearch(
   text: string,
@@ -30,7 +33,6 @@ export function useSearch(
 ): SearchState {
   const query = searchQueryOf(text);
   const [state, setState] = useState<SearchState>({ status: "idle" });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt repeats the request
   useEffect(() => {
     if (query === null) {
       setState({ status: "idle" });
@@ -39,7 +41,11 @@ export function useSearch(
     const controller = new AbortController();
     setState((previous) => (previous.status === "ready" ? previous : { status: "loading", query }));
     const timer = setTimeout(() => {
-      fetchSearch(query, locale, { fetch, signal: controller.signal })
+      fetchSearch(query, locale, {
+        fetch,
+        signal: controller.signal,
+        atMs: useAppStore.getState().status.dataTimeMs,
+      })
         .then((answer) => {
           if (controller.signal.aborted) return;
           setState(

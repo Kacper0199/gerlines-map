@@ -14,6 +14,33 @@ export interface RecordedSource {
   readonly recordedAt: number | null;
   /** The recorder holds a running record run for it (`ingest_run`). */
   readonly recording: boolean;
+  /** Its licence and attribution line as the `source` table holds them. */
+  readonly licence?: { readonly id: string; readonly url: string | null } | undefined;
+  readonly attribution?: string | undefined;
+}
+
+/**
+ * The licence and attribution line of a feed: those of the source whose payload the feed shows (its newest stored
+ * payload; while none is stored, of the first of its sources by id), as the `source` table holds them. Null only when no
+ * row of the feed's sources is held.
+ */
+function creditOf(
+  members: readonly RecordedSource[],
+): Pick<DataSourceStatus, "licence" | "attribution"> {
+  const credited = members.filter(
+    (row) => row.licence !== undefined && row.attribution !== undefined,
+  );
+  const shown = credited.reduce<RecordedSource | undefined>(
+    (best, row) =>
+      best === undefined ||
+      (row.recordedAt ?? Number.NEGATIVE_INFINITY) > (best.recordedAt ?? Number.NEGATIVE_INFINITY)
+        ? row
+        : best,
+    undefined,
+  );
+  return shown?.licence && shown.attribution
+    ? { licence: { id: shown.licence.id, url: shown.licence.url }, attribution: shown.attribution }
+    : { licence: null, attribution: null };
 }
 
 /** What the live engine last wrote to Valkey: its confirmed tick and the newest payload per source. */
@@ -101,6 +128,7 @@ function sourceStatus(
     dataTime: iso(dataTime),
     staleAfterSeconds: feed.staleAfterSeconds,
     state: feedState(feed, recordedAt, recording, dataTime, now),
+    ...creditOf(members),
   };
 }
 

@@ -443,6 +443,98 @@ describe("searchJourneys train runs", () => {
   });
 });
 
+describe("searchJourneys leg products", () => {
+  const ICE_TRIP = "3448681418";
+  const ICE_RUN: TripRunMatch = {
+    tripInstanceId: "01234567-89ab-4def-8123-456789abcdef",
+    departure: "2026-10-27T06:26:00.000Z",
+    arrival: "2026-10-27T13:00:00.000Z",
+    trainNumber: "1503",
+  };
+  const GTFSDE_ICE = { name: "ICE", sourceId: "gtfsde-static-fv" };
+
+  async function legs(context: Partial<Parameters<typeof searchJourneys>[1]> = {}) {
+    const { journeys } = await searchJourneys(query({}), {
+      client: fixtureClient(loadPlanFixture("motis-plan-berlin-muenchen.json")),
+      datasetTag: "de-DELFI",
+      now: () => NOW,
+      ...context,
+    });
+    return journeys.flatMap((journey) =>
+      journey.legs.flatMap((leg) => (leg.kind === "transit" ? [leg] : [])),
+    );
+  }
+  const ending = (found: Awaited<ReturnType<typeof legs>>, tripKey: string) =>
+    found.find((leg) => leg.tripId?.endsWith(`_${tripKey}`));
+
+  it("takes the product of the leg's own run, as the train detail names it, and says where it read it", async () => {
+    const sources: string[] = [];
+    const found = await legs({
+      trainRun: (serviceDate, tripKey) =>
+        serviceDate === "2026-10-27" && tripKey === ICE_TRIP
+          ? { ...ICE_RUN, product: GTFSDE_ICE }
+          : null,
+      productSource: (id) => void sources.push(id),
+    });
+    const ice = ending(found, ICE_TRIP);
+    expect(ice).toMatchObject({ product: "ICE", line: "29", tripNumber: "001503" });
+    expect(ice?.run).toEqual({
+      tripInstanceId: ICE_RUN.tripInstanceId,
+      departure: ICE_RUN.departure,
+      arrival: ICE_RUN.arrival,
+    });
+    expect(sources).toEqual(["gtfsde-static-fv"]);
+  });
+
+  it("takes the product of the same trip of the index's version, when number and first departure agree", async () => {
+    const sources: string[] = [];
+    const held = { product: GTFSDE_ICE, trainNumber: "1503", firstDepartureS: 7 * 3600 + 26 * 60 };
+    const found = await legs({
+      tripProduct: (tripKey) => (tripKey === ICE_TRIP ? held : null),
+      productSource: (id) => void sources.push(id),
+    });
+    expect(ending(found, ICE_TRIP)).toMatchObject({ product: "ICE", run: null });
+    expect(sources).toEqual(["gtfsde-static-fv"]);
+    const other = await legs({
+      tripProduct: (tripKey) => (tripKey === ICE_TRIP ? { ...held, trainNumber: "1505" } : null),
+    });
+    expect(ending(other, ICE_TRIP)?.product).toBeNull();
+  });
+
+  it("names no product from a trip key whose trip leaves at another time than the trip id says", async () => {
+    const found = await legs({
+      tripProduct: () => ({
+        product: { name: "IC", sourceId: "gtfsde-static-fv" },
+        trainNumber: "1503",
+        firstDepartureS: 7 * 3600 + 25 * 60,
+      }),
+    });
+    expect(ending(found, ICE_TRIP)?.product).toBeNull();
+    const seconds = await legs({
+      tripProduct: () => ({ product: GTFSDE_ICE, trainNumber: "1503", firstDepartureS: 26_790 }),
+    });
+    expect(ending(seconds, ICE_TRIP)?.product).toBe("ICE");
+  });
+
+  it("reads the product a line's name starts with, and never one from the category alone", async () => {
+    const sources: string[] = [];
+    const found = await legs({ productSource: (id) => void sources.push(id) });
+    expect(ending(found, "3448882869")).toMatchObject({ line: "FEX", product: "FEX" });
+    expect(ending(found, "3281424450")).toMatchObject({ line: "S2", product: "S" });
+    expect(ending(found, "3434524767")).toMatchObject({ line: "U5", product: null });
+    expect(ending(found, ICE_TRIP)).toMatchObject({ category: "hsr", line: "29", product: null });
+    expect(sources).toEqual([]);
+  });
+
+  it("keeps the leg's own run before a product of the same trip key on another day", async () => {
+    const found = await legs({
+      trainRun: (_, tripKey) => (tripKey === ICE_TRIP ? { ...ICE_RUN, product: null } : null),
+      tripProduct: () => ({ product: GTFSDE_ICE, trainNumber: "1503", firstDepartureS: 26_760 }),
+    });
+    expect(ending(found, ICE_TRIP)?.product).toBeNull();
+  });
+});
+
 describe("journeyQuerySchema", () => {
   it("accepts a plain query and fills the defaults", () => {
     const parsed = journeyQuerySchema.parse({ from: BERLIN, to: MUENCHEN });

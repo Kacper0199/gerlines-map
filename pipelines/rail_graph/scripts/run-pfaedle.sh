@@ -2,7 +2,7 @@
 # Runs pfaedle (-D -m rail) over the train-only DELFI subset in Docker with a memory guard.
 # Usage: run-pfaedle.sh <run-name> [osm-file]     e.g. run-pfaedle.sh full   (default OSM: the whole Germany PBF)
 # PFAEDLE_PARAMS_FILE: a file of pfaedle parameters in its cfg format, passed with -P on top of the image's
-# config (comment lines dropped), e.g. config/pfaedle-strict-turns.cfg for the alternate run of P-T102-01.
+# config (comment lines dropped), e.g. config/pfaedle-strict-turns.cfg for the alternate run with strict turns.
 # Output: $OUT/pfaedle/<run>/gtfs-out (shaped feed), stats.json, and $OUT/logs/pfaedle-<run>.{log,mem.csv,summary}.
 # The guard samples host swap, the kernel pressure level and the container memory every GUARD_INTERVAL_S (5) and stops
 # the container when swap grows by more than GUARD_SWAP_MB (2048) or pressure turns critical (level 4).

@@ -1,0 +1,15 @@
+{
+ "id": "find-typo",
+ "recording": "find-typo",
+ "note": "a station name with a typo",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"Frankfrut Hbf","kinds":["station"]},"result":{"ok":true,"tool":"find","data":{"query":"Frankfrut Hbf","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":false,"results":[{"kind":"station","station":"S1","name":"Frankfurt (Main) Hbf tief","eva":8000105,"trainsToday":749,"lines":["S1","S2","S3","S4","S5","S6","S8","S9"],"linesTotal":8,"journeysPossible":true,"foundAs":null},{"kind":"station","station":"S2","name":"Frankfurt (Main) Hbf","eva":8000105,"trainsToday":560,"lines":["43N","RB10","RB22","RB34","RB37","RB40","RB41","RB58","RB61","RB68"],"linesTotal":24,"journeysPossible":true,"foundAs":null}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}}
+ ]
+}

@@ -21,6 +21,7 @@ from gerlines_catalog.fleet_lists import (
     match_exception,
     match_share,
     pair_trips,
+    with_numbers_of,
 )
 from gerlines_catalog.wikipedia import parse_revisions
 from gerlines_catalog.wikitables import quote, table_rows, text_lines
@@ -74,10 +75,11 @@ def test_table_rows_follow_headings_inside_tables_and_spread_rowspans() -> None:
 
 
 def test_a_vehicle_the_catalogue_lacks_is_reported_not_dropped(catalogue: Catalogue) -> None:
-    assert read("1× [[Pesa Link II]] (632)<br />1× [[Bombardier Talent]] (644)", catalogue) == (
+    assert read("1× [[Stadler GTW]]<br />1× [[Bombardier Talent]] (644)", catalogue) == (
         ("db-644",),
-        ("Pesa Link",),
+        ("GTW",),
     )
+    assert read("1× [[Pesa Link II]] (632)", catalogue) == (("pesa-link",), ())
     assert read("[[Siemens Desiro Classic|BR 642]]<br />[[DB-Baureihe 641|BR 641]]", catalogue)[
         1
     ] == ("DB-Baureihe 641",)
@@ -92,7 +94,10 @@ def test_a_class_number_on_its_own_line_belongs_to_the_line_above(catalogue: Cat
         "[[Stadler Flirt&nbsp;3]] (1428, 1430)\n[[Bombardier Talent 3]]\n(6442)\n\n"
         "[[Siemens Mireo]] (463)"
     )
-    assert read(cell, catalogue) == (("db-1428", "stadler-flirt-3", "db-463"), ("Talent 3",))
+    assert read(cell, catalogue) == (
+        ("db-1428", "stadler-flirt-3", "bombardier-talent-3", "db-463"),
+        (),
+    )
 
 
 def test_kiss_with_class_445_stays_kiss(catalogue: Catalogue) -> None:
@@ -319,7 +324,9 @@ def test_regional_rules_need_the_operator_and_the_route(
     generated = build_rules(pages, timetable, catalogue, operators, VALID)
     rules = {r["rule_id"]: r for r in generated.rules}
     assert set(rules) == {"sh-re6-db-regio-ag-nord", "sh-re6x-db-regio-ag-nord",
-                          "sh-re80-db-regio-ag-nord", "nrw-rb59-eurobahn"}  # fmt: skip
+                          "sh-re80-db-regio-ag-nord", "nrw-rb59-eurobahn",
+                          "nrw-rb43-db-regio-ag-nrw"}  # fmt: skip
+    assert rules["nrw-rb43-db-regio-ag-nrw"]["series_ids"] == ["pesa-link", "db-644"]
     assert rules["sh-re80-db-regio-ag-nord"]["series_ids"] == ["stadler-kiss"]
     cell = "1–2 × 245 + 4–12; Married-Pair-Wagen; 218 / 245 + 5 Doppelstockwagen"
     assert rules["sh-re6-db-regio-ag-nord"]["evidence"] == f"RE 6, DB Regio Marschbahn: {cell}"
@@ -329,9 +336,102 @@ def test_regional_rules_need_the_operator_and_the_route(
     )
     skipped = {(s.list, s.label): s for s in generated.skipped}
     assert skipped[("nrw", "RE 13")].share == pytest.approx(19 / 21, abs=1e-3)
-    assert skipped[("nrw", "RB 43")].reason == "not in the catalogue: Pesa Link"
     assert skipped[("sh", "RB 65")].reason == "not in the catalogue: ÖBB 5047"
     assert all(float(r["match_share"]) >= MATCH_SHARE_FLOOR for r in generated.rules)
+
+
+def test_a_db_regio_row_also_names_the_trains_of_its_brand(
+    catalogue: Catalogue, operators: OperatorIndex
+) -> None:
+    timetable = {
+        ("suewex", "rfast", "RE1"): ends(("Koblenz Hbf", "Mannheim Hbf", 20)),
+        ("db-regio-ag-mitte-region-suedwest", "rfast", "RE1"): ends(("Koblenz Hbf", "Trier", 2)),
+        ("vlexx", "rfast", "RE1"): ends(("Koblenz Hbf", "Mannheim Hbf", 1)),
+    }  # fmt: skip
+    generated = build_rules({"rp": page("rp")}, timetable, catalogue, operators, VALID)
+    rules = {r["rule_id"]: r for r in generated.rules}
+    assert set(rules) == {"rp-re1-suewex", "rp-re1-db-regio-ag-mitte-region-suedwest"}
+    assert rules["rp-re1-suewex"]["series_ids"] == ["db-429"]
+    assert rules["rp-re1-suewex"]["evidence"] == "RE 1, DB Regio Mitte: Stadler Flirt 3 (429.1)"
+
+
+def numbered(*items: tuple[str, str, list[str]]) -> PairTrips:
+    counts = {(first, last): len(numbers) for first, last, numbers in items}
+    numbers = {(first, last): frozenset(n) for first, last, n in items}
+    return PairTrips(sum(counts.values()), counts, numbers)
+
+
+def test_one_line_key_of_two_lines_gets_a_rule_per_line_limited_to_its_trains(
+    catalogue: Catalogue, operators: OperatorIndex
+) -> None:
+    pair = ("db-regio-ag-suedost", "rfast", "RE11")
+    timetable = {
+        pair: numbered(("Magdeburg Hbf", "Thale Hbf", ["80514", "80516"]),
+                       ("Thale Hbf", "Magdeburg Hbf", ["80519"]),
+                       ("Göttingen", "Erfurt Hbf", ["16610"])),
+    }  # fmt: skip
+    pages = {"st": page("st"), "th": page("th")}
+    generated = build_rules(pages, timetable, catalogue, operators, VALID)
+    rules = {r["rule_id"]: r for r in generated.rules}
+    assert set(rules) == {"st-re11-db-regio-ag-suedost", "th-re11-db-regio-ag-suedost"}
+    thale, erfurt = rules["st-re11-db-regio-ag-suedost"], rules["th-re11-db-regio-ag-suedost"]
+    assert (thale["series_ids"], thale["train_numbers"]) == (
+        ["db-1648"],
+        ["80514", "80516", "80519"],
+    )
+    assert (erfurt["series_ids"], erfurt["train_numbers"]) == (["db-642"], ["16610"])
+    assert thale["match_share"] == erfurt["match_share"] == pytest.approx(1.0)
+    assert erfurt["source"] == "wikipedia-de-spnv-th"
+    assert erfurt["evidence"] == "RE 11, DB Regio Südost: BR 642"
+    for rule in generated.rules:
+        assert not FleetRule.model_validate(rule).overlaps(FleetRule.model_validate(thale)) or (
+            rule is thale
+        )
+
+
+def test_lines_that_together_still_miss_the_floor_get_no_rule(
+    catalogue: Catalogue, operators: OperatorIndex
+) -> None:
+    timetable = {
+        ("db-regio-ag-suedost", "rfast", "RE11"): numbered(
+            ("Magdeburg Hbf", "Thale Hbf", ["80514", "80516"]), ("Göttingen", "Erfurt Hbf", ["1"]),
+            ("Leipzig Hbf", "Halle (Saale) Hbf", ["7"])),
+    }  # fmt: skip
+    pages = {"st": page("st"), "th": page("th")}
+    assert build_rules(pages, timetable, catalogue, operators, VALID).rules == []
+
+
+def test_a_train_number_on_two_lines_of_one_key_is_in_neither_rule(
+    catalogue: Catalogue, operators: OperatorIndex
+) -> None:
+    timetable = {
+        ("db-regio-ag-suedost", "rfast", "RE11"): numbered(
+            ("Magdeburg Hbf", "Thale Hbf", ["80514", "1"]),
+            ("Göttingen", "Erfurt Hbf", ["16610", "1"])),
+    }  # fmt: skip
+    pages = {"st": page("st"), "th": page("th")}
+    rules = build_rules(pages, timetable, catalogue, operators, VALID).rules
+    assert sorted(r["train_numbers"] for r in rules) == [["16610"], ["80514"]]
+
+
+def test_numbers_of_other_days_join_known_end_stations_only() -> None:
+    day = {("op", "reg", "RE1"): numbered(("A", "B", ["1"]))}
+    weekend = {
+        ("op", "reg", "RE1"): numbered(("A", "B", ["7"]), ("C", "D", ["9"])),
+        ("op", "reg", "RE2"): numbered(("A", "B", ["5"])),
+    }
+    merged = with_numbers_of(day, [weekend])
+    expected = PairTrips(1, {("A", "B"): 1}, {("A", "B"): frozenset({"1", "7"})})
+    assert merged == {("op", "reg", "RE1"): expected}
+
+
+def test_pair_trips_keep_the_train_numbers_of_each_end_pair() -> None:
+    rows = [
+        ("op", "reg", "RE 1", "A", "B", 2, ["030123", "17"]),
+        ("op", "reg", "re1", "A", "B", 1, None),
+    ]
+    trips = pair_trips(rows)[("op", "reg", "RE1")]
+    assert trips.numbers == {("A", "B"): frozenset({"30123", "17"})}
 
 
 def test_a_line_label_keeps_its_letter_suffix(catalogue: Catalogue) -> None:

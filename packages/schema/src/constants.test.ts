@@ -20,4 +20,12 @@ describe("constants", () => {
     expect(trainDetail.trainDetailPath("a b")).toBe(constants.trainDetailPath("a b"));
     expect(trainDetail.liveKeyPath(7)).toBe("/api/v1/live/keys/7");
   });
+
+  it("asks for a train's detail at a past instant with the instant in the query", () => {
+    const at = Date.parse("2026-11-13T11:00:00Z");
+    expect(constants.trainDetailPath("a", at)).toBe(
+      "/api/v1/trains/a?at=2026-11-13T11%3A00%3A00.000Z",
+    );
+    expect(constants.trainDetailPath("a", null)).toBe("/api/v1/trains/a");
+  });
 });

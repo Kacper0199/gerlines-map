@@ -1,0 +1,136 @@
+[
+  {
+    "id": "mow.DE-SL-SLS-W038-20260904-000",
+    "version": 19,
+    "startDate": "2026-09-04T13:05:28+02:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Update",
+    "i18nTitle": {
+      "de": "1. AKTUALISIERUNG: Bakteriologische Beeinträchtigung des Trinkwassers - Chlorung - Biringen, Fürweiler, Gerlfangen und Oberesch - Gde. ReSi",
+      "en": "Contaminated drinking water",
+      "ar": "تلوث مياه الشرب",
+      "es": "Contaminación de agua potable",
+      "fr": "Pollution de l'eau potable",
+      "pl": "Zanieczyszczenie wody pitnej",
+      "ru": "Загрязнение питьевой воды",
+      "tr": "İçme suyu kirlenmesi"
+    },
+    "transKeys": { "event": "BBK-EVC-069" }
+  },
+  {
+    "id": "mow.DE-BW-S-SE018-20261102-18-000",
+    "version": 21,
+    "startDate": "2026-11-02T16:32:36+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": {
+      "de": "Trinkwasserverunreinigung - Gemeinde Reute und Ortsteil Schupfholz der Gemeinde Vörstetten",
+      "en": "Contaminated drinking water",
+      "ar": "تلوث مياه الشرب",
+      "es": "Contaminación de agua potable",
+      "fr": "Pollution de l'eau potable",
+      "pl": "Zanieczyszczenie wody pitnej",
+      "ru": "Загрязнение питьевой воды",
+      "tr": "İçme suyu kirlenmesi"
+    },
+    "transKeys": { "event": "BBK-EVC-069" }
+  },
+  {
+    "id": "mow.DE-BY-R-SE084-20261103-84-000",
+    "version": 21,
+    "startDate": "2026-11-03T17:04:19+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": {
+      "de": "Trinkwasserverschmutzung - Teilen der Gemeinde Rettenbach, sowie Zumhof (Lkr. Regensburg)",
+      "en": "Contaminated drinking water",
+      "ar": "تلوث مياه الشرب",
+      "es": "Contaminación de agua potable",
+      "fr": "Pollution de l'eau potable",
+      "pl": "Zanieczyszczenie wody pitnej",
+      "ru": "Загрязнение питьевой воды",
+      "tr": "İçme suyu kirlenmesi"
+    },
+    "transKeys": { "event": "BBK-EVC-069" }
+  },
+  {
+    "id": "mow.DE-BY-N-SE137-20261110-166-000",
+    "version": 21,
+    "startDate": "2026-11-10T17:12:47+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Update",
+    "i18nTitle": {
+      "de": "Trinkwasserverschmutzung - Kerngebiet Roßtal, Buttendorf, Neuses, Stöckach, Weitersdorf (teilweise)",
+      "en": "Contaminated drinking water",
+      "ar": "تلوث مياه الشرب",
+      "es": "Contaminación de agua potable",
+      "fr": "Pollution de l'eau potable",
+      "pl": "Zanieczyszczenie wody pitnej",
+      "ru": "Загрязнение питьевой воды",
+      "tr": "İçme suyu kirlenmesi"
+    },
+    "transKeys": { "event": "BBK-EVC-069" }
+  },
+  {
+    "id": "mow.DE-HE-F-SE119-20261112-128-001",
+    "version": 21,
+    "startDate": "2026-11-12T19:00:44+01:00",
+    "expiresDate": "2026-11-13T01:00:43+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Cancel",
+    "i18nTitle": {
+      "de": "Entwarnung: Rauchgase durch Brandereignis - Frankfurt-Griesheim",
+      "en": "Fumes",
+      "ar": "غازات حارقة",
+      "es": "Gases de combustión",
+      "fr": "Gaz de combustion",
+      "pl": "Gazy spalinowe",
+      "ru": "Газообразные продукты горения",
+      "tr": "Yanıcı gazlar"
+    },
+    "transKeys": { "event": "BBK-EVC-010" }
+  },
+  {
+    "id": "mow.DE-BW-HN-W282-20261112-000",
+    "version": 21,
+    "startDate": "2026-11-12T19:33:56+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": {
+      "de": "Kampfmittelbeseitigung im Stadtkreis Heilbronn - Heilbronn",
+      "en": "Second World War bomb",
+      "ar": "قنبلة من الحرب العالمية",
+      "es": "Bomba de guerra mundial",
+      "fr": "Bombe de guerre mondiale",
+      "pl": "Bomba z czasów II wojny światowej",
+      "ru": "Снаряд времен Второй мировой войны",
+      "tr": "Dünya savaşı bombası"
+    },
+    "transKeys": { "event": "BBK-EVC-079" }
+  },
+  {
+    "id": "mow.DE-BW-HN-W282-20261112-001",
+    "version": 21,
+    "startDate": "2026-11-12T19:56:17+01:00",
+    "severity": "Minor",
+    "urgency": "Immediate",
+    "type": "Alert",
+    "i18nTitle": {
+      "de": "Kampfmittelbeseitigung im Stadtkreis Heilbronn - Stadt Heilbronn",
+      "en": "Second World War bomb",
+      "ar": "قنبلة من الحرب العالمية",
+      "es": "Bomba de guerra mundial",
+      "fr": "Bombe de guerre mondiale",
+      "pl": "Bomba z czasów II wojny światowej",
+      "ru": "Снаряд времен Второй мировой войны",
+      "tr": "Dünya savaşı bombası"
+    },
+    "transKeys": { "event": "BBK-EVC-079" }
+  }
+]

@@ -11,6 +11,16 @@ export interface WindowIndex {
   readonly revision: string;
   readonly shapeEpoch: number;
   readonly heads: readonly HeadEntry[];
+  /** Parts of the window's pack set (`s/<part>.bin` under the revision): every shape its frames name. Absent when it has none. */
+  readonly setParts?: number;
+}
+
+/** The most parts a pack set has (FORMAT.md 4.2). */
+const MAX_SET_PARTS = 64;
+
+function setPartsOf(value: unknown): number | undefined {
+  const parts = record(value)?.parts;
+  return whole(parts) && parts >= 1 && parts <= MAX_SET_PARTS ? parts : undefined;
 }
 
 export interface WindowSummary {
@@ -76,7 +86,15 @@ export function parseWindowIndex(body: unknown): WindowIndex | null {
     if (!entry) return null;
     heads.push(entry);
   }
-  return { start, end: start + WINDOW_SECONDS, revision, shapeEpoch, heads };
+  const setParts = shapeEpoch > 0 ? setPartsOf(data.shapeSet) : undefined;
+  return {
+    start,
+    end: start + WINDOW_SECONDS,
+    revision,
+    shapeEpoch,
+    heads,
+    ...(setParts === undefined ? {} : { setParts }),
+  };
 }
 
 function summary(value: unknown): WindowSummary | null {

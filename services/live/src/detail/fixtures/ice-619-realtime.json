@@ -2,7 +2,7 @@
   "fixture": {
     "name": "ice-619-realtime",
     "note": "ICE 619 line 42 Hamburg-Altona to München Hbf, gtfs.de realtime, +10 min, Hamm cancelled, Stuttgart named with its town",
-    "database": "gerlines_wp32b (template gerlines_wp23, migrated to 0055, catalogue loaded)",
+    "database": "gerlines_test32b (template gerlines_test23, migrated to 0055, catalogue loaded)",
     "replay": "WP-2.3 deterministic replay 2026-10-27T02:28Z to 02:58Z, all default sources",
     "feedVersions": {
       "1": "DELFI 2026-10-19",

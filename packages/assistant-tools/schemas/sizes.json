@@ -1,0 +1,133 @@
+{
+  "find": {
+    "budget": {
+      "typicalChars": 900,
+      "worstChars": 3300,
+      "ceilingChars": 26160
+    },
+    "recorded": [
+      "find-station#0 typical: 780",
+      "find-typo#0: 1000",
+      "find-line#0: 2758",
+      "find-place-polish#0: 1502",
+      "find-many#0: 2539",
+      "find-trains#0 worst: 2850",
+      "find-nothing#0: 559",
+      "train-not-configured#0: 2659",
+      "stats-station#0: 779",
+      "journeys-berlin-hamburg#0: 776",
+      "journeys-berlin-hamburg#1: 784",
+      "journeys-frankfurt-dresden#0: 801",
+      "journeys-frankfurt-dresden#1: 781",
+      "journeys-v2#0: 776",
+      "journeys-v2#1: 784",
+      "journeys-v2#2: 971",
+      "journeys-stop-not-found#0: 776",
+      "journeys-stop-not-found#1: 784",
+      "journeys-not-configured#0: 776",
+      "journeys-not-configured#1: 784",
+      "stats-line-handle#0: 2758",
+      "stats-train-handle#0: 916"
+    ]
+  },
+  "station": {
+    "budget": {
+      "typicalChars": 800,
+      "worstChars": 800,
+      "ceilingChars": 5539
+    },
+    "recorded": [
+      "find-station#1 worst: 686",
+      "find-many#1 typical: 681"
+    ]
+  },
+  "train_status": {
+    "budget": {
+      "typicalChars": 4000,
+      "worstChars": 8000,
+      "ceilingChars": 26431
+    },
+    "recorded": [
+      "train-typical#0 typical: 3401",
+      "train-worst#0 worst: 6872",
+      "train-paging#0: 4586",
+      "train-paging#1: 2803",
+      "train-unknown#0: 315",
+      "train-not-configured#1: 346"
+    ]
+  },
+  "stats": {
+    "budget": {
+      "typicalChars": 3300,
+      "worstChars": 6300,
+      "ceilingChars": 61418
+    },
+    "recorded": [
+      "stats-network-today#0 typical: 2809",
+      "stats-network-all#0 worst: 5472",
+      "stats-land#0: 2877",
+      "stats-station#1: 2639",
+      "stats-line-operator#0: 2501",
+      "stats-line-operator#1: 2240",
+      "stats-train#0: 2237",
+      "stats-unknown-train#0: 1064",
+      "stats-line-handle#1: 2621",
+      "stats-train-handle#1: 1686",
+      "month-network#0: 5452",
+      "month-train#0: 3269",
+      "month-land#0: 3644"
+    ]
+  },
+  "segment_profile": {
+    "budget": {
+      "typicalChars": 5400,
+      "worstChars": 8200,
+      "ceilingChars": 59809
+    },
+    "recorded": [
+      "segments-typical#0 typical: 4687",
+      "segments-worst#0 worst: 7078",
+      "stats-train-handle#2: 4650",
+      "month-segments-typical#0: 4288",
+      "month-segments-worst#0: 6167"
+    ]
+  },
+  "journeys": {
+    "budget": {
+      "typicalChars": 4500,
+      "worstChars": 12000,
+      "ceilingChars": 74363
+    },
+    "recorded": [
+      "journeys-berlin-hamburg#2 typical: 3912",
+      "journeys-frankfurt-dresden#2 worst: 10398",
+      "journeys-v2#3: 4792",
+      "journeys-stop-not-found#2: 362",
+      "journeys-not-configured#2: 339"
+    ]
+  },
+  "journey_reliability": {
+    "budget": {
+      "typicalChars": 600,
+      "worstChars": 2500,
+      "ceilingChars": 45488
+    },
+    "recorded": [
+      "journeys-berlin-hamburg#3 typical: 510",
+      "journeys-frankfurt-dresden#3: 1221",
+      "reliability-trains#0 worst: 2173",
+      "stats-train-handle#3: 1330",
+      "month-reliability#0: 1360"
+    ]
+  },
+  "data_status": {
+    "budget": {
+      "typicalChars": 1700,
+      "worstChars": 1700,
+      "ceilingChars": 6973
+    },
+    "recorded": [
+      "data-status#0 both: 1446"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { type ColorName, colorValue, type ThemeName } from "./tokens.ts";
+import { type ColorName, colorValue, type GlassFilter, type ThemeName } from "./tokens.ts";
 
 function channel(value: number): number {
   const scaled = value / 255;
@@ -88,5 +88,19 @@ export function overlay(foreground: string, background: string, alpha: number): 
   const [front, back] = [rgbOf(foreground), rgbOf(background)];
   return hexOf(
     front.map((part, index) => Math.round(part * alpha + (back[index] as number) * (1 - alpha))),
+  );
+}
+
+/**
+ * A map pixel as the glass filter hands it to the tint: CSS filter functions work on sRGB values, contrast pulls
+ * each channel toward mid grey and brightness scales it. Saturation leaves a grey as it is and the blur only
+ * averages, so for the worst grey this is the whole filter.
+ */
+export function backdropPixel(pixel: string, filter: GlassFilter): string {
+  return hexOf(
+    rgbOf(pixel).map((part) => {
+      const contrasted = Math.min(Math.max((part / 255 - 0.5) * filter.contrast + 0.5, 0), 1);
+      return Math.round(Math.min(contrasted * filter.brightness, 1) * 255);
+    }),
   );
 }

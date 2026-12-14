@@ -32,6 +32,7 @@ const pauses: [string, number][] = [];
 let server: Server;
 let base: string;
 let root: string;
+const created: SourceRunner[] = [];
 
 interface Answer {
   status: number;
@@ -130,6 +131,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  await Promise.all(created.splice(0).map((runner) => runner.close()));
   await rm(root, { recursive: true, force: true });
 });
 
@@ -177,7 +179,7 @@ const recordingGate: RunnerContext["gate"] = {
 };
 
 async function runner(definition: SourceDefinition, logger: Logger = silentLogger) {
-  const created = new SourceRunner(
+  const subject = new SourceRunner(
     definition,
     {
       root,
@@ -193,8 +195,9 @@ async function runner(definition: SourceDefinition, logger: Logger = silentLogge
     },
     "0199f000-0000-7000-8000-000000000000",
   );
-  await created.init();
-  return created;
+  created.push(subject);
+  await subject.init();
+  return subject;
 }
 
 async function records(id: string): Promise<FetchRecord[]> {
@@ -379,10 +382,14 @@ describe("SourceRunner with an http-document source", () => {
         urlAt: (slotMs) => `${base}/iris/plan/${new Date(slotMs).getUTCFullYear()}`,
       }),
     );
+    const yearBefore = new Date().getUTCFullYear();
     await plan.attempt();
+    const yearAfter = new Date().getUTCFullYear();
     const [record] = await records("test-iris-plan");
     expect(record).toMatchObject({ outcome: "stored", status: 200, bytes: timetable.length });
-    expect(record?.url).toBe(`${base}/iris/plan/${new Date().getUTCFullYear()}`);
+    expect([yearBefore, yearAfter].map((year) => `${base}/iris/plan/${year}`)).toContain(
+      record?.url,
+    );
     expect(record?.feed).toBeUndefined();
     expect(record?.object?.contentType).toBe("application/xml");
     expect(JSON.stringify(record)).not.toContain(apiKey);
@@ -476,6 +483,23 @@ describe("SourceRunner and the provider pause", () => {
       ["p", 900_000],
     ]);
   });
+
+  it("retries a minute source within three periods, but keeps the long cap from a 429 until the next success", async () => {
+    const now = Date.parse("2026-11-13T02:40:00Z");
+    const subject = await runner(
+      source("test-backoff", "/nothing", { kind: "http-document", contentType: "application/xml" }),
+    );
+    for (let failures = 0; failures < 6; failures += 1) await subject.attempt();
+    expect(subject.nextDue(now) - now).toBe(180_000);
+    await subject.attempt(`${base}/limited`);
+    expect(subject.nextDue(now) - now).toBe(720_000);
+    await subject.attempt();
+    expect(subject.nextDue(now) - now).toBe(720_000);
+    await subject.attempt(`${base}/iris/plan/0`);
+    expect(subject.nextDue(now) - now).toBe(60_000);
+    for (let failures = 0; failures < 3; failures += 1) await subject.attempt();
+    expect(subject.nextDue(now) - now).toBe(180_000);
+  });
 });
 
 describe("redirectAllowed", () => {
@@ -484,5 +508,31 @@ describe("redirectAllowed", () => {
     expect(redirectAllowed("https://a.example/x", new URL("http://a.example/y"))).toBe(false);
     expect(redirectAllowed("http://a.example/x", new URL("http://a.example/y"))).toBe(true);
     expect(redirectAllowed("https://a.example/x", new URL("file:///etc/passwd"))).toBe(false);
+  });
+});
+
+describe("SourceRunner loop and its store", () => {
+  it("keeps the error that ended the loop when closing the store fails too, and logs the close failure", async () => {
+    const logged: string[] = [];
+    const subject = new SourceRunner(
+      source("test-loop-error", "/feed.pb"),
+      {
+        root,
+        userAgent: "gerlines/0.1.0 (+test@example.org)",
+        clock: { now: () => Date.now(), sleep: () => Promise.reject(new Error("sleep failed")) },
+        random: () => 0,
+        logger: { log: (_level, message) => logged.push(message) },
+        index: new IndexSink(null, silentLogger),
+        gate: recordingGate,
+        isPaused: () => false,
+        seedDir: null,
+        signal: new AbortController().signal,
+      },
+      "0199f000-0000-7000-8000-000000000000",
+    );
+    await subject.init();
+    subject.close = () => Promise.reject(new Error("close failed"));
+    await expect(subject.loop()).rejects.toThrow("sleep failed");
+    expect(logged).toContain("store close failed after the loop failed");
   });
 });

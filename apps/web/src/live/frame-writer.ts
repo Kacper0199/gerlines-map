@@ -18,6 +18,14 @@ export interface DrawnTrain {
   readonly label: string;
 }
 
+/** The share of their opacity the trains keep, but for those that stay bright. */
+export interface TrainDim {
+  readonly share: number;
+  readonly bright: ReadonlySet<number>;
+}
+
+export const NO_DIM: TrainDim = { share: 1, bright: new Set() };
+
 const OPAQUE = 255;
 const FOREIGN_OPACITY = 0.7;
 const HIGH_SPEED_SIZE = 1.25;
@@ -61,6 +69,7 @@ export function writeGroup(
   includeLabels = false,
   elevation: Elevation = FLAT,
   opacity = 1,
+  dim: TrainDim = NO_DIM,
 ): FrameGroup {
   const count = entries.length;
   const positions = new Float64Array(POSITION_STRIDE * count);
@@ -82,7 +91,8 @@ export function writeGroup(
         (fleet.alive[slot] ? (fleet.alpha[slot] as number) : 0) *
         (foreign ? FOREIGN_OPACITY : 1) *
         (1 - (carTier?.get(entry.key) ?? 0)) *
-        opacity,
+        opacity *
+        (dim.bright.has(entry.key) ? 1 : dim.share),
     );
     const trainColor = fillColour(entry, palette, mode);
     writeColor(fillColors, index, hollow ? palette.land : trainColor, alpha);

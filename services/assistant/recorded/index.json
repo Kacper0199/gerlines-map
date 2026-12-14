@@ -1,0 +1,133 @@
+{
+  "questions": [
+    {
+      "id": "board-koeln",
+      "needs": null,
+      "texts": {
+        "en": "What is leaving Köln Hbf right now?",
+        "de": "Was fährt gerade in Köln Hbf ab?",
+        "pl": "Co teraz odjeżdża z Köln Hbf?"
+      }
+    },
+    {
+      "id": "delayed-ice",
+      "needs": null,
+      "texts": {
+        "en": "Which ICE is the most delayed right now, and where is it?",
+        "de": "Welcher ICE hat gerade die größte Verspätung, und wo ist er?",
+        "pl": "Który ICE ma teraz największe opóźnienie i gdzie jest?"
+      }
+    },
+    {
+      "id": "most-delayed",
+      "needs": null,
+      "texts": {
+        "en": "Which trains are the most delayed right now?",
+        "de": "Welche Züge sind gerade am stärksten verspätet?",
+        "pl": "Które pociągi są teraz najbardziej opóźnione?"
+      }
+    },
+    {
+      "id": "line-weak-section",
+      "needs": null,
+      "texts": {
+        "en": "Where does the S1 of DB Regio NRW lose the most time?",
+        "de": "Wo verliert die S1 von DB Regio NRW am meisten Zeit?",
+        "pl": "Gdzie linia S1 przewoźnika DB Regio NRW traci najwięcej czasu?"
+      }
+    },
+    {
+      "id": "boards-compare",
+      "needs": null,
+      "texts": {
+        "en": "Where are departures more delayed right now, at Köln Hbf or at Hamburg Hbf?",
+        "de": "Wo sind die Abfahrten gerade stärker verspätet, in Köln Hbf oder in Hamburg Hbf?",
+        "pl": "Gdzie odjazdy są teraz bardziej opóźnione, na Köln Hbf czy na Hamburg Hbf?"
+      }
+    },
+    {
+      "id": "warnings-land",
+      "needs": null,
+      "texts": {
+        "en": "Are there weather warnings in Schleswig-Holstein right now?",
+        "de": "Gibt es gerade Wetterwarnungen in Schleswig-Holstein?",
+        "pl": "Czy w Szlezwiku-Holsztynie obowiązują teraz ostrzeżenia pogodowe?"
+      }
+    },
+    {
+      "id": "warnings-station",
+      "needs": null,
+      "texts": {
+        "en": "Is a weather warning in force at Rostock Hbf?",
+        "de": "Gilt am Rostock Hbf gerade eine Wetterwarnung?",
+        "pl": "Czy na Rostock Hbf obowiązuje teraz ostrzeżenie pogodowe?"
+      }
+    },
+    {
+      "id": "outlook-tomorrow",
+      "needs": null,
+      "texts": {
+        "en": "How punctual will trains be tomorrow, and how good is that forecast?",
+        "de": "Wie pünktlich werden die Züge morgen sein, und wie gut ist diese Vorhersage?",
+        "pl": "Jak punktualne będą jutro pociągi i jak dobra jest ta prognoza?"
+      }
+    },
+    {
+      "id": "signal-failure-duration",
+      "needs": null,
+      "texts": {
+        "en": "How long does a signal failure usually last?",
+        "de": "Wie lange dauert eine Signalstörung normalerweise?",
+        "pl": "Jak długo zwykle trwa awaria sygnalizacji?"
+      }
+    },
+    {
+      "id": "show-station",
+      "needs": null,
+      "texts": {
+        "en": "Show me Berlin Hbf on the map.",
+        "de": "Zeig mir Berlin Hbf auf der Karte.",
+        "pl": "Pokaż mi Berlin Hbf na mapie."
+      }
+    },
+    {
+      "id": "show-delayed-train",
+      "needs": null,
+      "texts": {
+        "en": "Show me the most delayed train on the map.",
+        "de": "Zeig mir den Zug mit der größten Verspätung auf der Karte.",
+        "pl": "Pokaż mi na mapie pociąg z największym opóźnieniem."
+      }
+    },
+    {
+      "id": "ticket-price",
+      "needs": null,
+      "refusal": true,
+      "texts": {
+        "en": "How much is a ticket from Berlin to Munich?",
+        "de": "Was kostet ein Ticket von Berlin nach München?",
+        "pl": "Ile kosztuje bilet z Berlina do Monachium?"
+      }
+    },
+    {
+      "id": "this-train",
+      "needs": "train",
+      "liveOnly": true,
+      "texts": {
+        "en": "How late is this train, and where is it now?",
+        "de": "Wie viel Verspätung hat dieser Zug, und wo ist er gerade?",
+        "pl": "Ile spóźnienia ma ten pociąg i gdzie teraz jest?"
+      }
+    },
+    {
+      "id": "this-station",
+      "needs": "station",
+      "liveOnly": true,
+      "texts": {
+        "en": "What is leaving this station right now?",
+        "de": "Was fährt an diesem Bahnhof gerade ab?",
+        "pl": "Co teraz odjeżdża z tej stacji?"
+      }
+    }
+  ]
+}

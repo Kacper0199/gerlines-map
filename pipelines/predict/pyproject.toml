@@ -1,21 +1,27 @@
 [project]
 name = "gerlines-predict"
 version = "0.1.0"
-description = "GerLines B0 and B1 delay predictions: historical quantile tables and their backtest"
+description = "GerLines delay predictions: B0 and B1 quantile tables, their backtest and the forecast scorer"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.13"
 dependencies = [
+  "gerlines-backfill",
+  "numpy==2.5.4",
   "polars==1.44.2",
 ]
 
 [project.scripts]
 gerlines-predict = "gerlines_predict.cli:main"
 
+[tool.uv.sources]
+gerlines-backfill = { workspace = true }
+
 [tool.ruff]
 extend = "../../pyproject.toml"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR2004"]
+"src/gerlines_predict/outlook/registry.py" = ["E501"]
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14"]

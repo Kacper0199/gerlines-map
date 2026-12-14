@@ -188,6 +188,50 @@ describe("playback routes", () => {
     });
   });
 
+  it("names the trip behind a frame key and the key of a trip, under the revision only", async () => {
+    const out = await cache.scratchDirectory(START);
+    const trip = "3f2b6c1e-8d4a-5b7c-9e0f-1a2b3c4d5e6f";
+    const keyed = await cache.put(
+      {
+        ...(await render(START, END, out)),
+        keys: [
+          [27_000_001, trip],
+          [27_000_002, "0a1b2c3d-4e5f-5a6b-8c7d-9e0f1a2b3c4d"],
+        ],
+      },
+      out,
+    );
+    const base = `/playback/v1/w/${START}/${keyed.revision}`;
+    const byKey = await app().request(`${base}/keys/27000001`);
+    expect(byKey.status).toBe(200);
+    expect(byKey.headers.get("cache-control")).toBe(IMMUTABLE);
+    expect(byKey.headers.get("access-control-allow-origin")).toBe("*");
+    expect(await byKey.json()).toEqual({ data: { key: 27_000_001, tripInstanceId: trip } });
+    const byTrip = await app().request(`${base}/trips/${trip.toUpperCase()}`);
+    expect(byTrip.status).toBe(200);
+    expect(await byTrip.json()).toEqual({ data: { key: 27_000_001, tripInstanceId: trip } });
+    for (const path of [
+      `${base}/keys/27000009`,
+      `${base}/keys/027000001`,
+      `${base}/keys/x`,
+      `${base}/trips/not-a-uuid`,
+      `${base}/trips/11111111-2222-5333-8444-555555555555`,
+      `/playback/v1/w/${START}/ffffffffffff/keys/27000001`,
+    ]) {
+      const response = await app().request(path);
+      expect(response.status, path).toBe(404);
+      expect(await response.text(), path).not.toContain("NO_KEYS");
+    }
+    for (const path of [
+      `/playback/v1/w/${START}/${index.revision}/keys/27000001`,
+      `/playback/v1/w/${START}/${index.revision}/trips/${trip}`,
+    ]) {
+      const response = await app().request(path);
+      expect(response.status, path).toBe(404);
+      expect(((await response.json()) as { error: { code: string } }).error.code).toBe("NO_KEYS");
+    }
+  });
+
   it("starts a render for a missing window when a renderer is given, and says when it is busy", async () => {
     const releases: (() => void)[] = [];
     const slow: RenderWindow = async (start, end, out) => {

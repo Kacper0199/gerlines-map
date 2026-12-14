@@ -1,11 +1,16 @@
+import { type ColorName, colorValue } from "@gerlines/ui/tokens";
 import type { Page } from "@playwright/test";
 import { FIXTURE } from "../support/fixture.ts";
 import { expect, test } from "../support/test.ts";
 
+const rgbOf = (name: ColorName) => {
+  const hex = colorValue(name, "dark");
+  return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+};
 const COLOURS = {
-  ok: [0x7c, 0xc9, 0xb4],
-  reg: [0x5f, 0x97, 0xde],
-  severe: [0xe8, 0x6b, 0xd0],
+  ok: rgbOf("delay-ok"),
+  reg: rgbOf("cat-reg"),
+  severe: rgbOf("delay-severe"),
 } as const;
 type Counts = Record<keyof typeof COLOURS, number>;
 
@@ -51,23 +56,25 @@ test("colour modes recolour the trains, the legend follows, the toggles hide tra
   await app.open({ style: "dark" });
   await app.view(FIXTURE.city.lon, FIXTURE.city.lat, 11.5);
   const colours = page.getByRole("radiogroup", { name: "Train colours" });
-  const legend = page.getByRole("region", { name: "Trains on the map" });
+  const legend = page.getByRole("list", { name: "Trains on the map" });
+  const total = page.locator("[data-slot=now-total] .num");
+  const layers = page.getByRole("button", { name: "Map layers" });
 
   const category = await count(page);
   test.info().annotations.push({ type: "category pixels", description: JSON.stringify(category) });
   expect(category.reg).toBeGreaterThan(20);
   expect(category.ok + category.severe).toBeLessThan(5);
-  await expect(page.getByTestId("delay-legend")).toHaveCount(0);
+  await expect(legend.getByRole("listitem")).toHaveCount(7);
 
   await colours.getByRole("radio", { name: "Delay" }).click({ force: true });
-  await expect(page.getByTestId("delay-legend")).toBeVisible();
+  await expect(legend.locator("[data-entry=ok]")).toBeVisible();
   await expect.poll(async () => (await count(page)).ok).toBeGreaterThan(20);
   const delay = await count(page);
   test.info().annotations.push({ type: "delay pixels", description: JSON.stringify(delay) });
   expect(delay.severe).toBeGreaterThan(3);
   expect(delay.reg).toBeLessThan(5);
 
-  const rows = page.getByTestId("delay-legend").getByRole("listitem");
+  const rows = legend.getByRole("listitem");
   await expect(rows).toHaveCount(6);
   const sum = await rows.evaluateAll((items) =>
     items.reduce(
@@ -76,15 +83,12 @@ test("colour modes recolour the trains, the legend follows, the toggles hide tra
       0,
     ),
   );
-  const stated = Number(
-    (((await legend.textContent()) ?? "").match(/([0-9,]+) total/) as RegExpMatchArray)[1]?.replace(
-      /,/g,
-      "",
-    ),
-  );
+  const stated = Number(((await total.textContent()) ?? "").replace(/[^0-9]/g, ""));
   expect(sum).toBe(stated);
   expect(stated).toBe(FIXTURE.trainCount);
 
+  await layers.click();
+  await page.locator("[data-drawer=layer-labels] h2 button").click();
   await page.getByTestId("label-mode").getByRole("radio", { name: "Line" }).click({ force: true });
   await expect(page.getByText("Zoom in to show the labels")).toBeHidden();
   await page.getByTestId("label-mode").getByRole("radio", { name: "Off" }).click({ force: true });
@@ -92,26 +96,16 @@ test("colour modes recolour the trains, the legend follows, the toggles hide tra
   await page.reload();
   await expect(colours.getByRole("radio", { name: "Delay" })).toBeChecked();
   await app.settle();
-  await page.getByRole("button", { name: "Show on the map" }).click();
+  await layers.click();
 
-  const names = [
-    "ICE and high speed",
-    "IC, EC, FLX",
-    "Night trains",
-    "RE, IRE, MEX",
-    "RB",
-    "S-Bahn",
-    "Foreign trains",
-  ];
-  for (const name of names) await page.getByRole("checkbox", { name }).click();
-  await expect(page.getByRole("checkbox", { name: "S-Bahn" })).toHaveAttribute(
-    "aria-checked",
-    "false",
-  );
+  const names = ["hsr", "ld", "night", "rfast", "reg", "sbahn", "foreign"];
+  const row = (name: string) => page.locator(`[data-slot=layer-row][data-entry=${name}] button`);
+  for (const name of names) await row(name).click();
+  await expect(row("sbahn")).toHaveAttribute("aria-pressed", "false");
   await expect
     .poll(async () => (await count(page)).ok + (await count(page)).severe)
     .toBeLessThan(6);
-  for (const name of names) await page.getByRole("checkbox", { name }).click();
+  for (const name of names) await row(name).click();
   await expect.poll(async () => (await count(page)).ok).toBeGreaterThan(20);
 
   await colours.getByRole("radio", { name: "Category" }).click({ force: true });

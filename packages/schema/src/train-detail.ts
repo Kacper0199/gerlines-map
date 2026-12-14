@@ -80,6 +80,8 @@ export const TrainProvenance = z.object({
   feedObservedAt: instant.nullable(),
   holders: z.array(AttributionHolder).min(1).optional(),
   licence: SourceLicence.optional(),
+  /** True when the detail was rebuilt from the recorded history as of `asOf` (a past instant), not kept live. */
+  recorded: z.boolean().optional(),
 });
 
 export const TrainGeometry = z.object({
@@ -106,6 +108,11 @@ export const VehicleIdentity = z.object({
   source: label,
   /** The catalogue display name of `source`; null when the catalogue has none, absent in older answers. */
   sourceName: label.nullable().optional(),
+  /**
+   * The end date of the fleet rule behind the answer when that rule is carried over past it, until a rule of the new
+   * timetable year replaces it; absent while the rule is in force.
+   */
+  ruleEnded: z.iso.date().optional(),
 });
 
 /** Where the API serves a stored photo copy: photo id, width class and the first 12 hex digits of its SHA-256. */
@@ -224,6 +231,8 @@ export const TrainDetail = z
     progress: TrainProgress,
     stops: z.array(TrainStop).min(2),
     vehicle: VehicleIdentity.nullable(),
+    /** True when `vehicle` is null only because the fleet data did not answer in time; ask again soon. */
+    vehiclePending: z.boolean().optional(),
     photo: TrainPhoto.nullable(),
     forecast: TrainForecast.nullable().optional(),
   })

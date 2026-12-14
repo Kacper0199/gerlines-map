@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { CATEGORY_CODES } from "../router/categories.ts";
 import { fixtureClient, loadPlanFixture } from "../router/fixtures.ts";
-import { foldName, operatorMatcher } from "./filters.ts";
+import { createJourneyFilter, foldName, operatorMatcher } from "./filters.ts";
 import { type JourneyQueryInput, journeyQuerySchema } from "./query.ts";
 import { searchJourneys } from "./service.ts";
 
@@ -190,5 +191,24 @@ describe("operator filter with accents on Frankfurt Hbf to Dresden Hbf without h
     });
     expect(result.removedBy.operator).toBe(2);
     expect(result.journeys.flatMap(lines)).not.toContain("12N");
+  });
+});
+
+describe("createJourneyFilter with excluded router modes", () => {
+  const plan = loadPlanFixture("motis-plan-berlin-muenchen-regional-preset.json");
+
+  it("removes a journey with a leg of an excluded mode as a category removal, and nothing without the rule", () => {
+    const coach = structuredClone(plan.itineraries[0]);
+    if (!coach) throw new Error("fixture has a journey");
+    const leg = coach.legs.find((candidate) => candidate.mode === "REGIONAL_RAIL");
+    if (!leg) throw new Error("fixture journey has a regional train");
+    leg.mode = "COACH";
+    leg.routeType = 201;
+    const options = { categories: CATEGORY_CODES, exclude: [], operators: [], avoidOperators: [] };
+    expect(createJourneyFilter({ ...options, excludeModes: ["COACH"] }).removalReason(coach)).toBe(
+      "category",
+    );
+    expect(createJourneyFilter(options).removalReason(coach)).toBeNull();
+    expect(createJourneyFilter({ ...options, excludeModes: ["COACH"] }).postFilters).toBe(false);
   });
 });

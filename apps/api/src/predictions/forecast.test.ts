@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { TrainDetail } from "@gerlines/schema";
+import { wholeDelayMinutes } from "@gerlines/schema/minutes";
 import { describe, expect, it } from "vitest";
 import { predictionsFromEnv, readPredictionTable } from "./config.ts";
 import { forecastOf } from "./forecast.ts";
@@ -36,6 +37,29 @@ const EVA: Record<string, number> = {
 };
 const evaByPlace = new Map(ICE.stops.map((stop) => [stop.stopPlaceId, EVA[stop.name] ?? null]));
 const evaOf = (id: string) => evaByPlace.get(id) ?? null;
+
+interface RuleRow {
+  readonly seconds: number;
+  readonly minute_shown: number;
+}
+
+const MINUTE_RULE = JSON.parse(
+  readFileSync(
+    join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "..",
+      "..",
+      "pipelines",
+      "predict",
+      "tests",
+      "fixtures",
+      "minute-rule.json",
+    ),
+    "utf8",
+  ),
+) as { readonly rows: readonly RuleRow[] };
 
 function withoutFeed(detail: TrainDetail, indexes?: readonly number[]): TrainDetail {
   const from = detail.progress.lastPassedIndex ?? -1;
@@ -229,14 +253,14 @@ describe("forecastOf", () => {
     ]);
   });
 
-  it("rounds the feed's delay down to whole minutes", () => {
+  it("truncates the feed's delay toward zero to whole minutes", () => {
     const early = ICE.stops.map((stop) =>
       stop.index === 18 ? { ...stop, arrivalDelaySeconds: -30 } : stop,
     );
     const forecast = forecastOf({ ...ICE, stops: early }, new PredictionTable(file()), evaOf);
     expect(forecast?.stops[0]).toMatchObject({
-      expectedDelayMinutes: -1,
-      upperDelayMinutes: 2,
+      expectedDelayMinutes: 0,
+      upperDelayMinutes: 3,
       basis: "feed_plus_spread",
     });
   });
@@ -333,7 +357,7 @@ describe("forecastOf", () => {
     expect(forecastOf({ ...ICE, category: "bus" }, table, evaOf)).toBeNull();
   });
 
-  it("rounds a negative delay down to whole minutes and bands it as on time", () => {
+  it("truncates a negative delay toward zero, bands it as on time and adds the change to the shown start", () => {
     const early = ICE.stops.map((stop) =>
       stop.index === 17 ? { ...stop, departureDelaySeconds: -30 } : stop,
     );
@@ -348,13 +372,140 @@ describe("forecastOf", () => {
       ),
     );
     const forecast = forecastOf(withoutFeed({ ...ICE, stops: early }), table, evaOf);
-    expect(forecast?.fromDelayMinutes).toBe(-1);
+    expect(forecast?.fromDelayMinutes).toBe(0);
     expect(forecast?.stops).toHaveLength(1);
     expect(forecast?.stops[0]).toMatchObject({
       index: 18,
-      expectedDelayMinutes: 0,
-      upperDelayMinutes: 2,
+      expectedDelayMinutes: 1,
+      upperDelayMinutes: 3,
     });
+  });
+});
+
+describe("the forecast's minutes and the scorer's minute rule (D-092)", () => {
+  const table = new PredictionTable(
+    file(
+      {},
+      {
+        train: [],
+        stop: [],
+        category: [0, 1, 2, 3].flatMap((band) =>
+          [0, 1].map((horizon) => ({
+            category: "hsr",
+            band,
+            horizon,
+            runs: 500,
+            median: 1,
+            p80: 3,
+          })),
+        ),
+      },
+    ),
+  );
+
+  function startingAt(seconds: number, feedSeconds: number | null): TrainDetail {
+    const stops = ICE.stops.map((stop) => {
+      if (stop.index === 17) return { ...stop, departureDelaySeconds: seconds };
+      if (stop.index === 18 && feedSeconds !== null)
+        return { ...stop, arrivalDelaySeconds: feedSeconds };
+      return stop;
+    });
+    const detail = { ...ICE, stops };
+    return feedSeconds === null ? withoutFeed(detail) : detail;
+  }
+
+  it.each(MINUTE_RULE.rows)(
+    "starts from $minute_shown min at $seconds s",
+    ({ seconds, minute_shown }) => {
+      expect(forecastOf(startingAt(seconds, null), table, evaOf)?.fromDelayMinutes).toBe(
+        minute_shown,
+      );
+    },
+  );
+
+  it.each(MINUTE_RULE.rows)(
+    "anchors on the feed's $seconds s as $minute_shown min",
+    ({ seconds, minute_shown }) => {
+      const first = forecastOf(startingAt(0, seconds), table, evaOf)?.stops[0];
+      expect(first?.basis).toBe("feed_plus_spread");
+      expect(first?.expectedDelayMinutes).toBe(minute_shown);
+      expect(first?.upperDelayMinutes).toBe(minute_shown + 2);
+    },
+  );
+
+  it("sends no negative zero", () => {
+    const forecast = forecastOf(startingAt(-30, -30), table, evaOf);
+    expect(Object.is(forecast?.fromDelayMinutes, 0)).toBe(true);
+    expect(Object.is(forecast?.stops[0]?.expectedDelayMinutes, 0)).toBe(true);
+  });
+
+  it("adds the change to the start minute it shows, so an early start with no change stays on time (D-145)", () => {
+    const still = new PredictionTable(
+      file(
+        {},
+        {
+          train: [],
+          stop: [],
+          category: [0, 1].map((horizon) => ({
+            category: "hsr",
+            band: 0,
+            horizon,
+            runs: 500,
+            median: 0,
+            p80: 2,
+          })),
+        },
+      ),
+    );
+    const forecast = forecastOf(startingAt(-30, null), still, evaOf);
+    expect(forecast?.fromDelayMinutes).toBe(0);
+    expect(forecast?.stops[0]).toMatchObject({ expectedDelayMinutes: 0, upperDelayMinutes: 2 });
+    const late = forecastOf(startingAt(359, null), table, evaOf);
+    expect(late?.fromDelayMinutes).toBe(5);
+    expect(late?.stops[0]).toMatchObject({ expectedDelayMinutes: 6, upperDelayMinutes: 8 });
+  });
+
+  it("answers as the early-train fixture the web reads says", () => {
+    const fixture = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "..", "..", "test", "fixtures", "early-train-forecasts.json"),
+        "utf8",
+      ),
+    ) as {
+      rows: {
+        seconds: number;
+        fromDelayMinutes: number;
+        expectedDelayMinutes: number;
+        upperDelayMinutes: number;
+      }[];
+    };
+    const still = new PredictionTable(
+      file(
+        {},
+        {
+          train: [],
+          stop: [],
+          category: [0, 1].map((horizon) => ({
+            category: "hsr",
+            band: 0,
+            horizon,
+            runs: 500,
+            median: 0,
+            p80: 2,
+          })),
+        },
+      ),
+    );
+    const served = fixture.rows.map(({ seconds }) => {
+      const forecast = forecastOf(startingAt(seconds, null), still, evaOf);
+      return {
+        seconds,
+        fromDelayMinutes: forecast?.fromDelayMinutes,
+        expectedDelayMinutes: forecast?.stops[0]?.expectedDelayMinutes,
+        upperDelayMinutes: forecast?.stops[0]?.upperDelayMinutes,
+      };
+    });
+    expect(served).toEqual(fixture.rows);
   });
 });
 
@@ -432,7 +583,7 @@ describe("the recorded table sample", () => {
     const b1 = forecastOf(withoutFeed(ICE), table, realEva)?.stops ?? [];
     const anchored = forecastOf(ICE, table, realEva)?.stops ?? [];
     const feedMinutes = new Map(
-      ICE.stops.map((stop) => [stop.index, Math.floor((stop.arrivalDelaySeconds ?? 0) / 60)]),
+      ICE.stops.map((stop) => [stop.index, wholeDelayMinutes(stop.arrivalDelaySeconds ?? 0)]),
     );
     expect(anchored.map((stop) => [stop.index, stop.expectedDelayMinutes])).toEqual([
       [18, 10],

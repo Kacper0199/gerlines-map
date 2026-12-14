@@ -1,4 +1,10 @@
-import { createShapeSample, groundDistance, type Shape, sampleShape } from "@gerlines/geo";
+import {
+  createShapeSample,
+  groundDistance,
+  meanHeight,
+  type Shape,
+  sampleShape,
+} from "@gerlines/geo";
 import { latOf, lonOf } from "../live/geometry.ts";
 import {
   carElevation,
@@ -6,6 +12,7 @@ import {
   type Elevation,
   FLAT,
   gradeAngleDeg,
+  TRACK_HEIGHT_WINDOW_M,
 } from "../map/terrain/elevation.ts";
 import type { Rgb } from "../motion/frame.ts";
 import { type CarModel, LOD_LEVELS } from "./catalog.ts";
@@ -279,8 +286,12 @@ const NO_LAMPS: readonly [number, number] = [LAMP_NONE, LAMP_NONE];
 /** Overhang past an end of the shape, ground metres, that still counts as on the shape. */
 const END_TOLERANCE_M = 1e-6;
 
-/** Samples every bogie pivot of a train into the scratch arrays; true when all are on the shape. */
-function samplePivots(train: CarTrain): boolean {
+/**
+ * Samples every bogie pivot of a train into the scratch arrays; true when all are on the shape. On
+ * the relief a pivot stands at the mean height of the track around it (`heightWindow` metres), as
+ * the train's marker does.
+ */
+function samplePivots(train: CarTrain, heightWindow: number): boolean {
   const { model, shape, headS } = train;
   const offsets = model.consist.bogieOffsets;
   const count = offsets.length;
@@ -294,7 +305,10 @@ function samplePivots(train: CarTrain): boolean {
     hint = sampleShape(shape, headS - (offsets[b] as number), sample, hint);
     pivots[3 * b] = sample.x;
     pivots[3 * b + 1] = sample.y;
-    pivots[3 * b + 2] = sample.z;
+    pivots[3 * b + 2] =
+      heightWindow > 0
+        ? meanHeight(shape, headS - (offsets[b] as number), heightWindow, hint)
+        : sample.z;
     pivotYaws[b] = Math.atan2(sample.tangentY, sample.tangentX) * DEGREES;
     if (sample.beyondEnd > END_TOLERANCE_M) allOn = false;
   }
@@ -339,8 +353,8 @@ function placeCarBody(
  * no track under part of it and is drawn as its chevron instead (D-055; ADR-0001 forbids extending
  * the end segment in a straight line). Leaves the pivots of the train in the scratch arrays.
  */
-export function onShape(train: CarTrain): boolean {
-  return samplePivots(train);
+export function onShape(train: CarTrain, heightWindow = 0): boolean {
+  return samplePivots(train, heightWindow);
 }
 
 /**
@@ -463,9 +477,10 @@ export function writeCars(
   const wanted = new Set<string>();
   const builders = new Map<string, MeshBuilder>();
   const chosen = chooseCarTrains(trains, view, cap);
+  const heightWindow = (view.elevation ?? FLAT).scale === 0 ? 0 : TRACK_HEIGHT_WINDOW_M;
   chosen.sort((a, b) => a.train.key - b.train.key);
   for (const { train } of chosen) {
-    if (!onShape(train)) continue;
+    if (!onShape(train, heightWindow)) continue;
     const { lod, ready } = chooseLod(train, view, wanted);
     const mix = blend ? blend.step(train.key, ready ? 1 : 0) : 1;
     placed.push(train.key);

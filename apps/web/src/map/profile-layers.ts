@@ -194,9 +194,12 @@ export class ProfileLayers {
         beforeId: TRAIN_ANCHOR_LAYER_ID,
         ...extra,
       });
-    const layers: Layer[] = [
-      path("profile-casing", derived.whole, rgba(colorValue("surface", theme), 230), CASING_PX),
-    ];
+    const layers: Layer[] = [];
+    if (derived.whole.length > 0) {
+      layers.push(
+        path("profile-casing", derived.whole, rgba(colorValue("surface", theme), 230), CASING_PX),
+      );
+    }
     const hovered = derived.whole.find((entry) => entry.leg === input.hover);
     if (hovered) {
       let data = derived.hovers.get(hovered.leg);
@@ -206,25 +209,33 @@ export class ProfileLayers {
       }
       layers.push(path("profile-hover", data, rgba(colorValue("ink", theme)), HOVER_PX));
     }
-    layers.push(path("profile-hit", derived.hit, [128, 128, 128, 3], HIT_PX, { pickable: true }));
+    if (derived.hit.length > 0) {
+      layers.push(path("profile-hit", derived.hit, [128, 128, 128, 3], HIT_PX, { pickable: true }));
+    }
     const colour = (entry: { gain: GainClass; toVertex: number }): Rgba =>
       rgba(profileColour(entry.gain, theme), entry.toVertex <= input.vertex ? PASSED_ALPHA : 255);
-    layers.push(
-      path("profile-route", derived.route, colour as never, ROUTE_PX, {
-        pickable: true,
-        updateTriggers: { getColor: [passed, theme] },
-      }),
-    );
+    if (derived.route.length > 0) {
+      layers.push(
+        path("profile-route", derived.route, colour as never, ROUTE_PX, {
+          pickable: true,
+          updateTriggers: { getColor: [passed, theme] },
+        }),
+      );
+    }
     const missingColour = (entry: { toVertex: number }): Rgba =>
       rgba(MISSING_COLOUR[theme], entry.toVertex <= input.vertex ? PASSED_ALPHA : 255);
-    layers.push(
-      path("profile-missing", derived.dashes, missingColour as never, MISSING_PX, {
-        capRounded: false,
-        jointRounded: false,
-        updateTriggers: { getColor: [passedMissing, theme] },
-      }),
-    );
-    if (input.pitched) layers.push(curtainLayer(derived.curtain, input, parameters));
+    if (derived.dashes.length > 0) {
+      layers.push(
+        path("profile-missing", derived.dashes, missingColour as never, MISSING_PX, {
+          capRounded: false,
+          jointRounded: false,
+          updateTriggers: { getColor: [passedMissing, theme] },
+        }),
+      );
+    }
+    if (input.pitched && derived.curtain.length > 0) {
+      layers.push(curtainLayer(derived.curtain, input, parameters));
+    }
     return layers;
   }
 }
@@ -280,7 +291,7 @@ function assemble(input: ProfileLayerInput, bucket: number): AssembledLeg[] {
     const from = stops[index] as number;
     const to = stops[index + 1] as number;
     const line = legPath(path, heights, from, to, input.lift, SPACING_PX * mpp);
-    const measure = legMeasure(leg, input.overlay.quantile);
+    const measure = legMeasure(leg);
     return {
       leg: { ...leg, fromVertex: from, toVertex: to },
       measure,

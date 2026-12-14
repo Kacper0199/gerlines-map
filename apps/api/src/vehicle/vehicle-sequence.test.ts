@@ -33,6 +33,7 @@ function client(
     userAgent: "gerlines-test/0.0.0 (+https://example.org)",
     fetch: fetcher,
     now: () => clock.t,
+    elapsed: () => clock.t,
     sleep: async (ms) => {
       clock.t += ms;
     },

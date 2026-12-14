@@ -3,17 +3,25 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { changeLocale } from "@gerlines/i18n";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { boundForPanels } from "../../../test/helpers/load.ts";
 import { usePlaybackStore } from "../../playback/store.ts";
+import { resetPanelStore } from "../../state/panel-store.ts";
+import { resetPlaceStore, usePlaceStore } from "../../state/place-store.ts";
+import { useSideStore } from "../../state/side-store.ts";
 import { initialState, useAppStore } from "../../state/store.ts";
-import { BESIDE_ZOOM_COLUMN, DesktopShell } from "./DesktopShell.tsx";
+import { DesktopShell } from "./DesktopShell.tsx";
 
-const MEASURED_CLEARANCE = "pb-[calc(var(--gl-live-bar-h,var(--gl-target))+var(--gl-s3))]";
+boundForPanels();
 
 beforeEach(async () => {
-  await changeLocale("en");
+  await changeLocale("en", { persist: false });
   useAppStore.setState(initialState());
+  resetPanelStore();
+  resetPlaceStore();
+  useSideStore.getState().setSide("explore");
   vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
   vi.stubGlobal(
     "matchMedia",
@@ -27,256 +35,152 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function leftColumn(container: HTMLElement): HTMLElement {
-  return container.querySelector(".col-start-1.row-start-1") as HTMLElement;
-}
+const slot = (name: string) => document.querySelector(`[data-slot=${name}]`) as HTMLElement | null;
 
-describe("DesktopShell bottom row", () => {
-  function stubCompact(compact: boolean) {
-    vi.stubGlobal(
-      "matchMedia",
-      (query: string) =>
-        ({
-          matches: compact,
-          media: query,
-          addEventListener() {},
-          removeEventListener() {},
-        }) as never,
-    );
-  }
-  const row = (container: HTMLElement) =>
-    container.querySelector("[data-slot=bottom-row]") as HTMLElement;
-  const bar = (container: HTMLElement) =>
-    container.querySelector("[data-slot=live-bar]") as HTMLElement;
-
-  it("keeps the live bar clear of the attribution card above compact sizes: capped, and from 1280 px centred only while the free side keeps the card's room", () => {
-    stubCompact(false);
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    expect(bar(container).className.split(" ")).toContain("max-w-[calc(100vw-426px)]");
-    expect(row(container).className.split(" ")).toContain(
-      "min-[1280px]:grid-cols-[minmax(0,1fr)_auto_minmax(24.625rem,1fr)]",
-    );
-  });
-
-  it("only leaves room for the zoom column on a compact screen, where the attribution is a button", () => {
-    stubCompact(true);
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    expect(bar(container).className.split(" ")).toContain(BESIDE_ZOOM_COLUMN);
-    expect(row(container).className.split(" ")).toContain(
-      "min-[1280px]:grid-cols-[minmax(0,1fr)_auto_minmax(3.5rem,1fr)]",
-    );
-  });
-});
-
-describe("DesktopShell left column", () => {
-  it("runs under the live bar, down to the bottom of the grid, while no timeline is open", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-
-    const classes = leftColumn(container).className.split(" ");
-    expect(classes).toContain("row-end-3");
-    expect(classes.some((name) => name.startsWith("row-span-"))).toBe(false);
-  });
-
-  it("stops above the timeline below 1040 px while it is open, runs beside it from 1040 to 1279 px and from 1650 px, and never uses a row span that would drop its start row", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-
-    const classes = leftColumn(container).className.split(" ");
-    expect(classes).toContain("row-end-2");
-    expect(classes).toContain("min-[1040px]:max-[1279px]:row-end-3");
-    expect(classes).toContain("min-[1650px]:row-end-3");
-    expect(classes.some((name) => /(^|:)row-span-/.test(name))).toBe(false);
-  });
-
-  it("stops above the whole bottom stack from 1280 to 1649 px while the timeline is open, where the centred timeline lies under the column's lower right", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-
-    const classes = leftColumn(container).className.split(" ");
-    expect(classes).not.toContain("min-[1040px]:row-end-3");
-    expect(classes).not.toContain("min-[1280px]:row-end-3");
-    expect(classes.filter((name) => name.endsWith("row-end-3"))).toEqual([
-      "min-[1040px]:max-[1279px]:row-end-3",
-      "min-[1650px]:row-end-3",
+describe("DesktopShell", () => {
+  it("is one side panel under the switch, with the page's one h1 naming the product", () => {
+    render(<DesktopShell onZoom={() => undefined} />);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([
+      "GerLines",
     ]);
+    const column = slot("left-column") as HTMLElement;
+    expect([...column.children].map((child) => child.getAttribute("data-slot"))).toEqual([
+      "side-switch",
+      "side-panel",
+    ]);
+    expect(document.querySelectorAll("[data-slot=side-panel]")).toHaveLength(1);
+    expect(slot("legend-card")).toBeNull();
+    expect(slot("style-picker")).toBeNull();
   });
 
-  it("stops above the live bar below 1040 px while a playback runs with the timeline closed, since the bar may wrap into two rows", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    act(() =>
-      usePlaybackStore.setState({
-        panelOpen: false,
-        state: {
-          phase: "playing",
-          playing: true,
-          position: 1,
-          speed: 1,
-          windowStart: 0,
-          windowEnd: 3600,
-          error: null,
-          notice: null,
-        },
-      }),
-    );
-
-    const classes = leftColumn(container).className.split(" ");
-    expect(classes).toContain("row-end-2");
-    expect(classes).toContain("min-[1040px]:max-[1279px]:row-end-3");
-  });
-});
-
-describe("DesktopShell left column under a bar that wraps", () => {
-  type Observed = { callback: () => void; targets: Element[] };
-  let observers: Observed[];
-
-  beforeEach(() => {
-    observers = [];
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        record: Observed;
-        constructor(callback: () => void) {
-          this.record = { callback, targets: [] };
-          observers.push(this.record);
-        }
-        observe(target: Element) {
-          this.record.targets.push(target);
-        }
-        disconnect() {
-          this.record.targets = [];
-        }
-        unobserve() {}
-      },
-    );
+  it("ties the switch to the panel as tabs to their panel", () => {
+    render(<DesktopShell onZoom={() => undefined} />);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toBe(slot("side-panel"));
+    const explore = screen.getByRole("tab", { name: "Explore" });
+    expect(explore.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.getAttribute("aria-labelledby")).toBe(explore.id);
   });
 
-  const root = (container: HTMLElement) => container.firstElementChild as HTMLElement;
-  const bar = (container: HTMLElement) =>
-    container.querySelector("[data-slot=live-bar]") as HTMLElement;
-  function resizeBar(container: HTMLElement, height: number) {
-    const element = bar(container);
-    element.getBoundingClientRect = () => ({ height }) as DOMRect;
-    act(() => {
-      for (const observer of observers) {
-        if (observer.targets.includes(element)) observer.callback();
-      }
+  it("writes the panel width as one custom property, 360 px up to 1100 px wide, in literal classes Tailwind can find", () => {
+    const source = readFileSync(resolve(import.meta.dirname, "DesktopShell.tsx"), "utf8");
+    expect(source).toContain("[--gl-panel-w:400px]");
+    expect(source).toContain("max-[1100px]:[--gl-panel-w:360px]");
+    const { container } = render(<DesktopShell onZoom={() => undefined} />);
+    const column = container.querySelector("[data-slot=left-column]") as HTMLElement;
+    expect(column.className).toContain("w-(--gl-panel-w)");
+    expect(column.className).toContain("left-3");
+    expect(column.className).toContain("top-3");
+  });
+
+  it("keeps Explore mounted behind the assistant and brings it back when a card opens", () => {
+    render(<DesktopShell onZoom={() => undefined} />);
+    const home = slot("panel-home");
+    act(() => useSideStore.getState().setSide("assistant"));
+    expect(slot("assistant-panel")).toBeTruthy();
+    expect(slot("panel-home")).toBe(home);
+    expect((home?.closest(".hidden") ?? null) !== null).toBe(true);
+    act(() => usePlaceStore.getState().markStationMissing("8000207", "not-found"));
+    expect(useSideStore.getState().side).toBe("explore");
+    expect(screen.getByText("Station not found")).toBeTruthy();
+  });
+
+  it("opens the layers card from the layers button and closes it from its own button, focus back on the layers button", async () => {
+    const user = userEvent.setup();
+    render(<DesktopShell onZoom={() => undefined} />);
+    const button = screen.getByRole("button", { name: "Map layers" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(slot("layers-card")).toBeNull();
+    await user.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const card = await waitFor(() => {
+      const found = slot("layers-card");
+      if (found === null) throw new Error("the layers card has not loaded");
+      return found;
     });
-  }
-
-  it("pads the column by the measured height of the bar, so a bar of two rows is never drawn over its content", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-
-    expect(leftColumn(container).className.split(" ")).toContain(MEASURED_CLEARANCE);
-    resizeBar(container, 86);
-    expect(root(container).style.getPropertyValue("--gl-live-bar-h")).toBe("86px");
-    resizeBar(container, 44);
-    expect(root(container).style.getPropertyValue("--gl-live-bar-h")).toBe("44px");
+    expect(button.getAttribute("aria-controls")).toBe(card.id);
+    expect(screen.getByRole("heading", { level: 2, name: "Map layers" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Close the layers" }));
+    expect(slot("layers-card")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(button));
   });
 
-  it("writes the variant class out whole in the source, since Tailwind only generates classes it finds as literal strings", () => {
-    const source = readFileSync(
-      resolve(process.cwd(), "src/components/shell/DesktopShell.tsx"),
-      "utf8",
-    );
-
-    expect(source).toContain(`min-[1040px]:max-[1279px]:${MEASURED_CLEARANCE}`);
-    expect(source).toContain(`min-[1650px]:${MEASURED_CLEARANCE}`);
-    expect(source).toContain(` ${MEASURED_CLEARANCE}`);
+  it("offers the language and the settings as two buttons, the language one press away", async () => {
+    const user = userEvent.setup();
+    render(<DesktopShell onZoom={() => undefined} />);
+    const settings = screen.getByRole("button", { name: "Settings" });
+    expect(settings.getAttribute("data-slot")).toBe("settings-button");
+    await user.click(screen.getByRole("button", { name: "Language, EN" }));
+    await user.click(await screen.findByRole("button", { name: "Deutsch" }));
+    await waitFor(() => expect(document.documentElement.lang).toBe("de-DE"));
+    expect(screen.getByRole("button", { name: "Sprache, DE" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Einstellungen" })).toBeTruthy();
   });
 
-  it("measures the bar it is given and removes the variable and the observer when the shell goes", () => {
-    const { container, unmount } = render(<DesktopShell onZoom={() => {}} />);
-    const element = root(container);
-    resizeBar(container, 60);
-    expect(element.style.getPropertyValue("--gl-live-bar-h")).toBe("60px");
-
-    unmount();
-
-    expect(element.style.getPropertyValue("--gl-live-bar-h")).toBe("");
-    expect(observers.every((observer) => observer.targets.length === 0)).toBe(true);
-  });
-
-  it("observes the border box, so a padding change at a constant content height still updates the variable", () => {
-    const options: unknown[] = [];
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(_callback: () => void) {}
-        observe(_target: Element, option?: unknown) {
-          options.push(option);
-        }
-        disconnect() {}
-        unobserve() {}
-      },
-    );
-    render(<DesktopShell onZoom={() => {}} />);
-
-    expect(options).toContainEqual({ box: "border-box" });
-  });
-
-  it("keeps the measured padding from 1040 px while a playback runs, where the timeline sits beside the card slot", () => {
-    const { container } = render(<DesktopShell onZoom={() => {}} />);
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-
-    const classes = leftColumn(container).className.split(" ");
-    expect(classes).toContain("min-[1040px]:max-[1279px]:row-end-3");
-    expect(classes).toContain(`min-[1040px]:max-[1279px]:${MEASURED_CLEARANCE}`);
-    expect(classes).toContain(`min-[1650px]:${MEASURED_CLEARANCE}`);
+  it("zooms and faces north from the map buttons", async () => {
+    const user = userEvent.setup();
+    const onZoom = vi.fn();
+    const onNorth = vi.fn();
+    render(<DesktopShell onZoom={onZoom} onNorth={onNorth} />);
+    await user.click(screen.getByRole("button", { name: "Zoom in" }));
+    await user.click(screen.getByRole("button", { name: "Zoom out" }));
+    await user.click(screen.getByRole("button", { name: "Reset the view to north up" }));
+    expect(onZoom.mock.calls).toEqual([[1], [-1]]);
+    expect(onNorth).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("DesktopShell attribution beside an open timeline", () => {
-  function stubWidth({ compact, narrow }: { compact: boolean; narrow: boolean }) {
-    vi.stubGlobal(
-      "matchMedia",
-      (query: string) =>
-        ({
-          matches: query.includes("1100px") ? compact : query.includes("1280px") ? narrow : false,
-          media: query,
-          addEventListener() {},
-          removeEventListener() {},
-        }) as never,
-    );
+describe("LayersCard", () => {
+  async function openCard() {
+    const user = userEvent.setup();
+    render(<DesktopShell onZoom={() => undefined} />);
+    await user.click(screen.getByRole("button", { name: "Map layers" }));
+    await screen.findByRole("heading", { level: 2, name: "Map layers" });
+    return user;
   }
-  const infoButton = () => screen.queryByRole("button", { name: /^(Show|Hide) data sources$/ });
 
-  it("keeps the credits open at 1101 to 1279 px while no timeline is open", () => {
-    stubWidth({ compact: false, narrow: true });
-    render(<DesktopShell onZoom={() => {}} />);
-
-    expect(infoButton()).toBeNull();
-    expect(screen.getByRole("link", { name: "DELFI" })).toBeTruthy();
+  it("takes the focus when its button opens it and gives it back on Escape", async () => {
+    const user = await openCard();
+    const heading = screen.getByRole("heading", { level: 2, name: "Map layers" });
+    expect(document.activeElement).toBe(heading);
+    await user.keyboard("{Escape}");
+    expect(slot("layers-card")).toBeNull();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Map layers" })),
+    );
   });
 
-  it("folds them to the info button while the timeline is open at 1101 to 1279 px, since the card would hide the Hour select", () => {
-    stubWidth({ compact: false, narrow: true });
-    render(<DesktopShell onZoom={() => {}} />);
-
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-    expect(infoButton()?.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("link", { name: "DELFI" })).toBeNull();
-
-    act(() => usePlaybackStore.setState({ panelOpen: false }));
-    expect(infoButton()).toBeNull();
-    expect(screen.getByRole("link", { name: "DELFI" })).toBeTruthy();
+  it("offers the four map styles and switches the style and the theme", async () => {
+    const user = await openCard();
+    const card = slot("layers-card") as HTMLElement;
+    const light = Array.from(card.querySelectorAll("button")).find(
+      (button) => button.textContent === "Light",
+    ) as HTMLElement;
+    await user.click(light);
+    expect(useAppStore.getState().mapStyle).toBe("light");
+    expect(useAppStore.getState().theme).toBe("light");
   });
 
-  it("folds them on a compact screen too (1040 to 1100 px) the moment the timeline opens, without waiting for the timer", () => {
-    stubWidth({ compact: true, narrow: true });
-    render(<DesktopShell onZoom={() => {}} />);
-    expect(screen.getByRole("link", { name: "DELFI" })).toBeTruthy();
-
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-
-    expect(screen.queryByRole("link", { name: "DELFI" })).toBeNull();
-    expect(infoButton()?.getAttribute("aria-expanded")).toBe("false");
+  it("hides and shows a category with its row and counts the shown ones", async () => {
+    const user = await openCard();
+    const trains = document.querySelector("[data-drawer=layer-trains]") as HTMLElement;
+    expect(trains.querySelector("h2")?.textContent).toContain("7 of 7");
+    const row = Array.from(trains.querySelectorAll("li button")).find((button) =>
+      button.textContent?.startsWith("RB"),
+    ) as HTMLElement;
+    await user.click(row);
+    expect(useAppStore.getState().hiddenCategories).toEqual(["reg"]);
+    expect(row.getAttribute("aria-pressed")).toBe("false");
+    expect(trains.querySelector("h2")?.textContent).toContain("6 of 7");
   });
 
-  it("leaves the credits open from 1280 px, where the timeline sits in the middle track clear of the corner", () => {
-    stubWidth({ compact: false, narrow: false });
-    render(<DesktopShell onZoom={() => {}} />);
-
-    act(() => usePlaybackStore.setState({ panelOpen: true }));
-    expect(infoButton()).toBeNull();
+  it("sets the train labels and hints to zoom in while the map is too far out", async () => {
+    const user = await openCard();
+    const head = Array.from(document.querySelectorAll("[data-drawer=layer-labels] h2 button"))[0];
+    await user.click(head as HTMLElement);
+    const group = screen.getByRole("radiogroup", { name: "Train labels" });
+    await user.click(Array.from(group.querySelectorAll("input"))[1] as HTMLElement);
+    expect(useAppStore.getState().labelMode).toBe("line");
+    expect(group.parentElement?.querySelector("[role=status]")?.textContent).not.toBe("");
   });
 });

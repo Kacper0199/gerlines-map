@@ -6,29 +6,36 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./causes": "./src/signals/causes.ts",
+    "./openboards": "./src/signals/board/live-openboards.ts",
+    "./place-lint": "./src/signals/place-lint.ts"
   },
   "scripts": {
     "build": "rolldown --config rolldown.config.mjs",
     "db-apis": "node --env-file-if-exists=../../.env src/db-apis/cli.ts",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "recorder": "node --env-file-if-exists=../../.env src/cli.ts",
     "recorder:status": "node --env-file-if-exists=../../.env src/cli.ts status",
     "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "node --env-file-if-exists=../../.env node_modules/vitest/vitest.mjs run --test-timeout=120000 --hook-timeout=120000 integration",
     "typecheck": "tsc",
-    "realtime": "node --env-file-if-exists=../../.env src/realtime/cli.ts"
+    "realtime": "node --env-file-if-exists=../../.env src/realtime/cli.ts",
+    "signals": "node --env-file-if-exists=../../.env --max-old-space-size=1024 src/signals/cli.ts",
+    "signals:link": "node --env-file-if-exists=../../.env --max-old-space-size=1536 src/signals/cli.ts link"
   },
   "dependencies": {
     "@gerlines/db": "workspace:*",
     "@gerlines/schema": "workspace:*",
-    "kysely": "catalog:"
+    "kysely": "catalog:",
+    "ws": "8.23.0"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@gerlines/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
+    "@types/ws": "8.18.2",
     "pg": "catalog:",
     "rolldown": "catalog:",
     "typescript": "catalog:",

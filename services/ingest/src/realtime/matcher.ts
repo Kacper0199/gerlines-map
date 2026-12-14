@@ -34,13 +34,6 @@ export interface MatchedTrip {
   readonly unplacedStops: number;
 }
 
-export interface AddedRun {
-  readonly instanceId: string;
-  readonly serviceDate: string;
-  readonly stopPlaces: readonly string[];
-  readonly scheduled: readonly { arrival: number | null; departure: number | null }[];
-}
-
 export interface UnmatchedTrip {
   readonly kind: "unmatched";
   readonly reason: string;
@@ -54,6 +47,21 @@ export interface OutOfScope {
 }
 
 export type MatchOutcome = MatchedTrip | UnmatchedTrip | OutOfScope;
+
+/**
+ * How the IRIS match chose its run among the trains it weighed: the only one calling at a known stop within the
+ * tolerance, the one calling at more of them, or, among trains calling at as many, the one of the kind IRIS names.
+ */
+export type IrisDecision = "only_candidate" | "more_stops" | "kind";
+
+/** The IRIS match of one trip for every category, with the trains it weighed (ADR-0015). */
+export interface IrisMatch {
+  readonly outcome: MatchOutcome;
+  /** Trains other than the chosen one that the match weighed: each calls at a known stop within a minute. */
+  readonly competitors: number;
+  /** How the run was chosen; null when nothing matched. */
+  readonly decidedBy: IrisDecision | null;
+}
 
 /** Country of each neighbour feed, for train number matches. */
 const SOURCE_COUNTRY: Record<string, string> = {
@@ -614,18 +622,52 @@ export class Matcher {
   }
 
   /**
+   * The IRIS match for every category, with each stop of `observation.stops` placed on the run: the link of IRIS
+   * notices to trains (ADR-0015). The caller passes every IRIS stop of the trip in `stops`, in IRIS order, also those
+   * without a change. Stop events keep `match`, which leaves runs outside hsr, ld and night out (D-041).
+   */
+  matchIrisEveryCategory(observation: TripObservation): IrisMatch {
+    const { outcome, weighed } = this.irisMatch(observation);
+    const best = new Map<string, number>();
+    for (const { run, fits } of weighed) {
+      best.set(run.instanceId, Math.max(best.get(run.instanceId) ?? 0, fits));
+    }
+    if (outcome.kind !== "matched") return { outcome, competitors: best.size, decidedBy: null };
+    const chosen = best.get(outcome.run.instanceId) ?? 0;
+    best.delete(outcome.run.instanceId);
+    const most = Math.max(0, ...best.values());
+    const decidedBy: IrisDecision =
+      best.size === 0 ? "only_candidate" : chosen > most ? "more_stops" : "kind";
+    return {
+      outcome: { ...outcome, ...this.place(outcome.run, observation, outcome.method) },
+      competitors: best.size,
+      decidedBy,
+    };
+  }
+
+  private matchIris(observation: TripObservation): MatchOutcome {
+    return this.irisMatch(observation).outcome;
+  }
+
+  /**
    * By train number on its start day or the day before, where the run calls at half of the planned
    * stops within a minute of IRIS's planned time; else by planned stops and times among runs with no
    * other number (two stops and three in four of them). One stop is enough only for exactly one run
    * of the kind IRIS names calling there then: for a train without a number of the long distance kind
    * IRIS files it under, for a numbered one of the category its label names (ICE an hsr run, FLX an
-   * ld run). Runs of the kind IRIS names win a tie.
+   * ld run). Runs of the kind IRIS names win a tie. `weighed` holds every run of the step that decided,
+   * with the planned stops each calls at.
    */
-  private matchIris(observation: TripObservation): MatchOutcome {
+  private irisMatch(observation: TripObservation): {
+    outcome: MatchOutcome;
+    weighed: readonly IrisFit[];
+  } {
     const day = observation.startDate;
-    if (!day) return unmatched(observation, "no_start_date");
+    if (!day) return { outcome: unmatched(observation, "no_start_date"), weighed: [] };
     const stops = this.plannedStops(observation);
-    if (stops.length === 0) return unmatched(observation, "no_planned_stop_known");
+    if (stops.length === 0) {
+      return { outcome: unmatched(observation, "no_planned_stop_known"), weighed: [] };
+    }
     const table = this.forServiceDate(day);
     const number = normalizeTrainNumber(observation.trainNumber);
     if (number !== null) {
@@ -633,23 +675,31 @@ export class Matcher {
         const byKey = table.runsOn(date);
         return table.tripsWithNumber(number).flatMap((trip) => byKey.get(trip.tripKey) ?? []);
       });
-      const fitting = this.irisFits(runs, stops).filter((fit) => fit.fits * 2 >= stops.length);
-      if (fitting.length > 0) return this.irisChoice(observation, fitting, table, "train_number");
+      const weighed = this.irisFits(runs, stops);
+      const fitting = weighed.filter((fit) => fit.fits * 2 >= stops.length);
+      if (fitting.length > 0) {
+        const outcome = this.irisChoice(observation, fitting, table, "train_number");
+        return { outcome, weighed };
+      }
     }
     const single = stops.length === 1 && this.irisSingleStopRule(observation, number) !== null;
     const needed = single ? 1 : Math.max(2, Math.ceil(0.75 * stops.length));
-    const fitting = this.irisFits(this.irisRunsNear(table, stops, number), stops).filter(
+    const weighed = this.irisFits(this.irisRunsNear(table, stops, number), stops);
+    const fitting = weighed.filter(
       (fit) =>
         fit.fits >= needed && (!single || this.irisSingleStopFits(observation, number, fit.run)),
     );
-    if (fitting.length > 0) return this.irisChoice(observation, fitting, table, "stops_and_times");
+    if (fitting.length > 0) {
+      const outcome = this.irisChoice(observation, fitting, table, "stops_and_times");
+      return { outcome, weighed };
+    }
     const reason =
       number === null
         ? "no_timetable_candidate"
         : table.tripsWithNumber(number).length > 0
           ? "train_number_times_differ"
           : "train_number_not_in_timetable";
-    return unmatched(observation, reason, { knownStops: stops.length });
+    return { outcome: unmatched(observation, reason, { knownStops: stops.length }), weighed };
   }
 
   /** Runs calling at a planned stop around its planned time that carry no other train number. */

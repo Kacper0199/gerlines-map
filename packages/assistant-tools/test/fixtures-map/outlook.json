@@ -1,0 +1,289 @@
+{
+  "available": true,
+  "reason": null,
+  "model": {
+    "id": "network-outlook",
+    "version": 1,
+    "kind": "outlook",
+    "title": "The network's day ahead: the share of rail arrivals under 6 minutes late",
+    "state": "may_be_shown",
+    "sentence": "On 185 days from 2026-03-27 to 2026-09-27, each forecast made from the days before it in piebro's collection of DB's final delays, the day-ahead forecast of the share of Germany's observed rail arrivals under 6 minutes late was off by 1.3 points on average, against 2.2 for the same weekday a week earlier (difference -0.9, 95 % interval -1.3 to -0.6), and its 8 in 10 range held the outcome on 81.6 % of the days; on the four weeks after, kept out of every choice, it held 64.3 % (28 days), under the 80 % it names. The same recipe on Bahn-Vorhersage's arrivals of 2025 was off by 1.6 against 2.4 points on 320 days. Two days ahead only long-distance trains passed every check; further ahead nothing passed and nothing is shown. The share is of arrivals as DB's own system last reported them, at DB stations, not of independently measured arrivals. The newest forecast starts from 2026-10-31, the last day of the collection we hold.",
+    "labels": null,
+    "method": { "document": "docs/forecasting.md", "section": "15. Outlooks from history" },
+    "window": { "firstDay": "2024-01-02", "lastDay": "2026-10-31" },
+    "inputs": [
+      {
+        "id": "piebro-deutsche-bahn-data",
+        "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+        "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+        "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+        "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data"
+      },
+      {
+        "id": "bahn-vorhersage",
+        "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+        "licence": { "id": "ODbL-1.0", "url": "https://opendatacommons.org/licenses/odbl/1-0/" },
+        "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+        "link": "https://mobilithek.info/offers/938616012299546624"
+      }
+    ],
+    "gates": [
+      {
+        "id": "beats_seasonal_naive",
+        "result": "passed",
+        "rule": "the mean absolute error of the median against the seasonal naive forecast (the same weekday one or two weeks earlier), paired by day on at least 30 days: the whole 95 % Newey-West interval of the difference below zero"
+      },
+      {
+        "id": "fan_beats_naive_fan",
+        "result": "passed",
+        "rule": "the weighted interval score of the fan (central 50, 80 and 90 % intervals) against the seasonal naive fan, paired by day: the whole 95 % interval of the difference below zero"
+      }
+    ],
+    "shows": [
+      "DE.outlook.germany.1",
+      "DE.outlook.long_distance.1",
+      "DE.outlook.long_distance.2",
+      "DE.outlook.regional.1",
+      "DE.outlook.sbahn.1"
+    ],
+    "artefact": {
+      "path": "network-outlook/v1/network-outlook.json",
+      "format": "gerlines-network-outlook",
+      "formatVersion": 1,
+      "sha256": "3817d0dc8e33482d2e374e99801b6623ea8c03ad8cdc31212bb64617857fea93",
+      "evidence": [
+        {
+          "file": "network/report.json",
+          "sha256": "5c00aeac9098a6bf055c99526d95e67915edc3391a0ec0a06257d1dbf870ea96"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "piebro-deutsche-bahn-data",
+      "name": "DB Timetables (IRIS) final delays, as collected by piebro on Hugging Face",
+      "licence": { "id": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/" },
+      "attribution": "Deutsche Bahn train data, collected and processed by piebro, data from Deutsche Bahn",
+      "link": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+      "display": "show",
+      "newestKnownAt": null
+    },
+    {
+      "id": "bahn-vorhersage",
+      "name": "Bahn-Vorhersage dataset, parsed train delays with the feed's forecasts",
+      "licence": { "id": "ODbL-1.0", "url": "https://opendatacommons.org/licenses/odbl/1-0/" },
+      "attribution": "Bahn-Vorhersage, Deutsche Bahn, OpenStreetMap, Trainline, DELFI",
+      "link": "https://mobilithek.info/offers/938616012299546624",
+      "display": "show",
+      "newestKnownAt": null
+    }
+  ],
+  "artefact": {
+    "format": "gerlines-network-outlook",
+    "formatVersion": 1,
+    "sha256": "3817d0dc8e33482d2e374e99801b6623ea8c03ad8cdc31212bb64617857fea93",
+    "inputs": [
+      {
+        "file": "network/report.json",
+        "sha256": "5c00aeac9098a6bf055c99526d95e67915edc3391a0ec0a06257d1dbf870ea96"
+      }
+    ]
+  },
+  "at": "2026-11-13T16:00:00.000Z",
+  "tomorrow": { "day": "2026-11-14", "horizon": 14, "reason": "not_shown" },
+  "quantiles": [0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95],
+  "series": {
+    "source": "piebro-deutsche-bahn-data",
+    "firstDay": "2025-11-03",
+    "lastDay": "2026-10-31",
+    "share": "observed rail arrivals under 6 minutes late over observed rail arrivals, by the Berlin day of the planned arrival"
+  },
+  "worseThanUsualPoints": 0.05,
+  "entities": [
+    {
+      "id": "germany",
+      "lastObserved": { "day": "2026-10-31", "share": 0.8782, "arrivals": 376190 },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": null,
+          "usual": 0.8919,
+          "quantiles": [0.8796, 0.8843, 0.8918, 0.8987, 0.9055, 0.9131, 0.9168],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "failed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0127,
+            "maeNaive": 0.0221,
+            "skill": 0.425,
+            "coverage80": 0.816
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 2,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_distance",
+      "lastObserved": { "day": "2026-10-31", "share": 0.5835, "arrivals": 7193 },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": { "chance": 0.057, "threshold": 0.5409 },
+          "usual": 0.5909,
+          "quantiles": [0.5391, 0.5586, 0.5883, 0.6156, 0.6515, 0.6855, 0.7083],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "passed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0393,
+            "maeNaive": 0.0668,
+            "skill": 0.412,
+            "coverage80": 0.843
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 3,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "not_enough_data",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "regional",
+      "lastObserved": { "day": "2026-10-31", "share": 0.8522, "arrivals": 176763 },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": null,
+          "usual": 0.8573,
+          "quantiles": [0.8453, 0.8498, 0.859, 0.8681, 0.876, 0.8857, 0.8923],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "failed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0147,
+            "maeNaive": 0.0229,
+            "skill": 0.357,
+            "coverage80": 0.805
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 2,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "not_enough_data",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sbahn",
+      "lastObserved": { "day": "2026-10-31", "share": 0.9131, "arrivals": 192234 },
+      "today": null,
+      "tomorrow": null,
+      "horizons": [
+        {
+          "horizon": 1,
+          "targetDay": "2026-11-01",
+          "dayType": "sunday",
+          "worseThanUsual": null,
+          "usual": 0.9367,
+          "quantiles": [0.9218, 0.9246, 0.9312, 0.939, 0.9451, 0.9495, 0.9531],
+          "shown": true,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "passed",
+            "worse_than_usual": "failed"
+          },
+          "scores": {
+            "days": 185,
+            "window": ["2026-03-27", "2026-09-27"],
+            "maeModel": 0.0138,
+            "maeNaive": 0.0236,
+            "skill": 0.417,
+            "coverage80": 0.805
+          }
+        }
+      ],
+      "notShown": [
+        {
+          "horizon": 2,
+          "gates": {
+            "beats_seasonal_naive": "passed",
+            "fan_beats_naive_fan": "passed",
+            "fan_coverage": "passed",
+            "same_sign_archive_2025": "passed",
+            "untouched": "failed",
+            "worse_than_usual": "failed"
+          }
+        }
+      ]
+    }
+  ]
+}

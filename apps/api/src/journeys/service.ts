@@ -9,8 +9,14 @@ import type {
   LegRun,
 } from "@gerlines/schema/journeys";
 import { normalizePlatform } from "@gerlines/schema/platform";
+import { routeProduct } from "@gerlines/schema/products";
 import { serviceInstant } from "@gerlines/schema/service-day";
-import { CATEGORY_CODES, categoryOfLeg, transitModesFor } from "../router/categories.ts";
+import {
+  CATEGORY_CODES,
+  type CategoryCode,
+  categoryOfLeg,
+  transitModesFor,
+} from "../router/categories.ts";
 import {
   type MotisItinerary,
   type MotisLeg,
@@ -22,15 +28,24 @@ import {
   RouterRejectedError,
   RouterUnavailableError,
 } from "../router/motis.ts";
-import type { TripRunMatch } from "../search/records.ts";
+import { isReplacementBus } from "../router/replacement-bus.ts";
+import type { TripProductMatch, TripRunMatch } from "../search/records.ts";
 import { createJourneyFilter, isStreetLeg, type JourneyFilter } from "./filters.ts";
 import { legGeometryOf } from "./geometry.ts";
+import { preferFast, presetCategories, presetDroppedModes, presetTransitModes } from "./presets.ts";
 import type { JourneyQuery } from "./query.ts";
-import { defaultSort, rankJourneys } from "./rank.ts";
+import { defaultSort, RANKINGS, rankJourneys } from "./rank.ts";
+import { type ReliabilityLookup, withReliability } from "./reliable.ts";
+import { type ViaAsk, viaVisits } from "./via.ts";
 
 const BASE_ITINERARIES = 5;
 const FILTERED_ITINERARIES = 12;
 export const MAX_ROUTER_CALLS = 3;
+/**
+ * A via search gives up after 8 s instead of the 20 s plan timeout: the slowest measured took 5 s
+ * (two stays of 720 minutes), and a hung one must not hold a router slot for long.
+ */
+export const VIA_FIRST_PAGE_TIMEOUT_MS = 8_000;
 export const FILL_BUDGET_MS = 4_000;
 export const FILL_PAGE_MIN_TIMEOUT_MS = 1_000;
 
@@ -43,8 +58,14 @@ export type StopName = (stopId: string) => string | null;
  */
 export type RoutableStop = (stopId: string) => string | null;
 
+/** The id of the station a DELFI stop id belongs to in the search index, null when unknown. */
+export type StationOf = (stopId: string) => string | null;
+
 /** The run of the train a timetable trip of a service day belongs to, null when unknown. */
 export type TrainRun = (serviceDate: string, tripKey: string) => TripRunMatch | null;
+
+/** The product of a timetable trip on any day the search index holds, with its train number; null when unknown. */
+export type TripProductOf = (tripKey: string) => TripProductMatch | null;
 
 export interface JourneyContext {
   readonly client: RouterClient;
@@ -55,8 +76,24 @@ export interface JourneyContext {
   readonly signal?: AbortSignal | undefined;
   readonly stopName?: StopName | undefined;
   readonly trainRun?: TrainRun | undefined;
+  readonly tripProduct?: TripProductOf | undefined;
+  /** Told the source of each product a leg took from the search index, for the sources block. */
+  readonly productSource?: ((sourceId: string) => void) | undefined;
   readonly routableStop?: RoutableStop | undefined;
+  /** Matches a via stop to the journey's stops by station before any name. */
+  readonly stationOf?: StationOf | undefined;
+  /** Punctuality of trains for `sort=mostReliable`; without it every journey's is unavailable. */
+  readonly reliability?: ReliabilityLookup | undefined;
+  /** Puts the recorded realtime on the found journeys; without it they answer as the timetable plans them. */
+  readonly withRealtime?: RealtimeLookup | undefined;
 }
+
+type Built = Omit<Journey, "tags">;
+
+export type RealtimeLookup = (journeys: readonly Built[]) => Promise<{
+  readonly journeys: readonly Built[];
+  readonly realtime: NonNullable<JourneysResponse["realtime"]>;
+}>;
 
 type Direction = "EARLIER" | "LATER";
 
@@ -92,6 +129,8 @@ interface Naming {
   readonly prefix: string;
   readonly stopName?: StopName | undefined;
   readonly trainRun?: TrainRun | undefined;
+  readonly tripProduct?: TripProductOf | undefined;
+  readonly productSource?: ((sourceId: string) => void) | undefined;
 }
 
 const TRIP_ID = /^(\d{4})(\d{2})(\d{2})_(\d{2,}):(\d{2})_(.+)$/u;
@@ -111,26 +150,85 @@ function sameTrain(run: TripRunMatch, leg: MotisLeg, firstDepartureMs: number): 
   return number === null || run.trainNumber === null || number === run.trainNumber;
 }
 
+interface LegTrip {
+  readonly serviceDate: string;
+  readonly tripKey: string;
+  /** The first departure the trip id names, in seconds after the start of the service day (whole minutes). */
+  readonly firstDepartureS: number;
+  readonly firstDepartureMs: number;
+}
+
 /**
- * The run of a leg's train: MOTIS names a GTFS trip `<service date>_<first departure>_<tag>_<trip
- * id>`, and the trip id of the DELFI timetable is our trip key. Null when the index lacks the trip
- * or holds another train under its key (`sameTrain`).
+ * The timetable trip of a leg: MOTIS names a GTFS trip `<service date>_<first departure>_<tag>_<trip id>`, and the
+ * trip id of the DELFI timetable is our trip key. Null for a trip id of another shape or dataset.
  */
-function runOf(leg: MotisLeg, naming: Naming): LegRun | null {
+function tripOf(leg: MotisLeg, naming: Naming): LegTrip | null {
   const match = leg.tripId === undefined ? null : TRIP_ID.exec(leg.tripId);
-  if (!match || !naming.trainRun) return null;
+  if (!match) return null;
   const [, year, month, day, hours = "", minutes = "", rest = ""] = match;
   if (!rest.startsWith(naming.prefix)) return null;
   const tripKey = rest.slice(naming.prefix.length);
+  if (tripKey === "") return null;
   const serviceDate = `${year}-${month}-${day}`;
-  const found = tripKey === "" ? null : naming.trainRun(serviceDate, tripKey);
-  const firstDeparture = serviceInstant(serviceDate, Number(hours) * 3600 + Number(minutes) * 60);
-  if (!found || !sameTrain(found, leg, firstDeparture)) return null;
+  const firstDepartureS = Number(hours) * 3600 + Number(minutes) * 60;
   return {
-    tripInstanceId: found.tripInstanceId,
-    departure: found.departure,
-    arrival: found.arrival,
+    serviceDate,
+    tripKey,
+    firstDepartureS,
+    firstDepartureMs: serviceInstant(serviceDate, firstDepartureS),
   };
+}
+
+const MINUTE_S = 60;
+
+/**
+ * Whether a product the index holds under the leg's trip key is the leg's train: the same train number and the
+ * first departure in the same minute as the trip id names, since one number can run as two products (2506 as IC
+ * and as ICE in one version) and another version may give the key to another train.
+ */
+function sameTrip(held: TripProductMatch, trip: LegTrip, number: string | null): boolean {
+  return (
+    number !== null &&
+    held.trainNumber === number &&
+    Math.floor(held.firstDepartureS / MINUTE_S) === trip.firstDepartureS / MINUTE_S
+  );
+}
+
+/** The index's run of a leg's train; null when the index lacks the trip or holds another train under its key. */
+function runMatchOf(leg: MotisLeg, naming: Naming, trip: LegTrip | null): TripRunMatch | null {
+  if (!trip || !naming.trainRun) return null;
+  const found = naming.trainRun(trip.serviceDate, trip.tripKey);
+  return found && sameTrain(found, leg, trip.firstDepartureMs) ? found : null;
+}
+
+function runOf(match: TripRunMatch | null): LegRun | null {
+  return match === null
+    ? null
+    : { tripInstanceId: match.tripInstanceId, departure: match.departure, arrival: match.arrival };
+}
+
+/**
+ * The product of a leg's train as the train detail names it: the product of its timetable trip, from the leg's own
+ * run or, for a day the index does not hold, from the same trip key of the index's version when number and first
+ * departure agree (`sameTrip`); else the product its line's name starts with, which the router's answer names. Never
+ * from the category alone: on the timetable of 2026-11-02 high-speed trips of DB Fernverkehr ran as ICE, RJ, EC and
+ * ECE.
+ */
+function productOf(
+  leg: MotisLeg,
+  naming: Naming,
+  trip: LegTrip | null,
+  match: TripRunMatch | null,
+): string | null {
+  const number = normalizeTrainNumber(leg.tripShortName);
+  const held = trip && !match ? naming.tripProduct?.(trip.tripKey) : null;
+  const product =
+    match?.product ?? (held && trip && sameTrip(held, trip, number) ? held.product : null);
+  if (product) {
+    naming.productSource?.(product.sourceId);
+    return product.name;
+  }
+  return routeProduct(present(leg.displayName) ?? present(leg.routeShortName));
 }
 
 /**
@@ -160,16 +258,20 @@ function toLeg(leg: MotisLeg, naming: Naming, geometry: boolean): JourneyLeg {
       durationS: leg.duration,
     };
   }
+  const trip = tripOf(leg, naming);
+  const match = runMatchOf(leg, naming, trip);
   return {
     kind: "transit",
     category: categoryOfLeg(leg),
     motisMode: leg.mode,
+    ...(isReplacementBus(leg) ? { replacementBus: true as const } : {}),
     line: present(leg.displayName) ?? present(leg.routeShortName),
     tripNumber: present(leg.tripShortName),
+    product: productOf(leg, naming, trip, match),
     headsign: headsignOf(leg, naming),
     operator: present(leg.agencyName),
     tripId: present(leg.tripId),
-    run: runOf(leg, naming),
+    run: runOf(match),
     realtime: leg.realTime,
     cancelled: leg.cancelled ?? false,
     staySeated: leg.interlineWithPreviousLeg ?? false,
@@ -245,15 +347,18 @@ interface Collected {
   readonly removedBy: Record<JourneyRemovalReason, number>;
   /** Adds the itineraries not seen before; answers how many were new. */
   absorb(page: PlanResponse): number;
+  /** How many journeys the answer will hold: those the `fast` preset prefers, when it applies. */
+  wanted(): number;
 }
 
-function collector(filter: JourneyFilter): Collected {
+function collector(filter: JourneyFilter, fast: boolean): Collected {
   const seen = new Set<string>();
   const kept: MotisItinerary[] = [];
   const removedBy: Record<JourneyRemovalReason, number> = { category: 0, product: 0, operator: 0 };
   return {
     kept,
     removedBy,
+    wanted: () => (fast ? preferFast(kept).kept.length : kept.length),
     absorb(page) {
       const fresh = page.itineraries.filter((itinerary) => {
         const key = itineraryKey(itinerary);
@@ -327,7 +432,7 @@ async function fillUp(
   started: number,
 ): Promise<void> {
   const direction = directionOf(query);
-  while (collected.kept.length < query.results && pages.routerCalls < MAX_ROUTER_CALLS) {
+  while (collected.wanted() < query.results && pages.routerCalls < MAX_ROUTER_CALLS) {
     const cursor = direction === "LATER" ? pages.laterCursor : pages.earlierCursor;
     if (!cursor) {
       return;
@@ -348,21 +453,34 @@ async function fillUp(
   }
 }
 
-type Side = "fromPlace" | "toPlace";
-
-const SIDES: readonly Side[] = ["fromPlace", "toPlace"];
 const MISSING_PLACE = /Could not find timetable location "([^"]+)"/;
 
-/** The sides a 404 names; none when the answer names no place, as one that is not MOTIS's. */
-function missingSides(error: RouterRejectedError, request: PlanRequest): readonly Side[] {
+/** The places of a request by position: origin, destination, then the via stops. */
+function placesOf(request: PlanRequest): readonly string[] {
+  return [request.fromPlace, request.toPlace, ...(request.via ?? [])];
+}
+
+function withPlace(request: PlanRequest, position: number, place: string): PlanRequest {
+  if (position === 0) return { ...request, fromPlace: place };
+  if (position === 1) return { ...request, toPlace: place };
+  const via = [...(request.via ?? [])];
+  via[position - 2] = place;
+  return { ...request, via };
+}
+
+/** The places a 404 names; none when the answer names no place, as one that is not MOTIS's. */
+function missingPlaces(error: RouterRejectedError, request: PlanRequest): readonly number[] {
   const place = MISSING_PLACE.exec(error.message)?.[1];
-  return place === undefined ? [] : SIDES.filter((side) => request[side] === place);
+  if (place === undefined) return [];
+  return placesOf(request).flatMap((candidate, position) =>
+    candidate === place ? [position] : [],
+  );
 }
 
 function withRoutableStops(
   error: unknown,
   request: PlanRequest,
-  replaced: Set<Side>,
+  replaced: Set<number>,
   routableStop: RoutableStop | undefined,
   prefix: string,
 ): PlanRequest | null {
@@ -370,12 +488,13 @@ function withRoutableStops(
     return null;
   }
   let next: PlanRequest | null = null;
-  for (const side of missingSides(error, request)) {
-    const stopId = replaced.has(side) ? null : stopIdWithoutTag(request[side], prefix);
+  for (const position of missingPlaces(error, request)) {
+    const place = placesOf(request)[position];
+    const stopId = replaced.has(position) ? null : stopIdWithoutTag(place, prefix);
     const row = stopId === null ? null : routableStop(stopId);
     if (row !== null) {
-      replaced.add(side);
-      next = { ...(next ?? request), [side]: `${prefix}${row}` };
+      replaced.add(position);
+      next = withPlace(next ?? request, position, `${prefix}${row}`);
     }
   }
   return next;
@@ -384,24 +503,98 @@ function withRoutableStops(
 /**
  * The first page, the request that got it and the router calls it took. A station the
  * importer built from platform ids has no stops.txt row, so MOTIS answers 404 naming it; then the
- * request is repeated with a row of that station, each side at most once.
+ * request is repeated with a row of that station, each place (origin, destination, via stop) at most
+ * once and within the three router calls of a request.
  */
 async function firstPage(
   base: PlanRequest,
   { client, routableStop }: Pick<JourneyContext, "client" | "routableStop">,
   prefix: string,
 ): Promise<{ request: PlanRequest; page: PlanResponse; attempts: number }> {
-  const replaced = new Set<Side>();
+  const replaced = new Set<number>();
   let request = base;
   for (let attempts = 1; ; attempts += 1) {
     try {
       return { request, page: await client.plan(request), attempts };
     } catch (error) {
-      const next = withRoutableStops(error, request, replaced, routableStop, prefix);
+      const next =
+        attempts < MAX_ROUTER_CALLS
+          ? withRoutableStops(error, request, replaced, routableStop, prefix)
+          : null;
       if (next === null) throw error;
       request = next;
     }
   }
+}
+
+function viaAsksOf(query: JourneyQuery): Omit<ViaAsk, "routerStopId">[] {
+  return (query.via ?? []).map((stopId, index) => ({
+    stopId,
+    stayMinutes: query.viaStay?.[index] ?? 0,
+  }));
+}
+
+/** The journeys v2 router options a query asks for; none for a v1 query. */
+function routerOptions(
+  query: JourneyQuery,
+  vias: readonly Omit<ViaAsk, "routerStopId">[],
+  prefix: string,
+): Partial<PlanRequest> {
+  return {
+    ...(vias.length > 0
+      ? {
+          via: vias.map((via) => `${prefix}${via.stopId}`),
+          viaMinimumStay: vias.map((via) => via.stayMinutes),
+          timeoutMs: VIA_FIRST_PAGE_TIMEOUT_MS,
+        }
+      : {}),
+    ...(query.transferBuffer ? { additionalTransferTime: query.transferBuffer } : {}),
+    ...(query.stepFree ? { pedestrianProfile: "WHEELCHAIR" as const } : {}),
+    ...(query.bikes ? { requireBikeTransport: true } : {}),
+  };
+}
+
+/** The journeys v2 fields of the query echo, each only when the query used it. */
+function echoOptions(query: JourneyQuery, vias: readonly Omit<ViaAsk, "routerStopId">[]) {
+  return {
+    ...(vias.length > 0
+      ? { via: vias.map((via) => via.stopId), viaStay: vias.map((via) => via.stayMinutes) }
+      : {}),
+    ...(query.preset === undefined ? {} : { preset: query.preset }),
+    ...(query.transferBuffer === undefined ? {} : { transferBuffer: query.transferBuffer }),
+    ...(query.replacementBuses === undefined ? {} : { replacementBuses: query.replacementBuses }),
+    ...(query.stepFree === undefined ? {} : { stepFree: query.stepFree }),
+    ...(query.bikes === undefined ? {} : { bikes: query.bikes }),
+  };
+}
+
+const REPLACED: ReadonlySet<CategoryCode> = new Set(["rfast", "reg", "sbahn"]);
+
+/**
+ * The journeys with a bus in place of a train, searched beside the trains alone: with every bus in the one search, a
+ * city bus that is quicker would push out the train journey and then be filtered away itself. None when not asked for;
+ * a failed search leaves the trains. Not counted among the router calls that fill up an answer.
+ */
+async function replacementItineraries(
+  query: JourneyQuery,
+  base: PlanRequest,
+  categories: readonly CategoryCode[],
+  client: RouterClient,
+): Promise<readonly MotisItinerary[]> {
+  const wanted =
+    query.replacementBuses &&
+    base.via === undefined &&
+    base.transitModes !== undefined &&
+    !categories.includes("bus") &&
+    categories.some((category) => REPLACED.has(category));
+  if (!wanted) return [];
+  const page = await nextPage(client, {
+    ...base,
+    transitModes: [...(base.transitModes ?? []), "BUS"],
+    numItineraries: FILTERED_ITINERARIES,
+    timeoutMs: FILL_BUDGET_MS,
+  });
+  return page?.itineraries.filter(({ legs }) => legs.some(isReplacementBus)) ?? [];
 }
 
 /**
@@ -413,40 +606,54 @@ async function firstPage(
  * slot for the full plan timeout. A page that fails or runs out of time after the first one ends
  * the search with what was found (`partial`). A stop the router does not hold is asked for again
  * with a stops.txt row of its station; those calls count toward the three.
+ *
+ * Journeys v2 (WP-15.1): via stops with their stays go to MOTIS (`via`, `viaMinimumStay`), and
+ * each journey names where it visits them; the regional preset narrows the categories and drops
+ * coaches, the fast preset prefers journeys with a high-speed or long-distance train over a wider
+ * search; the transfer buffer, step-free and bicycle switches pass through; `mostReliable` ranks by
+ * the punctuality of each journey's trains. A query without these options answers as before.
  */
 export async function searchJourneys(
   query: JourneyQuery,
   context: JourneyContext,
 ): Promise<JourneysResponse> {
   const started = context.elapsed?.() ?? 0;
-  const categories = query.categories ?? [...CATEGORY_CODES];
+  const categories = presetCategories(query.preset, query.categories ?? [...CATEGORY_CODES]);
+  const fast = query.preset === "fast";
   const filter = createJourneyFilter({
     categories,
     exclude: query.exclude,
     operators: query.operators,
     avoidOperators: query.avoidOperators,
+    excludeModes: presetDroppedModes(query.preset),
+    replacementBuses: query.replacementBuses,
   });
   const time = new Date(query.time ?? context.now()).toISOString();
   const prefix = `${context.datasetTag}_`;
+  const vias = viaAsksOf(query);
   const base: PlanRequest = {
     fromPlace: `${prefix}${query.from}`,
     toPlace: `${prefix}${query.to}`,
     time,
     arriveBy: query.arriveBy,
-    transitModes: transitModesFor(categories),
+    transitModes: presetTransitModes(query.preset, transitModesFor(categories)),
     numItineraries: Math.max(
-      filter.postFilters ? FILTERED_ITINERARIES : BASE_ITINERARIES,
+      filter.postFilters || fast ? FILTERED_ITINERARIES : BASE_ITINERARIES,
       query.results,
     ),
     maxTransfers: query.maxChanges,
     pageCursor: query.cursor,
     detailedLegs: query.geometry,
     signal: context.signal,
+    ...routerOptions(query, vias, prefix),
   };
 
-  const collected = collector(filter);
-  const { request: held, page: first, attempts } = await firstPage(base, context, prefix);
-  collected.absorb(first);
+  const collected = collector(filter, fast);
+  const [{ request: held, page: first, attempts }, replacements] = await Promise.all([
+    firstPage(base, context, prefix),
+    replacementItineraries(query, base, categories, context.client),
+  ]);
+  collected.absorb({ ...first, itineraries: [...first.itineraries, ...replacements] });
   const pages: Pages = {
     earlierCursor: first.previousPageCursor ?? null,
     laterCursor: first.nextPageCursor ?? null,
@@ -455,9 +662,44 @@ export async function searchJourneys(
   };
   await fillUp(query, held, collected, pages, context, started);
 
-  const sort = query.sort ?? defaultSort(query.arriveBy);
-  const { removedBy } = collected;
-  const naming: Naming = { prefix, stopName: context.stopName, trainRun: context.trainRun };
+  const fallback = defaultSort(query.arriveBy);
+  const sort = query.sort ?? fallback;
+  const preferred = fast ? preferFast(collected.kept) : { kept: collected.kept, removed: 0 };
+  const removedBy =
+    query.preset === undefined
+      ? collected.removedBy
+      : { ...collected.removedBy, preset: preferred.removed };
+  const naming: Naming = {
+    prefix,
+    stopName: context.stopName,
+    trainRun: context.trainRun,
+    tripProduct: context.tripProduct,
+    productSource: context.productSource,
+  };
+  const routed = vias.map((via, index) => ({
+    ...via,
+    routerStopId: stopIdWithoutTag(held.via?.[index], prefix) ?? via.stopId,
+  }));
+  const planned: Built[] = preferred.kept.map((itinerary) => {
+    const journey = toJourney(itinerary, naming, query.geometry);
+    return routed.length === 0
+      ? journey
+      : {
+          ...journey,
+          via: viaVisits(itinerary, routed, {
+            prefix,
+            stopName: context.stopName,
+            stationOf: context.stationOf,
+          }),
+        };
+  });
+  const { journeys: built, ...realtime } = (await context.withRealtime?.(planned)) ?? {
+    journeys: planned,
+  };
+  const journeys =
+    sort === "mostReliable"
+      ? await withReliability([...built].sort(RANKINGS[fallback]), context.reliability)
+      : built;
   return {
     query: {
       from: query.from,
@@ -472,13 +714,13 @@ export async function searchJourneys(
       sort,
       results: query.results,
       geometry: query.geometry,
+      ...echoOptions(query, vias),
     },
-    journeys: rankJourneys(
-      collected.kept.map((itinerary) => toJourney(itinerary, naming, query.geometry)),
-      sort,
-    ),
-    removedByFilter: removedBy.category + removedBy.product + removedBy.operator,
+    journeys: rankJourneys(journeys, sort, fallback),
+    removedByFilter:
+      removedBy.category + removedBy.product + removedBy.operator + preferred.removed,
     removedBy,
     ...pages,
+    ...realtime,
   };
 }

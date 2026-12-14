@@ -1,8 +1,15 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { userAgent } from "@gerlines/schema";
 
-const USAGE = `usage: node --env-file=<.env> apps/web/scripts/journey-plausibility.ts <pairs.json> <stada.json> <cache dir> <out.json> [--fetch] [--max N] [--gap-ms MS] [--until YYMMDDHH]
+const USAGE = `usage: node --env-file=<.env> apps/web/scripts/journey-plausibility.ts <pairs.json> <stada.json> <cache dir> <out.json> [--fetch --recordings DIR] [--max N] [--gap-ms MS] [--until YYMMDDHH]
 
 Checks the journeys of journey-pairs.mjs against DB's own plan, DB Timetables (IRIS) plan slices of one station and
 hour (DB API Marketplace, plan Free, K1, data CC BY 4.0 Deutsche Bahn AG). For the earliest journey of each pair,
@@ -12,7 +19,9 @@ direct journey and no earlier direct train may arrive by the journey's arrival. 
 it still needs; with --fetch it asks for them (one request every --gap-ms, 2.1 s by default and never less, at most
 --max this run, every request logged to <cache dir>/requests.jsonl) and writes the table to <out.json>. --until holds
 back the slices after that German local hour (beyond DB's horizon), so a later run asks for them instead of finding
-them refused.`;
+them refused. --fetch needs --recordings, the recordings folder whose IRIS lease the recorder and the db-apis CLI
+share: the script refuses to start, and stops before its next request, while another process holds a live lease,
+since that poller and this script together would pass DB's 60 requests a minute.`;
 
 export const TOLERANCE_MIN = 2;
 const MINUTE = 60_000;
@@ -21,6 +30,32 @@ const NEAR_STATION_M = 400;
 const DIRECT_WINDOW_HOURS = 3;
 const REQUEST_GAP_MS = 2_100;
 const IRIS_PLAN = "https://apis.deutschebahn.com/db-api-marketplace/apis/timetables/v1/plan";
+const IRIS_LEASE_FILE = ".db-timetables.lease";
+const IRIS_LEASE_STALE_MS = 90_000;
+
+/**
+ * Who holds the IRIS lease in the recordings folder (`services/ingest/src/db-apis/iris-lease.ts`: renewed every
+ * 20 s, free once its heartbeat is 90 s old), or null when nobody does. An unreadable file is judged by its age, as
+ * the recorder's own lock does.
+ */
+export function irisLeaseHolder(recordings: string, now: number): string | null {
+  const path = join(recordings, IRIS_LEASE_FILE);
+  if (!existsSync(path)) return null;
+  let owner: { pid?: unknown; host?: unknown; heartbeatAt?: unknown } = {};
+  try {
+    owner = JSON.parse(readFileSync(path, "utf8")) as typeof owner;
+  } catch {
+    owner = {};
+  }
+  const stated = typeof owner.heartbeatAt === "string" ? Date.parse(owner.heartbeatAt) : Number.NaN;
+  const heartbeatAt = Number.isFinite(stated) ? stated : statSync(path).mtimeMs;
+  if (now - heartbeatAt >= IRIS_LEASE_STALE_MS) return null;
+  const who =
+    typeof owner.pid === "number"
+      ? `pid ${owner.pid} on ${String(owner.host)}`
+      : "an unknown process";
+  return `the IRIS lease is held by ${who} (heartbeat ${new Date(heartbeatAt).toISOString()})`;
+}
 
 export interface IrisEvent {
   readonly at: number;
@@ -704,11 +739,15 @@ interface FetchBudget {
   readonly headers: Record<string, string>;
   readonly max: number;
   readonly gapMs: number;
+  readonly recordings: string | null;
   sent: number;
   readonly failed: Set<string>;
 }
 
-/** Asks for the slices in priority order; a slice DB does not answer is left out, a 429 or 5xx ends the run. */
+/**
+ * Asks for the slices in priority order; a slice DB does not answer is left out, a 429 or 5xx ends the run, and so
+ * does an IRIS lease another poller took meanwhile.
+ */
 async function fetchNeeds(
   cache: Cache,
   needs: readonly string[],
@@ -716,6 +755,12 @@ async function fetchNeeds(
 ): Promise<void> {
   for (const key of needs) {
     if (budget.sent >= budget.max) return;
+    const holder = budget.recordings ? irisLeaseHolder(budget.recordings, Date.now()) : null;
+    if (holder) {
+      process.stderr.write(`stopping: ${holder}\n`);
+      budget.sent = budget.max;
+      return;
+    }
     const status = await fetchSlice(cache, key, budget.headers);
     budget.sent++;
     process.stdout.write(`${status} ${key}\n`);
@@ -734,6 +779,7 @@ export interface Options {
   readonly max: number;
   readonly gapMs: number;
   readonly until: string | null;
+  readonly recordings: string | null;
 }
 
 function valueAfter(argv: readonly string[], flag: string): string | undefined {
@@ -751,7 +797,17 @@ export function parseOptions(argv: readonly string[]): Options {
   if (until !== null && !/^\d{8}$/.test(until)) {
     throw new Error("--until must be a German local hour as YYMMDDHH");
   }
-  return { fetch, max: fetch ? Number(valueAfter(argv, "--max") ?? 0) : 0, gapMs, until };
+  const recordings = valueAfter(argv, "--recordings") ?? null;
+  if (fetch && !recordings) {
+    throw new Error("--fetch needs --recordings <recordings folder> to check the IRIS lease");
+  }
+  return {
+    fetch,
+    max: fetch ? Number(valueAfter(argv, "--max") ?? 0) : 0,
+    gapMs,
+    until,
+    recordings,
+  };
 }
 
 /** A plan slice key eva/YYMMDD/HH lies after the --until hour. */
@@ -768,6 +824,11 @@ async function main(argv: readonly string[]): Promise<void> {
     process.exit(2);
   }
   const options = parseOptions(argv);
+  const holder = options.recordings ? irisLeaseHolder(options.recordings, Date.now()) : null;
+  if (holder) {
+    process.stderr.write(`refusing to fetch: ${holder}\n`);
+    process.exit(1);
+  }
   const rows = (JSON.parse(readFileSync(pairsPath, "utf8")) as { rows: PairRow[] }).rows;
   const cache = new Cache(cacheDir);
   const stations = readStada(stadaPath);
@@ -775,6 +836,7 @@ async function main(argv: readonly string[]): Promise<void> {
     headers: options.fetch ? headersFromEnv(process.env) : {},
     max: options.max,
     gapMs: options.gapMs,
+    recordings: options.recordings,
     sent: 0,
     failed: cache.failed(),
   };

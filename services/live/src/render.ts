@@ -7,12 +7,15 @@ import type { DetailPort, LiveInstanceState, LiveTickUpdate } from "./engine/det
 import {
   type EngineCounters,
   type EngineSizes,
+  type FrameSink,
   LiveEngine,
   type TickReport,
 } from "./engine/engine.ts";
-import { MemoryKeyStore } from "./engine/keys.ts";
+import { ListedKeyStore, MemoryKeyStore } from "./engine/keys.ts";
 import { durationSummary, recordDuration } from "./metrics.ts";
-import { newChainStart, restoreChain } from "./publish/restore.ts";
+import { listingIds } from "./publish/id-list.ts";
+import { type EngineLock, heldSink, lockOutput } from "./publish/lock.ts";
+import { keyFloorAt, newChainStart, type RestoreResult, restoreChain } from "./publish/restore.ts";
 import { FileStore } from "./publish/storage.ts";
 import { snapshotThenHistory } from "./realtime/readers.ts";
 import { currentShapeEpoch } from "./shapes/packs.ts";
@@ -34,6 +37,11 @@ export interface RenderOptions {
   readonly holdRule: boolean;
   /** Unix seconds at which the engine is dropped and rebuilt from storage (restart path). */
   readonly restartAt?: number;
+  /**
+   * The restart also loses the trip key store (a `--memory-keys` run, a flushed Valkey): the new
+   * engine gets an empty store floored as `live run` floors it.
+   */
+  readonly restartLosesKeys?: boolean;
   readonly progress?: (line: string) => void;
   /**
    * Unix seconds at which the live heap is sampled (after a full GC) and written to `profileDir` as
@@ -273,6 +281,8 @@ export interface RenderReport {
   readonly lastSequence: number;
   readonly ticks: number;
   readonly restarts: number;
+  /** The restart started with an empty key store (`restartLosesKeys`). */
+  readonly restartLostKeys: boolean;
   readonly counters: EngineCounters[];
   readonly hourly: readonly HourStats[];
   readonly durations: ReturnType<typeof durationSummary>;
@@ -283,6 +293,8 @@ export interface RenderReport {
   /** Every head written: [at, sequence, keyframe, oldest, timetableVersion]. */
   readonly heads: readonly (readonly [number, number, number, number, number])[];
   readonly detail: DetailCheckReport | null;
+  /** The trip instance behind every frame key, so a replay can answer for a clicked train. */
+  readonly keys: readonly (readonly [key: number, tripInstanceId: string])[];
 }
 
 export interface HourStats {
@@ -312,6 +324,15 @@ function hourOf(at: number): string {
  * and timings. Deterministic: the same database and options give the same bytes.
  */
 export async function render(options: RenderOptions): Promise<RenderReport> {
+  const lock = await lockOutput(options.out);
+  try {
+    return await renderHeld(options, lock);
+  } finally {
+    await lock.release();
+  }
+}
+
+async function renderHeld(options: RenderOptions, lock: EngineLock): Promise<RenderReport> {
   const started = performance.now();
   const objects: ObjectSize[] = [];
   const heads: [number, number, number, number, number][] = [];
@@ -329,7 +350,10 @@ export async function render(options: RenderOptions): Promise<RenderReport> {
     });
   });
   const shapeEpoch = await currentShapeEpoch(options.db);
-  const keys = new MemoryKeyStore(newChainStart(options.from, 0));
+  const firstKeys = new MemoryKeyStore(newChainStart(options.from, 0));
+  let keys = firstKeys;
+  let listed = new ListedKeyStore(keys);
+  let restoredIds: ReadonlyMap<number, string> = new Map();
   const timetable = renderTimetable(options, () => lastAt);
   const firstSequence = newChainStart(options.from, 0);
   const check = new ProgressCheck();
@@ -338,20 +362,26 @@ export async function render(options: RenderOptions): Promise<RenderReport> {
     new LiveEngine({
       timetable,
       reader: snapshotThenHistory(options.db),
-      keys,
-      sink: {
-        object: (kind, sequence, bytes) => store.object(kind, sequence, bytes),
-        head: (bytes, head) => {
-          heads.push([
-            head.timeBase,
-            head.sequence,
-            head.keyframeSequence,
-            head.oldestSequence,
-            head.timetableVersion,
-          ]);
-          return store.head(bytes, head);
-        },
-      },
+      keys: listed,
+      sink: renderSink(
+        options,
+        store,
+        listed,
+        restoredIds.keys(),
+        heldSink(lock, {
+          object: (kind, sequence, bytes) => store.object(kind, sequence, bytes),
+          head: (bytes, head) => {
+            heads.push([
+              head.timeBase,
+              head.sequence,
+              head.keyframeSequence,
+              head.oldestSequence,
+              head.timetableVersion,
+            ]);
+            return store.head(bytes, head);
+          },
+        }),
+      ),
       shapeEpoch,
       firstSequence,
       onVersionDecision: (decision) => options.progress?.(JSON.stringify({ decision })),
@@ -378,7 +408,23 @@ export async function render(options: RenderOptions): Promise<RenderReport> {
   let restarts = 0;
   for (let now = options.from; now <= options.to; now += options.cadence) {
     if (options.restartAt !== undefined && restarts === 0 && now >= options.restartAt) {
-      engine = await restartedEngine(engine, counters, store, shapeEpoch, makeEngine);
+      engine = await restartedEngine(engine, counters, store, shapeEpoch, (restored) => {
+        keys = keysAfterRestart(options, keys, now, restored);
+        restoredIds = restored.kind === "chain" ? restored.ids : new Map();
+        listed = new ListedKeyStore(keys, restoredIds);
+        options.progress?.(
+          JSON.stringify({
+            restart: {
+              at: new Date(now * 1000).toISOString(),
+              restored: restored.kind,
+              ...(restored.kind === "none" ? { reason: restored.reason } : {}),
+              listedIds: restoredIds.size,
+              lostKeys: keys !== firstKeys,
+            },
+          }),
+        );
+        return makeEngine();
+      });
       restarts++;
     }
     lastAt = now;
@@ -415,6 +461,7 @@ export async function render(options: RenderOptions): Promise<RenderReport> {
     lastSequence: engine.latestSequence,
     ticks,
     restarts,
+    restartLostKeys: keys !== firstKeys,
     counters,
     hourly: [...hourly.values()],
     durations: durationSummary(),
@@ -424,7 +471,23 @@ export async function render(options: RenderOptions): Promise<RenderReport> {
     objects,
     heads,
     detail: options.detailCheck ? await verifiedReport(check, options.db) : null,
+    keys: [...new Set([firstKeys, keys])].flatMap((held) => held.entries()),
   };
+}
+
+/**
+ * The sink a render writes through: with a restart (`restartAt`) the instance id lists beside the
+ * frames, as `live run` writes them, so the restart can read them back; without one the frames
+ * alone (a playback window's cache keeps no id lists).
+ */
+export function renderSink(
+  options: Pick<RenderOptions, "restartAt">,
+  store: FileStore,
+  keys: ListedKeyStore,
+  listed: Iterable<number>,
+  sink: FrameSink,
+): FrameSink {
+  return options.restartAt === undefined ? sink : listingIds(sink, store, keys, listed);
 }
 
 /** The pack gate of `live run` over a packs directory (none without one). */
@@ -463,17 +526,27 @@ async function writeHeapProfile(session: Session, file: string): Promise<void> {
   await writeFile(file, JSON.stringify(profile));
 }
 
+/** The key store the restarted engine gets: the same one, or an empty one floored as live run's. */
+function keysAfterRestart(
+  options: RenderOptions,
+  keys: MemoryKeyStore,
+  now: number,
+  restored: RestoreResult,
+): MemoryKeyStore {
+  return options.restartLosesKeys ? new MemoryKeyStore(keyFloorAt(now, restored)) : keys;
+}
+
 async function restartedEngine(
   previous: LiveEngine,
   counters: EngineCounters[],
   store: FileStore,
   shapeEpoch: number,
-  makeEngine: () => LiveEngine,
+  makeEngine: (restored: RestoreResult) => LiveEngine,
 ): Promise<LiveEngine> {
   await previous.detailIdle();
   counters.push(previous.counters);
   const restored = await restoreChain(store, shapeEpoch);
-  const engine = makeEngine();
+  const engine = makeEngine(restored);
   if (restored.kind === "chain") await engine.restore(restored.chain);
   return engine;
 }

@@ -7,7 +7,6 @@ import {
   segmentAt,
   vertexX,
   vertexY,
-  vertexZ,
 } from "@gerlines/geo";
 import type { TripRecord } from "@gerlines/live-frame";
 import {
@@ -26,10 +25,15 @@ import {
   MAX_DECK_VERTICES,
   mergeWindows,
 } from "../map/terrain/deck-windows.ts";
-import { drawnHeight, type Elevation, FLAT } from "../map/terrain/elevation.ts";
+import {
+  drawnHeight,
+  type Elevation,
+  FLAT,
+  TRACK_HEIGHT_WINDOW_M,
+} from "../map/terrain/elevation.ts";
 import type { ColourMode } from "../modes/colour-mode.ts";
 import { DELAY_CLASSES, DELAY_DRAW_ORDER, type DelayClass, delayClassOf } from "../modes/delay.ts";
-import { type LabelMode, labelOf } from "../modes/label-mode.ts";
+import { DEFAULT_LABEL_MODE, type LabelMode, labelOf } from "../modes/label-mode.ts";
 import {
   OPERATOR_DRAW_ORDER,
   OPERATOR_GROUPS,
@@ -41,17 +45,30 @@ import type { EngineStats, Frame, Palette, Rgb, SelectedFrame } from "../motion/
 import type { SelectionStops } from "../motion/protocol.ts";
 import { categoryKeyOf } from "./categories.ts";
 import type { ChainChanges } from "./chain.ts";
-import { fillColour, writeGroup } from "./frame-writer.ts";
-import { arcVertices, bearingOf, latOf, lonOf, shapeHeights, shapeLonLat } from "./geometry.ts";
+import { fillColour, NO_DIM, type TrainDim, writeGroup } from "./frame-writer.ts";
+import {
+  arcVertices,
+  bearingOf,
+  latOf,
+  lonOf,
+  shapeHeights,
+  shapeLonLat,
+  trackHeight,
+} from "./geometry.ts";
+import { crossesBox, DETAIL_BATCH, OffRailHold } from "./shape-detail.ts";
 import { type LoadedShape, shapeIdOf, URGENT_PRIORITY } from "./shape-store.ts";
 import { liveTrainId } from "./train-ids.ts";
+import { NO_PRODUCTS, productOf, type TrainProducts } from "./train-products.ts";
 import { planOfTrip } from "./trip-plan.ts";
+import { TripsByShape } from "./trips-by-shape.ts";
 
 /** The part of ShapeStore the trains need (a fake stands in for it in tests). */
 export interface ShapeSource {
   get(id: string): LoadedShape | undefined;
   isMissing(id: string): boolean;
   request(epoch: number, shapeId: number | string, priority?: number): void;
+  /** Asks for the full shape of a loaded simplified one; a source without simplified shapes has none. */
+  refine?(id: string, priority?: number): void;
   retain(id: string): void;
   release(id: string): void;
   withdraw(id: string): void;
@@ -76,6 +93,10 @@ export interface TrainEntry {
   operatorGroup: OperatorGroup;
   label: string;
   livery?: ChosenLivery;
+  /** False while the train is drawn on a simplified shape of a pack set, within its tolerance of the track. */
+  exact: boolean;
+  /** The full shape that came is not the same track as the simplified one, so the train stays on that. */
+  unrefinable?: boolean;
 }
 
 export interface SelectedRoute {
@@ -104,6 +125,7 @@ function selectionStopsOf(
   if (trip.stops.some((stop) => stop.s !== null && stop.s !== undefined)) return undefined;
   return {
     vertices: arcVertices(shape, loaded.stops),
+    metres: Float64Array.from(loaded.stops),
     firstStop: trip.firstStop,
     arrivals: Float64Array.from(trip.stops, (stop) => stop.arrival ?? stop.departure ?? Number.NaN),
     departures: Float64Array.from(
@@ -169,16 +191,18 @@ function delayClassOfTrip(trip: TripRecord): DelayClass {
 /**
  * The trains of the live frames in one MotionFleet: a trip of a frame becomes a slot placed on its
  * own shape, a later frame replaces its plan (the fleet blends or fades), a removal frees the slot.
- * A trip whose shape pack has not arrived waits and is added when it does; one without a usable plan
- * or shape is not drawn and counted. Positions come out as longitude and latitude in degrees
- * (Float64) for the map layers.
+ * A trip whose shape pack has not arrived waits and is added when it does; one whose shape has no
+ * pack is kept by its shape and added if a later pack or set brings it; one without a usable plan is
+ * not drawn; both are counted. Positions come out as longitude and latitude in degrees (Float64) for
+ * the map layers.
  */
 export class LiveTrains {
   readonly fleet: MotionFleet;
   private readonly shapes: ShapeSource;
   private readonly entries = new Map<number, TrainEntry>();
-  private readonly waiting = new Map<number, { trip: TripRecord; epoch: number }>();
-  private readonly waitingByShape = new Map<string, Set<number>>();
+  private readonly waiting = new TripsByShape();
+  /** Trips whose shape the server has no pack for, by shape. */
+  private readonly missing = new TripsByShape();
   private readonly failed = new Set<number>();
   private ordered: TrainEntry[] = [];
   private orderStale = true;
@@ -187,13 +211,24 @@ export class LiveTrains {
   private hidden: ReadonlySet<CategoryKey> = new Set();
   private hiddenGroups: ReadonlySet<OperatorGroup> = new Set();
   private colourMode: ColourMode = "category";
-  private labelMode: LabelMode = "off";
+  private labelMode: LabelMode = DEFAULT_LABEL_MODE;
+  private products: TrainProducts = NO_PRODUCTS;
   private selectedKey: number | null = null;
   private hint = 0;
   private opacity = 1;
+  private dim: TrainDim = NO_DIM;
   private elevation: Elevation = FLAT;
   private deckSignature = "";
   private hiddenChanges = 0;
+  private refined = 0;
+  private tolerance = 0;
+  private glideLimit = Number.POSITIVE_INFINITY;
+  private readonly offRail = new OffRailHold();
+  /** The share of their opacity trains kept out of sight or fading in after it are drawn with, by key. */
+  private readonly holdShares = new Map<number, number>();
+  private offRailShownNow = 0;
+  /** Shapes whose full pack the last look asked for and that are not there yet. */
+  private asked = new Set<string>();
   private readonly carBlend = new CarBlend();
   readonly crossfades: Record<CrossfadeReason, number> = {
     start: 0,
@@ -202,6 +237,7 @@ export class LiveTrains {
     stop: 0,
     gap: 0,
     invalid: 0,
+    lag: 0,
   };
   updates = 0;
   /** The first few `stop` and `distance` crossfades with the state they happened in (diagnosis). */
@@ -211,6 +247,7 @@ export class LiveTrains {
     this.shapes = shapes;
     this.palette = palette;
     this.fleet = new MotionFleet(controller);
+    this.fleet.heightWindow = TRACK_HEIGHT_WINDOW_M;
   }
 
   get idsVersion(): number {
@@ -225,13 +262,19 @@ export class LiveTrains {
     return this.waiting.size;
   }
 
+  /** Trips not drawn because they have no category, no usable plan or no track. */
   get failedCount(): number {
-    return this.failed.size;
+    return this.failed.size + this.notDrawn(this.missing.keys());
   }
 
   /** Whether the train is drawn or only waits for its track (a train without one is not held). */
   holds(key: number): boolean {
     return this.entries.has(key) || this.waiting.has(key);
+  }
+
+  /** Whether the frames hold the train, drawn or not, with or without a track: only its removal forgets it. */
+  knows(key: number): boolean {
+    return this.holds(key) || this.missing.has(key) || this.failed.has(key);
   }
 
   entry(key: number): TrainEntry | undefined {
@@ -244,9 +287,7 @@ export class LiveTrains {
 
   /** Drops every train (the time line they belong to ended). */
   clear(): void {
-    for (const key of [...this.entries.keys(), ...this.waiting.keys(), ...this.failed]) {
-      this.remove(key);
-    }
+    for (const key of this.allKeys()) this.remove(key);
   }
 
   setTimeScale(scale: number): void {
@@ -260,6 +301,11 @@ export class LiveTrains {
   /** Every train drawn at this share of its own opacity (a playback seek fades them out and in). */
   setOpacity(opacity: number): void {
     this.opacity = opacity;
+  }
+
+  /** While a journey is drawn its own trains stay bright among the dimmed others. */
+  setDim(dim: TrainDim): void {
+    this.dim = dim;
   }
 
   setColourMode(mode: ColourMode): void {
@@ -276,8 +322,26 @@ export class LiveTrains {
   setLabelMode(mode: LabelMode): void {
     if (mode === this.labelMode) return;
     this.labelMode = mode;
-    for (const entry of this.entries.values()) entry.label = labelOf(mode, entry.trip);
+    for (const entry of this.entries.values()) entry.label = this.labelFor(entry.trip);
     this.markChanged();
+  }
+
+  /** The products of the running long-distance trains (`train-products.ts`); relabels a train whose text changes. */
+  setProducts(products: TrainProducts): void {
+    this.products = products;
+    let changed = false;
+    for (const entry of this.entries.values()) {
+      const label = this.labelFor(entry.trip);
+      if (label === entry.label) continue;
+      entry.label = label;
+      changed = true;
+    }
+    if (changed) this.markChanged();
+  }
+
+  private labelFor(trip: TripRecord): string {
+    const product = this.labelMode === "line" ? productOf(this.products, trip) : null;
+    return labelOf(this.labelMode, product === null ? trip : { ...trip, product });
   }
 
   /** Changes with the shown categories, which decide the shapes of the deck. */
@@ -314,6 +378,180 @@ export class LiveTrains {
     this.selectedKey = key;
     const waiting = key === null ? undefined : this.waiting.get(key);
     if (waiting) this.shapes.request(waiting.epoch, waiting.trip.shapeId, URGENT_PRIORITY);
+    const entry = key === null ? undefined : this.entries.get(key);
+    if (entry && !entry.exact) this.wantExact(entry, URGENT_PRIORITY);
+  }
+
+  /** What the deck under the trains depends on besides the view: the legend's filters and the shapes read in full. */
+  get deckVersion(): number {
+    return this.hiddenChanges + this.refined;
+  }
+
+  /** The largest ground tolerance in metres of the simplified shapes trains were placed on, 0 when none was. */
+  get simplifiedTolerance(): number {
+    return this.tolerance;
+  }
+
+  /** Trains drawn on a simplified shape (diagnostics). */
+  get simplifiedCount(): number {
+    let count = 0;
+    for (const entry of this.entries.values()) if (!entry.exact) count++;
+    return count;
+  }
+
+  /**
+   * The widest offset in ground metres a train may glide over when its full shape comes (two
+   * pixels of the view): a train further from its place takes the shape while faded out.
+   */
+  setGlideLimit(metres: number): void {
+    this.glideLimit = metres;
+  }
+
+  /**
+   * Keeps trains in `view` out of sight while their simplified shape may draw them further from their rail than the
+   * glide limit, until their full shape is in place or for at most HOLD_MAX_MS (OffRailHold); the selected train,
+   * whose full shape is read at selection, is never held. Called once a frame at wall time `wall`; `jumped` says the
+   * view jumped since the last frame, so trains it lands on are not drawn at all rather than faded out.
+   */
+  holdOffRail(view: DeckBox | null, wall: number, jumped = false): void {
+    const fleet = this.fleet;
+    this.holdShares.clear();
+    let shownOffRail = 0;
+    for (const entry of this.entries.values()) {
+      const slot = entry.slot;
+      const inView =
+        view !== null && inside(view, fleet.x[slot] as number, fleet.y[slot] as number);
+      const offRail =
+        inView &&
+        entry.key !== this.selectedKey &&
+        !entry.exact &&
+        !entry.unrefinable &&
+        this.toleranceOf(entry) > this.glideLimit;
+      const alpha = fleet.alive[slot] ? (fleet.alpha[slot] as number) : 0;
+      const share = this.offRail.step(
+        entry.key,
+        wall,
+        { inView, offRail, awaitingShape: fleet.awaitsShape(slot), fading: alpha < 1 },
+        jumped,
+      );
+      if (share < 1) this.holdShares.set(entry.key, share);
+      if (offRail && share > 0 && alpha > 0 && !this.isHidden(entry)) shownOffRail++;
+    }
+    this.offRailShownNow = shownOffRail;
+  }
+
+  /** Trains in the view drawn on a simplified shape that may put them further off their rail than the glide limit. */
+  get simplifiedVisibleInView(): number {
+    return this.offRailShownNow;
+  }
+
+  private toleranceOf(entry: TrainEntry): number {
+    return this.shapes.get(entry.shapeId)?.simplified?.distance ?? 0;
+  }
+
+  /**
+   * The leg a selected train's route belongs to: the shape it is drawn on. It changes when a
+   * simplified shape gives way to the full one, and again when a shape taken while hidden is in place.
+   */
+  private legKeyOf(entry: TrainEntry): string {
+    const waiting = this.fleet.awaitsShape(entry.slot) ? "+" : "";
+    return `${entry.shapeId}${entry.exact ? "" : "~"}${waiting}`;
+  }
+
+  /** The full shape replaced a simplified one: every train on it glides onto it or takes it hidden (MotionFleet.refine). */
+  onShapeRefined(id: string): void {
+    const loaded = this.shapes.get(id);
+    if (!loaded || loaded.simplified) return;
+    for (const entry of this.entries.values()) {
+      if (entry.shapeId === id && !entry.exact) this.refineEntry(entry, loaded);
+    }
+  }
+
+  /**
+   * Asks for the full shape of the trains that are drawn on a simplified one. Those inside `view`
+   * are asked for at once, ahead of everything but nothing is left out: a train in view at a
+   * zoom where its tolerance shows must not wait. Those in the wider `box` and, with `tracks`,
+   * those whose track runs through it (the line under the trains on the relief follows the
+   * shape's vertices, with or without a train) follow, nearest the centre first, at most `limit`
+   * shapes a call. A shape asked for before that no train needs any more is dropped from the
+   * queue. Trains that still glide further than the glide limit allows (the view came closer)
+   * end their glide hidden. Returns how many shapes it asked for or switched.
+   */
+  refineWithin(view: DeckBox, box: DeckBox, tracks = false, limit = DETAIL_BATCH): number {
+    const wanted = new Map<string, { entry: TrainEntry; away: number }>();
+    for (const entry of this.entries.values()) {
+      if (entry.exact) this.keepGlide(entry);
+      if (entry.exact || entry.unrefinable) continue;
+      const away = this.awayFrom(view, box, entry, tracks);
+      const held = wanted.get(entry.shapeId);
+      if (away !== null && !(held && held.away <= away)) wanted.set(entry.shapeId, { entry, away });
+    }
+    const ordered = [...wanted.values()].sort((a, b) => a.away - b.away);
+    const inView = ordered.filter(({ away }) => away < OUTSIDE).length;
+    const nearest = ordered.slice(0, Math.max(inView, limit));
+    this.dropAsked(new Set(nearest.map(({ entry }) => entry.shapeId)));
+    nearest.forEach(({ entry }, rank) => {
+      this.wantExact(entry, rank < inView ? URGENT_PRIORITY : rank);
+    });
+    return nearest.length;
+  }
+
+  /** No full shape is wanted for the view any more (it is too far out): what was asked for and has not come is dropped. */
+  refineNothing(): void {
+    this.dropAsked(new Set());
+  }
+
+  /**
+   * Takes the packs no look wants any more out of the queue, but never the selected train's, and
+   * only where the simplified shape is still held: a shape the store dropped since may be queued
+   * again for a train that waits for it.
+   */
+  private dropAsked(wanted: ReadonlySet<string>): void {
+    const selected = this.selectedKey === null ? undefined : this.entries.get(this.selectedKey);
+    for (const id of this.asked) {
+      if (wanted.has(id) || id === selected?.shapeId) continue;
+      if (this.shapes.get(id)?.simplified) this.shapes.withdraw(id);
+    }
+    this.asked = new Set(wanted);
+  }
+
+  /** A glide wider than the view now allows ends with the train faded out and in again on its shape. */
+  private keepGlide(entry: TrainEntry): void {
+    if (this.fleet.glideDistance(entry.slot) > this.glideLimit) this.fleet.hideGlide(entry.slot);
+  }
+
+  /**
+   * How far the train is from the centre of the view: as it is for a train in the view, more for
+   * one in the box around it, more again for one whose track only runs through the box; null for
+   * a train outside the box when tracks do not count or its track stays out.
+   */
+  private awayFrom(view: DeckBox, box: DeckBox, entry: TrainEntry, tracks: boolean): number | null {
+    const x = this.fleet.x[entry.slot] as number;
+    const y = this.fleet.y[entry.slot] as number;
+    const away = Math.hypot(x - (box.minX + box.maxX) / 2, y - (box.minY + box.maxY) / 2);
+    if (inside(view, x, y)) return away;
+    if (inside(box, x, y)) return away + OUTSIDE;
+    if (!tracks) return null;
+    const shape = this.fleet.shapeOf(entry.slot);
+    return overlaps(boundsOf(shape), box) && crossesBox(shape, box) ? away + 2 * OUTSIDE : null;
+  }
+
+  private wantExact(entry: TrainEntry, priority: number): void {
+    const loaded = this.shapes.get(entry.shapeId);
+    if (loaded && !loaded.simplified) this.refineEntry(entry, loaded);
+    else this.shapes.refine?.(entry.shapeId, priority);
+  }
+
+  private refineEntry(entry: TrainEntry, loaded: LoadedShape): void {
+    try {
+      this.fleet.refine(entry.slot, loaded.shape, this.glideLimit);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      entry.unrefinable = true;
+      return;
+    }
+    entry.exact = true;
+    this.refined++;
   }
 
   /**
@@ -323,23 +561,27 @@ export class LiveTrains {
   apply(changes: ChainChanges, now: number): void {
     for (const key of changes.removed) this.remove(key);
     if (changes.keys) {
-      for (const key of [...this.entries.keys(), ...this.waiting.keys(), ...this.failed]) {
+      for (const key of this.allKeys()) {
         if (!changes.keys.has(key)) this.remove(key);
       }
     }
     for (const trip of changes.changed) this.place(trip, changes.shapeEpoch, now);
   }
 
+  /** Places the trips that wait for the shape and those it was missing for (a later pack or set brought it). */
   onShapeLoaded(id: string, now: number): void {
-    const keys = this.waitingByShape.get(id);
-    if (!keys) return;
-    this.waitingByShape.delete(id);
-    for (const key of [...keys]) {
-      const waiting = this.waiting.get(key);
-      if (!waiting) continue;
-      this.waiting.delete(key);
-      this.place(waiting.trip, waiting.epoch, now);
+    for (const held of [...this.waiting.take(id), ...this.missing.take(id)]) {
+      this.place(held.trip, held.epoch, now);
     }
+  }
+
+  /** The shape will not come: the trips waiting for it stop waiting and are kept by shape without a track. */
+  onShapeMissing(id: string): void {
+    for (const held of this.waiting.take(id)) this.missing.add(held.trip, held.epoch);
+  }
+
+  private allKeys(): number[] {
+    return [...this.entries.keys(), ...this.waiting.keys(), ...this.missing.keys(), ...this.failed];
   }
 
   advance(now: number): void {
@@ -377,7 +619,7 @@ export class LiveTrains {
       counts,
       delayCounts,
       operatorCounts,
-      untracked: this.failed.size + this.untrackedWaiting(),
+      untracked: this.failedCount + this.notDrawn(this.waiting.keys()),
     };
   }
 
@@ -389,7 +631,10 @@ export class LiveTrains {
     const shown = this.ordered.filter((entry) => !this.isHidden(entry));
     const normal = shown.filter((entry) => entry.category !== "night");
     const night = shown.filter((entry) => entry.category === "night");
-    const carTier = cars && cars.drawnKeys.length > 0 ? carHandOver(cars) : undefined;
+    const carTier = givenWay(
+      cars && cars.drawnKeys.length > 0 ? carHandOver(cars) : undefined,
+      this.holdShares,
+    );
     const labelling = this.labelMode !== "off";
     return {
       groups: [
@@ -404,6 +649,7 @@ export class LiveTrains {
           labelling,
           this.elevation,
           this.opacity,
+          this.dim,
         ),
         writeGroup(
           night,
@@ -416,6 +662,7 @@ export class LiveTrains {
           labelling,
           this.elevation,
           this.opacity,
+          this.dim,
         ),
       ],
       selected: this.selectedFrame(),
@@ -439,7 +686,7 @@ export class LiveTrains {
     const fleet = this.fleet;
     const day = dayOf(planS);
     for (const entry of this.entries.values()) {
-      if (this.isHidden(entry)) continue;
+      if (!this.carsAllowed(entry)) continue;
       const slot = entry.slot;
       const x = fleet.x[slot] as number;
       const y = fleet.y[slot] as number;
@@ -468,6 +715,17 @@ export class LiveTrains {
     }
     this.carBlend.begin(nowS);
     return writeCars(candidates, { ...view, elevation: this.elevation }, undefined, this.carBlend);
+  }
+
+  /**
+   * Cars stand on the points of the shape itself, so a train gets them only on its full shape and
+   * once it has come to rest on it: until then it keeps its chevron, which glides or fades out to
+   * take the shape hidden, and the cars blend in where they belong.
+   */
+  private carsAllowed(entry: TrainEntry): boolean {
+    const fleet = this.fleet;
+    if (this.isHidden(entry) || !entry.exact) return false;
+    return !(fleet.settling(entry.slot) || fleet.awaitsShape(entry.slot));
   }
 
   /**
@@ -532,7 +790,7 @@ export class LiveTrains {
     if (!entry) return null;
     const shape = this.fleet.shapeOf(entry.slot);
     return {
-      legKey: entry.shapeId,
+      legKey: this.legKeyOf(entry),
       path: shapeLonLat(shape),
       heights:
         this.elevation.scale === 0
@@ -550,10 +808,10 @@ export class LiveTrains {
     return selectionStopsOf(entry.trip, loaded, this.fleet.shapeOf(entry.slot));
   }
 
-  /** Trips waiting for a pack and not drawn: one already drawn on its old shape is still tracked. */
-  private untrackedWaiting(): number {
+  /** Those of the trips not drawn: one waiting for a new shape, or without it, while drawn on its old one is shown. */
+  private notDrawn(keys: Iterable<number>): number {
     let count = 0;
-    for (const key of this.waiting.keys()) {
+    for (const key of keys) {
       if (!this.entries.has(key)) count++;
     }
     return count;
@@ -572,20 +830,16 @@ export class LiveTrains {
     this.fleet.remove(entry.slot);
     this.shapes.release(entry.shapeId);
     this.entries.delete(key);
+    this.offRail.forget(key);
+    this.holdShares.delete(key);
     this.markChanged();
   }
 
+  /** The trip no longer waits for a shape, whether its pack is on its way or missing. */
   private dropWaiting(key: number): void {
-    const waiting = this.waiting.get(key);
-    if (!waiting) return;
-    this.waiting.delete(key);
-    const id = shapeIdOf(waiting.epoch, waiting.trip.shapeId);
-    const keys = this.waitingByShape.get(id);
-    keys?.delete(key);
-    if (keys?.size === 0) {
-      this.waitingByShape.delete(id);
-      this.shapes.withdraw(id);
-    }
+    const unwanted = this.waiting.drop(key);
+    if (unwanted !== undefined) this.shapes.withdraw(unwanted);
+    this.missing.drop(key);
   }
 
   private place(trip: TripRecord, epoch: number, now: number): void {
@@ -625,8 +879,10 @@ export class LiveTrains {
         category,
         delayClass: delayClassOfTrip(trip),
         operatorGroup: operatorGroupOf(trip.operator),
-        label: labelOf(this.labelMode, trip),
+        label: this.labelFor(trip),
+        exact: shape.simplified === undefined,
       });
+      this.noteSimplified(trip.key, id, shape);
       this.markChanged();
       return;
     }
@@ -637,6 +893,7 @@ export class LiveTrains {
       this.crossfades[result.crossfade]++;
       this.sampleCrossfade(entry, result.crossfade, result.error, now);
     }
+    this.followShape(entry, id, shape, sameShape);
     if (entry.shapeId !== id) {
       this.shapes.retain(id);
       this.shapes.release(entry.shapeId);
@@ -649,7 +906,7 @@ export class LiveTrains {
     const operatorGroup = operatorGroupOf(trip.operator);
     const groupChanged = operatorGroup !== entry.operatorGroup;
     entry.operatorGroup = operatorGroup;
-    const label = labelOf(this.labelMode, trip);
+    const label = this.labelFor(trip);
     const labelChanged = label !== entry.label;
     entry.label = label;
     const categoryChanged = category !== entry.category;
@@ -658,6 +915,24 @@ export class LiveTrains {
       (classChanged && this.colourMode === "delay") ||
       (groupChanged && this.colourMode === "operator");
     if (labelChanged || categoryChanged || classMoved) this.markChanged();
+  }
+
+  /** After an update: a train on another track is as exact as that track's shape, one on the same track takes the full shape when it is there. */
+  private followShape(entry: TrainEntry, id: string, shape: LoadedShape, same: boolean): void {
+    if (same) {
+      if (!entry.exact && !shape.simplified) this.refineEntry(entry, shape);
+      return;
+    }
+    entry.exact = shape.simplified === undefined;
+    entry.unrefinable = false;
+    this.noteSimplified(entry.key, id, shape);
+  }
+
+  /** A train placed on a simplified shape: its tolerance counts, and the selected train's full shape is asked for at once. */
+  private noteSimplified(key: number, id: string, shape: LoadedShape): void {
+    if (!shape.simplified) return;
+    this.tolerance = Math.max(this.tolerance, shape.simplified.distance);
+    if (key === this.selectedKey) this.shapes.refine?.(id, URGENT_PRIORITY);
   }
 
   private sampleCrossfade(entry: TrainEntry, reason: string, error: number, now: number): void {
@@ -680,18 +955,12 @@ export class LiveTrains {
 
   private queue(trip: TripRecord, epoch: number, id: string): void {
     this.dropWaiting(trip.key);
+    this.failed.delete(trip.key);
     if (this.shapes.isMissing(id)) {
-      this.failed.add(trip.key);
+      this.missing.add(trip, epoch);
       return;
     }
-    this.failed.delete(trip.key);
-    this.waiting.set(trip.key, { trip, epoch });
-    let keys = this.waitingByShape.get(id);
-    if (!keys) {
-      keys = new Set();
-      this.waitingByShape.set(id, keys);
-    }
-    keys.add(trip.key);
+    this.waiting.add(trip, epoch);
     this.shapes.request(epoch, trip.shapeId, trip.key === this.selectedKey ? URGENT_PRIORITY : 0);
   }
 
@@ -709,10 +978,24 @@ export class LiveTrains {
       bearing: bearingOf(fleet.tangentX[slot] as number, fleet.tangentY[slot] as number),
       z: drawnHeight(fleet.z[slot] as number, this.elevation),
       alpha: fleet.alpha[slot] as number,
-      legKey: entry.shapeId,
+      legKey: this.legKeyOf(entry),
       vertex: this.hint,
     };
   }
+}
+
+/**
+ * How far each chevron gives way: to its cars, and for a train kept out of sight while its full shape loads, to
+ * nothing (the share of its opacity it keeps multiplies what the cars leave).
+ */
+function givenWay(
+  cars: ReadonlyMap<number, number> | undefined,
+  held: ReadonlyMap<number, number>,
+): ReadonlyMap<number, number> | undefined {
+  if (held.size === 0) return cars;
+  const merged = new Map(cars);
+  for (const [key, share] of held) merged.set(key, 1 - (1 - (cars?.get(key) ?? 0)) * share);
+  return merged;
 }
 
 /** How far each car-drawn train's chevron has given way: the zoom fade times the train's own blend. */
@@ -747,6 +1030,17 @@ function boundsOf(shape: Shape): DeckBox {
 }
 
 type Window = { from: number; to: number };
+
+/** Added to the distance of a train outside the view, so the trains inside it come first. */
+const OUTSIDE = 1e9;
+
+function inside(box: DeckBox, x: number, y: number): boolean {
+  return x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY;
+}
+
+function overlaps(a: DeckBox, b: DeckBox): boolean {
+  return a.maxX >= b.minX && a.minX <= b.maxX && a.maxY >= b.minY && a.minY <= b.maxY;
+}
 
 /** Metres from a point to a box, zero inside it. */
 function distanceToBox(box: DeckBox, x: number, y: number): number {
@@ -819,7 +1113,7 @@ function writeDeck(
     for (let i = from; i <= to; i++) {
       paths[at++] = lonOf(vertexX(shape, i));
       paths[at++] = latOf(vertexY(shape, i));
-      paths[at++] = drawnHeight(vertexZ(shape, i), ground);
+      paths[at++] = drawnHeight(trackHeight(shape, i), ground);
     }
   }
   return {

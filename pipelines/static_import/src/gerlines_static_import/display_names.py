@@ -93,7 +93,8 @@ _MIN_PART_LETTERS = 4
 _GLUED_OPEN = re.compile(r"(?<=\w)\(")
 _GLUED_CLOSE = re.compile(r"\)(?=\w)")
 _SLASH = re.compile(r"\s*/\s*")
-_MAIN_STATION = frozenset({"Hauptbahnhof", "Hbf."})
+_GLUED_COMMA = re.compile(r",+(?=[^\s,])")
+_MAIN_STATION = frozenset({"Hauptbahnhof", "Hbf", "Hbf."})
 _MODE_MARKERS = frozenset({"S", "U", "S+U", "U+S"})
 _STATION_WORDS = frozenset(
     {
@@ -120,6 +121,7 @@ _STATION_WORDS = frozenset(
         "U",
     }
 )
+_BUS_STATION_WORDS = frozenset({"ZOB", "Busbf", "Busbf.", "Busbahnhof"})
 _LINKING_WORDS = frozenset(
     {
         "a",
@@ -238,10 +240,46 @@ def _without_commas(tokens: list[str]) -> list[str]:
     return result
 
 
+def _without_station_parts(token: str) -> str:
+    """A token of a station shared with its forecourt without the station words: "Bahnhof/ZOB" is
+    empty, "Hbf/ZOB" is "Hbf", "Haste/Bahnhof" is "Haste". A landmark beside the station word
+    stays ("Bahnhof/Rathaus"): the words alone do not say which one the trains stop at."""
+    parts = token.split("/")
+    generic = _STATION_WORDS | _BUS_STATION_WORDS
+    named = [part for part in parts if part not in generic]
+    if len(parts) == 1 or len(named) == len(parts) or (named and parts[0] in generic):
+        return token
+    return "/".join(named)
+
+
+def shares_forecourt(name: str) -> bool:
+    """Whether the timetable name is of a station and a stop beside it ("Riesa Busbf/Bahnhof",
+    "MG Hbf /Europaplatz")."""
+    return any(
+        "/" in token and any(part in _STATION_WORDS | _MAIN_STATION for part in token.split("/"))
+        for token in _SLASH.sub("/", name).split()
+    )
+
+
+def without_trailing_station_word(name: str, stada_name: str) -> str:
+    """The name without a station word at its end that DB's own name of the place does not have."""
+    tokens = name.split()
+    theirs = fold_words(stada_name)
+    if len(tokens) < 2 or tokens[-1] not in _STATION_WORDS:
+        return name
+    if any(word not in theirs for word in fold_words(tokens[-2])):
+        return name
+    if any(word.endswith(("bahnhof", "bf", "bhf")) and word != "hbf" for word in theirs):
+        return name
+    return " ".join(tokens[:-1])
+
+
 def _keeps_station_word(kept: list[str], vbb_form: bool) -> bool:
     """Bahnhof stays in a proper name: after a preposition or adjective (Am Bahnhof, oberer
     Bahnhof) and after an -er word that is not the town (Mühlener Bf, Anhalter Bahnhof)."""
     previous = kept[-1]
+    if "." in previous:
+        return False
     if previous[:1].islower() or previous in _KEEP_AFTER:
         return True
     return previous.endswith("er") and (vbb_form or len(kept) > 1)
@@ -262,7 +300,8 @@ def _without_repeats(tokens: list[str]) -> list[str]:
 def normalise(name: str) -> str:
     """Hauptbahnhof as Hbf, station words and mode markers dropped, commas and repeats removed."""
     text = _SLASH.sub("/", _GLUED_CLOSE.sub(") ", _GLUED_OPEN.sub(" (", name)))
-    tokens = _without_commas(text.split())
+    tokens = _without_commas(_GLUED_COMMA.sub(", ", text).split())
+    tokens = [short for token in tokens if (short := _without_station_parts(token))] or tokens
     tokens = ["Hbf" if token in _MAIN_STATION else token for token in tokens]
     vbb_form = False
     while len(tokens) > 1 and tokens[0] in _MODE_MARKERS:
@@ -386,7 +425,10 @@ class StadaIndex:
         station = self._by_ifopt.get(place.dhid) if place.dhid else None
         if station is None and place.eva is not None:
             station = self._by_eva.get(place.eva)
-            if station is not None and not (_near(station, place) and _keeps_words(place, station)):
+            if station is not None and not (
+                _near(station, place)
+                and (shares_forecourt(place.name) or _keeps_words(place, station))
+            ):
                 station = None
         return station.name if station is not None else None
 
@@ -432,10 +474,12 @@ def _choose(
     stada_name = " ".join((stada.name_for(place) or "").split())
     known = (stada_name, eva_name or "")
     own = with_town(place.name, towns, known, repeats=repeats)
-    if own is not None:
-        return _qualified(own, stada_name, towns)
-    if stada_name and names_town(stada_name, towns):
+    stada_first = own is None or shares_forecourt(place.name)
+    if stada_first and stada_name and names_town(stada_name, towns):
         return stada_name, RULE_STADA
+    if own is not None:
+        shown = without_trailing_station_word(own[0], stada_name)
+        return _qualified((shown, own[1]), stada_name, towns)
     named = with_town(eva_name, towns, known, repeats=repeats) if eva_name else None
     if named is not None:
         return named[0], RULE_EVA

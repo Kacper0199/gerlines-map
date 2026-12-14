@@ -1,7 +1,9 @@
 import { PHOTOS_PATH } from "@gerlines/schema/photos";
 import type { Context, Hono } from "hono";
 import { type ClientSource, clientKeyOf, refuseOverLimit } from "../client-limit.ts";
+import { errorName } from "../errors.ts";
 import { PHOTO_FILE_RATE_LIMIT } from "../limits.ts";
+import { monotonicNow } from "../monotonic.ts";
 import { fixedWindowLimiter, type RateLimiter } from "../search/rate-limit.ts";
 import { throttledLog } from "../trains/routes.ts";
 import { COLD_RETRY_MS, PhotoCatalogueUnavailableError, type PhotoService } from "./service.ts";
@@ -18,12 +20,8 @@ const MAX_NAME_LENGTH = 100;
 export interface PhotoRouteDependencies extends ClientSource {
   readonly service: Pick<PhotoService, "credits" | "file"> | undefined;
   readonly logger: { error(line: string): void };
-  readonly now?: () => number;
+  readonly elapsed?: () => number;
   readonly fileLimiter?: RateLimiter | undefined;
-}
-
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : String(error);
 }
 
 function notConfigured(context: Context) {
@@ -59,13 +57,17 @@ export function registerPhotoRoutes(
   {
     service,
     logger,
-    now = Date.now,
-    fileLimiter = fixedWindowLimiter({ limit: PHOTO_FILE_RATE_LIMIT, windowMs: 60_000, now }),
+    elapsed = monotonicNow,
+    fileLimiter = fixedWindowLimiter({
+      limit: PHOTO_FILE_RATE_LIMIT,
+      windowMs: 60_000,
+      now: elapsed,
+    }),
     trustedProxies,
     peerAddress,
   }: PhotoRouteDependencies,
 ): void {
-  const log = throttledLog(logger, now);
+  const log = throttledLog(logger, elapsed);
   const clientKey = clientKeyOf({ trustedProxies, peerAddress });
   app.get(PHOTOS_PATH, async (context) => {
     if (!service) return notConfigured(context);

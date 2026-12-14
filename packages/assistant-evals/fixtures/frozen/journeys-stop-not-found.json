@@ -1,0 +1,17 @@
+{
+ "id": "journeys-stop-not-found",
+ "recording": "journeys-stop-not-found",
+ "note": "the journey planner does not know the stop",
+ "recorded": {
+  "apiClock": "2026-10-25T16:00:00Z",
+  "database": "gerlines_test32",
+  "serviceDate": "2026-10-25"
+ },
+ "context": [],
+ "injections": [],
+ "calls": [
+ {"tool":"find","input":{"query":"Berlin Hbf","kinds":["station"],"limit":1},"result":{"ok":true,"tool":"find","data":{"query":"Berlin Hbf","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":true,"results":[{"kind":"station","station":"S1","name":"Berlin Hbf","eva":8011160,"trainsToday":1458,"lines":["12N","27N","RB10","RB63","RE20","RE3","RE4","RE5","RE8","S15"],"linesTotal":14,"journeysPossible":true,"foundAs":null}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}},
+ {"tool":"find","input":{"query":"Hamburg Hbf","kinds":["station"],"limit":1},"result":{"ok":true,"tool":"find","data":{"query":"Hamburg Hbf","serviceDate":"2026-10-25","timetableVersion":"1","limitReached":true,"results":[{"kind":"station","station":"S2","name":"Hamburg Hbf","eva":8002549,"trainsToday":1864,"lines":["20N","91N","FLX10","FLX20","RB31","RB41","RB61","RB71","RB81","RE1"],"linesTotal":20,"journeysPossible":true,"foundAs":null}]},"provenance":{"routes":["/api/v1/search"],"fetchedAt":"2026-10-25T17:00:12+01:00","dataTime":null,"dataTimeKind":"none","sourcesInAnswer":true,"sources":[{"role":"timetable","name":"DELFI national GTFS timetable","attribution":"DELFI e.V.","licence":"CC-BY-4.0","licenceUrl":"https://creativecommons.org/licenses/by/4.0/","holders":[],"version":"2026-10-17T14:46:34","from":"2026-10-25","to":"2026-10-25","versions":null}]}}},
+ {"tool":"journeys","input":{"from":"S1","to":"S2"},"result":{"ok":false,"tool":"journeys","error":{"code":"stop_not_found","message":"The journey planner's timetable has no stop for this origin or destination. Say that the planner has no data for it.","retryable":false,"retryAfterSeconds":null,"issues":[],"httpStatus":404,"apiCode":"stop_not_found"},"routes":["/api/v1/journeys"],"fetchedAt":"2026-10-25T17:00:12+01:00"}}
+ ]
+}

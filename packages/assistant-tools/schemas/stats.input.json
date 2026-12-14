@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "network",
+        "land",
+        "station",
+        "train",
+        "line"
+      ],
+      "description": "network: all of Germany; land: one Land; station: one station; train: one train number; line: one line"
+    },
+    "land": {
+      "description": "Land code such as DE-BY, for scope land",
+      "type": "string",
+      "enum": [
+        "DE-SH",
+        "DE-HH",
+        "DE-NI",
+        "DE-HB",
+        "DE-NW",
+        "DE-HE",
+        "DE-RP",
+        "DE-BW",
+        "DE-BY",
+        "DE-SL",
+        "DE-BE",
+        "DE-BB",
+        "DE-MV",
+        "DE-SN",
+        "DE-ST",
+        "DE-TH"
+      ]
+    },
+    "place": {
+      "description": "For scope land: a P handle, the Land the place lies in",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "station": {
+      "description": "For scope station: an S handle",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "train": {
+      "description": "For scope train: a T handle; its number, category and operator when known",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "number": {
+      "description": "For scope train: a train number as text, such as 705; never read as a handle",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z]{1,12}$"
+    },
+    "line": {
+      "description": "For scope line: an L handle from find, one line of one operator",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "lineName": {
+      "description": "For scope line: a line name as text, such as RE1, S 8 or S1 (the S-Bahn line, never a handle); all operators of that name",
+      "type": "string",
+      "pattern": "^[0-9A-Za-zÄÖÜäöüß+ -]{1,16}$"
+    },
+    "operator": {
+      "description": "An O handle from an earlier stats or segment_profile result, to pick one train or line of several",
+      "type": "string",
+      "maxLength": 5,
+      "pattern": "^[TSLPOJ][1-9][0-9]{0,3}$"
+    },
+    "from": {
+      "description": "First Berlin service day, YYYY-MM-DD; the same as to when left out",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "to": {
+      "description": "Last Berlin service day, inclusive; today when left out. At most 366 days",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "categories": {
+      "description": "Only trains of these categories; all when left out",
+      "minItems": 1,
+      "maxItems": 9,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "hsr",
+          "ld",
+          "night",
+          "rfast",
+          "reg",
+          "sbahn",
+          "urban",
+          "bus",
+          "other"
+        ]
+      }
+    },
+    "include": {
+      "description": "Breakdowns to add: byCategory, byDay (the last 31 days), byHour, byLand (network), byOperator (station), delayHistogram. byCategory only when left out (none for train and line)",
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "byCategory",
+          "byDay",
+          "byHour",
+          "byLand",
+          "byOperator",
+          "delayHistogram"
+        ]
+      }
+    }
+  },
+  "required": [
+    "scope"
+  ],
+  "additionalProperties": false
+}

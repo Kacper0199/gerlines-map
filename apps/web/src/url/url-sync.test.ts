@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createStepGate, type HistoryMode } from "./history-step.ts";
 import { EMPTY_VIEW, parseCamera, parseUrlView, type UrlView, writeUrlView } from "./url-state.ts";
 import { type SelectionSnapshot, startUrlSync } from "./url-sync.ts";
 
@@ -41,6 +42,34 @@ describe("url state", () => {
   });
 });
 
+describe("the reach in the address", () => {
+  it("goes with its station, in whole steps, and leaves with it", () => {
+    const view = parseUrlView(`?station=${STATION}&reach=173`);
+    expect(view.reach).toBe(180);
+    expect(writeUrlView("?theme=dark", view)).toBe(`?theme=dark&station=${STATION}&reach=180`);
+    expect(writeUrlView(`?station=${STATION}&reach=180`, EMPTY_VIEW)).toBe("");
+    expect(parseUrlView("?reach=180")).toEqual(EMPTY_VIEW);
+    expect(parseUrlView(`?station=${STATION}&reach=far`).reach).toBeUndefined();
+    expect(parseUrlView(`?station=${STATION}&reach=999`).reach).toBe(360);
+  });
+
+  it("is an entry when it opens, and replaces the entry once the slider rests", async () => {
+    const page = harness("");
+    await page.select({ stationId: STATION });
+    await page.select({ reach: 180 });
+    expect(page.location.search).toBe(`?station=${STATION}&reach=180`);
+    expect(page.history.pushState).toHaveBeenCalledTimes(2);
+    await page.select({ reach: 240 });
+    await page.select({ reach: 300 });
+    expect(page.timers).toHaveLength(1);
+    page.timers[0]?.();
+    expect(page.location.search).toBe(`?station=${STATION}&reach=300`);
+    expect(page.history.pushState).toHaveBeenCalledTimes(2);
+    page.back();
+    expect(page.applied.at(-1)?.view.reach).toBeUndefined();
+  });
+});
+
 function harness(
   initial: string,
   trainOfKey: (key: number) => Promise<string | null> = vi.fn(async (_key: number) => TRAIN),
@@ -49,6 +78,7 @@ function harness(
     stationId: view.station,
     land: view.land,
   }),
+  step?: (mode: HistoryMode) => HistoryMode,
 ) {
   const location = { pathname: "/", search: initial, hash: "" };
   const entries = [initial];
@@ -87,6 +117,7 @@ function harness(
         timers.push(callback);
         return () => timers.splice(timers.indexOf(callback), 1);
       },
+      ...(step === undefined ? {} : { step }),
     },
     {
       snapshot: () => snapshot,
@@ -124,6 +155,21 @@ function harness(
 }
 
 describe("startUrlSync", () => {
+  it("claims the step of a click at once, also when the train of a map key is looked up later", async () => {
+    let found: (train: string) => void = () => undefined;
+    const lookup = () =>
+      new Promise<string | null>((resolve) => {
+        found = resolve;
+      });
+    const step = createStepGate(() => undefined);
+    const page = harness("", lookup, undefined, step);
+    void page.select({ selectedId: "live:5" });
+    expect(step("pushState")).toBe("replaceState");
+    found(TRAIN);
+    await vi.waitFor(() => expect(page.history.pushState).toHaveBeenCalledTimes(1));
+    expect(page.location.search).toContain(`train=${TRAIN}`);
+  });
+
   it("applies the address on load", () => {
     const page = harness(`?train=${TRAIN}&map=8,50,8`);
     expect(page.applied).toEqual([
@@ -133,6 +179,37 @@ describe("startUrlSync", () => {
       },
     ]);
     expect(page.history.pushState).not.toHaveBeenCalled();
+  });
+
+  it("drops what the address names but cannot read by replacing the entry, and keeps the rest", () => {
+    const page = harness("?lang=pl&train=not-a-train&land=XX&map=99,1,1&at=garbage&replay=1");
+    expect(page.location.search).toBe("?lang=pl&replay=1");
+    expect(page.history.pushState).not.toHaveBeenCalled();
+    expect(page.history.replaceState).toHaveBeenCalledTimes(1);
+    expect(page.applied).toEqual([{ view: EMPTY_VIEW, cause: "load" }]);
+  });
+
+  it("drops a line it cannot read, malformed or over-long, and keeps a readable one", () => {
+    for (const line of ["%25%25%25", "Not A Line", `re1.${"b".repeat(200)}`]) {
+      const page = harness(`?lang=pl&line=${line}&replay=1`);
+      expect(page.location.search).toBe("?lang=pl&replay=1");
+    }
+    const readable = harness("?lang=pl&line=re99.beispielbahn");
+    expect(readable.history.replaceState).not.toHaveBeenCalled();
+  });
+
+  it("leaves a readable address untouched on load", () => {
+    const page = harness(`?lang=pl&at=2026-11-13T16:00:00Z&station=${STATION}&reach=60&land=DE-BY`);
+    expect(page.history.replaceState).not.toHaveBeenCalled();
+  });
+
+  it("cleans an entry Back returns to the same way", async () => {
+    const page = harness("");
+    await page.select({ stationId: STATION });
+    page.entries[0] = "?lang=de&station=nope";
+    page.back();
+    expect(page.location.search).toBe("?lang=de");
+    expect(page.entries).toEqual(["?lang=de", `?station=${STATION}`]);
   });
 
   it("pushes a new entry per selection, and Back hands the earlier one back", async () => {
@@ -187,6 +264,14 @@ describe("startUrlSync", () => {
     expect(page.history.pushState).not.toHaveBeenCalled();
   });
 
+  it("drops the camera from the address once the map rests on the untouched national overview", () => {
+    const page = harness("?replay=1&map=5.32,50.88629,7.31246");
+    page.sync.cameraMoved(null);
+    page.timers[0]?.();
+    expect(page.location.search).toBe("?replay=1");
+    expect(page.history.pushState).not.toHaveBeenCalled();
+  });
+
   it("writes a Land focus as its own entry", async () => {
     const page = harness("");
     await page.select({ land: "DE-BY" });
@@ -207,6 +292,56 @@ describe("startUrlSync", () => {
     await page.select({ stationId: null, missingStationId: STATION });
     expect(page.entries).toEqual(["?lang=pl", "?lang=pl"]);
     expect(page.history.pushState).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets go of a linked train the API does not know, by replacing the entry, and keeps one that only failed", async () => {
+    const page = harness(`?lang=pl&train=${TRAIN}`);
+    await page.select({ stationId: null });
+    expect(page.location.search).toBe(`?lang=pl&train=${TRAIN}`);
+    await page.select({ missingTrainId: TRAIN });
+    expect(page.entries).toEqual(["?lang=pl"]);
+    expect(page.history.pushState).not.toHaveBeenCalled();
+    await page.select({ land: "DE-BY" });
+    expect(page.location.search).not.toContain("train=");
+  });
+
+  it("names a linked train again by replace when it is found after a 404", async () => {
+    const page = harness(`?lang=pl&train=${TRAIN}`);
+    await page.select({ missingTrainId: TRAIN });
+    expect(page.location.search).toBe("?lang=pl");
+    await page.select({ missingTrainId: null });
+    expect(page.entries).toEqual([`?lang=pl&train=${TRAIN}`]);
+    expect(page.history.pushState).not.toHaveBeenCalled();
+  });
+
+  it("tells which view parameters it could not read as they leave the address", () => {
+    const onUnreadable = vi.fn();
+    const location = {
+      pathname: "/",
+      search: "?lang=pl&train=nope&line=%25%25&replay=1",
+      hash: "",
+    };
+    startUrlSync(
+      {
+        location,
+        history: {
+          pushState: vi.fn(),
+          replaceState: vi.fn((_data: unknown, _unused: string, url: string) => {
+            location.search = url.slice(1);
+          }),
+        },
+        addPopListener: () => () => undefined,
+        trainOfKey: async () => null,
+        onUnreadable,
+      },
+      {
+        snapshot: () => ({ selectedId: null, stationId: null, missingStationId: null, land: null }),
+        subscribe: () => () => undefined,
+        apply: () => undefined,
+      },
+    );
+    expect(location.search).toBe("?lang=pl&replay=1");
+    expect(onUnreadable).toHaveBeenCalledWith(["train", "line"]);
   });
 
   it("still pushes when the user closes a station that loaded", async () => {

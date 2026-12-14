@@ -1,0 +1,304 @@
+{
+  "id": "warnings-land.en",
+  "origin": "recorded",
+  "locale": "en",
+  "question": "Are there weather warnings in Schleswig-Holstein right now?",
+  "questionId": "warnings-land",
+  "note": "Recorded from a real model run against gerlines_world at 2026-11-13T16:46:00Z; cleaned by scripts/record.ts",
+  "chunks": [
+    {
+      "type": "start",
+      "messageId": "d9087647-c48e-4e3f-9fc4-8fc5ff9e1c55",
+      "messageMetadata": {
+        "turnId": "d9087647-c48e-4e3f-9fc4-8fc5ff9e1c55",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "warnings-land",
+        "at": "2026-11-13T16:46:00Z"
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "running",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "route",
+      "data": {
+        "kind": "route",
+        "state": "done",
+        "label": "Checking the question",
+        "tool": null,
+        "call": null,
+        "ms": 1343
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "running",
+        "label": "Reading the warnings for DE-SH",
+        "tool": "warnings",
+        "call": 0,
+        "ms": null
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "call-0",
+      "data": {
+        "kind": "tool",
+        "state": "done",
+        "label": "Reading the warnings for DE-SH",
+        "tool": "warnings",
+        "call": 0,
+        "ms": 442
+      }
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "running",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": null
+      }
+    },
+    {
+      "type": "text-start",
+      "id": "answer-1"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "Yes. Schleswig-Holstein has "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "4 official warnings "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "of gale-force gusts "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "in force. All "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "are rated moderate, "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "and all run "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "until 18:00. The "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "earliest began on "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "12 November "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "at 21:55"
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": ". A warning "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "says nothing by "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "itself about whether "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "any train is "
+    },
+    {
+      "type": "text-delta",
+      "id": "answer-1",
+      "delta": "delayed."
+    },
+    {
+      "type": "text-end",
+      "id": "answer-1"
+    },
+    {
+      "type": "data-step",
+      "id": "write",
+      "data": {
+        "kind": "write",
+        "state": "done",
+        "label": "Writing the answer",
+        "tool": null,
+        "call": null,
+        "ms": 330
+      }
+    },
+    {
+      "type": "data-facts",
+      "id": "facts",
+      "data": {
+        "items": [
+          {
+            "start": 28,
+            "end": 29,
+            "text": "4",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "total",
+            "path": "data.total"
+          },
+          {
+            "start": 120,
+            "end": 125,
+            "text": "18:00",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validTo",
+            "path": "data.warnings.0.validTo"
+          },
+          {
+            "start": 149,
+            "end": 160,
+            "text": "12 November",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validFrom",
+            "path": "data.warnings.0.validFrom"
+          },
+          {
+            "start": 164,
+            "end": 169,
+            "text": "21:55",
+            "status": "value",
+            "call": 0,
+            "tool": "warnings",
+            "field": "validFrom",
+            "path": "data.warnings.0.validFrom"
+          }
+        ]
+      }
+    },
+    {
+      "type": "data-sources",
+      "id": "sources",
+      "data": {
+        "items": [
+          {
+            "role": "observations",
+            "name": "DWD CAP warnings for municipality cells",
+            "attribution": "Quelle: Deutscher Wetterdienst",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          {
+            "role": "observations",
+            "name": "NINA MoWaS warnings of the BBK",
+            "attribution": "Quelle: Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)",
+            "licence": "LicenseRef-amtliche-Warnmeldung-UrhG-5-2",
+            "licenceUrl": null
+          },
+          {
+            "role": "observations",
+            "name": "Länderübergreifendes Hochwasserportal, flood warnings",
+            "attribution": "Datenquelle: www.hochwasserzentralen.de",
+            "licence": "CC-BY-4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ],
+        "dataTimes": [],
+        "text": "Sources: DWD CAP warnings for municipality cells (CC-BY-4.0), NINA MoWaS warnings of the BBK (LicenseRef-amtliche-Warnmeldung-UrhG-5-2), Länderübergreifendes Hochwasserportal, flood warnings (CC-BY-4.0)."
+      }
+    },
+    {
+      "type": "data-ledger",
+      "id": "ledger",
+      "data": {
+        "snapshot": {
+          "version": 2,
+          "counters": {
+            "train": 0,
+            "station": 0,
+            "line": 0,
+            "place": 0,
+            "operator": 0,
+            "journey": 0
+          },
+          "entries": []
+        },
+        "calls": 0
+      }
+    },
+    {
+      "type": "data-followups",
+      "id": "followups",
+      "data": {
+        "items": [
+          {
+            "text": "Is a weather warning in force at Rostock Hbf?",
+            "questionId": "warnings-station"
+          },
+          {
+            "text": "How punctual will trains be tomorrow, and how good is that forecast?",
+            "questionId": "outlook-tomorrow"
+          }
+        ]
+      }
+    },
+    {
+      "type": "finish",
+      "messageMetadata": {
+        "turnId": "d9087647-c48e-4e3f-9fc4-8fc5ff9e1c55",
+        "mode": "recorded",
+        "language": "en",
+        "questionId": "warnings-land",
+        "at": "2026-11-13T16:46:00Z",
+        "timing": {
+          "firstTextMs": 4553,
+          "totalMs": 4791
+        }
+      }
+    }
+  ]
+}

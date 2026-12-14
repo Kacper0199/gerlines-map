@@ -20,12 +20,20 @@ class Land:
     geometry: BaseGeometry
 
 
+NE_MORE_LANGUAGES = ("es", "fr", "it", "nl")
+
+
 @dataclass(frozen=True, slots=True)
 class Names:
     code: str
     name_en: str
     name_de: str
     name_pl: str
+    more: tuple[tuple[str, str], ...] = ()
+
+    def more_properties(self) -> dict[str, str]:
+        """The names Natural Earth gives in further interface languages, as ``name_<language>``."""
+        return {f"name_{language}": name for language, name in self.more if name.strip()}
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,32 +78,45 @@ def read_ne_state_names(archive: Path, country: str) -> dict[str, Names]:
     path = f"/vsizip/{archive}/ne_10m_admin_1_states_provinces.shp"
     names, fields, _ = _read(path, where=f"adm0_a3 = '{country}'")
     column = _column(names, fields)
+    more = [column(f"name_{language}") for language in NE_MORE_LANGUAGES]
     return {
-        str(local): Names(str(code), str(en), str(de), str(pl))
-        for local, code, en, de, pl in zip(
-            column("name"),
-            column("iso_3166_2"),
-            column("name_en"),
-            column("name_de"),
-            column("name_pl"),
-            strict=True,
+        str(local): Names(str(code), str(en), str(de), str(pl), _more(more, index))
+        for index, (local, code, en, de, pl) in enumerate(
+            zip(
+                column("name"),
+                column("iso_3166_2"),
+                column("name_en"),
+                column("name_de"),
+                column("name_pl"),
+                strict=True,
+            )
         )
     }
+
+
+def _more(columns: list[np.ndarray], index: int) -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (language, str(column[index]))
+        for language, column in zip(NE_MORE_LANGUAGES, columns, strict=True)
+    )
 
 
 def read_ne_countries(archive: Path) -> list[NamedShape]:
     """Natural Earth admin 0 countries in EPSG:4326: ISO 3166-1 alpha 2, short English name."""
     names, fields, geometries = _read(f"/vsizip/{archive}/ne_10m_admin_0_countries.shp")
     column = _column(names, fields)
+    more = [column(f"NAME_{language.upper()}") for language in NE_MORE_LANGUAGES]
     return [
-        NamedShape(Names(str(code), str(en), str(de), str(pl)), geometry)
-        for code, en, de, pl, geometry in zip(
-            column("ISO_A2_EH"),
-            column("NAME"),
-            column("NAME_DE"),
-            column("NAME_PL"),
-            geometries,
-            strict=True,
+        NamedShape(Names(str(code), str(en), str(de), str(pl), _more(more, index)), geometry)
+        for index, (code, en, de, pl, geometry) in enumerate(
+            zip(
+                column("ISO_A2_EH"),
+                column("NAME"),
+                column("NAME_DE"),
+                column("NAME_PL"),
+                geometries,
+                strict=True,
+            )
         )
     ]
 

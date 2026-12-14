@@ -1,7 +1,8 @@
 import { LOCALE_TAGS } from "@gerlines/i18n";
 import { type PredictCopy, usePredictCopy } from "@gerlines/i18n/predict";
 import { useLocale } from "@gerlines/i18n/react";
-import { delayChipText } from "@gerlines/ui";
+import { TitleInfo } from "../card/TitleInfo.tsx";
+import { forecastMinutesText } from "./forecast-minutes.ts";
 import type { ForecastModel } from "./forecast-model.ts";
 
 const SOURCE_LINK = "focus-ring rounded-sm underline decoration-1 underline-offset-2";
@@ -27,13 +28,32 @@ export function ForecastBlock({ forecast }: { forecast: ForecastModel }) {
   const copy = usePredictCopy();
   const predict = copy.predict;
   const locale = LOCALE_TAGS[useLocale()];
-  const minutes = (value: number) => `${delayChipText(value)} ${copy.delay.minutes}`;
+  const minutes = (value: number) => forecastMinutesText(value, copy.delay);
   const title = forecast.feedSourceName === null ? predict.title : predict.titleFeed;
   return (
     <section aria-label={title} className="flex flex-col gap-2 border-t px-4 pt-3 pb-3">
-      <h3 className="type-label text-ink-muted">{title}</h3>
+      <TitleInfo title={title} level={3} className="type-label text-ink-muted">
+        {basisNote(forecast, predict, locale)}{" "}
+        {predict.source(predict.attribution(forecast.sourceName, forecast.attribution))}{" "}
+        {predict.licence}{" "}
+        {forecast.licence.url ? (
+          <a
+            href={forecast.licence.url}
+            className={SOURCE_LINK}
+            target="_blank"
+            rel="license noreferrer"
+          >
+            {forecast.licence.id}
+          </a>
+        ) : (
+          forecast.licence.id
+        )}
+        .
+      </TitleInfo>
       <p className="type-caption text-ink-muted">
-        {predict.from(minutes(forecast.fromDelayMinutes), forecast.fromName)}
+        {forecast.fromDelayMinutes === 0
+          ? predict.fromOnTime(forecast.fromName)
+          : predict.from(minutes(forecast.fromDelayMinutes), forecast.fromName)}
       </p>
       <ul className="flex flex-col gap-1.5">
         {forecast.rows.map((row) => (
@@ -55,24 +75,6 @@ export function ForecastBlock({ forecast }: { forecast: ForecastModel }) {
       {forecast.more > 0 ? (
         <p className="type-caption text-ink-muted">{predict.more(forecast.more)}</p>
       ) : null}
-      <p className="type-caption text-ink-muted">
-        {basisNote(forecast, predict, locale)}{" "}
-        {predict.source(predict.attribution(forecast.sourceName, forecast.attribution))}{" "}
-        {predict.licence}{" "}
-        {forecast.licence.url ? (
-          <a
-            href={forecast.licence.url}
-            className={SOURCE_LINK}
-            target="_blank"
-            rel="license noreferrer"
-          >
-            {forecast.licence.id}
-          </a>
-        ) : (
-          forecast.licence.id
-        )}
-        .
-      </p>
     </section>
   );
 }

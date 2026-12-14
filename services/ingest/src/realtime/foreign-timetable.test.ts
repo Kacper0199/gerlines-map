@@ -93,4 +93,33 @@ describe("GtfsdeTimetable", () => {
     expect(table.trip("trip-000000000002")?.stopIds).toEqual(["de:09162:6118"]);
     expect(table.distinctStopIds).toBe(3);
   });
+
+  it("counts the times it refuses per source and falls back to the arrival", () => {
+    const table = GtfsdeTimetable.fromArchives(
+      [
+        archive(
+          [
+            "trip_id,arrival_time,departure_time,stop_id,stop_sequence",
+            "trip-000000000001,08:00:00,08:60:00,de:09162:6118,1",
+            "trip-000000000001,8:10:00,soon,de:11000:900100001::4,2",
+            "trip-000000000001,,,far-away-stop-0001,3",
+          ].join("\n"),
+        ),
+        archive(
+          [
+            "trip_id,arrival_time,departure_time,stop_id,stop_sequence",
+            "trip-000000000002,09:00:00,09:00:00,de:09162:6118,1",
+          ].join("\n"),
+        ),
+      ],
+      timetable,
+      ["gtfsde-static-rv", "gtfsde-static-fv"],
+    );
+    expect([...(table.trip("trip-000000000001")?.times ?? [])]).toEqual([
+      8 * 3600,
+      8 * 3600 + 600,
+      NO_TIME,
+    ]);
+    expect(table.refusedTimes).toEqual({ "gtfsde-static-rv": 2 });
+  });
 });

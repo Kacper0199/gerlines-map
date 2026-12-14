@@ -1,14 +1,20 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { type RefObject, useEffect, useState } from "react";
 import { PHONE_QUERY } from "../hooks/use-media-query.ts";
+import { LINE_PARAM } from "../lines/address.ts";
 import { pollFor } from "../map/poll-for.ts";
 import type { TrainMap } from "../map/train-map.ts";
-import { viewPadding } from "../map/view-padding.ts";
+import { reachPadding, viewPadding } from "../map/view-padding.ts";
 import { type CameraTarget, usePlaceStore } from "../state/place-store.ts";
 import { useAppStore } from "../state/store.ts";
+import { startAddressSyncs } from "../url/address-syncs.ts";
 import { applyView } from "../url/apply-view.ts";
+import { browserPanelSync } from "../url/browser-panel-sync.ts";
+import { browserStep } from "../url/history-step.ts";
+import { useLinkNotice } from "../url/link-notice.ts";
 import { browserApplyStores, browserTrainOfKey, storeTarget } from "../url/store-target.ts";
 import { startUrlSync, type UrlSync } from "../url/url-sync.ts";
+import { TRAIN_PARAM } from "./train/card/share.ts";
 
 const FLIGHT_MS = 900;
 const LINE_MAX_ZOOM = 12;
@@ -49,7 +55,12 @@ function moveCamera(map: MapLibreMap, target: CameraTarget): void {
           [west, south],
           [east, north],
         ],
-        { padding: viewPadding(phone, false), maxZoom: LINE_MAX_ZOOM, duration },
+        {
+          padding: target.overSheet && phone ? reachPadding() : viewPadding(phone, false),
+          absolutePadding: true,
+          maxZoom: LINE_MAX_ZOOM,
+          duration,
+        },
       );
       return;
     }
@@ -65,6 +76,12 @@ function moveCamera(map: MapLibreMap, target: CameraTarget): void {
   }
 }
 
+/** A train or a line the link names in a form no id has: the page says it is not found. */
+function noticeUnreadable(names: readonly string[]): void {
+  const miss = names.includes(TRAIN_PARAM) ? "train" : names.includes(LINE_PARAM) ? "line" : null;
+  if (miss !== null) useLinkNotice.getState().show(miss);
+}
+
 function startSync(): UrlSync {
   const stores = browserApplyStores();
   return startUrlSync(
@@ -76,6 +93,8 @@ function startSync(): UrlSync {
         return () => window.removeEventListener("popstate", listener);
       },
       trainOfKey: browserTrainOfKey,
+      step: browserStep,
+      onUnreadable: noticeUnreadable,
     },
     storeTarget((view, cause) => applyView(view, cause, stores)),
   );
@@ -116,7 +135,7 @@ function StationPin({ map }: { map: MapLibreMap }) {
     <div
       aria-hidden="true"
       data-slot="station-pin"
-      className="pointer-events-none fixed z-10 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-selection bg-surface shadow-[0_0_0_2px_var(--gl-surface)]"
+      className="pointer-events-none fixed size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-selection bg-surface shadow-[0_0_0_2px_var(--gl-surface)]"
       style={{ left: point.x, top: point.y }}
     />
   );
@@ -133,9 +152,16 @@ export function SearchMap({ handle }: { handle: RefObject<TrainMap | null> }) {
   useOneSelection();
 
   useEffect(() => {
-    const started = startSync();
-    setSync(started);
-    return () => started.stop();
+    const syncs = startAddressSyncs({
+      addPopListener: (listener) => {
+        window.addEventListener("popstate", listener);
+        return () => window.removeEventListener("popstate", listener);
+      },
+      url: startSync,
+      panels: browserPanelSync,
+    });
+    setSync(syncs.url);
+    return () => syncs.stop();
   }, []);
 
   useEffect(() => {
@@ -145,6 +171,10 @@ export function SearchMap({ handle }: { handle: RefObject<TrainMap | null> }) {
   useEffect(() => {
     if (!(map && sync)) return;
     const moved = () => {
+      if (handle.current?.atNationalOverview) {
+        sync.cameraMoved(null);
+        return;
+      }
       const center = map.getCenter();
       sync.cameraMoved({ lon: center.lng, lat: center.lat, zoom: map.getZoom() });
     };
@@ -152,7 +182,7 @@ export function SearchMap({ handle }: { handle: RefObject<TrainMap | null> }) {
     return () => {
       map.off("moveend", moved);
     };
-  }, [map, sync]);
+  }, [map, sync, handle]);
 
   return map ? <StationPin map={map} /> : null;
 }

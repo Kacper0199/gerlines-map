@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SELECT_MIN_ZOOM, SELECT_PITCH } from "../map/camera-constants.ts";
 import {
   atTarget,
+  chaseFraming,
   chasePadding,
   FLIGHT_MAX_MS,
   FLIGHT_MIN_MS,
@@ -125,5 +126,33 @@ describe("isPitched", () => {
     expect(isPitched(0.4)).toBe(false);
     expect(isPitched(0.6)).toBe(true);
     expect(isPitched(55)).toBe(true);
+  });
+});
+
+describe("padding for a train whose heading or view is not known", () => {
+  const PADDING = { top: 24, bottom: 72, left: 412, right: 248 };
+  const sides = (padding: { top: number; bottom: number; left: number; right: number }) => [
+    padding.top,
+    padding.bottom,
+    padding.left,
+    padding.right,
+  ];
+
+  it("keeps the card padding for a train without a heading: MapLibre keeps a padding that is not a number for good, and every later camera move throws", () => {
+    for (const bearing of [Number.NaN, undefined as unknown as number, Number.POSITIVE_INFINITY]) {
+      const padded = chasePadding(PADDING, bearing, SELECT_PITCH, 900);
+      expect(sides(padded).every(Number.isFinite)).toBe(true);
+      expect(padded).toEqual(PADDING);
+    }
+  });
+
+  it("gives a padding of numbers for a pitch or a view height that is not a number", () => {
+    for (const [pitch, height] of [
+      [Number.NaN, 900],
+      [SELECT_PITCH, Number.NaN],
+    ] as const) {
+      expect(sides(chasePadding(PADDING, 0, pitch, height)).every(Number.isFinite)).toBe(true);
+      expect(sides(chaseFraming(PADDING, pitch, height)).every(Number.isFinite)).toBe(true);
+    }
   });
 });

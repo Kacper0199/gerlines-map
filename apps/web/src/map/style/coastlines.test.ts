@@ -10,7 +10,8 @@ const BASE = { assetBaseUrl: "http://127.0.0.1:5173/", labelLanguage: "en" } as 
 const SEA_STYLES = ["dark", "light", "terrain"] as const;
 const GROUND_ABOVE_SEA = [
   "building",
-  "waterway",
+  "waterway_river",
+  "waterway_stream",
   "highway_minor",
   "highway_major_inner",
   "highway_motorway_inner",
@@ -357,7 +358,6 @@ describe("coastlines and border hierarchy", () => {
   });
 
   describe("contrast under the mask", () => {
-    const THEME = { dark: "dark", light: "light", terrain: "light" } as const;
     const seen = (name: (typeof SEA_STYLES)[number]) => {
       const palette = mapPalette(name);
       return {
@@ -368,13 +368,13 @@ describe("coastlines and border hierarchy", () => {
     };
 
     it.each(SEA_STYLES)(
-      "paints the sea so that, under the mask, it shows the sea token in %s",
+      "paints the sea so that, under the mask, it shows the palette's sea in %s",
       (name) => {
-        const { sea } = seen(name);
-        const token = parts(colorValue("map-sea", THEME[name]));
+        const { palette, sea } = seen(name);
+        const expected = parts(palette.sea as string);
 
         parts(sea).forEach((channelValue, at) => {
-          expect(Math.abs(channelValue - (token[at] as number))).toBeLessThanOrEqual(2);
+          expect(Math.abs(channelValue - (expected[at] as number))).toBeLessThanOrEqual(2);
         });
       },
     );

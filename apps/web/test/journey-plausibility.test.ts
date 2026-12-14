@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   beyondUntil,
   checkableByIris,
   directTrains,
   foldStation,
   irisInstant,
+  irisLeaseHolder,
   matchEvent,
   parseIrisPlan,
   parseOptions,
@@ -145,18 +149,71 @@ describe("parseOptions", () => {
       max: 0,
       gapMs: 2_100,
       until: null,
+      recordings: null,
     });
   });
 
-  it("reads --max, a slower --gap-ms and an --until slice hour", () => {
+  it("reads --max, a slower --gap-ms, an --until slice hour and the recordings folder", () => {
     expect(
-      parseOptions(["a", "--fetch", "--max", "300", "--gap-ms", "5000", "--until", "26110923"]),
-    ).toEqual({ fetch: true, max: 300, gapMs: 5_000, until: "26110923" });
+      parseOptions([
+        "a",
+        "--fetch",
+        "--recordings",
+        "/rec",
+        "--max",
+        "300",
+        "--gap-ms",
+        "5000",
+        "--until",
+        "26110923",
+      ]),
+    ).toEqual({ fetch: true, max: 300, gapMs: 5_000, until: "26110923", recordings: "/rec" });
   });
 
   it("refuses a gap under the first run's 2.1 s and an --until that is not YYMMDDHH", () => {
-    expect(() => parseOptions(["--fetch", "--gap-ms", "500"])).toThrow(/gap-ms/);
-    expect(() => parseOptions(["--fetch", "--until", "2026-11-09"])).toThrow(/until/);
+    expect(() => parseOptions(["--fetch", "--recordings", "/r", "--gap-ms", "500"])).toThrow(
+      /gap-ms/,
+    );
+    expect(() => parseOptions(["--fetch", "--recordings", "/r", "--until", "2026-11-09"])).toThrow(
+      /until/,
+    );
+  });
+
+  it("refuses to fetch without the recordings folder whose IRIS lease it must respect", () => {
+    expect(() => parseOptions(["--fetch", "--max", "10"])).toThrow(/--recordings/);
+  });
+});
+
+describe("irisLeaseHolder", () => {
+  const NOW = Date.parse("2026-11-12T19:00:00Z");
+  let folder = "";
+  afterEach(() => {
+    if (folder) rmSync(folder, { recursive: true, force: true });
+    folder = "";
+  });
+
+  function lease(content: string | null): string {
+    folder = mkdtempSync(join(tmpdir(), "iris-lease-"));
+    if (content !== null) writeFileSync(join(folder, ".db-timetables.lease"), content);
+    return folder;
+  }
+
+  const owner = (heartbeatAt: string) =>
+    JSON.stringify({ pid: 7, host: "recorder", startedAt: "2026-11-12T18:00:00Z", heartbeatAt });
+
+  it("names the recorder while its heartbeat is under 90 s old, so the script yields the IRIS budget", () => {
+    expect(irisLeaseHolder(lease(owner("2026-11-12T18:59:40Z")), NOW)).toMatch(/pid 7 on recorder/);
+  });
+
+  it("finds the lease free when there is none or its heartbeat is 90 s old", () => {
+    expect(irisLeaseHolder(lease(null), NOW)).toBeNull();
+    expect(irisLeaseHolder(lease(owner("2026-11-12T18:58:30Z")), NOW)).toBeNull();
+  });
+
+  it("judges an unreadable lease file by its age, as the recorder's own lock does", () => {
+    const fresh = lease("{");
+    expect(irisLeaseHolder(fresh, Date.now())).toMatch(/unknown process/);
+    expect(irisLeaseHolder(fresh, Date.now() + 120_000)).toBeNull();
   });
 });
 

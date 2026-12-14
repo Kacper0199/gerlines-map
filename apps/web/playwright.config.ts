@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { parsePart, viewportsInPart } from "./e2e/support/parts.ts";
 import { VIEWPORTS } from "./e2e/support/viewports.ts";
 
 const PORT = Number(process.env.E2E_PORT ?? 8818);
@@ -7,12 +8,12 @@ const LOCAL_BASELINES = Boolean(process.env.E2E_LOCAL_BASELINES);
 const SLOWER = CI ? 4 : 1;
 const SOFTWARE_GL = Boolean(process.env.E2E_SOFTWARE_GL);
 const GL_ARGS = SOFTWARE_GL ? ["--use-gl=angle", "--use-angle=swiftshader"] : [];
+const PART = parsePart(process.env.E2E_PART);
 
 export default defineConfig({
   testDir: "./e2e/tests",
   outputDir: "./e2e/test-results",
-  snapshotPathTemplate:
-    "{testDir}/__screenshots__/{projectName}/{testFilePath}/{arg}-{platform}{ext}",
+  snapshotPathTemplate: "{testDir}/__screenshots__/{arg}-{projectName}-{platform}{ext}",
   timeout: 60_000 * SLOWER,
   expect: {
     timeout: 15_000 * SLOWER,
@@ -40,10 +41,11 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: {
+      ...(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {}),
       args: ["--proxy-server=127.0.0.1:9", "--proxy-bypass-list=127.0.0.1", ...GL_ARGS],
     },
   },
-  projects: VIEWPORTS.map((viewport) => ({
+  projects: (PART ? viewportsInPart(VIEWPORTS, PART) : VIEWPORTS).map((viewport) => ({
     name: viewport.name,
     testMatch: viewport.specs.map((spec) => `**/${spec}.spec.ts`),
     use: {

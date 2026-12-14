@@ -136,9 +136,49 @@ describe("copy functions", () => {
     );
   });
 
-  it("names the high-speed legend row as a product list in German and Polish, a short row that never hyphenates", () => {
-    expect(createCopy("de").categories.hsr.legend).toBe("ICE, TGV, RJX");
-    expect(createCopy("pl").categories.hsr.legend).toBe("ICE, TGV, RJX");
+  it("names the high-speed legend row like its badge in every language, so it never reads as a complete list", () => {
+    for (const locale of locales) {
+      const { categories } = createCopy(locale);
+      expect(categories.hsr.legend).toBe(categories.hsr.badge);
+      expect(categories.hsr.legend).not.toMatch(/ICE|TGV|RJX/);
+      expect([categories.ld.legend, categories.rfast.legend]).toEqual([
+        "IC, EC, FLX",
+        "RE, IRE, MEX",
+      ]);
+    }
+  });
+
+  it("names the times of a train found by search as planned ones, which the card's expected time may differ from", () => {
+    const planned: Record<string, RegExp> = {
+      en: /planned/i,
+      de: /planmäßig/i,
+      cs: /plánovan/i,
+      da: /planlagt/i,
+      es: /prevista/i,
+      fr: /prévu/i,
+      it: /previst/i,
+      nl: /gepland/i,
+      pl: /planow/i,
+    };
+    for (const locale of locales) {
+      const { search } = createCopy(locale);
+      for (const words of [
+        search.trainRunning("19:21"),
+        search.trainDeparts("18:33"),
+        search.trainDue("15:34"),
+      ]) {
+        expect(words, `${locale}: ${words}`).toMatch(planned[locale] ?? /^$/);
+      }
+    }
+  });
+
+  it("names high speed as a category, not as a count noun for one train beside the plural rows", () => {
+    const trainNoun = /\b(train|zug|vlak|tren|treno|trein|pociąg)\b|zug$/i;
+    for (const locale of locales) {
+      expect(createCopy(locale).categories.hsr.badge).not.toMatch(trainNoun);
+    }
+    expect(createCopy("de").categories.hsr.badge).toBe("Hochgeschwindigkeit");
+    expect(createCopy("pl").categories.hsr.badge).toBe("Duże prędkości");
   });
 
   it("carries the shell copy in every language", () => {
@@ -147,7 +187,7 @@ describe("copy functions", () => {
     expect(createCopy("pl").soon.tag).toBe("Wkrótce");
     expect(createCopy("de").style.satellite).toBe("Satellit");
     expect(createCopy("pl").search.placeholder).toBe("Wyszukaj pociąg, linię lub stację");
-    expect(createCopy("de").attribution.show).toBe("Datenquellen anzeigen");
+    expect(createCopy("de").attribution.label).toBe("Datenquellen");
   });
 
   it("has a short search placeholder for narrow phones, at most 70 percent of the characters of the full one, a stand-in for its width", () => {
@@ -240,8 +280,8 @@ describe("copy functions", () => {
       return m.card_platform({}, { locale: "en" });
     };
     const wrongLocale = () => {
-      // @ts-expect-error French is not a project locale
-      return m.card_platform({ track: "7" }, { locale: "fr" });
+      // @ts-expect-error Portuguese is not a project locale
+      return m.card_platform({ track: "7" }, { locale: "pt" });
     };
     expect(wrongCall).toBeTypeOf("function");
     expect(wrongLocale).toBeTypeOf("function");
@@ -256,6 +296,17 @@ describe("profile copy of legs under another station id", () => {
     expect(profileCopyFor("pl").profile.idsDiffer(3)).toContain("3 odcinki");
     expect(profileCopyFor("pl").profile.idsDiffer(5)).toContain("5 odcinków");
   });
+
+  it.each(["cs", "da", "es", "fr", "it", "nl"] as const)(
+    "words the count in %s without an English fallback",
+    (locale) => {
+      for (const count of [1, 2, 5]) {
+        const text = profileCopyFor(locale).profile.idsDiffer(count);
+        expect(text).toContain(String(count));
+        expect(text).not.toBe(profileCopyFor("en").profile.idsDiffer(count));
+      }
+    },
+  );
 });
 
 describe("data status copy", () => {
@@ -277,7 +328,12 @@ describe("data status copy", () => {
     for (const locale of locales) {
       const copy = statusCopyFor(locale).status;
       const note = copy.note(5, 20);
-      for (const label of Object.values(copy.state)) expect(note).toContain(`${label} `);
+      for (const label of Object.values(copy.state)) {
+        expect(
+          [`${label} `, `${label}:`].some((start) => note.includes(start)),
+          label,
+        ).toBe(true);
+      }
     }
   });
 });

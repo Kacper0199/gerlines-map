@@ -21,12 +21,15 @@ import {
   createPlanStats,
   END_GRACE_S,
   expectedTimes,
+  KEPT_WHOLE_MAX_S,
   type LivePlan,
   motionOfPlan,
   mustEmit,
   nextWake,
+  type PlanOutcome,
   type PlanStats,
   type PlanStopState,
+  sameTrain,
   tripRecordOf,
 } from "../plan/trip-plan.ts";
 import type { RealtimeReader } from "../realtime/readers.ts";
@@ -178,6 +181,15 @@ export interface EngineOptions {
   readonly packsReady?: (feedVersionId: number) => Promise<boolean>;
   /** Called with every timetable decision and the coverages behind it (for the log). */
   readonly onVersionDecision?: (decision: VersionDecision) => void;
+  /** Called when a service day's runs could not be read, with the wait before the next try. */
+  readonly onTimetableError?: (failure: TimetableFailure) => void;
+  /** Called once per instance whose evaluation threw or whose record the encoder refused. */
+  readonly onTripError?: (failure: TripFailure) => void;
+  /**
+   * Keys below it were handed out before this engine started: one the key store gives an instance
+   * is taken only when clients hold it for that train (a restored key), else a fresh key replaces it.
+   */
+  readonly keyFloor?: number;
   /** Resolves each trip's vehicle (FORMAT 1.3); without it frames carry none. */
   readonly vehicles?: VehicleIdentities;
   /** The published pack sets the head names (FORMAT 1.4, section 4.2); none without it. */
@@ -192,6 +204,34 @@ export interface EngineOptions {
    * keyframe carries the series instead of a burst of changes after it (ms).
    */
   readonly firstVehicleWaitMs?: number;
+}
+
+/** A service day whose runs could not be read, and the wait before the next try (s). */
+export interface TimetableFailure {
+  readonly serviceDate: string;
+  /** The runs of `serviceDate`, or the version decision for that day (its coverage reads). */
+  readonly read: "day" | "decision";
+  readonly retryInS: number;
+  readonly error: unknown;
+}
+
+/** A trip left out of the frames: its evaluation threw, or the frame encoder refused its record. */
+export interface TripFailure {
+  readonly instanceId: string;
+  readonly stage: "evaluate" | "record";
+  readonly error: unknown;
+}
+
+/** A trip whose evaluation threw is evaluated again after this long (s) unless realtime comes first. */
+export const TRIP_RETRY_S = 60;
+
+/** The first wait after a failed day read (s); each further failure doubles it up to the cap. */
+export const DAY_RETRY_FIRST_S = 30;
+export const DAY_RETRY_MAX_S = 300;
+
+/** The wait after one more failed read: the first wait, else the last one doubled up to the cap. */
+function nextRetryWait(lastWait: number): number {
+  return lastWait > 0 ? Math.min(DAY_RETRY_MAX_S, lastWait * 2) : DAY_RETRY_FIRST_S;
 }
 
 /** The first tick waits this long at most for the first vehicle read (ms). */
@@ -210,6 +250,8 @@ interface Tracked {
   held: HeldSource | null;
   published: LivePlan | null;
   motion: MotionPlan | null;
+  /** Since when the published plan has been kept whole against the report (buildPlan), null when it is not. */
+  keptWholeSince: number | null;
   key: number | null;
   status: Status;
   wakeAt: number;
@@ -233,6 +275,8 @@ export interface TickReport {
   readonly evaluated: number;
   readonly rows: number;
   readonly bytes: { readonly delta: number; readonly keyframe: number; readonly head: number };
+  /** False on a tick that published nothing because no timetable version is chosen yet. */
+  readonly headWritten: boolean;
 }
 
 export interface EngineCounters {
@@ -243,6 +287,10 @@ export interface EngineCounters {
   versionSwitches: number;
   /** Decisions that measured a newer version and kept another (refused: below a floor). */
   versionRefusals: number;
+  /** Keys refused because they stood for another train (a restored key or one the store gave). */
+  keysRefused: number;
+  /** Trip evaluations that threw and trip records the frame encoder refused. */
+  tripErrors: number;
   readonly emitted: { trips: number; deltas: number; keyframes: number };
 }
 
@@ -327,6 +375,8 @@ export class LiveEngine {
     sourceSettles: 0,
     versionSwitches: 0,
     versionRefusals: 0,
+    keysRefused: 0,
+    tripErrors: 0,
     emitted: { trips: 0, deltas: 0, keyframes: 0 },
   };
   private readonly options: EngineOptions;
@@ -350,6 +400,10 @@ export class LiveEngine {
   private packsCheckAfterRestore = false;
   private now = 0;
   private readonly loadedDays = new Set<string>();
+  /** Days whose read failed: when to try again and the last wait. */
+  private readonly dayRetry = new Map<string, { at: number; wait: number }>();
+  /** When the version decision may be tried again after its reads failed, and the last wait. */
+  private decisionRetry = { at: Number.NEGATIVE_INFINITY, wait: 0 };
   private queue: StaticRun[] = [];
   private queueAt = 0;
   private readonly tracked = new Map<string, Tracked>();
@@ -362,6 +416,14 @@ export class LiveEngine {
   private readonly state = new Map<number, TripRecord>();
   private readonly pendingChanges = new Map<number, TripRecord>();
   private readonly pendingRemovals = new Set<number>();
+  /** Drawn instances without a trip key yet (a key request that failed is asked again). */
+  private readonly awaitingKeys = new Set<string>();
+  /** The instance each trip key in use stands for. */
+  private readonly owners = new Map<number, string>();
+  /** Instances already reported through `onTripError`, so a trip failing every tick is logged once. */
+  private readonly reportedTrips = new Set<string>();
+  /** Instances out of the frames because their evaluation threw or their record was refused. */
+  private readonly leftOut = new Set<string>();
   private firstVehicleWaitDone = false;
   private restored = new Map<string, { key: number; record: TripRecord }>();
   private restoredUnclaimed = new Set<number>();
@@ -393,6 +455,11 @@ export class LiveEngine {
   /** When the active timetable version was published (null before the first decision). */
   get activeVersionPublishedOn(): string | null {
     return this.versions.find((v) => v.feedVersionId === this.activeVersion)?.publishedOn ?? null;
+  }
+
+  /** Trips out of the frames now because their evaluation threw or the encoder refused their record. */
+  get tripsLeftOut(): number {
+    return this.leftOut.size;
   }
 
   get latestSequence(): number {
@@ -465,6 +532,7 @@ export class LiveEngine {
       if (chunk.seen) this.store.noteSeen(chunk.seen);
     }
     const switched = await this.ensureTimetable(now);
+    if (this.activeVersion === 0) return this.unpublished(now, rows);
     await this.followVehicles(now);
     this.admit(now);
     const due = new Set<string>();
@@ -477,9 +545,8 @@ export class LiveEngine {
       }
     }
     const ids = [...due].sort(compareIds);
-    const needKeys: string[] = [];
-    for (const id of ids) this.evaluate(id, now, needKeys);
-    await this.assignKeys(needKeys);
+    for (const id of ids) this.evaluateContained(id, now);
+    await this.assignKeys();
     this.releaseUnclaimed();
     const emitted = await this.emit(now, switched);
     this.offerDetail(now);
@@ -536,8 +603,11 @@ export class LiveEngine {
     const today = localDate(now * 1000);
     const hour = berlinHour(now);
     const nightly = hour === 3 && this.versionCheckedOn !== today;
+    const decisionWaits = now < this.decisionRetry.at;
     const refresh =
-      now - this.versionsReadAt >= VERSIONS_REFRESH_S || this.versionsReadOn !== today || nightly;
+      now - this.versionsReadAt >= VERSIONS_REFRESH_S ||
+      this.versionsReadOn !== today ||
+      (nightly && !decisionWaits);
     if (refresh) {
       this.versions = await this.options.timetable.versions();
       await this.readPlaceCoordinates();
@@ -546,25 +616,51 @@ export class LiveEngine {
       this.decisionHeld = false;
     }
     const reason = this.dueReason(today, nightly, refresh);
-    let switched = false;
-    if (reason !== null) {
-      if (nightly) this.versionCheckedOn = today;
-      this.packsCheckAfterRestore = false;
-      const target = await this.targetVersion(today, reason);
-      this.decisionHeld = target === undefined || target === this.activeVersion;
-      if (target !== undefined && target !== this.activeVersion) {
-        if (this.activeVersion !== 0) {
-          this.counters.versionSwitches++;
-          switched = true;
-          this.loadedDays.clear();
-          this.queue = [];
-          this.queueAt = 0;
-        }
-        this.activeVersion = target;
-      }
-    }
-    await this.ensureDays(now);
+    const decided =
+      reason !== null && !decisionWaits ? await this.decide(today, reason, now) : null;
+    if (decided && nightly) this.versionCheckedOn = today;
+    const switched = decided ? this.take(decided.target) : false;
+    if (this.activeVersion !== 0) await this.ensureDays(now);
     return switched;
+  }
+
+  /** Takes a decided version; true when it replaced an active one (a switch). */
+  private take(target: number | undefined): boolean {
+    this.packsCheckAfterRestore = false;
+    this.decisionHeld = target === undefined || target === this.activeVersion;
+    if (target === undefined || target === this.activeVersion) return false;
+    const switched = this.activeVersion !== 0;
+    if (switched) {
+      this.counters.versionSwitches++;
+      this.loadedDays.clear();
+      this.dayRetry.clear();
+      this.queue = [];
+      this.queueAt = 0;
+    }
+    this.activeVersion = target;
+    return switched;
+  }
+
+  /**
+   * The version decision, or null when its reads failed: the failure is reported and the decision
+   * waits DAY_RETRY_FIRST_S, doubling up to DAY_RETRY_MAX_S, while the active version goes on (at a
+   * cold start nothing is published until a version is chosen).
+   */
+  private async decide(
+    today: string,
+    reason: VersionDecision["reason"],
+    now: number,
+  ): Promise<{ readonly target: number | undefined } | null> {
+    try {
+      const target = await this.targetVersion(today, reason);
+      this.decisionRetry = { at: Number.NEGATIVE_INFINITY, wait: 0 };
+      return { target };
+    } catch (error) {
+      const retryInS = nextRetryWait(this.decisionRetry.wait);
+      this.decisionRetry = { at: now + retryInS, wait: retryInS };
+      this.options.onTimetableError?.({ serviceDate: today, read: "decision", retryInS, error });
+      return null;
+    }
   }
 
   /**
@@ -817,12 +913,39 @@ export class LiveEngine {
     const fresh: StaticRun[] = [];
     for (const day of days) {
       if (this.loadedDays.has(day)) continue;
+      const runs = await this.runsOrRetryLater(day, now);
+      if (runs === null) continue;
       this.loadedDays.add(day);
-      for (const run of await this.options.timetable.runsOn(this.activeVersion, day)) {
+      for (const run of runs) {
         if (!this.tracked.has(run.instanceId) && !this.hasEnded(run)) fresh.push(run);
       }
     }
+    this.enqueue(fresh);
     this.forgetDaysBefore(addDays(today, -1));
+  }
+
+  /**
+   * A service day's runs, or null when its read failed now or waits for its next try: a failed read
+   * is reported and tried again after DAY_RETRY_FIRST_S, doubling up to DAY_RETRY_MAX_S, while the
+   * trains already tracked go on.
+   */
+  private async runsOrRetryLater(day: string, now: number): Promise<readonly StaticRun[] | null> {
+    const retry = this.dayRetry.get(day);
+    if (retry && now < retry.at) return null;
+    try {
+      const runs = await this.options.timetable.runsOn(this.activeVersion, day);
+      this.dayRetry.delete(day);
+      return runs;
+    } catch (error) {
+      const retryInS = nextRetryWait(retry?.wait ?? 0);
+      this.dayRetry.set(day, { at: now + retryInS, wait: retryInS });
+      this.options.onTimetableError?.({ serviceDate: day, read: "day", retryInS, error });
+      return null;
+    }
+  }
+
+  /** Adds runs read for a day to the queue, in departure order. */
+  private enqueue(fresh: readonly StaticRun[]): void {
     if (fresh.length === 0) return;
     const remaining = this.queue.slice(this.queueAt);
     this.queue = [...remaining, ...fresh].sort(
@@ -839,6 +962,8 @@ export class LiveEngine {
 
   private forgetDaysBefore(day: string): void {
     for (const loaded of [...this.loadedDays]) if (loaded < day) this.loadedDays.delete(loaded);
+    for (const waiting of [...this.dayRetry.keys()])
+      if (waiting < day) this.dayRetry.delete(waiting);
     for (const endedDay of [...this.ended.keys()]) if (endedDay < day) this.ended.delete(endedDay);
     this.store.evictBefore(day);
   }
@@ -856,6 +981,7 @@ export class LiveEngine {
         held: null,
         published: null,
         motion: null,
+        keptWholeSince: null,
         key: null,
         status: "waiting",
         wakeAt: now,
@@ -909,6 +1035,10 @@ export class LiveEngine {
       this.pendingChanges.delete(tracked.key);
     }
     this.tracked.delete(id);
+    if (tracked.key !== null && this.owners.get(tracked.key) === id)
+      this.owners.delete(tracked.key);
+    this.reportedTrips.delete(id);
+    this.leftOut.delete(id);
     const day = tracked.run.serviceDate;
     const ended = this.ended.get(day) ?? new Set<string>();
     ended.add(id);
@@ -920,7 +1050,67 @@ export class LiveEngine {
     this.store.forget(id);
   }
 
-  private evaluate(id: string, now: number, needKeys: string[]): void {
+  /**
+   * `evaluate` with its errors kept to the trip: the trip is left out of this tick and tried again
+   * after TRIP_RETRY_S (or with its next realtime); one past its scheduled end leaves the frames.
+   * Every other due train still gets its update.
+   */
+  private evaluateContained(id: string, now: number): void {
+    try {
+      this.evaluate(id, now);
+    } catch (error) {
+      this.tripFailed(id, "evaluate", error);
+      const tracked = this.tracked.get(id);
+      if (!tracked) return;
+      if (now > (tracked.run.arrivals[tracked.run.arrivals.length - 1] as number) + END_GRACE_S) {
+        this.forget(id, tracked);
+      } else {
+        this.leaveFrames(tracked);
+        this.schedule(id, tracked, now + TRIP_RETRY_S);
+      }
+    }
+  }
+
+  /**
+   * Takes a trip out of the frames until its next plan passes: clients drop it instead of drawing
+   * a plan the engine no longer stands behind, and its next plan is built without the old one.
+   */
+  private leaveFrames(tracked: Tracked): void {
+    if (tracked.key !== null) {
+      this.pendingChanges.delete(tracked.key);
+      if (this.state.has(tracked.key)) this.pendingRemovals.add(tracked.key);
+    }
+    tracked.published = null;
+    tracked.motion = null;
+    tracked.status = "waiting";
+    this.leftOut.add(tracked.run.instanceId);
+  }
+
+  private tripFailed(instanceId: string, stage: TripFailure["stage"], error: unknown): void {
+    this.counters.tripErrors++;
+    if (this.reportedTrips.has(instanceId)) return;
+    this.reportedTrips.add(instanceId);
+    this.options.onTripError?.({ instanceId, stage, error });
+  }
+
+  /** Drops a trip that cannot be evaluated: out of the frames, out of the tracked set. */
+  private forget(id: string, tracked: Tracked): void {
+    if (tracked.key !== null) {
+      this.pendingChanges.delete(tracked.key);
+      if (this.state.has(tracked.key)) this.pendingRemovals.add(tracked.key);
+      if (this.owners.get(tracked.key) === id) this.owners.delete(tracked.key);
+    }
+    this.tracked.delete(id);
+    this.awaitingKeys.delete(id);
+    this.reportedTrips.delete(id);
+    this.leftOut.delete(id);
+    const ended = this.ended.get(tracked.run.serviceDate) ?? new Set<string>();
+    ended.add(id);
+    this.ended.set(tracked.run.serviceDate, ended);
+    this.store.forget(id);
+  }
+
+  private evaluate(id: string, now: number): void {
     const tracked = this.tracked.get(id);
     if (!tracked) return;
     const sources = this.chooseSourceFor(tracked, now);
@@ -936,13 +1126,16 @@ export class LiveEngine {
       now,
       published: tracked.published,
       publishedMotion: tracked.motion,
+      keptWholeSince: tracked.keptWholeSince,
       holdRule: this.holdRule,
       stats: this.counters.plan,
       sameStation: this.sameStation,
     });
+    const keptWhole = outcome.kind === "plan" && outcome.keptWhole === true;
+    tracked.keptWholeSince = keptWhole ? (tracked.keptWholeSince ?? now) : null;
     if (outcome.kind === "ended") this.drop(id, tracked);
     else if (outcome.kind === "cancelled") this.keepCancelled(id, tracked, now);
-    else this.publishPlan(id, tracked, outcome.plan, now, needKeys, sources);
+    else this.publishPlan(id, tracked, outcome, now, sources);
   }
 
   /** Applies the sticky source rule; returns how many sources reported the instance. */
@@ -958,6 +1151,7 @@ export class LiveEngine {
   }
 
   private keepUntracked(id: string, tracked: Tracked, now: number): void {
+    this.leftOut.delete(id);
     const end = this.endOf(tracked);
     if (now > end) {
       this.drop(id, tracked);
@@ -970,6 +1164,7 @@ export class LiveEngine {
   }
 
   private keepCancelled(id: string, tracked: Tracked, now: number): void {
+    this.leftOut.delete(id);
     if (tracked.key !== null) {
       if (this.state.has(tracked.key)) this.pendingRemovals.add(tracked.key);
       this.pendingChanges.delete(tracked.key);
@@ -987,30 +1182,44 @@ export class LiveEngine {
   private publishPlan(
     id: string,
     tracked: Tracked,
-    plan: LivePlan,
+    outcome: Extract<PlanOutcome, { kind: "plan" }>,
     now: number,
-    needKeys: string[],
     sources: number,
   ): void {
+    const plan = outcome.plan;
     if (tracked.status !== "drawn" || mustEmit(tracked.published, plan)) {
       tracked.published = plan;
-      tracked.motion = motionOfPlan(plan, tracked.run);
+      tracked.motion =
+        outcome.motion === undefined ? motionOfPlan(plan, tracked.run) : outcome.motion;
       tracked.status = "drawn";
-      if (tracked.key === null) needKeys.push(id);
+      if (tracked.key === null) this.awaitingKeys.add(id);
       else this.stage(tracked);
       this.noteDetail(tracked, now);
     }
-    let wakeAt = nextWake(tracked.published as LivePlan, now);
+    let wakeAt = nextWake(tracked.published ?? plan, now);
     if (sources > 1) wakeAt = Math.min(wakeAt, now + MULTI_SOURCE_RECHECK_S);
+    if (tracked.keptWholeSince !== null) {
+      wakeAt = Math.min(wakeAt, Math.max(now + 1, tracked.keptWholeSince + KEPT_WHOLE_MAX_S));
+    }
     this.schedule(id, tracked, wakeAt);
   }
 
+  /**
+   * Gives a running instance the key the key store says it had in the restored chain, only when the
+   * restored record is that train: a store that maps the instance to another train's key (lost,
+   * rolled back or rewritten) would otherwise continue that key as this train.
+   */
   private claimRestored(tracked: Tracked): void {
     const restored = this.restored.get(tracked.run.instanceId);
     if (!restored || tracked.key !== null) return;
     this.restored.delete(tracked.run.instanceId);
+    if (!sameTrain(restored.record, tracked.run) || this.owners.has(restored.key)) {
+      this.counters.keysRefused++;
+      return;
+    }
     this.restoredUnclaimed.delete(restored.key);
     tracked.key = restored.key;
+    this.owners.set(restored.key, tracked.run.instanceId);
     const plan = livePlanFromRecord(restored.record, tracked.run);
     if (plan) {
       tracked.published = plan;
@@ -1027,13 +1236,51 @@ export class LiveEngine {
     this.restored.clear();
   }
 
+  /**
+   * Puts the trip's record into the next frame. A record the frame encoder refuses would stop every
+   * delta and keyframe while it is pending, so it is left out instead: the trip leaves the frames
+   * (reported once) and its plan is forgotten, so the next plan is built and sent afresh instead of
+   * being held against a plan no client received.
+   */
   private stage(tracked: Tracked): void {
     const key = tracked.key as number;
-    this.pendingRemovals.delete(key);
-    this.pendingChanges.set(
+    const record = tripRecordOf(
       key,
-      tripRecordOf(key, tracked.run, tracked.published as LivePlan, this.vehicleOf(tracked)),
+      tracked.run,
+      tracked.published as LivePlan,
+      this.vehicleOf(tracked),
     );
+    const refusal = this.encoderRefusal(record);
+    if (refusal !== null) {
+      this.tripFailed(tracked.run.instanceId, "record", refusal);
+      this.pendingChanges.delete(key);
+      if (this.state.has(key)) this.pendingRemovals.add(key);
+      this.leftOut.add(tracked.run.instanceId);
+      tracked.published = null;
+      tracked.motion = null;
+      tracked.status = "waiting";
+      return;
+    }
+    this.leftOut.delete(tracked.run.instanceId);
+    this.pendingRemovals.delete(key);
+    this.pendingChanges.set(key, record);
+  }
+
+  /** The frame encoder's error for this record alone, or null when a frame can carry it. */
+  private encoderRefusal(record: TripRecord): unknown {
+    try {
+      encodeKeyframe({
+        kind: "keyframe",
+        sequence: 1,
+        timetableVersion: this.activeVersion,
+        shapeEpoch: this.options.shapeEpoch,
+        timeBase: this.now,
+        trips: [record],
+      });
+      return null;
+    } catch (error) {
+      return error;
+    }
   }
 
   /**
@@ -1086,19 +1333,56 @@ export class LiveEngine {
     }
   }
 
-  private async assignKeys(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
-    ids.sort(compareIds);
-    const keys = await this.options.keys.keysFor(ids);
-    for (const id of ids) {
-      const tracked = this.tracked.get(id);
-      if (!tracked) continue;
-      tracked.key = keys.get(id) ?? null;
-      if (tracked.key !== null) {
-        this.stage(tracked);
-        this.noteDetail(tracked, this.now);
-      }
+  /**
+   * Keys for the drawn trains that have none, in instance id order. A request that fails leaves
+   * them waiting, so the next tick asks again instead of leaving them out of every frame.
+   */
+  private async assignKeys(): Promise<void> {
+    const ids = [...this.awaitingKeys]
+      .filter((id) => {
+        const tracked = this.tracked.get(id);
+        return tracked?.key === null && tracked.status === "drawn";
+      })
+      .sort(compareIds);
+    if (ids.length === 0) {
+      this.awaitingKeys.clear();
+      return;
     }
+    const keys = await this.options.keys.keysFor(ids);
+    const refused = ids.filter((id) => {
+      const key = keys.get(id);
+      return key !== undefined && !this.mayHold(id, key);
+    });
+    const renewed = refused.length > 0 ? await this.options.keys.renew(refused) : new Map();
+    this.counters.keysRefused += refused.length;
+    this.awaitingKeys.clear();
+    for (const id of ids) {
+      const tracked = this.tracked.get(id) as Tracked;
+      const key: number | undefined = renewed.get(id) ?? keys.get(id);
+      if (key === undefined || !this.mayHold(id, key)) {
+        this.awaitingKeys.add(id);
+        continue;
+      }
+      tracked.key = key;
+      this.owners.set(key, id);
+      this.restoredUnclaimed.delete(key);
+      this.stage(tracked);
+      this.noteDetail(tracked, this.now);
+    }
+  }
+
+  /**
+   * Whether an instance may take a key the key store gave it: no other instance holds the key, and
+   * the record clients hold or are about to get under it, if any, is this train; a key from
+   * before the start that no frame holds is refused (a stale mapping could revive it as another train).
+   */
+  private mayHold(id: string, key: number): boolean {
+    const owner = this.owners.get(key);
+    if (owner !== undefined) return owner === id;
+    const held = this.pendingChanges.get(key) ?? this.state.get(key);
+    const run = this.tracked.get(id)?.run;
+    if (held !== undefined) return run !== undefined && sameTrain(held, run);
+    return key >= (this.options.keyFloor ?? 0);
   }
 
   private noteDetail(tracked: Tracked, now: number): void {
@@ -1231,6 +1515,23 @@ export class LiveEngine {
       changedTrips: published ? changedTrips : 0,
       removedTrips: published ? removedTrips : 0,
       bytes,
+      headWritten: true,
+    };
+  }
+
+  /** A tick before any timetable version is chosen: no frame, no head (`headWritten` false). */
+  private unpublished(now: number, rows: number): TickReport {
+    return {
+      at: now,
+      sequence: this.sequence,
+      delta: null,
+      keyframe: null,
+      changedTrips: 0,
+      removedTrips: 0,
+      evaluated: 0,
+      rows,
+      bytes: { delta: 0, keyframe: 0, head: 0 },
+      headWritten: false,
     };
   }
 
@@ -1310,11 +1611,35 @@ export class LiveEngine {
   }
 }
 
-function stopIndexAtArc(arcs: ArrayLike<number>, s: number, from: number): number {
-  for (let i = from; i < arcs.length; i++) {
-    if (Math.abs((arcs[i] as number) - s) < 0.005) return i;
-  }
-  return -1;
+/**
+ * The station an explicit record stop stands for, −1 for a hold point. The stations of a plan are
+ * consecutive, so a stop is either the next station or a hold point: a stop passed without stopping
+ * is a station (a hold point never is), a served one is the station when it lies where the frame
+ * draws that station, at its own arc or at the furthest served arc before it when stop arcs fall
+ * (`frameArcs`).
+ */
+function stationOfRecordStop(
+  arcs: ArrayLike<number>,
+  stop: TripRecord["stops"][number],
+  next: number,
+  reach: number,
+): number {
+  if (next >= arcs.length) return -1;
+  if (stop.cancelled) return next;
+  const drawnAt = Math.max(reach, arcs[next] as number);
+  return Math.abs((stop.s as number) - drawnAt) < 0.005 ? next : -1;
+}
+
+/** Station index and arc of every stop of an explicit record; a hold point has index −1 and its own arc. */
+function explicitStops(record: TripRecord, arcs: ArrayLike<number>) {
+  let search = record.firstStop;
+  let reach = Number.NEGATIVE_INFINITY;
+  return record.stops.map((stop) => {
+    const stopIndex = stationOfRecordStop(arcs, stop, search, reach);
+    if (stopIndex >= 0) search = stopIndex + 1;
+    if (!stop.cancelled) reach = Math.max(reach, stop.s as number);
+    return { stopIndex, s: stopIndex >= 0 ? (arcs[stopIndex] as number) : (stop.s as number) };
+  });
 }
 
 /** A published frame trip read back as an engine plan (restart path); null when it does not fit. */
@@ -1322,18 +1647,12 @@ export function livePlanFromRecord(record: TripRecord, run: StaticRun): LivePlan
   const arcs = run.shape?.stopArcs;
   if (!arcs) return null;
   const explicit = record.stops.some((stop) => stop.s !== null);
-  let search = record.firstStop;
+  const placed = explicit ? explicitStops(record, arcs) : null;
   const stops: PlanStopState[] = [];
   for (const [j, stop] of record.stops.entries()) {
-    let stopIndex = record.firstStop + j;
-    let s = arcs[stopIndex] as number;
-    if (explicit) {
-      s = stop.s as number;
-      stopIndex = stopIndexAtArc(arcs, s, search);
-      if (stopIndex >= 0) search = stopIndex + 1;
-    } else if (stopIndex >= arcs.length) {
-      return null;
-    }
+    const listed = record.firstStop + j;
+    if (!placed && listed >= arcs.length) return null;
+    const { stopIndex, s } = placed?.[j] ?? { stopIndex: listed, s: arcs[listed] as number };
     const arrival = stop.arrival ?? stop.departure;
     const departure = stop.departure ?? stop.arrival;
     if (arrival === null || departure === null) return null;

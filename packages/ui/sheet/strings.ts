@@ -1,4 +1,4 @@
-import { type CategoryKey, copyFor, type Locale } from "@gerlines/i18n";
+import { type CategoryKey, copyFor, LOCALE_NAMES, type Locale, locales } from "@gerlines/i18n";
 import type { LocaleOption } from "../src/index.ts";
 
 export type SheetLocale = Locale;
@@ -84,8 +84,8 @@ export function stringsFor(locale: SheetLocale) {
 
 export type SheetStrings = ReturnType<typeof stringsFor>;
 
-export const LOCALE_OPTIONS: readonly LocaleOption[] = [
-  { code: "en", short: "EN", name: "English" },
-  { code: "de", short: "DE", name: "Deutsch" },
-  { code: "pl", short: "PL", name: "Polski" },
-];
+export const LOCALE_OPTIONS: readonly LocaleOption[] = locales.map((code) => ({
+  code,
+  short: code.toUpperCase(),
+  name: LOCALE_NAMES[code],
+}));

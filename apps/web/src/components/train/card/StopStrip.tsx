@@ -1,22 +1,27 @@
 import { useCopy, useFormatters } from "@gerlines/i18n/react";
+import { useTrainCardCopy } from "@gerlines/i18n/train-card";
 import {
   cn,
-  DelayChip,
   RailSegment,
   StopMarker,
   type StopMarkerKind,
   TimePair,
   type TimeSize,
 } from "@gerlines/ui";
+import { ChevronDownIcon } from "@gerlines/ui/icons";
 import { minutesUntil } from "../../../minutes.ts";
 import { type Platform, type StopRow, type TrainCardModel, timeOf } from "../model.ts";
+import { useSelectedSpeedKmh } from "../SpeedRow.tsx";
 import {
+  type GapSide,
   type HeadlineLabel,
   type StripMode,
   type StripRow,
+  stripKeys,
   stripRows,
   type Tone,
 } from "../strip-rows.ts";
+import { DelayPill, repeatsHeadDelay } from "./DelayPill.tsx";
 
 export type StopSelectHandler = (stop: StopRow) => void;
 
@@ -141,14 +146,20 @@ function marker(stop: StopRow, fallback: StopMarkerKind): StopMarkerKind {
   return stop.cancelled ? "cancelled" : fallback;
 }
 
+/** A stop's delay in the small pill of the next stop, so a row reads as the head and the next stop do. */
+function RowDelay({ stop }: { stop: StopRow }) {
+  const copy = useCopy();
+  if (stop.cancelled || !stop.delayMinutes) return null;
+  return <DelayPill minutes={stop.delayMinutes} labels={copy.delay} size="row" />;
+}
+
 function PassedRow({ row, onSelect }: RowProps) {
   const { stop } = row;
   const { platform } = stop;
-  const train = useCopy().train;
   return (
     <li
       data-role="passed"
-      className="relative grid min-h-target grid-cols-[28px_minmax(0,1fr)_auto_2.5rem] items-center gap-x-2 py-[3px] text-ink-muted"
+      className="relative grid min-h-target grid-cols-[28px_minmax(0,1fr)_auto_auto] items-center gap-x-2 py-[3px] text-ink-muted"
     >
       <Rails upper={row.upper} lower={row.lower} />
       <StopMarker kind={marker(stop, "passed")} />
@@ -161,12 +172,10 @@ function PassedRow({ row, onSelect }: RowProps) {
           </span>
         ) : null}
       </div>
-      <StopTime stop={stop} size="passed" />
       <span className="text-right">
-        {stop.cancelled ? null : (
-          <DelayChip minutes={stop.delayMinutes || null} label={train.delay} />
-        )}
+        <RowDelay stop={stop} />
       </span>
+      <StopTime stop={stop} size="passed" />
     </li>
   );
 }
@@ -174,11 +183,10 @@ function PassedRow({ row, onSelect }: RowProps) {
 function UpcomingRow({ row, onSelect }: RowProps) {
   const { stop } = row;
   const { platform } = stop;
-  const train = useCopy().train;
   return (
     <li
       data-role="ahead"
-      className="relative grid min-h-11 grid-cols-[28px_minmax(0,1fr)_auto_2.5rem] items-center gap-x-2 py-[5px]"
+      className="relative grid min-h-11 grid-cols-[28px_minmax(0,1fr)_auto_auto] items-center gap-x-2 py-[5px]"
     >
       <Rails upper={row.upper} lower={row.lower} />
       <StopMarker kind={marker(stop, "ahead")} />
@@ -200,12 +208,10 @@ function UpcomingRow({ row, onSelect }: RowProps) {
           </span>
         ) : null}
       </div>
-      <StopTime stop={stop} size={stop.cancelled ? "passed" : "row"} />
       <span className="text-right">
-        {stop.cancelled ? null : (
-          <DelayChip minutes={stop.delayMinutes || null} label={train.delay} />
-        )}
+        <RowDelay stop={stop} />
       </span>
+      <StopTime stop={stop} size={stop.cancelled ? "passed" : "row"} />
     </li>
   );
 }
@@ -235,12 +241,14 @@ function NowRow({
   showPassed: boolean;
 }) {
   const copy = useCopy();
+  const { speed } = useFormatters();
+  const kmh = useSelectedSpeedKmh();
   const percent = `${Math.round(progress * 1000) / 10}%`;
   return (
     <li
       className={cn(
         "relative grid grid-cols-[28px_1fr] items-center gap-x-2",
-        compact ? "h-[68px]" : "h-[84px]",
+        compact ? "h-[68px]" : "h-[72px]",
       )}
       data-slot="between"
       style={{ ["--p" as string]: percent }}
@@ -261,7 +269,12 @@ function NowRow({
         className="absolute top-[clamp(9px,var(--p),calc(100%-9px))] left-[7px] z-10 size-3.5 -translate-y-1/2 rounded-full bg-selection-text shadow-[0_0_0_3px_var(--gl-surface)] transition-[top] duration-(--gl-duration-glide) ease-(--gl-ease-out)"
       />
       <span className="type-label absolute top-[clamp(24px,var(--p),calc(100%-24px))] left-9 -translate-y-1/2 transition-[top] duration-(--gl-duration-glide) ease-(--gl-ease-out)">
-        {copy.card.now}
+        <span className="text-selection-text">{copy.card.now}</span>
+        {kmh !== null && kmh > 0 ? (
+          <span data-slot="now-speed" className="num type-data-small ml-2 text-[13px] text-ink">
+            {speed(kmh)}
+          </span>
+        ) : null}
         <small className="type-caption block font-normal text-ink-muted">
           {copy.card.toNextStop(minutesUntil(arrivalMs, nowMs))}
         </small>
@@ -297,10 +310,13 @@ function HeadlineRow({
   onSelect,
   compact,
   label,
-}: RowProps & { compact: boolean; label: HeadlineLabel }) {
+  head,
+}: RowProps & { compact: boolean; label: HeadlineLabel; head: TrainCardModel }) {
   const { stop } = row;
   const { platform } = stop;
+  const copy = useCopy();
   const text = useHeadlineText()(label, stop);
+  const delay = label === "arrived" ? null : stop.delayMinutes;
   return (
     <li
       data-role="headline"
@@ -315,15 +331,96 @@ function HeadlineRow({
         <span className="type-caption text-ink-muted">{text.label}</span>
         <StopName stop={stop} onSelect={onSelect} className="type-title" />
         {platform ? (
-          <span className="type-body-strong">
-            <PlatformText platform={platform} />
+          <span
+            data-slot="platform-chip"
+            className={cn(
+              "type-label mt-1.5 inline-flex h-7 w-fit max-w-full items-center rounded-md px-2.5",
+              "bg-raised text-ink",
+              platform.was && "shadow-[inset_0_0_0_1.5px_var(--gl-ink)]",
+            )}
+          >
+            <span className="min-w-0 truncate">
+              <PlatformText platform={platform} />
+            </span>
           </span>
         ) : null}
-        {text.detail ? <span className="type-caption text-ink-muted">{text.detail}</span> : null}
+        {text.detail ? (
+          <span className="type-caption mt-1 text-ink-muted">{text.detail}</span>
+        ) : null}
       </div>
-      <StopTime stop={stop} size="headline" />
+      <span className="flex flex-col items-end gap-1.5 self-start pt-[18px]">
+        <StopTime stop={stop} size="headline" />
+        {delay !== null &&
+        delay !== 0 &&
+        !compact &&
+        !repeatsHeadDelay(head, { name: stop.name, minutes: delay }) ? (
+          <DelayPill minutes={delay} labels={copy.delay} size="row" />
+        ) : null}
+      </span>
     </li>
   );
+}
+
+const GAP_TONE: Readonly<Record<Tone, string>> = {
+  passed: "border-passed",
+  ahead: "border-selection-text",
+  plain: "border-hairline",
+  none: "border-transparent",
+};
+
+/** A run of stops the collapsed strip leaves out, as the button that shows every stop. */
+function GapRow({
+  side,
+  count,
+  tone,
+  origin,
+  expand,
+}: {
+  side: GapSide;
+  count: number;
+  tone: Tone;
+  origin: string;
+  expand: StripExpand | undefined;
+}) {
+  const card = useTrainCardCopy();
+  const text = side === "earlier" ? card.earlierStops(count, origin) : card.moreStops(count);
+  return (
+    <li
+      data-role="gap"
+      data-side={side}
+      className="relative grid min-h-9 grid-cols-[28px_minmax(0,1fr)] gap-x-2"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute left-[13px] w-0 border-l-2 border-dotted",
+          side === "earlier" ? "top-2 -bottom-px" : "-top-px -bottom-px",
+          GAP_TONE[tone],
+        )}
+      />
+      <span />
+      {expand ? (
+        <button
+          type="button"
+          aria-expanded={false}
+          aria-controls={expand.controls}
+          onClick={expand.onExpand}
+          className="focus-ring type-label -ml-2 inline-flex min-h-9 w-fit max-w-full items-center gap-1.5 rounded-pill px-2 text-left font-normal text-ink-muted hover:bg-raised-hover hover:text-ink"
+        >
+          <ChevronDownIcon aria-hidden="true" size={14} className="shrink-0" />
+          <span className="min-w-0 wrap-break-word">{text}</span>
+        </button>
+      ) : (
+        <span className="type-label self-center font-normal text-ink-muted">{text}</span>
+      )}
+    </li>
+  );
+}
+
+/** How a gap row opens every stop: the handler and the id of the list it controls. */
+export interface StripExpand {
+  readonly controls: string;
+  readonly onExpand: () => void;
 }
 
 function Row({
@@ -331,13 +428,27 @@ function Row({
   nowMs,
   compact,
   onSelect,
+  model,
+  expand,
 }: {
   row: StripRow;
   nowMs: number;
   compact: boolean;
   onSelect: StopSelectHandler | undefined;
+  model: TrainCardModel;
+  expand: StripExpand | undefined;
 }) {
   switch (row.kind) {
+    case "gap":
+      return (
+        <GapRow
+          side={row.side}
+          count={row.count}
+          tone={row.side === "earlier" ? row.lower : row.upper}
+          origin={model.origin}
+          expand={expand}
+        />
+      );
     case "now":
       return (
         <NowRow
@@ -349,7 +460,15 @@ function Row({
         />
       );
     case "headline":
-      return <HeadlineRow row={row} onSelect={onSelect} compact={compact} label={row.label} />;
+      return (
+        <HeadlineRow
+          row={row}
+          onSelect={onSelect}
+          compact={compact}
+          label={row.label}
+          head={model}
+        />
+      );
     case "passed":
       return <PassedRow row={row} onSelect={onSelect} />;
     case "upcoming":
@@ -359,12 +478,17 @@ function Row({
   }
 }
 
+/** The phone's half sheet has room for now and the next stop with its time: what the train has passed folds away. */
+const FROM_NOW_ON_AT_HALF =
+  "group-data-[detent=half]/phone-sheet:[&>[data-role=passed]]:hidden group-data-[detent=half]/phone-sheet:[&>[data-side=earlier]]:hidden group-data-[detent=half]/phone-sheet:[&>[data-slot=between]]:h-14";
+
 export function StopStrip({
   model,
   nowMs,
   mode,
   compact,
   onStopSelect,
+  onExpand,
   id,
 }: {
   model: TrainCardModel;
@@ -372,19 +496,29 @@ export function StopStrip({
   mode: StripMode;
   compact: boolean;
   onStopSelect?: StopSelectHandler;
+  /** Opens every stop from a gap row; without it the gap rows are text. */
+  onExpand?: () => void;
   id?: string;
 }) {
   const train = useCopy().train;
   const rows = stripRows(model, mode, compact);
+  const keys = stripKeys(rows);
+  const expand = onExpand && id ? { controls: id, onExpand } : undefined;
   return (
-    <ol id={id} aria-label={train.stopList} className="px-4">
-      {rows.map((row) => (
+    <ol
+      id={id}
+      aria-label={train.stopList}
+      className={cn("px-4", mode === "focus" && FROM_NOW_ON_AT_HALF)}
+    >
+      {rows.map((row, place) => (
         <Row
-          key={row.kind === "now" ? "now" : row.stop.index}
+          key={keys[place]}
           row={row}
           nowMs={nowMs}
           compact={compact}
           onSelect={onStopSelect}
+          model={model}
+          expand={expand}
         />
       ))}
     </ol>

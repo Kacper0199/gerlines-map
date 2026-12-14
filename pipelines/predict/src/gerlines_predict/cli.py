@@ -8,6 +8,8 @@ from pathlib import Path
 
 from gerlines_predict import shadow
 from gerlines_predict.backtest import Options, month_files, run_backtest
+from gerlines_predict.e1 import cli as e1_cli
+from gerlines_predict.outlook import cli as outlook_cli
 from gerlines_predict.pairs import MAX_AHEAD
 from gerlines_predict.quantiles import MIN_RUNS, VARIANTS
 from gerlines_predict.report import (
@@ -19,6 +21,7 @@ from gerlines_predict.report import (
     shipped_ahead,
     summarise,
 )
+from gerlines_predict.scorer import cli as scorer_cli
 from gerlines_predict.table import build_table, write_table
 
 
@@ -57,13 +60,18 @@ def build_parser() -> argparse.ArgumentParser:
     table.add_argument("--shards", type=int, default=1, help="train-level passes (memory)")
     table.add_argument("--out", type=Path, required=True, help="the table file (.json.gz)")
 
-    shadow = commands.add_parser("shadow", help="B1, B0 and the feed against live finals")
+    shadow = commands.add_parser(
+        "shadow", help="diagnostics of the B1 table on live trains (scores: score-shadow)"
+    )
     shadow.add_argument("--details", type=Path, required=True, help="shadow_details.ts output")
     shadow.add_argument("--finals", type=Path, required=True, help="stop_event finals (CSV)")
     shadow.add_argument("--table", type=Path, required=True, help="the served table (.json.gz)")
     shadow.add_argument("--converted", type=Path, help="data/backfill/piebro, for the mapping")
     shadow.add_argument("--months", nargs="*", default=[], help="training months, YYYY-MM")
     shadow.add_argument("--out", type=Path, required=True, help="the report (.json)")
+    scorer_cli.add_commands(commands)
+    e1_cli.add_commands(commands)
+    outlook_cli.register(commands)
     return parser
 
 
@@ -146,7 +154,7 @@ def shadow_command(args: argparse.Namespace) -> int:
     )
     report = shadow.run(args.details, args.finals, args.table, trip_files)
     args.out.write_text(json.dumps(report, indent=2, default=str) + "\n")
-    print(json.dumps({key: report[key] for key in ("scored_pairs", "common_pairs", "trips")}))
+    print(json.dumps({key: report[key] for key in ("scored_pairs", "trips", "scores")}))
     return 0
 
 
@@ -156,6 +164,15 @@ def main(argv: list[str] | None = None) -> int:
         return backtest_command(args)
     if args.command == "shadow":
         return shadow_command(args)
+    scored = scorer_cli.dispatch(args)
+    if scored is not None:
+        return scored
+    looked = outlook_cli.dispatch(args)
+    if looked is not None:
+        return looked
+    answered = e1_cli.dispatch(args)
+    if answered is not None:
+        return answered
     return table_command(args)
 
 

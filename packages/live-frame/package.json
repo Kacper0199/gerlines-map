@@ -10,7 +10,7 @@
   },
   "scripts": {
     "browser:serve": "node scripts/browser-serve.ts",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "sizes": "node scripts/sizes.ts",
     "test": "vitest run --coverage",
     "typecheck": "tsc && tsc -p tsconfig.tools.json && tsc -p tsconfig.browser.json",

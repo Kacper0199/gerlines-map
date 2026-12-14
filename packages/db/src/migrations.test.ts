@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type AppliedMigration,
   checksum,
+  compareMigrations,
   loadMigrations,
   type Migration,
   migrationStatus,
@@ -277,6 +278,20 @@ describe("loadMigrations", () => {
       "95 rollup_columnstore",
       "96 history_archive",
       "97 photo_pick_prefix",
+      "98 station_tier",
+      "99 reference_areas",
+      "100 notices",
+      "101 warnings",
+      "102 place_alias",
+      "103 weather_history",
+      "104 weather_suspect_rule",
+      "105 notice_cause_deny",
+      "106 notice_police_neutral",
+      "107 notice_links",
+      "108 track_notices",
+      "109 forecast_cancelled_index",
+      "110 fleet_rule_train_numbers",
+      "111 notice_persons_guard",
     ]);
   });
 });
@@ -372,6 +387,84 @@ describe("planDown", () => {
   it("verifies the history before planning", () => {
     const applied = [{ ...appliedFrom(migration(1)), downChecksum: checksum("other") }];
     expect(() => planDown(three, applied, 1)).toThrow(/checksum mismatch/);
+  });
+});
+
+describe("compareMigrations", () => {
+  it("finds a database that holds exactly the files equal", () => {
+    expect(compareMigrations(three, three.map(appliedFrom))).toEqual({
+      state: "equal",
+      codeNewest: 3,
+      databaseNewest: 3,
+      pending: [],
+      unknown: [],
+      changed: [],
+    });
+  });
+
+  it("finds an empty database behind by every file", () => {
+    expect(compareMigrations(three, [])).toMatchObject({
+      state: "behind",
+      databaseNewest: 0,
+      pending: [1, 2, 3],
+    });
+  });
+
+  it("finds a database without the newest file behind by that file", () => {
+    expect(compareMigrations(three, three.slice(0, 2).map(appliedFrom))).toMatchObject({
+      state: "behind",
+      codeNewest: 3,
+      databaseNewest: 2,
+      pending: [3],
+      unknown: [],
+    });
+  });
+
+  it("finds a database with migrations this code has no file for ahead", () => {
+    const applied = [...three, migration(4)].map(appliedFrom);
+    expect(compareMigrations(three, applied)).toEqual({
+      state: "ahead",
+      codeNewest: 3,
+      databaseNewest: 4,
+      pending: [],
+      unknown: [4],
+      changed: [],
+    });
+  });
+
+  it("finds a database that skipped an older file behind instead of throwing", () => {
+    const applied = [appliedFrom(migration(1)), appliedFrom(migration(3))];
+    expect(compareMigrations(three, applied)).toMatchObject({ state: "behind", pending: [2] });
+  });
+
+  it("counts a version applied under another name as pending and unknown", () => {
+    const applied = [...three.slice(0, 2).map(appliedFrom), appliedFrom(migration(3, "other"))];
+    expect(compareMigrations(three, applied)).toMatchObject({
+      state: "behind",
+      pending: [3],
+      unknown: [3],
+    });
+  });
+
+  it("names a file that changed after it was applied without calling the database behind", () => {
+    const applied = three.map(appliedFrom);
+    applied[1] = { ...appliedFrom(migration(2)), upChecksum: checksum("other") };
+    expect(compareMigrations(three, applied)).toMatchObject({
+      state: "equal",
+      pending: [],
+      changed: [2],
+    });
+  });
+
+  it("finds no files and no history equal", () => {
+    expect(compareMigrations([], [])).toEqual({
+      state: "equal",
+      codeNewest: 0,
+      databaseNewest: 0,
+      pending: [],
+      unknown: [],
+      changed: [],
+    });
   });
 });
 

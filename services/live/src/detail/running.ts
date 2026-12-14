@@ -1,4 +1,4 @@
-import type { DB } from "@gerlines/db";
+import { type DB, timetableVersionOrder } from "@gerlines/db";
 import { normalizeTrainNumber, tripInstanceId } from "@gerlines/schema/ids";
 import { addDays, localDate, serviceInstant } from "@gerlines/schema/service-day";
 import { type Kysely, sql } from "kysely";
@@ -27,9 +27,7 @@ export async function versionForDay(db: Kysely<DB>, serviceDate: string): Promis
   const result = await sql<{ feed_version_id: number }>`
     SELECT feed_version_id FROM feed_version
      WHERE status = 'loaded' AND source_id = 'delfi-gtfs'
-     ORDER BY (published_on < ${serviceDate}::date) DESC,
-              CASE WHEN published_on < ${serviceDate}::date THEN published_on END DESC NULLS LAST,
-              published_on ASC
+     ORDER BY ${timetableVersionOrder(serviceDate)}
      LIMIT 1`.execute(db);
   return result.rows[0]?.feed_version_id ?? null;
 }

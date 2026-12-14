@@ -1,0 +1,28 @@
+{
+  "name": "@gerlines/assistant-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Typed read-only tools over the public API for a future assistant, without any model SDK",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome check --error-on-warnings .",
+    "record": "node --import ./scripts/api-clock.ts scripts/record-fixtures.ts",
+    "test": "vitest run",
+    "typecheck": "tsc && tsc -p tsconfig.scripts.json"
+  },
+  "dependencies": {
+    "@gerlines/schema": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@gerlines/config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

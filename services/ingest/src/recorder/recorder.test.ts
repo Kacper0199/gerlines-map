@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { systemClock } from "../clock.ts";
 import { NO_MOBILITHEK, type RecorderConfig } from "../env.ts";
 import { silentLogger } from "../log.ts";
@@ -13,7 +13,6 @@ import { recorderStatus } from "../status.ts";
 import { listSidecars, readFetchRecords } from "../storage/reader.ts";
 import { RunLog } from "../storage/runs.ts";
 import type { FetchRecord } from "../storage/sidecar.ts";
-import { until } from "../testing/until.ts";
 import { verifySource } from "../verify.ts";
 import { runRecorder } from "./recorder.ts";
 
@@ -24,7 +23,12 @@ const feeds: [Buffer, Buffer] = [
   fixture("gtfsde-rt-first40.pb"),
 ];
 const zip = Buffer.from("PK static timetable bytes");
-const seen: Record<string, IncomingMessage["headers"][]> = {};
+/** Requests the recorder may spend on one wait; at most 17 reach every outcome, so this bounds work, not time. */
+const REQUEST_BUDGET = 300;
+/** Only a guard against a hang: a slow machine is waited for as long as requests keep arriving. */
+const HANG_GUARD_MS = 180_000;
+let seen: Record<string, IncomingMessage["headers"][]> = {};
+let arrivals: number[] = [];
 const count = (name: string) => seen[name]?.length ?? 0;
 let feedVersion = 0;
 let server: Server;
@@ -33,6 +37,7 @@ let root: string;
 
 function remember(name: string, request: IncomingMessage): void {
   seen[name] = [...(seen[name] ?? []), request.headers];
+  arrivals.push(performance.now());
 }
 
 const routes: Record<
@@ -118,6 +123,7 @@ function config(): RecorderConfig {
     sncbApiKey: null,
     dbCredentials: null,
     dbApis: false,
+    hazards: false,
     mobilithek: NO_MOBILITHEK,
     diskFloorBytes: 1,
     maxInFlight: 2,
@@ -133,9 +139,29 @@ function stallEventLoop(ms: number): void {
 }
 
 /**
- * Records until `done` holds, then shuts down. Waiting on a condition, not a fixed time, keeps the test
- * independent of how busy the machine is; `stallMs` blocks the event loop once to prove it.
+ * Waits for `done` without a wall-clock deadline. It fails when the recorder has spent REQUEST_BUDGET requests
+ * without reaching `done`, or when no request arrived for ten times the longest gap measured in this wait (at least
+ * 5 s): a slow machine stretches the gaps and so the limit, while a stuck recorder sends nothing and fails.
  */
+async function untilDone(done: () => boolean | Promise<boolean>, what: string): Promise<void> {
+  const first = arrivals.length;
+  const started = performance.now();
+  while (!(await done())) {
+    const mine = [started, ...arrivals.slice(first)];
+    const gaps = mine.slice(1).map((at, index) => at - (mine[index] ?? at));
+    const idleLimit = Math.max(5_000, 10 * Math.max(0, ...gaps));
+    const idle = performance.now() - (mine.at(-1) ?? started);
+    if (mine.length - 1 > REQUEST_BUDGET) {
+      throw new Error(`no ${what} after ${REQUEST_BUDGET} requests`);
+    }
+    if (idle > idleLimit) {
+      throw new Error(`no request for ${Math.round(idle)} ms while waiting for ${what}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
+/** Records until `done` holds, then shuts down; `stallMs` blocks the event loop once to prove the recorder survives it. */
 async function record(
   done: () => boolean | Promise<boolean>,
   what: string,
@@ -169,7 +195,7 @@ async function record(
   });
   if (stallMs > 0) setTimeout(() => stallEventLoop(stallMs), 50);
   try {
-    await until(done, what);
+    await untilDone(done, what);
   } finally {
     controller.abort();
     await running;
@@ -185,7 +211,10 @@ function answered(list: readonly FetchRecord[]): FetchRecord[] {
   return list.filter((r) => !(r.outcome === "failure" && /^timeout: /.test(r.error ?? "")));
 }
 
-beforeAll(async () => {
+beforeEach(async () => {
+  seen = {};
+  arrivals = [];
+  feedVersion = 0;
   server = createServer((request, response) => {
     if (request.url === "/silent.pb") {
       remember("silent", request);
@@ -200,116 +229,143 @@ beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), "gerlines-recorder-"));
 });
 
-afterAll(async () => {
+afterEach(async () => {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
   await rm(root, { recursive: true, force: true });
 });
 
 describe("runRecorder against a local server", () => {
-  it("records every outcome, honours Retry-After and closes its runs on shutdown, also after a stalled event loop", async () => {
-    await record(
-      async () => {
-        const rt = await records("test-rt");
-        return (
-          rt.filter((r) => r.outcome === "stored").length >= 2 &&
-          rt.some((r) => r.outcome === "not-modified") &&
-          answered(await records("test-limited")).length >= 2 &&
-          answered(await records("test-html")).length >= 1 &&
-          (await records("test-silent")).length >= 1 &&
-          answered(await records("test-static")).length >= 2
-        );
-      },
-      "every source to have recorded each outcome",
-      1_500,
-    );
+  it(
+    "records every outcome, honours Retry-After and closes its runs on shutdown, also after a stalled event loop",
+    async () => {
+      await record(
+        async () => {
+          const rt = await records("test-rt");
+          return (
+            rt.filter((r) => r.outcome === "stored").length >= 2 &&
+            rt.some((r) => r.outcome === "not-modified") &&
+            answered(await records("test-limited")).length >= 2 &&
+            answered(await records("test-html")).length >= 1 &&
+            (await records("test-silent")).length >= 1 &&
+            answered(await records("test-static")).length >= 2
+          );
+        },
+        "every source to have recorded each outcome",
+        1_500,
+      );
 
-    const rt = await records("test-rt");
-    expect(rt.filter((r) => r.outcome === "stored").length).toBeGreaterThanOrEqual(2);
-    expect(rt.some((r) => r.outcome === "not-modified")).toBe(true);
-    expect(rt.find((r) => r.outcome === "stored")?.feed).toMatchObject({ ok: true, entities: 40 });
-    expect(seen.rt?.[0]?.["user-agent"]).toBe("gerlines/0.1.0 (+test@example.org)");
+      const rt = await records("test-rt");
+      expect(rt.filter((r) => r.outcome === "stored").length).toBeGreaterThanOrEqual(2);
+      expect(rt.some((r) => r.outcome === "not-modified")).toBe(true);
+      expect(rt.find((r) => r.outcome === "stored")?.feed).toMatchObject({
+        ok: true,
+        entities: 40,
+      });
+      expect(seen.rt?.[0]?.["user-agent"]).toBe("gerlines/0.1.0 (+test@example.org)");
 
-    const limited = await records("test-limited");
-    expect(answered(limited).length).toBeGreaterThanOrEqual(1);
-    expect(answered(limited).map((r) => [r.outcome, r.status])).toEqual(
-      answered(limited).map(() => ["http-error", 429]),
-    );
-    const starts = limited.map((r) => Date.parse(r.startedAt));
-    for (const [index, start] of starts.slice(1).entries()) {
-      expect(start - (starts[index] ?? 0)).toBeGreaterThanOrEqual(1_000);
-    }
+      const limited = await records("test-limited");
+      expect(answered(limited).length).toBeGreaterThanOrEqual(1);
+      expect(answered(limited).map((r) => [r.outcome, r.status])).toEqual(
+        answered(limited).map(() => ["http-error", 429]),
+      );
+      const starts = limited.map((r) => Date.parse(r.startedAt));
+      for (const [index, start] of starts.slice(1).entries()) {
+        expect(start - (starts[index] ?? 0)).toBeGreaterThanOrEqual(1_000);
+      }
 
-    const html = answered(await records("test-html"));
-    expect(html.length).toBeGreaterThanOrEqual(1);
-    expect(html.map((r) => [r.outcome, r.status])).toEqual(html.map(() => ["invalid", 200]));
+      const html = answered(await records("test-html"));
+      expect(html.length).toBeGreaterThanOrEqual(1);
+      expect(html.map((r) => [r.outcome, r.status])).toEqual(html.map(() => ["invalid", 200]));
 
-    const silent = await records("test-silent");
-    expect(silent[0]).toMatchObject({ outcome: "failure", status: null });
-    expect(silent[0]?.error).toMatch(/^timeout: /);
+      const silent = await records("test-silent");
+      expect(silent[0]).toMatchObject({ outcome: "failure", status: null });
+      expect(silent[0]?.error).toMatch(/^timeout: /);
 
-    const statics = answered(await records("test-static"));
-    expect(statics[0]?.outcome).toBe("stored");
-    expect(statics.slice(1).map((r) => r.outcome)).toEqual(
-      statics.slice(1).map(() => "not-modified"),
-    );
+      const statics = answered(await records("test-static"));
+      expect(statics[0]?.outcome).toBe("stored");
+      expect(statics.slice(1).map((r) => r.outcome)).toEqual(
+        statics.slice(1).map(() => "not-modified"),
+      );
 
-    for (const id of ["test-rt", "test-static"]) {
-      const report = await verifySource(root, id);
-      expect(report.mismatched).toEqual([]);
-      expect(report.errors).toEqual([]);
-      expect(report.checked).toBeGreaterThan(0);
-      expect(report.matched).toBe(report.checked);
-    }
-    const runs = await new RunLog(root).read("test-rt");
-    expect(runs).toHaveLength(1);
-    expect(runs[0]).toMatchObject({ status: "succeeded", job: "record" });
-    const lock = await readFile(join(root, ".recorder.lock"), "utf8").catch(() => null);
-    expect(lock).toBeNull();
-  }, 30_000);
+      for (const id of ["test-rt", "test-static"]) {
+        const report = await verifySource(root, id);
+        expect(report.mismatched).toEqual([]);
+        expect(report.errors).toEqual([]);
+        expect(report.checked).toBeGreaterThan(0);
+        expect(report.matched).toBe(report.checked);
+      }
+      const runs = await new RunLog(root).read("test-rt");
+      expect(runs).toHaveLength(1);
+      expect(runs[0]).toMatchObject({ status: "succeeded", job: "record" });
+      const lock = await readFile(join(root, ".recorder.lock"), "utf8").catch(() => null);
+      expect(lock).toBeNull();
+    },
+    HANG_GUARD_MS,
+  );
 
-  it("resumes after a crash: closes the orphaned run, continues with conditional GETs, duplicates nothing", async () => {
-    const orphan = "0199f000-0000-7000-8000-00000000dead";
-    await new RunLog(root).start({
-      run: orphan,
-      source: "test-rt",
-      job: "record",
-      appVersion: "0.1.0",
-      at: new Date().toISOString(),
-    });
-    const before = await records("test-rt");
-    const staticBefore = count("static");
-    const rtBefore = count("rt");
+  it(
+    "resumes after a crash: closes the orphaned run, continues with conditional GETs, duplicates nothing",
+    async () => {
+      await record(
+        async () =>
+          (await records("test-rt")).some((r) => r.outcome === "stored") &&
+          answered(await records("test-static")).some((r) => r.outcome === "stored"),
+        "a first run to store the realtime and the static feed",
+      );
+      const orphan = "0199f000-0000-7000-8000-00000000dead";
+      await new RunLog(root).start({
+        run: orphan,
+        source: "test-rt",
+        job: "record",
+        appVersion: "0.1.0",
+        at: new Date().toISOString(),
+      });
+      const before = await records("test-rt");
+      const staticBefore = count("static");
+      const rtBefore = count("rt");
 
-    await record(
-      () => count("static") > staticBefore && count("rt") >= rtBefore + 2,
-      "the static and realtime sources to run again",
-    );
+      await record(
+        () => count("static") > staticBefore && count("rt") >= rtBefore + 2,
+        "the static and realtime sources to run again",
+      );
 
-    const runs = await new RunLog(root).read("test-rt");
-    expect(runs.find((run) => run.id === orphan)).toMatchObject({ status: "failed" });
-    expect(runs.filter((run) => run.status === "succeeded")).toHaveLength(2);
-    const after = await records("test-rt");
-    const keys = after.flatMap((r) => (r.object ? [r.object.key] : []));
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(after.slice(0, before.length)).toEqual(before);
-    expect(seen.static?.[staticBefore]?.["if-none-match"]).toBe('"z1"');
-    expect((await records("test-static")).filter((r) => r.outcome === "stored")).toHaveLength(1);
-    const verified = await verifySource(root, "test-rt");
-    expect(verified).toMatchObject({ mismatched: [], errors: [] });
-    expect(verified.checked).toBeGreaterThan(0);
-    expect(verified.matched).toBe(verified.checked);
-  });
+      const runs = await new RunLog(root).read("test-rt");
+      expect(runs.find((run) => run.id === orphan)).toMatchObject({ status: "failed" });
+      expect(runs.filter((run) => run.status === "succeeded")).toHaveLength(2);
+      const after = await records("test-rt");
+      const keys = after.flatMap((r) => (r.object ? [r.object.key] : []));
+      expect(new Set(keys).size).toBe(keys.length);
+      expect(after.slice(0, before.length)).toEqual(before);
+      expect(seen.static?.[staticBefore]?.["if-none-match"]).toBe('"z1"');
+      expect((await records("test-static")).filter((r) => r.outcome === "stored")).toHaveLength(1);
+      const verified = await verifySource(root, "test-rt");
+      expect(verified).toMatchObject({ mismatched: [], errors: [] });
+      expect(verified.checked).toBeGreaterThan(0);
+      expect(verified.matched).toBe(verified.checked);
+    },
+    HANG_GUARD_MS,
+  );
 
-  it("reports per source status from the files", async () => {
-    const sources = [source("test-rt", "/rt.pb"), source("test-limited", "/limited.pb")];
-    const status = await recorderStatus(root, sources, Date.now());
-    const rt = status.sources[0];
-    expect(rt?.lastSuccess).not.toBeNull();
-    expect(rt?.today.stored).toBeGreaterThanOrEqual(2);
-    expect(status.sources[1]?.lastError).toMatchObject({ outcome: "http-error", status: 429 });
-    expect(status.sources[1]?.condition).toBe("failing");
-    expect(rt?.condition).toBe("ok");
-    expect(status.heartbeat).toBeNull();
-  });
+  it(
+    "reports per source status from the files",
+    async () => {
+      await record(
+        async () =>
+          (await records("test-rt")).filter((r) => r.outcome === "stored").length >= 2 &&
+          answered(await records("test-limited")).length >= 1,
+        "two stored realtime payloads and one answered rate limit",
+      );
+      const sources = [source("test-rt", "/rt.pb"), source("test-limited", "/limited.pb")];
+      const status = await recorderStatus(root, sources, Date.now());
+      const rt = status.sources[0];
+      expect(rt?.lastSuccess).not.toBeNull();
+      expect(rt?.today.stored).toBeGreaterThanOrEqual(2);
+      expect(status.sources[1]?.lastError).toMatchObject({ outcome: "http-error", status: 429 });
+      expect(status.sources[1]?.condition).toBe("failing");
+      expect(rt?.condition).toBe("ok");
+      expect(status.heartbeat).toBeNull();
+    },
+    HANG_GUARD_MS,
+  );
 });

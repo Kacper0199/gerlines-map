@@ -53,16 +53,82 @@ export function storeMapStyle(storage: Pick<Storage, "setItem">, style: MapStyle
   write(storage, THEME_STORAGE_KEY, themeForStyle(style));
 }
 
-export function initialMapStyle(search: string, storage: Pick<Storage, "getItem">): MapStyleKind {
+/** System in the settings menu: the stored style and theme go, so the app follows the system scheme again. */
+export function clearStoredTheme(storage: Pick<Storage, "removeItem">): void {
+  for (const key of [MAP_STYLE_STORAGE_KEY, THEME_STORAGE_KEY]) {
+    try {
+      storage.removeItem(key);
+    } catch {}
+  }
+}
+
+export const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
+
+/** The theme the operating system asks for; light when the browser cannot tell (DESIGN.md, Overview). */
+export function systemTheme(): ThemeName {
+  try {
+    return globalThis.matchMedia?.(SYSTEM_DARK_QUERY).matches ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+export function initialMapStyle(
+  search: string,
+  storage: Pick<Storage, "getItem">,
+  system: () => ThemeName = systemTheme,
+): MapStyleKind {
   return (
     styleFromSearch(search) ??
     themeFromSearch(search) ??
     readStoredStyle(storage) ??
     readStoredTheme(storage) ??
-    "dark"
+    system()
   );
 }
 
-export function initialTheme(search: string, storage: Pick<Storage, "getItem">): ThemeName {
-  return themeForStyle(initialMapStyle(search, storage));
+export interface SystemThemeSource {
+  readonly matches: boolean;
+  addEventListener(type: "change", listener: (event: { matches: boolean }) => void): void;
+  removeEventListener(type: "change", listener: (event: { matches: boolean }) => void): void;
+}
+
+function systemSource(): SystemThemeSource | undefined {
+  try {
+    return globalThis.matchMedia?.(SYSTEM_DARK_QUERY);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Follows a change of the system's colour scheme while the page is open, but only while the
+ * visitor has stored no style or theme and the address asks for none; it stores nothing itself.
+ * Returns the function that stops following.
+ */
+export function followSystemTheme(
+  search: string,
+  storage: Pick<Storage, "getItem">,
+  onChange: (theme: ThemeName) => void,
+  source: SystemThemeSource | undefined = systemSource(),
+): () => void {
+  if (!source) return () => undefined;
+  const listener = (event: { matches: boolean }) => {
+    const pinned =
+      styleFromSearch(search) ??
+      themeFromSearch(search) ??
+      readStoredStyle(storage) ??
+      readStoredTheme(storage);
+    if (pinned === undefined) onChange(event.matches ? "dark" : "light");
+  };
+  source.addEventListener("change", listener);
+  return () => source.removeEventListener("change", listener);
+}
+
+export function initialTheme(
+  search: string,
+  storage: Pick<Storage, "getItem">,
+  system: () => ThemeName = systemTheme,
+): ThemeName {
+  return themeForStyle(initialMapStyle(search, storage, system));
 }

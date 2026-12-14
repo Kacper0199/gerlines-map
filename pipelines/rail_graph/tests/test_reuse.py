@@ -190,6 +190,57 @@ class P:
         self.rep_trip = rep_trip
 
 
+def test_other_shapes_of_the_same_stops_then_places_wait_behind_the_choice():
+    links = [
+        old("q1", "s-route", route="r-1"),
+        old("q2", "s-other", route="r-1"),
+        old("q3", "s-route", version=2, route="r-1"),
+        old("q4", "s-places", stops=("a:9", "b", "c"), route="r-1"),
+    ]
+    matches, _ = match_patterns([new("p1", route="r-1")], links)
+    assert matches[0].link.shape_hash == "s-route"
+    assert [(link.shape_hash, how) for link, how in matches[0].alternates] == [
+        ("s-other", "same_stops"),
+        ("s-places", "same_places"),
+    ]
+
+
+def test_a_diversion_of_another_delfi_shape_is_never_an_alternate():
+    links = [
+        old("q1", "s-main", shape_key="sh-main", route="r-1"),
+        old("q2", "s-diversion", shape_key="sh-diversion", route="r-1"),
+        old("q3", "s-places-diversion", stops=("a:9", "b", "c"), shape_key="sh-diversion"),
+    ]
+    matches, _ = match_patterns([new("p1", shape_key="sh-main", route="r-1")], links)
+    assert matches[0].link.shape_hash == "s-main"
+    assert matches[0].alternates == ()
+
+
+def test_an_alternate_shares_every_key_the_choice_shares_with_the_pattern():
+    links = [
+        old("q1", "s-1", route="r-1", line="RE 7"),
+        old("q2", "s-other-line", route="r-1", line="RE 8"),
+        old("q3", "s-2", version=2, route="r-1", line="RE 7"),
+    ]
+    matches, _ = match_patterns([new("p1", route="r-1", line="RE 7")], links)
+    assert [link.shape_hash for link, _ in matches[0].alternates] == ["s-1"]
+    assert matches[0].link.shape_hash == "s-2"
+
+
+def test_a_same_pattern_match_keeps_the_stop_keys_shapes_as_alternates():
+    matches, _ = match_patterns([new("p1")], [old("p1", "s-same"), old("q9", "s-stops")])
+    assert matches[0].how == "same_pattern"
+    assert [(link.shape_hash, how) for link, how in matches[0].alternates] == [
+        ("s-stops", "same_stops")
+    ]
+
+
+def test_alternates_never_hold_a_shape_that_is_not_reusable():
+    links = [old("q1", "s1"), old("q2", "s-low", qa="low_quality")]
+    matches, _ = match_patterns([new("p1")], links)
+    assert matches[0].alternates == ()
+
+
 def test_restrict_keeps_listed_patterns_and_refuses_unknown_ids():
     patterns = [P("p1", "t1"), P("p2", "t2"), P("p3", "t3")]
     assert [p.pattern_id for p in restrict(patterns, ["p3", "p1"])] == ["p1", "p3"]
@@ -204,18 +255,64 @@ def test_without_router_gives_every_pattern_no_motis_shape():
     assert summary == {"patterns": 2, "with_shape": 0, "reasons": {ROUTER_NOT_REIMPORTED: 2}}
 
 
+class _Connection:
+    read_only = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+
+@pytest.mark.parametrize(
+    ("outcome", "code"),
+    [({"unlinked": 0}, None), ({"unlinked": 3}, "3 patterns"), ("unknown", 2)],
+)
+def test_unlinked_exits_0_when_every_pattern_is_linked_1_with_gaps_and_2_for_no_version(
+    monkeypatch, outcome, code
+):
+    import argparse  # noqa: PLC0415
+
+    import psycopg  # noqa: PLC0415
+
+    from gerlines_rail_graph import pipeline, reuse  # noqa: PLC0415
+
+    connection = _Connection()
+
+    def report(conn, version):
+        assert conn.read_only
+        if outcome == "unknown":
+            raise reuse.UnknownVersionError(version)
+        return {"feed_version": version, "patterns": 5, "skipped": 0, **outcome}
+
+    monkeypatch.setenv("DATABASE_URL", "postgres://test/none")
+    monkeypatch.setattr(psycopg, "connect", lambda url: connection)
+    monkeypatch.setattr(reuse, "unlinked_patterns", report)
+    args = argparse.Namespace(feed_version=53)
+    if code is None:
+        pipeline.cmd_unlinked(args)
+        return
+    with pytest.raises(SystemExit) as stopped:
+        pipeline.cmd_unlinked(args)
+    if isinstance(code, int):
+        assert stopped.value.code == code
+    else:
+        assert code in str(stopped.value.code)
+
+
 DB_URL = os.environ.get("GERLINES_RAIL_GRAPH_TEST_DATABASE_URL")
 
 
-def copy_version(cur, source: int, patterns: list[str]) -> int:
+def copy_version(cur, source: int, patterns: list[str], fill: str = "e") -> int:
     """A new loaded version holding copies of ``patterns`` of ``source`` (routes and stops)."""
     cur.execute(
         "INSERT INTO feed_version (source_id, raw_object_id, published_on, sha256,"
         " category_codes, status, ingest_run_id, loaded_at)"
-        " SELECT source_id, raw_object_id, published_on + 7, repeat('e', 64),"
+        " SELECT source_id, raw_object_id, published_on + 7, repeat(%s, 64),"
         " category_codes, 'loaded', ingest_run_id, now() FROM feed_version"
         " WHERE feed_version_id = %s RETURNING feed_version_id",
-        (source,),
+        (fill, source),
     )
     target = cur.fetchone()[0]
     route_columns = (
@@ -240,6 +337,59 @@ def copy_version(cur, source: int, patterns: list[str]) -> int:
             (target, source, patterns),
         )
     return target
+
+
+def copy_trips(cur, source: int, target: int, patterns: list[str]) -> None:
+    cur.execute(
+        "INSERT INTO service_calendar"
+        " (feed_version_id, service_key, weekdays, start_date, end_date)"
+        " SELECT DISTINCT %s, c.service_key, c.weekdays, c.start_date, c.end_date"
+        " FROM service_calendar c JOIN trip t ON t.feed_version_id = c.feed_version_id"
+        " AND t.service_key = c.service_key"
+        " WHERE c.feed_version_id = %s AND t.trip_pattern_id = ANY(%s::uuid[])",
+        (target, source, patterns),
+    )
+    cur.execute(
+        "INSERT INTO trip (feed_version_id, trip_key, route_key, service_key, trip_pattern_id,"
+        " category_code, is_foreign, first_departure_s, last_arrival_s)"
+        " SELECT %s, trip_key, route_key, service_key, trip_pattern_id, category_code,"
+        " is_foreign, first_departure_s, last_arrival_s FROM trip"
+        " WHERE feed_version_id = %s AND trip_pattern_id = ANY(%s::uuid[])",
+        (target, source, patterns),
+    )
+
+
+def shape_of(cur, version: int, pattern: str) -> str:
+    cur.execute(
+        "SELECT shape_hash FROM trip_pattern_shape"
+        " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+        (version, pattern),
+    )
+    return cur.fetchone()[0]
+
+
+def link_copy(cur, source: int, version: int, pattern: str, shape_hash: str) -> None:
+    cur.execute(
+        "INSERT INTO trip_pattern_shape (feed_version_id, trip_pattern_id, shape_hash,"
+        " group_method, candidate_verdicts, metrics, review_flags)"
+        " SELECT %s, trip_pattern_id, %s, group_method, candidate_verdicts, metrics,"
+        " review_flags FROM trip_pattern_shape"
+        " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+        (version, shape_hash, source, pattern),
+    )
+
+
+TWIN_PLATFORM_SQL = """
+SELECT ps.trip_pattern_id::text, ps.stop_index, other.stop_point_id
+  FROM trip_pattern_stop ps
+  JOIN stop_point sp ON sp.stop_point_id = ps.stop_point_id
+  JOIN stop_point other
+    ON other.stop_place_id = sp.stop_place_id AND other.stop_point_id <> sp.stop_point_id
+       AND ST_DWithin(other.geom::geography, sp.geom::geography, 30)
+ WHERE ps.feed_version_id = %s AND ps.trip_pattern_id = ANY(%s::uuid[])
+ ORDER BY 1, 2, 3
+ LIMIT 1
+"""
 
 
 @pytest.fixture
@@ -412,6 +562,83 @@ def test_reuse_builds_again_a_pattern_whose_old_shape_is_straight(linked):
     assert report["not_reused_quality"] >= len(sharing)
 
 
+SHIFTED_SHAPE_SQL = """
+INSERT INTO shape_pattern (shape_hash, geom, length_m, stop_arc_m, method, qa_status,
+  tunnel_spans, bridge_spans, elevation_source, source_note, licence, provenance)
+SELECT %s, ST_Translate(geom, 0, 0.003), length_m, stop_arc_m, method, qa_status, tunnel_spans,
+       bridge_spans, elevation_source, source_note, licence, provenance
+  FROM shape_pattern WHERE shape_hash = %s
+"""
+
+
+@pytest.mark.db
+def test_reuse_takes_the_next_shape_of_the_same_stops_when_the_first_lost_a_stop(linked):
+    """Two old versions hold the same pattern. The newer one is chosen first, but its shape now
+    runs about 330 m beside the stops; the older one still meets them, so the new pattern reuses
+    that one and records it as an alternate."""
+    from gerlines_rail_graph.reuse import reuse_shapes  # noqa: PLC0415
+
+    conn, source, patterns = linked
+    pattern = patterns[0]
+    with conn.cursor() as cur:
+        target = copy_version(cur, source, [pattern])
+        newer = copy_version(cur, source, [pattern], fill="d")
+        cur.execute(
+            "SELECT shape_hash FROM trip_pattern_shape"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+            (source, pattern),
+        )
+        (good,) = cur.fetchone()
+        shifted = "f" * 64
+        cur.execute(SHIFTED_SHAPE_SQL, (shifted, good))
+        cur.execute(
+            "INSERT INTO trip_pattern_shape (feed_version_id, trip_pattern_id, shape_hash,"
+            " group_method, candidate_verdicts, metrics, review_flags)"
+            " SELECT %s, trip_pattern_id, %s, group_method, candidate_verdicts, metrics,"
+            " review_flags FROM trip_pattern_shape"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+            (newer, shifted, source, pattern),
+        )
+    report = reuse_shapes(conn, target, [source, newer], max_stop_m=80.0)
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT shape_hash, (metrics->'reused_from'->>'feed_version_id')::int,"
+            " (metrics->'reused_from'->>'alternate')::int FROM trip_pattern_shape"
+            " WHERE feed_version_id = %s",
+            (target,),
+        )
+        linked_to = cur.fetchall()
+    assert report["new_patterns"] == 0
+    assert report["reused_alternate"] == 1
+    assert linked_to == [(good, source, 1)]
+
+
+@pytest.mark.db
+def test_reuse_builds_again_when_every_shape_of_the_stops_lost_a_stop(linked):
+    from gerlines_rail_graph.reuse import reuse_shapes  # noqa: PLC0415
+
+    conn, source, patterns = linked
+    pattern = patterns[0]
+    with conn.cursor() as cur:
+        target = copy_version(cur, source, [pattern])
+        cur.execute(
+            "SELECT shape_hash FROM trip_pattern_shape"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+            (source, pattern),
+        )
+        (good,) = cur.fetchone()
+        shifted = "f" * 64
+        cur.execute(SHIFTED_SHAPE_SQL, (shifted, good))
+        cur.execute(
+            "UPDATE trip_pattern_shape SET shape_hash = %s"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+            (shifted, source, pattern),
+        )
+    report = reuse_shapes(conn, target, [source], max_stop_m=80.0)
+    assert report["new_pattern_ids"] == [pattern]
+    assert (report["stop_moved"], report["reused_alternate"]) == (1, 0)
+
+
 @pytest.mark.db
 def test_reuse_refuses_a_target_version_that_is_not_loaded(linked):
     from gerlines_rail_graph.reuse import reuse_shapes  # noqa: PLC0415
@@ -426,3 +653,96 @@ def test_reuse_refuses_a_target_version_that_is_not_loaded(linked):
         )
     with pytest.raises(SystemExit, match="not loaded"):
         reuse_shapes(conn, target, [source])
+
+
+@pytest.mark.db
+def test_unlinked_counts_the_patterns_and_trips_no_client_can_draw(linked):
+    from gerlines_rail_graph.reuse import reuse_shapes, unlinked_patterns  # noqa: PLC0415
+
+    conn, source, patterns = linked
+    with conn.cursor() as cur:
+        target = copy_version(cur, source, patterns[:3])
+        copy_trips(cur, source, target, patterns[:2])
+    before = unlinked_patterns(conn, target)
+    reuse_shapes(conn, target, [source], max_stop_m=80.0)
+    after = unlinked_patterns(conn, target)
+    assert (before["patterns"], before["skipped"], before["unlinked"]) == (3, 1, 2)
+    assert before["unlinked_trips"] >= 2
+    assert (after["unlinked"], after["unlinked_trips"]) == (0, 0)
+
+
+@pytest.mark.db
+def test_unlinked_refuses_a_version_that_is_not_loaded(linked):
+    from gerlines_rail_graph.reuse import UnknownVersionError, unlinked_patterns  # noqa: PLC0415
+
+    conn, _, _ = linked
+    with pytest.raises(UnknownVersionError, match="not loaded"):
+        unlinked_patterns(conn, 2_000_000_000)
+
+
+@pytest.mark.db
+def test_reuse_takes_a_shape_of_the_same_places_on_another_platform(linked):
+    """The chosen shape of the same stop points lost its stops; an old pattern that serves one
+    station from another platform still meets every stop, so it is reused as a places alternate."""
+    from gerlines_rail_graph.reuse import reuse_shapes  # noqa: PLC0415
+
+    conn, source, patterns = linked
+    with conn.cursor() as cur:
+        cur.execute(TWIN_PLATFORM_SQL, (source, patterns))
+        found = cur.fetchone()
+        if found is None:
+            pytest.skip("no linked pattern calls at a station with a second platform")
+        pattern, stop_index, other_point = found
+        target = copy_version(cur, source, [pattern])
+        platform = copy_version(cur, source, [pattern], fill="d")
+        newer = copy_version(cur, source, [pattern], fill="c")
+        cur.execute(
+            "UPDATE trip_pattern_stop SET stop_point_id = %s"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s AND stop_index = %s",
+            (other_point, platform, pattern, stop_index),
+        )
+        good = shape_of(cur, source, pattern)
+        cur.execute(SHIFTED_SHAPE_SQL, ("f" * 64, good))
+        for version, shape_hash in ((platform, good), (newer, "f" * 64)):
+            link_copy(cur, source, version, pattern, shape_hash)
+    report = reuse_shapes(conn, target, [platform, newer], max_stop_m=80.0)
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT shape_hash, metrics->'reused_from'->>'how',"
+            " (metrics->'reused_from'->>'feed_version_id')::int FROM trip_pattern_shape"
+            " WHERE feed_version_id = %s",
+            (target,),
+        )
+        linked_to = cur.fetchall()
+    assert report["reused_alternate"] == 1
+    assert linked_to == [(good, "same_places", platform)]
+
+
+@pytest.mark.db
+def test_an_alternate_gets_no_slack_from_its_own_loose_gating(linked):
+    """The older shape runs about 110 m beside the stops but was gated at 200 m: as a first choice
+    that slack would let it pass, as an alternate it must meet every stop within 80 m."""
+    from gerlines_rail_graph.reuse import reuse_shapes  # noqa: PLC0415
+
+    conn, source, patterns = linked
+    pattern = patterns[0]
+    with conn.cursor() as cur:
+        target = copy_version(cur, source, [pattern])
+        newer = copy_version(cur, source, [pattern], fill="d")
+        good = shape_of(cur, source, pattern)
+        cur.execute(SHIFTED_SHAPE_SQL.replace("0.003", "0.001"), ("a" * 64, good))
+        cur.execute(SHIFTED_SHAPE_SQL, ("f" * 64, good))
+        cur.execute(
+            "UPDATE trip_pattern_shape SET shape_hash = %s,"
+            " metrics = jsonb_set(metrics - 'stop_m', '{max_stop_m}', '200')"
+            " WHERE feed_version_id = %s AND trip_pattern_id = %s",
+            ("a" * 64, source, pattern),
+        )
+        link_copy(cur, source, newer, pattern, "f" * 64)
+    loose_first = reuse_shapes(conn, target, [source], max_stop_m=80.0)
+    assert loose_first["new_patterns"] == 0
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM trip_pattern_shape WHERE feed_version_id = %s", (target,))
+    as_alternate = reuse_shapes(conn, target, [source, newer], max_stop_m=80.0)
+    assert as_alternate["new_pattern_ids"] == [pattern]
+    assert as_alternate["reused_alternate"] == 0

@@ -1,0 +1,1182 @@
+{
+  "about": "Golden queries for apps/api search over test/fixtures/search-corpus.json.gz. A query hits when a result matching `expect` is among the first three. `expect` is station:<display name>, place:<German name>, line:<name> or line:<name>|<operator>, train:<product> <number>. `queries` gate the test at 95 %; `exonyms` gate the test at 90 % (towns abroad from Wikidata labels, station-type words in three languages). `heldOut` are queries of the same kind that table was not built from, gated at 90 % too; `heldOutGaps` are known gaps of the data (an airport without its town's name, a town whose stations lie in other communes), which stay misses until a change makes them hits. `aliases` (WP-13.5) are 50 exonyms drawn before the alias table was built by `gerlines-catalog place-names-sample` (seed 135, Wikidata labels of 2026-11-13, towns with a station in feed 1) and ten named by hand, and 14 official German long names; the expected answer is the town or Land in the top three.",
+  "queries": [
+    { "q": "Nürnbreg Hbf", "locale": "de", "expect": "station:Nürnberg Hbf", "tags": ["typo"] },
+    {
+      "q": "Frankfrut Hbf",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Hambrug Hbf",
+      "locale": "de",
+      "expect": "station:Hamburg Hbf",
+      "tags": ["transposition"]
+    },
+    { "q": "Berln Hbf", "locale": "de", "expect": "station:Berlin Hbf", "tags": ["typo"] },
+    {
+      "q": "Dortmnud Hbf",
+      "locale": "de",
+      "expect": "station:Dortmund Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Mannhiem Hbf",
+      "locale": "de",
+      "expect": "station:Mannheim Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Oberhasuen Hbf",
+      "locale": "de",
+      "expect": "station:Oberhausen Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Magdebrug Hbf",
+      "locale": "de",
+      "expect": "station:Magdeburg Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Augsbrug Hbf",
+      "locale": "de",
+      "expect": "station:Augsburg Hbf",
+      "tags": ["transposition"]
+    },
+    { "q": "Darmstat Hbf", "locale": "de", "expect": "station:Darmstadt Hbf", "tags": ["typo"] },
+    {
+      "q": "Karlsruhe Hfb",
+      "locale": "de",
+      "expect": "station:Karlsruhe Hbf",
+      "tags": ["transposition", "abbreviation"]
+    },
+    { "q": "Stuttgard Hbf", "locale": "de", "expect": "station:Stuttgart Hbf", "tags": ["typo"] },
+    {
+      "q": "Hannover Hbh",
+      "locale": "de",
+      "expect": "station:Hannover Hbf",
+      "tags": ["typo", "abbreviation"]
+    },
+    { "q": "Wupertal Hbf", "locale": "de", "expect": "station:Wuppertal Hbf", "tags": ["typo"] },
+    { "q": "Esen Hbf", "locale": "de", "expect": "station:Essen Hbf", "tags": ["typo"] },
+    {
+      "q": "Dresdn Neustadt",
+      "locale": "de",
+      "expect": "station:Dresden Neustadt",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Kasel Wilhelmshöhe",
+      "locale": "de",
+      "expect": "station:Kassel Wilhelmshöhe",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Ostkruez",
+      "locale": "de",
+      "expect": "station:Berlin Ostkreuz",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Gesundbrunen",
+      "locale": "de",
+      "expect": "station:Berlin Gesundbrunnen",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Alexanderplaz",
+      "locale": "de",
+      "expect": "station:Berlin Alexanderplatz",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Potsdamer Plats",
+      "locale": "de",
+      "expect": "station:Berlin Potsdamer Platz",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Zoologischer Gartn",
+      "locale": "de",
+      "expect": "station:Berlin Zoologischer Garten",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Donnersbergerbrüke",
+      "locale": "de",
+      "expect": "station:München Donnersbergerbrücke",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Marienplats",
+      "locale": "de",
+      "expect": "station:München Marienplatz",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Jungfernsteig",
+      "locale": "de",
+      "expect": "station:Hamburg Jungfernstieg",
+      "tags": ["transposition"]
+    },
+    { "q": "Dammtorr", "locale": "de", "expect": "station:Hamburg Dammtor", "tags": ["typo"] },
+    {
+      "q": "Hauptwahce",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hauptwache",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Südkruez",
+      "locale": "de",
+      "expect": "station:Berlin Südkreuz",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Friedrichstrase Berlin",
+      "locale": "de",
+      "expect": "station:Berlin Friedrichstr.",
+      "tags": ["typo", "order"]
+    },
+    {
+      "q": "Warschauer Strase",
+      "locale": "de",
+      "expect": "station:Berlin Warschauer Str.",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Garmisch Partenkirchn",
+      "locale": "de",
+      "expect": "station:Garmisch-Partenkirchen",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Berchtesgarden",
+      "locale": "de",
+      "expect": "station:Berchtesgaden Hbf",
+      "tags": ["typo"]
+    },
+    { "q": "Flugafen BER", "locale": "de", "expect": "station:Flughafen BER", "tags": ["typo"] },
+    { "q": "Basel SSB", "locale": "de", "expect": "station:Basel SBB", "tags": ["typo"] },
+    {
+      "q": "Salzbrug Hbf",
+      "locale": "de",
+      "expect": "station:Salzburg Hbf",
+      "tags": ["transposition"]
+    },
+    { "q": "Innsbruk Hbf", "locale": "de", "expect": "station:Innsbruck Hbf", "tags": ["typo"] },
+    {
+      "q": "Amsterdam Centrall",
+      "locale": "en",
+      "expect": "station:Amsterdam Centraal",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Würzbrug Hbf",
+      "locale": "de",
+      "expect": "station:Würzburg Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Regensbrug Hbf",
+      "locale": "de",
+      "expect": "station:Regensburg Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Ingolstdat Hbf",
+      "locale": "de",
+      "expect": "station:Ingolstadt Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Brauschweig Hbf",
+      "locale": "de",
+      "expect": "station:Braunschweig Hbf",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Bielefled Hbf",
+      "locale": "de",
+      "expect": "station:Bielefeld Hbf",
+      "tags": ["transposition"]
+    },
+    { "q": "Osnabrük Hbf", "locale": "de", "expect": "station:Osnabrück Hbf", "tags": ["typo"] },
+    {
+      "q": "Kobelnz Hbf",
+      "locale": "de",
+      "expect": "station:Koblenz Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Sarbrücken Hbf",
+      "locale": "de",
+      "expect": "station:Saarbrücken Hbf",
+      "tags": ["typo"]
+    },
+    {
+      "q": "Erfrut Hbf",
+      "locale": "de",
+      "expect": "station:Erfurt Hbf",
+      "tags": ["transposition"]
+    },
+    { "q": "Rostok Hbf", "locale": "de", "expect": "station:Rostock Hbf", "tags": ["typo"] },
+    { "q": "Lübek Hbf", "locale": "de", "expect": "station:Lübeck Hbf", "tags": ["typo"] },
+    { "q": "Kiell Hbf", "locale": "de", "expect": "station:Kiel Hbf", "tags": ["typo"] },
+    {
+      "q": "Hale Saale Hbf",
+      "locale": "de",
+      "expect": "station:Halle (Saale) Hbf",
+      "tags": ["typo"]
+    },
+    { "q": "Cotbus Hbf", "locale": "de", "expect": "station:Cottbus Hbf", "tags": ["typo"] },
+    { "q": "Maniz Hbf", "locale": "de", "expect": "station:Mainz Hbf", "tags": ["transposition"] },
+    {
+      "q": "Bonn Hfb",
+      "locale": "de",
+      "expect": "station:Bonn Hbf",
+      "tags": ["transposition", "abbreviation"]
+    },
+    {
+      "q": "Lepizig Hbf",
+      "locale": "de",
+      "expect": "station:Leipzig Hbf",
+      "tags": ["transposition"]
+    },
+    {
+      "q": "Hamburg Hauptbanhof",
+      "locale": "de",
+      "expect": "station:Hamburg Hbf",
+      "tags": ["typo", "abbreviation"]
+    },
+    { "q": "Stutgart", "locale": "de", "expect": "place:Stuttgart", "tags": ["typo"] },
+    { "q": "Kaiserslauten", "locale": "de", "expect": "place:Kaiserslautern", "tags": ["typo"] },
+    {
+      "q": "Monchengladbch",
+      "locale": "de",
+      "expect": "place:Mönchengladbach",
+      "tags": ["typo", "diacritics"]
+    },
+    {
+      "q": "Dusseldrof",
+      "locale": "de",
+      "expect": "place:Düsseldorf",
+      "tags": ["transposition", "diacritics"]
+    },
+    { "q": "Lepizig", "locale": "de", "expect": "place:Leipzig", "tags": ["transposition"] },
+    {
+      "q": "Wurzbrug",
+      "locale": "de",
+      "expect": "place:Würzburg",
+      "tags": ["transposition", "diacritics"]
+    },
+    { "q": "Regensbrug", "locale": "de", "expect": "place:Regensburg", "tags": ["transposition"] },
+    {
+      "q": "Braunschwieg",
+      "locale": "de",
+      "expect": "place:Braunschweig",
+      "tags": ["transposition"]
+    },
+    { "q": "Gelsenkirchn", "locale": "de", "expect": "place:Gelsenkirchen", "tags": ["typo"] },
+    { "q": "Bielefled", "locale": "de", "expect": "place:Bielefeld", "tags": ["transposition"] },
+    { "q": "Koblnez", "locale": "de", "expect": "place:Koblenz", "tags": ["transposition"] },
+    { "q": "Erfrut", "locale": "de", "expect": "place:Erfurt", "tags": ["transposition"] },
+    { "q": "Schweirn", "locale": "de", "expect": "place:Schwerin", "tags": ["transposition"] },
+    { "q": "Paderbron", "locale": "de", "expect": "place:Paderborn", "tags": ["transposition"] },
+    { "q": "Ingolstdat", "locale": "de", "expect": "place:Ingolstadt", "tags": ["transposition"] },
+    { "q": "Wisbaden", "locale": "de", "expect": "place:Wiesbaden", "tags": ["typo"] },
+    { "q": "Heidelbreg", "locale": "de", "expect": "place:Heidelberg", "tags": ["transposition"] },
+    {
+      "q": "Freibrug",
+      "locale": "de",
+      "expect": "place:Freiburg im Breisgau",
+      "tags": ["transposition"]
+    },
+    { "q": "Hamburgg", "locale": "de", "expect": "place:Hamburg", "tags": ["typo"] },
+    { "q": "Keil", "locale": "de", "expect": "place:Kiel", "tags": ["transposition"] },
+    { "q": "Bayren", "locale": "de", "expect": "place:Bayern", "tags": ["transposition"] },
+    { "q": "Hmaburg", "locale": "de", "expect": "place:Hamburg", "tags": ["transposition"] },
+    { "q": "Berlni", "locale": "de", "expect": "place:Berlin", "tags": ["transposition"] },
+    {
+      "q": "Muncehn",
+      "locale": "de",
+      "expect": "place:München",
+      "tags": ["transposition", "diacritics"]
+    },
+    { "q": "Nrünberg", "locale": "de", "expect": "place:Nürnberg", "tags": ["transposition"] },
+    { "q": "Dresedn", "locale": "de", "expect": "place:Dresden", "tags": ["transposition"] },
+    {
+      "q": "Frankfrut",
+      "locale": "de",
+      "expect": "place:Frankfurt am Main",
+      "tags": ["transposition"]
+    },
+    { "q": "Stuttagrt", "locale": "de", "expect": "place:Stuttgart", "tags": ["transposition"] },
+    { "q": "Duseldrof", "locale": "de", "expect": "place:Düsseldorf", "tags": ["two-typos"] },
+    { "q": "Stuttagrd", "locale": "de", "expect": "place:Stuttgart", "tags": ["two-typos"] },
+    { "q": "Hmabrug Hbf", "locale": "de", "expect": "station:Hamburg Hbf", "tags": ["two-typos"] },
+    { "q": "Nrunbreg", "locale": "de", "expect": "place:Nürnberg", "tags": ["two-typos"] },
+    {
+      "q": "Kaiserlsautren",
+      "locale": "de",
+      "expect": "place:Kaiserslautern",
+      "tags": ["two-typos"]
+    },
+    { "q": "Wurtzbrug", "locale": "de", "expect": "place:Würzburg", "tags": ["two-typos"] },
+    {
+      "q": "Frnakfrut Hbf",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["two-typos"]
+    },
+    { "q": "Nurenburg", "locale": "en", "expect": "place:Nürnberg", "tags": ["two-typos"] },
+    { "q": "Brunsiwk", "locale": "en", "expect": "place:Braunschweig", "tags": ["two-typos"] },
+    { "q": "Monahcjum", "locale": "pl", "expect": "place:München", "tags": ["two-typos"] },
+    { "q": "Norimbrega", "locale": "pl", "expect": "place:Nürnberg", "tags": ["two-typos"] },
+    { "q": "Saksnoja", "locale": "pl", "expect": "place:Sachsen", "tags": ["two-typos"] },
+    { "q": "Muenchen", "locale": "de", "expect": "place:München", "tags": ["diacritics"] },
+    { "q": "Munchen", "locale": "en", "expect": "place:München", "tags": ["diacritics"] },
+    { "q": "Nurnberg", "locale": "en", "expect": "place:Nürnberg", "tags": ["diacritics"] },
+    { "q": "Koln", "locale": "pl", "expect": "place:Köln", "tags": ["diacritics"] },
+    { "q": "Dusseldorf", "locale": "en", "expect": "place:Düsseldorf", "tags": ["diacritics"] },
+    { "q": "Wurzburg", "locale": "en", "expect": "place:Würzburg", "tags": ["diacritics"] },
+    { "q": "Lubeck", "locale": "en", "expect": "place:Lübeck", "tags": ["diacritics"] },
+    { "q": "Osnabruck", "locale": "pl", "expect": "place:Osnabrück", "tags": ["diacritics"] },
+    { "q": "Saarbrucken", "locale": "en", "expect": "place:Saarbrücken", "tags": ["diacritics"] },
+    { "q": "Gottingen", "locale": "en", "expect": "place:Göttingen", "tags": ["diacritics"] },
+    { "q": "Tubingen", "locale": "pl", "expect": "place:Tübingen", "tags": ["diacritics"] },
+    { "q": "Gorlitz", "locale": "pl", "expect": "place:Görlitz", "tags": ["diacritics"] },
+    { "q": "Weissenfels", "locale": "de", "expect": "place:Weißenfels", "tags": ["diacritics"] },
+    { "q": "Giessen", "locale": "de", "expect": "station:Gießen", "tags": ["diacritics"] },
+    {
+      "q": "Koeln Messe Deutz",
+      "locale": "de",
+      "expect": "station:Köln Messe/Deutz",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Muenster Hbf",
+      "locale": "de",
+      "expect": "station:Münster (Westf) Hbf",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Fuerth Hbf",
+      "locale": "de",
+      "expect": "station:Fürth (Bay) Hbf",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Duesseldorf Flughafen",
+      "locale": "de",
+      "expect": "station:Düsseldorf-Flughafen",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Saarbruecken Hbf",
+      "locale": "de",
+      "expect": "station:Saarbrücken Hbf",
+      "tags": ["diacritics"]
+    },
+    { "q": "Zurich HB", "locale": "en", "expect": "station:Zürich HB", "tags": ["diacritics"] },
+    {
+      "q": "Flughafen Muenchen",
+      "locale": "de",
+      "expect": "station:Flughafen München",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Muenchen Hbf",
+      "locale": "de",
+      "expect": "station:München Hbf",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Szczecin Główny",
+      "locale": "pl",
+      "expect": "station:Szczecin Glowny",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Poznań Główny",
+      "locale": "pl",
+      "expect": "station:Poznan Glowny",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Wrocław Główny",
+      "locale": "pl",
+      "expect": "station:Wroclaw Glowny",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Praha hlavní nádraží",
+      "locale": "pl",
+      "expect": "station:Praha hlavni nadrazi",
+      "tags": ["diacritics"]
+    },
+    {
+      "q": "Frankf",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["partial"]
+    },
+    { "q": "Münch", "locale": "de", "expect": "place:München", "tags": ["partial"] },
+    { "q": "Hamb", "locale": "de", "expect": "place:Hamburg", "tags": ["partial"] },
+    {
+      "q": "Berlin Ostk",
+      "locale": "de",
+      "expect": "station:Berlin Ostkreuz",
+      "tags": ["partial"]
+    },
+    { "q": "Leipz", "locale": "de", "expect": "place:Leipzig", "tags": ["partial"] },
+    { "q": "Karlsr", "locale": "de", "expect": "place:Karlsruhe", "tags": ["partial"] },
+    { "q": "Würzb", "locale": "de", "expect": "place:Würzburg", "tags": ["partial"] },
+    { "q": "Braunschw", "locale": "de", "expect": "place:Braunschweig", "tags": ["partial"] },
+    {
+      "q": "Kassel Wil",
+      "locale": "de",
+      "expect": "station:Kassel Wilhelmshöhe",
+      "tags": ["partial"]
+    },
+    { "q": "Köln Mes", "locale": "de", "expect": "station:Köln Messe/Deutz", "tags": ["partial"] },
+    {
+      "q": "Dresden Neu",
+      "locale": "de",
+      "expect": "station:Dresden Neustadt",
+      "tags": ["partial"]
+    },
+    { "q": "Hannover Hb", "locale": "de", "expect": "station:Hannover Hbf", "tags": ["partial"] },
+    { "q": "Stuttgart H", "locale": "de", "expect": "station:Stuttgart Hbf", "tags": ["partial"] },
+    { "q": "Saarbr", "locale": "de", "expect": "place:Saarbrücken", "tags": ["partial"] },
+    { "q": "Mönchengl", "locale": "de", "expect": "place:Mönchengladbach", "tags": ["partial"] },
+    { "q": "Nürnberg H", "locale": "de", "expect": "station:Nürnberg Hbf", "tags": ["partial"] },
+    {
+      "q": "Garmisch",
+      "locale": "de",
+      "expect": "station:Garmisch-Partenkirchen",
+      "tags": ["partial"]
+    },
+    {
+      "q": "Freiburg Breisgau",
+      "locale": "de",
+      "expect": "station:Freiburg (Breisgau) Hbf",
+      "tags": ["partial"]
+    },
+    {
+      "q": "Flughafen Frank",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Flughafen Fernbahnhof",
+      "tags": ["partial", "order"]
+    },
+    {
+      "q": "Nurnbreg H",
+      "locale": "de",
+      "expect": "station:Nürnberg Hbf",
+      "tags": ["partial", "transposition"]
+    },
+    { "q": "Monach", "locale": "pl", "expect": "place:München", "tags": ["partial"] },
+    { "q": "Kolon", "locale": "pl", "expect": "place:Köln", "tags": ["partial"] },
+    { "q": "Bawar", "locale": "pl", "expect": "place:Bayern", "tags": ["partial"] },
+    { "q": "Hbf Köln", "locale": "de", "expect": "station:Köln Hbf", "tags": ["order"] },
+    {
+      "q": "Wilhelmshöhe Kassel",
+      "locale": "de",
+      "expect": "station:Kassel Wilhelmshöhe",
+      "tags": ["order"]
+    },
+    {
+      "q": "Altona Hamburg",
+      "locale": "de",
+      "expect": "station:Hamburg-Altona",
+      "tags": ["order"]
+    },
+    {
+      "q": "Pasing München",
+      "locale": "de",
+      "expect": "station:München-Pasing",
+      "tags": ["order"]
+    },
+    {
+      "q": "Hbf Frankfurt",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["order"]
+    },
+    {
+      "q": "Flughafen Düsseldorf",
+      "locale": "de",
+      "expect": "station:Düsseldorf-Flughafen",
+      "tags": ["order"]
+    },
+    {
+      "q": "Ostbahnhof Berlin",
+      "locale": "de",
+      "expect": "station:Berlin Ostbahnhof",
+      "tags": ["order"]
+    },
+    {
+      "q": "Neustadt Dresden",
+      "locale": "de",
+      "expect": "station:Dresden Neustadt",
+      "tags": ["order"]
+    },
+    { "q": "Hbf Leipzig", "locale": "de", "expect": "station:Leipzig Hbf", "tags": ["order"] },
+    {
+      "q": "Messe Deutz Köln",
+      "locale": "de",
+      "expect": "station:Köln Messe/Deutz",
+      "tags": ["order"]
+    },
+    {
+      "q": "Hbf Muenchen",
+      "locale": "en",
+      "expect": "station:München Hbf",
+      "tags": ["order", "diacritics"]
+    },
+    {
+      "q": "Mönchen gladbach",
+      "locale": "de",
+      "expect": "place:Mönchengladbach",
+      "tags": ["split"]
+    },
+    {
+      "q": "Saar brücken",
+      "locale": "pl",
+      "expect": "place:Saarbrücken",
+      "tags": ["split"]
+    },
+    {
+      "q": "München Hauptbahnhof",
+      "locale": "de",
+      "expect": "station:München Hbf",
+      "tags": ["abbreviation"]
+    },
+    {
+      "q": "Hamburg Hauptbahnhof",
+      "locale": "de",
+      "expect": "station:Hamburg Hbf",
+      "tags": ["abbreviation"]
+    },
+    {
+      "q": "Köln Hauptbahnhof",
+      "locale": "de",
+      "expect": "station:Köln Hbf",
+      "tags": ["abbreviation"]
+    },
+    {
+      "q": "Berlin Friedrichstraße",
+      "locale": "de",
+      "expect": "station:Berlin Friedrichstr.",
+      "tags": ["abbreviation"]
+    },
+    {
+      "q": "Warschauer Straße",
+      "locale": "de",
+      "expect": "station:Berlin Warschauer Str.",
+      "tags": ["abbreviation"]
+    },
+    { "q": "ICE 800", "locale": "de", "expect": "train:ICE 800", "tags": ["train"] },
+    { "q": "ice800", "locale": "en", "expect": "train:ICE 800", "tags": ["train"] },
+    { "q": "ICE 1504", "locale": "de", "expect": "train:ICE 1504", "tags": ["train"] },
+    { "q": "1504", "locale": "de", "expect": "train:ICE 1504", "tags": ["train", "number"] },
+    { "q": "IC 2363", "locale": "de", "expect": "train:IC 2363", "tags": ["train"] },
+    { "q": "IC2363", "locale": "pl", "expect": "train:IC 2363", "tags": ["train"] },
+    { "q": "2363", "locale": "de", "expect": "train:IC 2363", "tags": ["train", "number"] },
+    { "q": "EC 1213", "locale": "de", "expect": "train:EC 1213", "tags": ["train"] },
+    { "q": "RJ 172", "locale": "de", "expect": "train:RJ 172", "tags": ["train"] },
+    { "q": "NJ 408", "locale": "en", "expect": "train:NJ 408", "tags": ["train"] },
+    { "q": "EN 40458", "locale": "pl", "expect": "train:EN 40458", "tags": ["train"] },
+    { "q": "40458", "locale": "de", "expect": "train:EN 40458", "tags": ["train", "number"] },
+    { "q": "RJX 261", "locale": "de", "expect": "train:RJX 261", "tags": ["train"] },
+    { "q": "FEX 21965", "locale": "de", "expect": "train:FEX 21965", "tags": ["train"] },
+    { "q": "THA 9411", "locale": "en", "expect": "train:THA 9411", "tags": ["train"] },
+    { "q": "ECE 8", "locale": "de", "expect": "train:ECE 8", "tags": ["train"] },
+    { "q": "HSB 8903", "locale": "de", "expect": "train:HSB 8903", "tags": ["train"] },
+    { "q": "RE 73724", "locale": "de", "expect": "train:RE 73724", "tags": ["train"] },
+    { "q": "S 9744", "locale": "de", "expect": "train:S 9744", "tags": ["train"] },
+    { "q": "RB 76641", "locale": "de", "expect": "train:RB 76641", "tags": ["train"] },
+    { "q": "76641", "locale": "de", "expect": "train:RB 76641", "tags": ["train", "number"] },
+    { "q": "MEX 19181", "locale": "de", "expect": "train:MEX 19181", "tags": ["train"] },
+    { "q": "ICE 2311", "locale": "de", "expect": "train:ICE 2311", "tags": ["train"] },
+    { "q": "Ice 100", "locale": "en", "expect": "train:ICE 100", "tags": ["train"] },
+    { "q": "ICE 11", "locale": "de", "expect": "line:11|DB Fernverkehr AG", "tags": ["line"] },
+    {
+      "q": "11",
+      "locale": "de",
+      "expect": "line:11|DB Fernverkehr AG",
+      "tags": ["line", "number"]
+    },
+    { "q": "IC 55", "locale": "de", "expect": "line:55|DB Fernverkehr AG", "tags": ["line"] },
+    { "q": "ICE 28", "locale": "en", "expect": "line:28|DB Fernverkehr AG", "tags": ["line"] },
+    { "q": "RE1", "locale": "de", "expect": "line:RE1", "tags": ["line"] },
+    { "q": "RE 1", "locale": "de", "expect": "line:RE1", "tags": ["line"] },
+    { "q": "re5", "locale": "pl", "expect": "line:RE5", "tags": ["line"] },
+    { "q": "S 41", "locale": "de", "expect": "line:S41|S-Bahn Berlin GmbH", "tags": ["line"] },
+    { "q": "S41", "locale": "en", "expect": "line:S41", "tags": ["line"] },
+    { "q": "S5", "locale": "de", "expect": "line:S5", "tags": ["line"] },
+    { "q": "RB25", "locale": "de", "expect": "line:RB25", "tags": ["line"] },
+    { "q": "MEX13", "locale": "de", "expect": "line:MEX13", "tags": ["line"] },
+    {
+      "q": "S5 Hannover",
+      "locale": "de",
+      "expect": "line:S5|S-Bahn Hannover",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "S1 München",
+      "locale": "de",
+      "expect": "line:S1|DB Regio AG S-Bahn München",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "S2 Stuttgart",
+      "locale": "de",
+      "expect": "line:S2|DB Regio AG S-Bahn Stuttgart",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "S1 Berlin",
+      "locale": "de",
+      "expect": "line:S1|S-Bahn Berlin GmbH",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "S3 Hamburg",
+      "locale": "de",
+      "expect": "line:S3|S-Bahn Hamburg",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "S8 Rhein-Main",
+      "locale": "de",
+      "expect": "line:S8|DB Regio AG S-Bahn Rhein-Main",
+      "tags": ["line", "operator"]
+    },
+    {
+      "q": "8000105",
+      "locale": "de",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["number"]
+    },
+    { "q": "8011160", "locale": "de", "expect": "station:Berlin Hbf", "tags": ["number"] },
+    { "q": "Munich", "locale": "en", "expect": "place:München", "tags": ["exonym"] },
+    { "q": "Cologne", "locale": "en", "expect": "place:Köln", "tags": ["exonym"] },
+    { "q": "Nuremberg", "locale": "en", "expect": "place:Nürnberg", "tags": ["exonym"] },
+    { "q": "Hanover", "locale": "en", "expect": "place:Hannover", "tags": ["exonym"] },
+    { "q": "Brunswick", "locale": "en", "expect": "place:Braunschweig", "tags": ["exonym"] },
+    { "q": "Bavaria", "locale": "en", "expect": "place:Bayern", "tags": ["exonym"] },
+    { "q": "Saxony", "locale": "en", "expect": "place:Sachsen", "tags": ["exonym"] },
+    { "q": "Lower Saxony", "locale": "en", "expect": "place:Niedersachsen", "tags": ["exonym"] },
+    { "q": "Thuringia", "locale": "en", "expect": "place:Thüringen", "tags": ["exonym"] },
+    { "q": "Hesse", "locale": "en", "expect": "place:Hessen", "tags": ["exonym"] },
+    {
+      "q": "North Rhine-Westphalia",
+      "locale": "en",
+      "expect": "place:Nordrhein-Westfalen",
+      "tags": ["exonym"]
+    },
+    {
+      "q": "Rhineland-Palatinate",
+      "locale": "en",
+      "expect": "place:Rheinland-Pfalz",
+      "tags": ["exonym"]
+    },
+    { "q": "Nuremburg", "locale": "en", "expect": "place:Nürnberg", "tags": ["exonym", "typo"] },
+    { "q": "Bavria", "locale": "en", "expect": "place:Bayern", "tags": ["exonym", "typo"] },
+    { "q": "Colonge", "locale": "en", "expect": "place:Köln", "tags": ["exonym", "transposition"] },
+    { "q": "Monachium", "locale": "pl", "expect": "place:München", "tags": ["exonym"] },
+    { "q": "Kolonia", "locale": "pl", "expect": "place:Köln", "tags": ["exonym"] },
+    { "q": "Norymberga", "locale": "pl", "expect": "place:Nürnberg", "tags": ["exonym"] },
+    { "q": "Lipsk", "locale": "pl", "expect": "place:Leipzig", "tags": ["exonym"] },
+    { "q": "Drezno", "locale": "pl", "expect": "place:Dresden", "tags": ["exonym"] },
+    { "q": "Poczdam", "locale": "pl", "expect": "place:Potsdam", "tags": ["exonym"] },
+    { "q": "Brunszwik", "locale": "pl", "expect": "place:Braunschweig", "tags": ["exonym"] },
+    { "q": "Hanower", "locale": "pl", "expect": "place:Hannover", "tags": ["exonym"] },
+    { "q": "Brema", "locale": "pl", "expect": "place:Bremen", "tags": ["exonym"] },
+    { "q": "Kilonia", "locale": "pl", "expect": "place:Kiel", "tags": ["exonym"] },
+    { "q": "Lubeka", "locale": "pl", "expect": "place:Lübeck", "tags": ["exonym"] },
+    { "q": "Moguncja", "locale": "pl", "expect": "place:Mainz", "tags": ["exonym"] },
+    { "q": "Koblencja", "locale": "pl", "expect": "place:Koblenz", "tags": ["exonym"] },
+    { "q": "Ratyzbona", "locale": "pl", "expect": "place:Regensburg", "tags": ["exonym"] },
+    { "q": "Pasawa", "locale": "pl", "expect": "place:Passau", "tags": ["exonym"] },
+    {
+      "q": "Chociebuz",
+      "locale": "pl",
+      "expect": "place:Cottbus",
+      "tags": ["exonym", "diacritics"]
+    },
+    { "q": "Chociebuż", "locale": "pl", "expect": "place:Cottbus", "tags": ["exonym"] },
+    { "q": "Getynga", "locale": "pl", "expect": "place:Göttingen", "tags": ["exonym"] },
+    {
+      "q": "Fryburg Bryzgowijski",
+      "locale": "pl",
+      "expect": "place:Freiburg im Breisgau",
+      "tags": ["exonym"]
+    },
+    { "q": "Bawaria", "locale": "pl", "expect": "place:Bayern", "tags": ["exonym"] },
+    { "q": "Saksonia", "locale": "pl", "expect": "place:Sachsen", "tags": ["exonym"] },
+    { "q": "Turyngia", "locale": "pl", "expect": "place:Thüringen", "tags": ["exonym"] },
+    { "q": "Hesja", "locale": "pl", "expect": "place:Hessen", "tags": ["exonym"] },
+    { "q": "Dolna Saksonia", "locale": "pl", "expect": "place:Niedersachsen", "tags": ["exonym"] },
+    {
+      "q": "Nadrenia Polnocna-Westfalia",
+      "locale": "pl",
+      "expect": "place:Nordrhein-Westfalen",
+      "tags": ["exonym", "diacritics"]
+    },
+    { "q": "Brandenburgia", "locale": "pl", "expect": "place:Brandenburg", "tags": ["exonym"] },
+    {
+      "q": "Badenia-Wirtembergia",
+      "locale": "pl",
+      "expect": "place:Baden-Württemberg",
+      "tags": ["exonym"]
+    },
+    {
+      "q": "Szlezwik-Holsztyn",
+      "locale": "pl",
+      "expect": "place:Schleswig-Holstein",
+      "tags": ["exonym"]
+    },
+    { "q": "Saara", "locale": "pl", "expect": "place:Saarland", "tags": ["exonym"] },
+    { "q": "Monachjum", "locale": "pl", "expect": "place:München", "tags": ["exonym", "typo"] },
+    { "q": "Norymbega", "locale": "pl", "expect": "place:Nürnberg", "tags": ["exonym", "typo"] },
+    { "q": "Drezdno", "locale": "pl", "expect": "place:Dresden", "tags": ["exonym", "typo"] },
+    {
+      "q": "Lipks",
+      "locale": "pl",
+      "expect": "place:Leipzig",
+      "tags": ["exonym", "transposition"]
+    },
+    {
+      "q": "Saksnoia",
+      "locale": "pl",
+      "expect": "place:Sachsen",
+      "tags": ["exonym", "transposition"]
+    },
+    {
+      "q": "Bawarai",
+      "locale": "pl",
+      "expect": "place:Bayern",
+      "tags": ["exonym", "transposition"]
+    },
+    { "q": "Kolnoia", "locale": "pl", "expect": "place:Köln", "tags": ["exonym", "transposition"] },
+    { "q": "Berlin Hbf", "locale": "en", "expect": "station:Berlin Hbf", "tags": ["exact"] },
+    {
+      "q": "Frankfurt (Main) Hbf",
+      "locale": "pl",
+      "expect": "station:Frankfurt (Main) Hbf",
+      "tags": ["exact"]
+    },
+    { "q": "München Hbf", "locale": "de", "expect": "station:München Hbf", "tags": ["exact"] }
+  ],
+  "exonyms": [
+    { "q": "Akwizgran", "locale": "pl", "expect": "place:Aachen", "tags": ["exonym"] },
+    {
+      "q": "Frankfurt nad Menem",
+      "locale": "pl",
+      "expect": "place:Frankfurt am Main",
+      "tags": ["exonym"]
+    },
+    {
+      "q": "Frankfurt nad Odrą",
+      "locale": "pl",
+      "expect": "place:Frankfurt (Oder)",
+      "tags": ["exonym"]
+    },
+    { "q": "Trewir", "locale": "pl", "expect": "place:Trier", "tags": ["exonym"] },
+    { "q": "Wormacja", "locale": "pl", "expect": "place:Worms", "tags": ["exonym"] },
+    { "q": "Spira", "locale": "pl", "expect": "place:Speyer", "tags": ["exonym"] },
+    { "q": "Budziszyn", "locale": "pl", "expect": "place:Bautzen", "tags": ["exonym"] },
+    { "q": "Żytawa", "locale": "pl", "expect": "place:Zittau", "tags": ["exonym"] },
+    { "q": "Gryfia", "locale": "pl", "expect": "place:Greifswald", "tags": ["exonym"] },
+    { "q": "Strzałów", "locale": "pl", "expect": "place:Stralsund", "tags": ["exonym"] },
+    { "q": "Straßburg", "locale": "de", "expect": "station:Strasbourg", "tags": ["exonym"] },
+    { "q": "Munich Hbf", "locale": "en", "expect": "station:München Hbf", "tags": ["exonym"] },
+    {
+      "q": "Cologne Central Station",
+      "locale": "en",
+      "expect": "station:Köln Hbf",
+      "tags": ["exonym"]
+    },
+    {
+      "q": "Frankfurt Airport",
+      "locale": "en",
+      "expect": "station:Frankfurt (Main) Flughafen Fernbahnhof",
+      "tags": ["exonym"]
+    },
+    { "q": "Monachium Hbf", "locale": "pl", "expect": "station:München Hbf", "tags": ["exonym"] },
+    {
+      "q": "Kolonia dworzec główny",
+      "locale": "pl",
+      "expect": "station:Köln Hbf",
+      "tags": ["exonym"]
+    },
+    { "q": "Prague", "locale": "en", "expect": "station:Praha hlavni nadrazi", "tags": ["exonym"] },
+    { "q": "Vienna", "locale": "en", "expect": "station:Wien Hbf", "tags": ["exonym"] },
+    { "q": "Wiedeń", "locale": "pl", "expect": "station:Wien Hbf", "tags": ["exonym"] },
+    { "q": "Praga", "locale": "pl", "expect": "station:Praha hlavni nadrazi", "tags": ["exonym"] }
+  ],
+  "aliases": [
+    { "q": "Drezno", "locale": "pl", "expect": "place:Dresden", "tags": ["alias-sample", "pl"] },
+    { "q": "Koblencja", "locale": "pl", "expect": "place:Koblenz", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Wołogoszcz",
+      "locale": "pl",
+      "expect": "place:Wolgast",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Breitenbrunn/Erzgeb.",
+      "locale": "pl",
+      "expect": "place:Breitenbrunn/Erzgeb.",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Poczdam", "locale": "pl", "expect": "place:Potsdam", "tags": ["alias-sample", "pl"] },
+    { "q": "Getynga", "locale": "pl", "expect": "place:Göttingen", "tags": ["alias-sample", "pl"] },
+    { "q": "Monachium", "locale": "pl", "expect": "place:München", "tags": ["alias-sample", "pl"] },
+    { "q": "Hanower", "locale": "pl", "expect": "place:Hannover", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Sankt Ingbert",
+      "locale": "en",
+      "expect": "place:St. Ingbert",
+      "tags": ["alias-sample", "en"]
+    },
+    {
+      "q": "Fryburg Bryzgowijski",
+      "locale": "pl",
+      "expect": "place:Freiburg im Breisgau",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Budziszyn", "locale": "pl", "expect": "place:Bautzen", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Brunswick",
+      "locale": "en",
+      "expect": "place:Braunschweig",
+      "tags": ["alias-sample", "en"]
+    },
+    {
+      "q": "Biała Woda",
+      "locale": "pl",
+      "expect": "place:Weißwasser/O.L.",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Oelsnitz, Erzgebirge",
+      "locale": "en",
+      "expect": "place:Oelsnitz/Erzgeb.",
+      "tags": ["alias-sample", "en"]
+    },
+    { "q": "Lipsk", "locale": "pl", "expect": "place:Leipzig", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Brunszwik",
+      "locale": "pl",
+      "expect": "place:Braunschweig",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Frankfurt nad Odrą",
+      "locale": "pl",
+      "expect": "place:Frankfurt (Oder)",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Frankfurt nad Menem",
+      "locale": "pl",
+      "expect": "place:Frankfurt am Main",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Brema", "locale": "pl", "expect": "place:Bremen", "tags": ["alias-sample", "pl"] },
+    { "q": "Niska", "locale": "pl", "expect": "place:Niesky", "tags": ["alias-sample", "pl"] },
+    { "q": "Miśnia", "locale": "pl", "expect": "place:Meißen", "tags": ["alias-sample", "pl"] },
+    { "q": "Spira", "locale": "pl", "expect": "place:Speyer", "tags": ["alias-sample", "pl"] },
+    { "q": "Wormacja", "locale": "pl", "expect": "place:Worms", "tags": ["alias-sample", "pl"] },
+    { "q": "Żytawa", "locale": "pl", "expect": "place:Zittau", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Sankt Wendel",
+      "locale": "en",
+      "expect": "place:St. Wendel",
+      "tags": ["alias-sample", "en"]
+    },
+    {
+      "q": "Konstancja",
+      "locale": "pl",
+      "expect": "place:Konstanz",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Moguncja", "locale": "pl", "expect": "place:Mainz", "tags": ["alias-sample", "pl"] },
+    { "q": "Hanover", "locale": "en", "expect": "place:Hannover", "tags": ["alias-sample", "en"] },
+    {
+      "q": "Nuremberg",
+      "locale": "en",
+      "expect": "place:Nürnberg",
+      "tags": ["alias-sample", "en"]
+    },
+    { "q": "Gubin", "locale": "pl", "expect": "place:Guben", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Pozdawilk",
+      "locale": "pl",
+      "expect": "place:Pasewalk",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Trewir", "locale": "pl", "expect": "place:Trier", "tags": ["alias-sample", "pl"] },
+    { "q": "Chociebuż", "locale": "pl", "expect": "place:Cottbus", "tags": ["alias-sample", "pl"] },
+    { "q": "Hamelin", "locale": "en", "expect": "place:Hameln", "tags": ["alias-sample", "en"] },
+    { "q": "Akwizgran", "locale": "pl", "expect": "place:Aachen", "tags": ["alias-sample", "pl"] },
+    { "q": "Pasawa", "locale": "pl", "expect": "place:Passau", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Reichenbach (Oberlausitz)",
+      "locale": "en",
+      "expect": "place:Reichenbach/O.L.",
+      "tags": ["alias-sample", "en"]
+    },
+    {
+      "q": "Mühlhausen/Thuringia",
+      "locale": "en",
+      "expect": "place:Mühlhausen/Thüringen",
+      "tags": ["alias-sample", "en"]
+    },
+    { "q": "Munich", "locale": "en", "expect": "place:München", "tags": ["alias-sample", "en"] },
+    {
+      "q": "Sankt Egidien",
+      "locale": "en",
+      "expect": "place:St. Egidien",
+      "tags": ["alias-sample", "en"]
+    },
+    { "q": "Kilonia", "locale": "pl", "expect": "place:Kiel", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Norymberga",
+      "locale": "pl",
+      "expect": "place:Nürnberg",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Cologne", "locale": "en", "expect": "place:Köln", "tags": ["alias-sample", "en"] },
+    { "q": "Tybinga", "locale": "pl", "expect": "place:Tübingen", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Wittenberga",
+      "locale": "pl",
+      "expect": "place:Wittenberg",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Lubeka", "locale": "pl", "expect": "place:Lübeck", "tags": ["alias-sample", "pl"] },
+    {
+      "q": "Ratyzbona",
+      "locale": "pl",
+      "expect": "place:Regensburg",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Szlezwik",
+      "locale": "pl",
+      "expect": "place:Schleswig",
+      "tags": ["alias-sample", "pl"]
+    },
+    {
+      "q": "Mużaków",
+      "locale": "pl",
+      "expect": "place:Bad Muskau",
+      "tags": ["alias-sample", "pl"]
+    },
+    { "q": "Kolonia", "locale": "pl", "expect": "place:Köln", "tags": ["alias-sample", "pl"] },
+    { "q": "Monachium", "locale": "pl", "expect": "place:München", "tags": ["alias-named"] },
+    { "q": "Munich", "locale": "en", "expect": "place:München", "tags": ["alias-named"] },
+    { "q": "Kolonia", "locale": "pl", "expect": "place:Köln", "tags": ["alias-named"] },
+    { "q": "Lipsk", "locale": "pl", "expect": "place:Leipzig", "tags": ["alias-named"] },
+    { "q": "Bawaria", "locale": "pl", "expect": "place:Bayern", "tags": ["alias-named"] },
+    { "q": "Bavaria", "locale": "en", "expect": "place:Bayern", "tags": ["alias-named"] },
+    { "q": "Brunszwik", "locale": "pl", "expect": "place:Braunschweig", "tags": ["alias-named"] },
+    { "q": "Hanower", "locale": "pl", "expect": "place:Hannover", "tags": ["alias-named"] },
+    { "q": "Drezno", "locale": "pl", "expect": "place:Dresden", "tags": ["alias-named"] },
+    { "q": "Akwizgran", "locale": "pl", "expect": "place:Aachen", "tags": ["alias-named"] },
+    {
+      "q": "Weiden in der Oberpfalz",
+      "locale": "de",
+      "expect": "place:Weiden i.d.OPf.",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Mühldorf am Inn",
+      "locale": "de",
+      "expect": "place:Mühldorf a.Inn",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Limburg an der Lahn",
+      "locale": "de",
+      "expect": "place:Limburg a.d.Lahn",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Neustadt an der Aisch",
+      "locale": "de",
+      "expect": "place:Neustadt a.d.Aisch",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Bad Homburg vor der Höhe",
+      "locale": "de",
+      "expect": "place:Bad Homburg v.d.Höhe",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Halle an der Saale",
+      "locale": "de",
+      "expect": "place:Halle (Saale)",
+      "tags": ["alias-official"]
+    },
+    { "q": "Köln am Rhein", "locale": "de", "expect": "place:Köln", "tags": ["alias-official"] },
+    {
+      "q": "Frankfurt an der Oder",
+      "locale": "de",
+      "expect": "place:Frankfurt (Oder)",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Lutherstadt Wittenberg",
+      "locale": "de",
+      "expect": "station:Lutherstadt Wittenberg Hbf",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Lauf an der Pegnitz",
+      "locale": "de",
+      "expect": "place:Lauf a.d.Pegnitz",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Weilheim in Oberbayern",
+      "locale": "de",
+      "expect": "place:Weilheim i.OB",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Wasserburg am Inn",
+      "locale": "de",
+      "expect": "place:Wasserburg a.Inn",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Prien am Chiemsee",
+      "locale": "de",
+      "expect": "place:Prien a.Chiemsee",
+      "tags": ["alias-official"]
+    },
+    {
+      "q": "Neumarkt in der Oberpfalz",
+      "locale": "de",
+      "expect": "place:Neumarkt i.d.OPf.",
+      "tags": ["alias-official"]
+    }
+  ],
+  "heldOut": [
+    {
+      "q": "Warsaw Central Station",
+      "locale": "en",
+      "expect": "station:Warszawa Centralna",
+      "tags": ["abroad", "main"]
+    },
+    {
+      "q": "Krakau Hbf",
+      "locale": "de",
+      "expect": "station:Krakow Glowny",
+      "tags": ["abroad", "main"]
+    },
+    {
+      "q": "Praga Hbf",
+      "locale": "pl",
+      "expect": "station:Praha hlavni nadrazi",
+      "tags": ["abroad", "main"]
+    },
+    {
+      "q": "Zurich main station",
+      "locale": "en",
+      "expect": "station:Zürich HB",
+      "tags": ["abroad", "main"]
+    },
+    {
+      "q": "Dresden Main Station",
+      "locale": "en",
+      "expect": "station:Dresden Hbf",
+      "tags": ["main"]
+    },
+    {
+      "q": "Vienna Airport",
+      "locale": "en",
+      "expect": "station:Wien Flughafen",
+      "tags": ["abroad", "airport"]
+    },
+    {
+      "q": "Leipzig Airport",
+      "locale": "en",
+      "expect": "station:Flughafen Leipzig/Halle",
+      "tags": ["airport"]
+    },
+    {
+      "q": "Hanover Airport",
+      "locale": "en",
+      "expect": "station:Langenhagen Flughafen",
+      "tags": ["airport"]
+    },
+    {
+      "q": "port lotniczy Monachium",
+      "locale": "pl",
+      "expect": "station:Flughafen München",
+      "tags": ["airport"]
+    },
+    {
+      "q": "Milan Central Station",
+      "locale": "en",
+      "expect": "station:Milano Centrale",
+      "tags": ["abroad", "main"]
+    },
+    { "q": "Mediolan", "locale": "pl", "expect": "station:Milano Centrale", "tags": ["abroad"] },
+    { "q": "Venice", "locale": "en", "expect": "station:Venezia Santa Lucia", "tags": ["abroad"] },
+    {
+      "q": "Breslau Hauptbahnhof",
+      "locale": "de",
+      "expect": "station:Wroclaw Glowny",
+      "tags": ["abroad", "main"]
+    },
+    {
+      "q": "Monachium dworzec główny",
+      "locale": "pl",
+      "expect": "station:München Hbf",
+      "tags": ["main"]
+    },
+    {
+      "q": "Hamburg Central Station",
+      "locale": "en",
+      "expect": "station:Hamburg Hbf",
+      "tags": ["main"]
+    },
+    {
+      "q": "Nuremberg Central Station",
+      "locale": "en",
+      "expect": "station:Nürnberg Hbf",
+      "tags": ["main"]
+    },
+    { "q": "Lüttich", "locale": "de", "expect": "station:Liège Guillemins", "tags": ["abroad"] }
+  ],
+  "heldOutGaps": [
+    {
+      "q": "Berlin Airport",
+      "locale": "en",
+      "expect": "station:Flughafen BER",
+      "tags": ["airport", "gap"]
+    },
+    {
+      "q": "Brussels",
+      "locale": "en",
+      "expect": "station:Bruxelles Midi",
+      "tags": ["abroad", "gap"]
+    },
+    {
+      "q": "Bruksela",
+      "locale": "pl",
+      "expect": "station:Bruxelles Midi",
+      "tags": ["abroad", "gap"]
+    }
+  ]
+}

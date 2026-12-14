@@ -633,6 +633,11 @@ if [[ -n "$dist" ]]; then
   else
     fail "web build $dist: stale or unreadable precompressed copies: $(paste -sd ' ' - <<<"$stale")"
   fi
+  if hooked="$(grep -rlE --include='*.js' 'gerlinesStep|stepped-clock' "$dist/assets" 2>/dev/null)"; then
+    fail "web build $dist: the test-only stepping hook is in $(paste -sd ' ' - <<<"$hooked") (built with GERLINES_E2E_HOOKS=on)"
+  else
+    pass "web build $dist: no test-only stepping hook in assets/*.js"
+  fi
 fi
 
 if [[ $failures -eq 0 ]]; then

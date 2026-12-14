@@ -1,123 +1,121 @@
+import { useCopy } from "@gerlines/i18n/react";
 import { cn } from "@gerlines/ui";
-import { useRef } from "react";
-import { COMPACT_QUERY, NARROW_DESKTOP_QUERY, useMediaQuery } from "../../hooks/use-media-query.ts";
-import { InViewSlot, useInViewOpen } from "../../inview/InViewEntry.tsx";
-import { JourneyPlannerPanel } from "../../journeys/JourneyPlanner.tsx";
-import { PlaybackSlot } from "../../playback/PlaybackSlot.tsx";
-import { usePlaybackStore } from "../../playback/store.ts";
+import { type CSSProperties, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { JourneyDetailsBeside } from "../../journeys/JourneyPlanner.tsx";
 import { usePanelCardSwitch } from "../../state/panel-cards.ts";
-import { usePlaceStore } from "../../state/place-store.ts";
-import { useAppStore } from "../../state/store.ts";
-import { StatsSlot, useStatsOpen } from "../../stats/StatsEntry.tsx";
-import { StationPanel } from "../station/StationPanel.tsx";
-import { SelectedTrain, selectedCardKey } from "../train/SelectedTrain.tsx";
 import { Attribution } from "./Attribution.tsx";
+import { BaseMapNotice } from "./BaseMapNotice.tsx";
+import { TimeDock } from "./dock/TimeDock.tsx";
 import { LandChip } from "./LandChip.tsx";
-import { LiveBar } from "./LiveBar.tsx";
-import { PanelButtons } from "./PanelButtons.tsx";
-import { RightColumn } from "./RightColumn.tsx";
-import { SearchCard } from "./SearchCard.tsx";
-import { useLiveBarHeight } from "./use-live-bar-height.ts";
-import { ZoomControls } from "./ZoomControls.tsx";
-
-/** The viewport less the page margin, the zoom column and the gaps either side of it (16 px each). */
-export const BESIDE_ZOOM_COLUMN = "max-w-[calc(100vw-3rem-var(--gl-target))]";
-
-/** Above compact sizes the corner holds the attribution card (330 px), the zoom column and their gaps: 382 px, 12 px of air and the page padding. */
-const BESIDE_ATTRIBUTION = "max-w-[calc(100vw-426px)]";
-const ROW_COLUMNS = {
-  attribution: "min-[1280px]:grid-cols-[minmax(0,1fr)_auto_minmax(24.625rem,1fr)]",
-  zoom: "min-[1280px]:grid-cols-[minmax(0,1fr)_auto_minmax(3.5rem,1fr)]",
-} as const;
+import { LinkNotice } from "./LinkNotice.tsx";
+import { useLayersCard } from "./layers/use-layers-card.ts";
+import { MapButtons } from "./MapButtons.tsx";
+import { SidePanel } from "./panel/SidePanel.tsx";
+import { LanguageMenu, SettingsMenu } from "./SettingsMenu.tsx";
+import { SideSwitch } from "./SideSwitch.tsx";
+import { useExploreForCards } from "./use-explore-for-cards.ts";
 
 /**
- * The left column ends one gap above the live bar as measured, so a bar that wraps never covers it.
- * With the timeline open it runs beside the timeline from 1040 to 1279 px (the timeline sits right of the
- * card slot) and from 1650 px (the centred timeline clears it even beside the widest bar), and between them,
- * where the centred timeline lies under its lower right, it ends above the whole bottom stack.
- * Every class is written out whole: Tailwind finds classes by scanning the source for literal strings.
+ * The widths the layout is built from, as custom properties on the shell: the side panel (400 px, 360 px up to
+ * 1100 px wide), the 12 px edge and the 44 px column of map buttons. Every class is written out whole, since Tailwind
+ * finds classes by scanning the source for literal strings.
  */
-const CLEARS_LIVE_BAR = "row-end-3 pb-[calc(var(--gl-live-bar-h,var(--gl-target))+var(--gl-s3))]";
-const ENDS_ABOVE_PLAYBACK = [
-  "row-end-2 pb-0",
-  "min-[1040px]:max-[1279px]:row-end-3",
-  "min-[1040px]:max-[1279px]:pb-[calc(var(--gl-live-bar-h,var(--gl-target))+var(--gl-s3))]",
-  "min-[1650px]:row-end-3",
-  "min-[1650px]:pb-[calc(var(--gl-live-bar-h,var(--gl-target))+var(--gl-s3))]",
-].join(" ");
+const loadLayersCard = () => import("./layers/LayersCard.tsx");
+const LayersCard = lazy(() => loadLayersCard().then((module) => ({ default: module.LayersCard })));
 
-function SlotCard() {
-  const selectedId = useAppStore((state) => state.selectedId);
-  const stationCard = usePlaceStore(
-    (state) => state.station?.id ?? state.missingStation?.id ?? null,
-  );
-  const statsOpen = useStatsOpen();
-  const inViewOpen = useInViewOpen();
-  if (selectedId !== null) {
-    return <SelectedTrain key={selectedCardKey(selectedId)} phone={false} />;
-  }
-  if (stationCard !== null) {
-    return <StationPanel key={stationCard} phone={false} />;
-  }
-  if (statsOpen) {
-    return <StatsSlot phone={false} />;
-  }
-  if (inViewOpen) {
-    return <InViewSlot phone={false} />;
-  }
-  return <JourneyPlannerPanel phone={false} />;
+const MEASURES = "[--gl-panel-w:400px] max-[1100px]:[--gl-panel-w:360px] [--gl-edge-gap:12px]";
+
+/** One row of the credit line with its border and insets. */
+const CREDIT_ROW = 24;
+
+/** The free map area between the side panel and the button column, where the time dock and the Land chip sit. */
+const FREE_AREA =
+  "left-[calc(var(--gl-panel-w)+2*var(--gl-edge-gap))] right-[calc(44px+2*var(--gl-edge-gap))]";
+
+/** The height of the credit line, which wraps on narrow screens, so the time dock and the layers card stand above it. */
+function useCreditHeight() {
+  const line = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(CREDIT_ROW);
+  useEffect(() => {
+    const element = line.current;
+    if (element === null || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setHeight(element.offsetHeight || CREDIT_ROW));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return { line, height };
 }
 
-export function DesktopShell({ onZoom }: { onZoom: (delta: number) => void }) {
-  const compact = useMediaQuery(COMPACT_QUERY);
-  const belowCentred = useMediaQuery(NARROW_DESKTOP_QUERY);
-  const playbackOpen = usePlaybackStore((state) => state.panelOpen);
-  const playing = usePlaybackStore((state) => state.state !== null);
-  const root = useRef<HTMLDivElement>(null);
-  const barRef = useLiveBarHeight(root);
+/**
+ * The desktop and tablet shell (DESIGN.md, Layout): the switch and one side panel on the left, 12 px from the edges;
+ * language, settings and the map buttons on the right with the layers card beside them; the time dock centred in the
+ * free map area at the bottom, and the credit line in the bottom right corner.
+ */
+export function DesktopShell({
+  onZoom,
+  onNorth = () => undefined,
+}: {
+  onZoom: (delta: number) => void;
+  onNorth?: () => void;
+}) {
+  const { brand } = useCopy();
+  const layers = useLayersCard();
+  const credits = useCreditHeight();
   usePanelCardSwitch();
+  useExploreForCards();
   return (
     <div
-      ref={root}
-      className="pointer-events-none fixed inset-0 grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 p-4"
+      data-slot="desktop-shell"
+      className={cn("pointer-events-none fixed inset-0", MEASURES)}
+      style={{ "--gl-credits-h": `${credits.height}px` } as CSSProperties}
     >
+      <h1 className="sr-only">{brand.name}</h1>
       <div
-        className={cn(
-          "col-start-1 row-start-1 flex min-h-0 w-[380px] flex-col gap-3 max-[1200px]:w-[360px]",
-          playbackOpen || playing ? ENDS_ABOVE_PLAYBACK : CLEARS_LIVE_BAR,
-        )}
+        data-slot="left-column"
+        className="absolute top-3 bottom-3 left-3 flex w-(--gl-panel-w) flex-col gap-2"
       >
-        <div className="shrink-0">
-          <SearchCard endSlot={<PanelButtons />} />
-        </div>
-        <LandChip className="shrink-0" />
-        <SlotCard />
+        <SideSwitch />
+        <SidePanel />
       </div>
-      <RightColumn compact={compact} />
+      <JourneyDetailsBeside />
+      <div className={cn("absolute top-3 flex flex-wrap items-start gap-2", FREE_AREA)}>
+        <LandChip />
+        <BaseMapNotice />
+        <LinkNotice />
+      </div>
+      <div className="absolute top-3 right-3 flex flex-col items-end gap-3">
+        <div className="flex items-center gap-2">
+          <LanguageMenu />
+          <SettingsMenu language={false} />
+        </div>
+        <MapButtons
+          onZoom={onZoom}
+          onNorth={onNorth}
+          layersOpen={layers.open}
+          onLayers={layers.toggle}
+        />
+      </div>
+      {layers.open ? (
+        <div className="absolute top-[68px] right-[68px] bottom-[calc(var(--gl-credits-h)+80px)] flex w-[min(360px,calc(100vw-var(--gl-panel-w)-104px))] flex-col items-end">
+          <Suspense fallback={null}>
+            <LayersCard onClose={layers.close} className="w-full" />
+          </Suspense>
+        </div>
+      ) : null}
       <div
         data-slot="bottom-row"
         className={cn(
-          "pointer-events-none col-span-3 col-start-1 row-start-2 grid grid-cols-1 self-end",
-          compact ? ROW_COLUMNS.zoom : ROW_COLUMNS.attribution,
+          "@container/dock absolute bottom-[calc(var(--gl-credits-h)+16px)] flex justify-center",
+          FREE_AREA,
         )}
       >
-        <div className="pointer-events-none flex min-w-0 flex-col items-start gap-2 min-[1280px]:col-start-2 min-[1280px]:items-center">
-          <PlaybackSlot className="w-[min(560px,100vw-2rem)] min-[1040px]:max-[1279px]:ml-[calc(380px+0.75rem)]" />
-          <LiveBar
-            showStage
-            ref={barRef}
-            className={compact ? BESIDE_ZOOM_COLUMN : BESIDE_ATTRIBUTION}
-          />
-        </div>
+        <TimeDock />
       </div>
       <div
-        className={cn(
-          "col-start-3 row-start-2 flex items-end gap-3 self-end justify-self-end",
-          compact && "flex-col",
-        )}
+        ref={credits.line}
+        className="absolute right-3 bottom-2.5 flex max-w-[calc(100vw-var(--gl-panel-w)-3*var(--gl-edge-gap))] justify-end"
       >
-        <Attribution collapsible={compact} fold={playbackOpen && belowCentred} />
-        <ZoomControls onZoom={onZoom} />
+        <Attribution />
       </div>
     </div>
   );

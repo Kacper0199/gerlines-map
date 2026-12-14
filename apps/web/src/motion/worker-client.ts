@@ -5,10 +5,12 @@ import type { LabelMode } from "../modes/label-mode.ts";
 import type { OperatorGroup } from "../modes/operator-groups.ts";
 import type { CategoryKey } from "./categories.ts";
 import type { Frame, Palette } from "./frame.ts";
+import { FrameSchedule } from "./frame-schedule.ts";
 import type {
   CarViewInput,
   ContinuityTotals,
   DataStatus,
+  FrameMessage,
   LiveConfig,
   LiveDiagnostics,
   LiveSelectionInfo,
@@ -27,12 +29,17 @@ export interface WorkerLike {
 }
 
 export interface MotionHandlers {
+  /**
+   * A frame of trains to show now, called inside `MotionClient.frame`. `at` is the instant of the animation frame
+   * that shows it, in the milliseconds of that frame's time stamp, on the display's even beat.
+   */
   readonly onFrame: (
     frame: Frame,
     selectionPath: Float32Array | undefined,
     selectionHeights: Float32Array | undefined,
     deck: DeckWindows | undefined,
     selectionStops: SelectionStops | undefined,
+    at: number,
   ) => void;
   readonly onStatus: (status: DataStatus) => void;
   readonly onLiveSelection?: (info: LiveSelectionInfo | null) => void;
@@ -48,11 +55,17 @@ export interface MotionClient {
     sample?: number,
   ): Promise<ContinuityTotals | null>;
   diagnostics(): Promise<LiveDiagnostics>;
-  requestFrame(nowMs: number): boolean;
+  /**
+   * One animation frame, with the time stamp `requestAnimationFrame` gave it: when `wanted`, asks the worker for the
+   * trains at the instant of a frame a little ahead (`FrameSchedule`), then hands `onFrame` the frame whose instant
+   * has come, so every train is drawn where it is when its picture appears.
+   */
+  frame(frameTimeMs: number, wanted: boolean): void;
   select(id: string | null): void;
   setPalette(palette: Palette): void;
   setHiddenCategories(hidden: readonly CategoryKey[]): void;
   setHiddenOperatorGroups(hidden: readonly OperatorGroup[]): void;
+  setTrainDim(share: number, bright: readonly number[]): void;
   setColourMode(mode: ColourMode): void;
   setLabelMode(mode: LabelMode): void;
   setHidden(hidden: boolean): void;
@@ -72,8 +85,39 @@ export interface MotionClient {
   terminate(): void;
 }
 
-export function createMotionClient(worker: WorkerLike, handlers: MotionHandlers): MotionClient {
-  let frameInFlight = false;
+/**
+ * The later of two frames with what the worker sent in the earlier one alone. It sends the ids and labels of a group
+ * only when they change, the selected route with its heights when it changes, the stops when their times change and
+ * the deck when it differs, so a frame that is passed over (two came due in one animation frame) must not take them
+ * with it.
+ */
+function carriedOver(earlier: FrameMessage, later: FrameMessage): FrameMessage {
+  const groups = later.frame.groups.map((group, index) => {
+    const before = earlier.frame.groups[index];
+    return group.ids || !before?.ids ? group : { ...group, ids: before.ids, labels: before.labels };
+  });
+  const route = later.selectionPath ? later : earlier;
+  return {
+    ...later,
+    frame: { ...later.frame, groups },
+    selectionPath: route.selectionPath,
+    selectionHeights: route.selectionHeights,
+    selectionStops: later.selectionStops ?? earlier.selectionStops,
+    deck: later.deck ?? earlier.deck,
+  };
+}
+
+/**
+ * `timeOrigin` is the Unix time in milliseconds at the zero of the animation frame time stamps
+ * (`performance.timeOrigin`): the instants sent to the worker are Unix times, which the worker reads off its own
+ * `performance.timeOrigin + performance.now()`.
+ */
+export function createMotionClient(
+  worker: WorkerLike,
+  handlers: MotionHandlers,
+  timeOrigin: number = performance.timeOrigin,
+): MotionClient {
+  const schedule = new FrameSchedule<FrameMessage>();
   const continuityWaiters: ((report: ContinuityTotals | null) => void)[] = [];
   const diagnosticsWaiters: ((data: LiveDiagnostics) => void)[] = [];
   const nearestWaiters = new Map<
@@ -85,14 +129,7 @@ export function createMotionClient(worker: WorkerLike, handlers: MotionHandlers)
   worker.addEventListener("message", ({ data }) => {
     switch (data.type) {
       case "frame":
-        frameInFlight = false;
-        handlers.onFrame(
-          data.frame,
-          data.selectionPath,
-          data.selectionHeights,
-          data.deck,
-          data.selectionStops,
-        );
+        schedule.arrived(data.shownAt === undefined ? undefined : data.shownAt - timeOrigin, data);
         break;
       case "status":
         handlers.onStatus(data.status);
@@ -145,13 +182,21 @@ export function createMotionClient(worker: WorkerLike, handlers: MotionHandlers)
         worker.postMessage({ type: "diagnostics" });
       });
     },
-    requestFrame(nowMs) {
-      if (frameInFlight) {
-        return false;
+    frame(frameTimeMs, wanted) {
+      const { show, ask } = schedule.frame(frameTimeMs, wanted);
+      for (const at of ask) worker.postMessage({ type: "tick", now: timeOrigin + at });
+      const [first, ...later] = show;
+      if (first) {
+        const data = later.reduce(carriedOver, first);
+        handlers.onFrame(
+          data.frame,
+          data.selectionPath,
+          data.selectionHeights,
+          data.deck,
+          data.selectionStops,
+          schedule.time,
+        );
       }
-      frameInFlight = true;
-      worker.postMessage({ type: "tick", now: nowMs });
-      return true;
     },
     select(id) {
       worker.postMessage({ type: "select", id });
@@ -164,6 +209,9 @@ export function createMotionClient(worker: WorkerLike, handlers: MotionHandlers)
     },
     setHiddenOperatorGroups(hidden) {
       worker.postMessage({ type: "operator-groups", hidden });
+    },
+    setTrainDim(share, bright) {
+      worker.postMessage({ type: "train-dim", share, bright });
     },
     setColourMode(mode) {
       worker.postMessage({ type: "colour-mode", mode });

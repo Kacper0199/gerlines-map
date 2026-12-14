@@ -7,6 +7,8 @@
 !packages/db/src/
 !packages/schema/package.json
 !packages/schema/src/
+!services/ingest/package.json
+!services/ingest/src/
 !apps/api/package.json
 !apps/api/src/
 **/node_modules

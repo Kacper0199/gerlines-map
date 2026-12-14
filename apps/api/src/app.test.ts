@@ -31,3 +31,25 @@ describe("development routes", () => {
     expect((await app.request("/api/dev/transitous/trips")).status).toBe(404);
   });
 });
+
+describe("answers outside the routes", () => {
+  it("answers an unknown path with the JSON error body", async () => {
+    const response = await createApp({ logger: silentLogger() }).request("/api/nope");
+    expect(response.status).toBe(404);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(await response.json()).toEqual({ error: "not_found" });
+  });
+
+  it("answers a throw that escapes a handler with 500 internal_error, logged without its message", async () => {
+    const logger = silentLogger();
+    const app = createApp({ logger });
+    app.get("/api/v1/throws", () => {
+      throw new TypeError("secret detail");
+    });
+    const response = await app.request("/api/v1/throws");
+    expect(response.status).toBe(500);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({ error: "internal_error" });
+    expect(logger.lines).toEqual(["unhandled: TypeError"]);
+  });
+});

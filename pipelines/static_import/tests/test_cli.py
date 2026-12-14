@@ -98,3 +98,28 @@ def test_load_command_writes_the_report(
     report = json.loads((data_root / "static" / "2026-10-19" / "load-report.json").read_text())
     assert report["stored"]["trips"] == {"hsr": 2, "rfast": 1, "night": 1}
     assert (data_root / "static" / "2026-10-19" / "eva-review.csv").is_file()
+
+
+STADA_EXCERPT = Path(__file__).parent / "fixtures" / "stada-2026-11-12-excerpt.json"
+
+
+@pytest.mark.parametrize(("passed", "code"), [(True, 0), (False, 1)])
+def test_station_tiers_exit_code_follows_the_checks(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    passed: bool,
+    code: int,
+) -> None:
+    def fake_run(*_args: object, **_kwargs: object) -> dict:
+        checks = {"lands_without_tier1": [] if passed else ["DE-HB"], "passed": passed}
+        return {"written": 3, "checks": checks}
+
+    monkeypatch.setattr("gerlines_static_import.cli.run_station_tiers", fake_run)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u@h:1/d")
+    report = tmp_path / "report.json"
+    args = ["station-tiers", "--feed-version", "1", "--stada", str(STADA_EXCERPT)]
+    assert main([*args, "--report", str(report)]) == code
+    assert json.loads(report.read_text())["checks"]["passed"] is passed
+    assert ("checks failed" in capsys.readouterr().err) is not passed

@@ -287,6 +287,18 @@ describe("TrainDetail provenance holders", () => {
     expect(parsed.provenance.licence?.id).toBe("CC-BY-SA-4.0");
   });
 
+  it("says when the detail was rebuilt from the recorded history, and stays live when it does not say", () => {
+    const parsed = TrainDetail.parse(detail({ provenance: { ...realtime, recorded: true } }));
+    expect(parsed.provenance.recorded).toBe(true);
+    expect(TrainDetail.parse(detail({ provenance: realtime })).provenance.recorded).toBeUndefined();
+    expect(
+      TrainDetail.safeParse({
+        ...(detail() as object),
+        provenance: { ...realtime, recorded: "yes" },
+      }).success,
+    ).toBe(false);
+  });
+
   it("still accepts a provenance without holders, as servers before the field sent it", () => {
     const parsed = TrainDetail.parse(detail({ provenance: realtime }));
     expect(parsed.provenance.holders).toBeUndefined();

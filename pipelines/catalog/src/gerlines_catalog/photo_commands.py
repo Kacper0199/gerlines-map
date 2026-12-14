@@ -67,27 +67,75 @@ def _series_ids(catalog_dir: Path) -> set[str]:
     return {s.series_id for s in read_catalog(catalog_dir).vehicle_series}
 
 
+def _named_titles(photos_dir: Path) -> dict[str, list[str]]:
+    """The files a reviewer named with ``photos add``, per series, from the last candidates file."""
+    if not (photos_dir / CANDIDATES_FILE).is_file():
+        return {}
+    named: dict[str, list[str]] = {}
+    for entry in read_candidates(photos_dir)["series"]:
+        kept = [
+            c["file_title"]
+            for c in entry.get("candidates", ())
+            if c.get("found_by") == commons.NAMED_FILE
+        ]
+        if kept:
+            named[entry["series_id"]] = kept
+    return named
+
+
+def _named_files(
+    cache: ResearchCache, photos_dir: Path, refresh: bool
+) -> dict[str, list[commons.Candidate | str]]:
+    """The named files read again from Commons, so a changed licence or author is seen: a
+    candidate, or the reason it is now left out."""
+    titles = _named_titles(photos_dir)
+    pages = commons.file_pages(cache, [t for ts in titles.values() for t in ts], refresh=refresh)
+    return {
+        series_id: [
+            commons.candidate_of(series_id, pages[t], commons.NAMED_FILE)
+            if t in pages
+            else "file missing"
+            for t in ts
+        ]
+        for series_id, ts in titles.items()
+    }
+
+
+def _write_candidates(photos_dir: Path, document: dict) -> Path:
+    photos_dir.mkdir(parents=True, exist_ok=True)
+    out = photos_dir / CANDIDATES_FILE
+    out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return out
+
+
 def candidates(cache: ResearchCache, catalog_dir: Path, photos_dir: Path, refresh: bool) -> int:
     series = [
         (s.series_id, s.wikidata_qid, s.commons_category)
         for s in read_catalog(catalog_dir).vehicle_series
     ]
+    named = _named_files(cache, photos_dir, refresh)
     found = commons.collect(cache, series, refresh=refresh)
-    rows = [
-        {
-            "series_id": entry.series_id,
-            "wikidata_qid": entry.qid,
-            "commons_category": entry.category,
-            "p18": entry.p18,
-            "left_out": dict(sorted(entry.left_out.items())),
-            "candidates": [{**asdict(c), "score": c.score} for c in entry.candidates],
-        }
-        for entry in found
-    ]
-    photos_dir.mkdir(parents=True, exist_ok=True)
-    out = photos_dir / CANDIDATES_FILE
+    rows = []
+    for entry in found:
+        titles = {c.file_title for c in entry.candidates}
+        for again in named.get(entry.series_id, ()):
+            if isinstance(again, str):
+                entry.leave_out(again)
+            elif again.file_title not in titles:
+                entry.candidates.append(again)
+        listed = [{**asdict(c), "score": c.score} for c in entry.candidates]
+        rows.append(
+            {
+                "series_id": entry.series_id,
+                "wikidata_qid": entry.qid,
+                "commons_category": entry.category,
+                "p18": entry.p18,
+                "left_out": dict(sorted(entry.left_out.items())),
+                "candidates": listed,
+            }
+        )
     document = {"retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "series": rows}
-    out.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    out = _write_candidates(photos_dir, document)
     licences = Counter(c.licence.licence_id for entry in found for c in entry.candidates)
     _print(
         {
@@ -100,6 +148,46 @@ def candidates(cache: ResearchCache, catalog_dir: Path, photos_dir: Path, refres
         }
     )
     return 0
+
+
+def add_candidates(
+    cache: ResearchCache, catalog_dir: Path, photos_dir: Path, series_id: str, titles: list[str]
+) -> int:
+    """Make named Commons files candidates of one series, under the same licence and size rules
+    as the category search; for series whose Wikidata item or category gives none of the right
+    vehicle. Exit 1 when a file is left out."""
+    if series_id not in _series_ids(catalog_dir):
+        msg = f"unknown series {series_id}"
+        raise PhotoError([msg])
+    wanted = list(dict.fromkeys(commons.file_title(t) for t in titles))
+    pages = commons.file_pages(cache, wanted)
+    if (photos_dir / CANDIDATES_FILE).is_file():
+        document = read_candidates(photos_dir)
+    else:
+        document = {"retrieved_at": datetime.now(UTC).isoformat(timespec="seconds"), "series": []}
+    entry = next((e for e in document["series"] if e["series_id"] == series_id), None)
+    if entry is None:
+        entry = {
+            "series_id": series_id, "wikidata_qid": None, "commons_category": None, "p18": None,
+            "left_out": {}, "candidates": [],
+        }  # fmt: skip
+        document["series"].append(entry)
+    added: list[str] = []
+    left_out: dict[str, str] = {}
+    for title in wanted:
+        page = pages.get(title)
+        found = (
+            commons.candidate_of(series_id, page, commons.NAMED_FILE) if page else "file missing"
+        )
+        if isinstance(found, str):
+            left_out[title] = found
+            continue
+        row = {**asdict(found), "score": found.score}
+        entry["candidates"] = [c for c in entry["candidates"] if c["file_title"] != title] + [row]
+        added.append(title)
+    _write_candidates(photos_dir, document)
+    _print({"series_id": series_id, "added": added, "left_out": left_out})
+    return 1 if left_out else 0
 
 
 def read_candidates(photos_dir: Path) -> dict:

@@ -1,4 +1,4 @@
-"""Gate and choice over every pattern, review flags, and the QA report for gate G2.
+"""Gate and choice over every pattern, review flags, and the QA report.
 
 Per route and direction group one method (``gate.choose_group``); per pattern the outcome
 (``gate.trip_outcome``): the group's method, the other method when the group's method fails and

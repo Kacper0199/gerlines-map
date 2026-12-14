@@ -1,0 +1,18 @@
+Amtliche Warnmeldungen des Bundes in der Warn-App NINA (Bundesamt für Bevölkerungsschutz und Katastrophenhilfe, BBK)
+
+"Die in der Warn-App bereitgestellten amtlichen Warnmeldungen des Bundes können weiterverbreitet und geteilt werden,
+solange der Inhalt nicht verändert und die Quelle angegeben wird gem. § 5 Abs. 2 UrhG."
+
+Source of the statement: BBK, NINA Rechtliches,
+https://www.bbk.bund.de/DE/Warnung-Vorsorge/Warn-App-NINA/NINA-Rechtliches/nina-rechtliches_node.html (read 2026-11-12).
+
+Statute: § 5 Abs. 2 Urheberrechtsgesetz (amtliche Werke), which applies § 62 Abs. 1 bis 3 and § 63 UrhG
+(no changes, source named). Other texts and graphics of the app need the consent of the BBK.
+
+§ 62 Abs. 2 UrhG, which § 5 Abs. 2 applies (https://www.gesetze-im-internet.de/urhg/__62.html, read
+2026-11-12): "Soweit der Benutzungszweck es erfordert, sind Übersetzungen und solche Änderungen des Werkes
+zulässig, die nur Auszüge oder Übertragungen in eine andere Tonart oder Stimmlage darstellen."
+The BBK statement above names the narrower condition that the content is not changed.
+
+Required source line: "Quelle: Warn-App NINA, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK)" and the
+sender each message names.
