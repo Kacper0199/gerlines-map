@@ -18,12 +18,12 @@
   "dependencies": {
     "@gerlines/assistant-tools": "workspace:*",
     "@gerlines/schema": "workspace:*",
-    "@modelcontextprotocol/server": "2.4.0"
+    "@modelcontextprotocol/server": "2.5.0"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@gerlines/config": "workspace:*",
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.5.0",
     "@types/js-yaml": "catalog:",
     "@types/node": "catalog:",
     "js-yaml": "catalog:",

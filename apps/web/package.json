@@ -19,7 +19,7 @@
     "typecheck": "tsc && tsc -p e2e/tsconfig.json"
   },
   "dependencies": {
-    "@ai-sdk/react": "4.0.190",
+    "@ai-sdk/react": "4.0.200",
     "@deck.gl/core": "catalog:",
     "@deck.gl/layers": "catalog:",
     "@deck.gl/maplibre": "catalog:",
@@ -41,7 +41,7 @@
     "micromark-extension-gfm-table": "2.1.2",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
@@ -50,7 +50,7 @@
     "@hono/node-server": "catalog:",
     "@mapbox/vector-tile": "3.0.0",
     "@maplibre/maplibre-gl-style-spec": "catalog:",
-    "@maplibre/vt-pbf": "4.3.3",
+    "@maplibre/vt-pbf": "4.3.4",
     "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/dom": "catalog:",
@@ -67,7 +67,7 @@
     "happy-dom": "catalog:",
     "js-yaml": "catalog:",
     "oxc-transform-react": "catalog:",
-    "pbf": "5.1.2",
+    "pbf": "5.2.1",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
