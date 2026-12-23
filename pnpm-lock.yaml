@@ -124,8 +124,8 @@ catalogs:
       specifier: 21.0.4
       version: 21.0.4
     hono:
-      specifier: 4.13.16
-      version: 4.13.16
+      specifier: 4.13.26
+      version: 4.13.26
     iovalkey:
       specifier: 0.4.0
       version: 0.4.0
@@ -242,10 +242,10 @@ importers:
         version: link:../../packages/schema
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.6(hono@4.13.26)
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       iovalkey:
         specifier: 'catalog:'
         version: 0.4.0(supports-color@10.2.2)
@@ -361,7 +361,7 @@ importers:
         version: link:../../packages/config
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.6(hono@4.13.26)
       '@mapbox/vector-tile':
         specifier: 3.0.0
         version: 3.0.0
@@ -833,13 +833,13 @@ importers:
         version: link:../../packages/schema
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.6(hono@4.13.26)
       ai:
         specifier: 'catalog:'
         version: 7.0.185(zod@4.6.7)
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -968,10 +968,10 @@ importers:
         version: link:../../packages/schema
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.6(hono@4.13.16)
+        version: 2.1.6(hono@4.13.26)
       hono:
         specifier: 'catalog:'
-        version: 4.13.16
+        version: 4.13.26
       iovalkey:
         specifier: 'catalog:'
         version: 0.4.0(supports-color@10.2.2)
@@ -2288,10 +2288,12 @@ packages:
   '@secretlint/secretlint-rule-pattern@13.1.0':
     resolution: {integrity: sha512-ignkZmq1SBHCRj0BOxc7TYkIUtSABrkAxkrPl83Y5xDYZPCtFFiLwP4eGlYpbEr5bPE6rzh2fuZs0L4vXK/W0w==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/pattern.md
 
   '@secretlint/secretlint-rule-preset-recommend@13.1.0':
     resolution: {integrity: sha512-dPnplMyjJYpVCJDNTjpUA8c/AfoHbWANJJJWKroK50DGGhAB4Oumzk+XinBMyMMAwgOsjU9CB9lUHXDvObMVCg==}
     engines: {node: '>=22.0.0'}
+    deprecated: Built into secretlint v14 and later. Remove this package; the rule id still works. https://github.com/secretlint/secretlint/blob/HEAD/docs/rules/preset-recommend.md
 
   '@secretlint/source-creator@13.1.0':
     resolution: {integrity: sha512-XTix5etCEZmF88YPQdmGP9n9Z2h/ESvVJ/Ueel7XcCQrjPXtZVXKaiHpcSUClK0Qdth1UQg7Bd2oZfXZJjozgA==}
@@ -3054,8 +3056,8 @@ packages:
     resolution: {integrity: sha512-CsNUt5x9LUdx6hnk/E2SZLsDyvfqANZSUq4+D3D8RzDJ2M+HDTIkF60ibS1vHaK55vzgiZw1bEPFG9yH7l33wA==}
     engines: {node: '>=12'}
 
-  hono@4.13.16:
-    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   hosted-git-info@9.0.3:
@@ -4394,9 +4396,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@hono/node-server@2.1.6(hono@4.13.16)':
+  '@hono/node-server@2.1.6(hono@4.13.26)':
     dependencies:
-      hono: 4.13.16
+      hono: 4.13.26
 
   '@img/colour@1.1.0': {}
 
@@ -5711,7 +5713,7 @@ snapshots:
 
   has-flag@5.0.1: {}
 
-  hono@4.13.16: {}
+  hono@4.13.26: {}
 
   hosted-git-info@9.0.3:
     dependencies:
