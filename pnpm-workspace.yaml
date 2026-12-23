@@ -52,7 +52,7 @@ catalog:
   axe-core: 4.14.0
   fast-check: 4.10.2
   happy-dom: 21.0.4
-  hono: 4.13.16
+  hono: 4.13.26
   iovalkey: 0.4.0
   js-yaml: 4.3.2
   kysely: 0.29.8
