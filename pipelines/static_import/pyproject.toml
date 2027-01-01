@@ -20,5 +20,5 @@ gerlines-static-import = "gerlines_static_import.cli:main"
 gerlines-common = { workspace = true }
 
 [build-system]
-requires = ["uv_build>=0.13.5,<0.14"]
+requires = ["uv_build>=0.13.5,<0.15"]
 build-backend = "uv_build"

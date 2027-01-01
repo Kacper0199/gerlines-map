@@ -28,5 +28,5 @@ extend = "../../pyproject.toml"
 "tests/**" = ["S101", "PLR2004", "S608"]
 
 [build-system]
-requires = ["uv_build>=0.13.5,<0.14"]
+requires = ["uv_build>=0.13.5,<0.15"]
 build-backend = "uv_build"
